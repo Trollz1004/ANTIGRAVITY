@@ -8,7 +8,7 @@ canonical: 'https://youandinotai.com/blog/how-to-spot-a-package-delivery-scam-fr
 
 # How to spot a package delivery scam from a dating match
 
-Online dating introduces people across different cities and backgrounds. When an online connection offers to ship a gift to your home, examine the situation before accepting. On February 9, 2023, a [Federal Trade Commission Data Spotlight](https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2023/02/romance-scammers-favorite-lies-exposed) reported that nearly 70,000 consumers filed romance scam reports in 2022, with reported losses reaching $1.3 billion. The publication listed lies told by romance scammers, including requests for help with an important delivery. Recognizing how shipping schemes operate helps you identify fraudulent accounts before sending money.
+Online dating introduces people across different cities and backgrounds. When an online connection offers to ship a gift to your home, examine the situation before accepting. On February 9, 2023, a [Federal Trade Commission Data Spotlight](https://www.ftc.gov/news-events/data-visualizations/data-spotlight/2023/02/romance-scammers-favorite-lies-exposed) reported that nearly 70,000 consumers filed romance scam reports in 2022, with reported losses reaching $1.3 billion. The publication describes scammers who say they have shipped you a valuable package, then ask you to pay customs or another made-up fee. Recognizing how shipping schemes operate helps you identify fraudulent accounts before sending money.
 
 ## How the delivery scam works
 
