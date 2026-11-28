@@ -8,7 +8,7 @@ canonical: 'https://youandinotai.com/blog/what-to-do-if-a-match-asks-you-to-rece
 
 # What to do if a match asks you to receive a package for them
 
-Online conversations should focus on getting to know each other. When an online match asks you to accept a delivery at your address, decline the request immediately. On June 10, 2022, the [U.S. Postal Inspection Service](https://www.uspis.gov/news/scam-article/work-from-home-scams-and-reshipping-schemes-2) published an article titled "Work-From-Home Scams and Reshipping Schemes." The publication stated that criminals buy merchandise with stolen credit cards, compromised bank accounts, or fraudulent funds, have the items delivered to a residence, and instruct individuals to forward the packages to other addresses. Participating in reshipping schemes involves handling stolen property and can lead to civil or criminal liability for a felony.
+Online conversations should focus on getting to know each other. When an online match asks you to accept a delivery at your address, decline the request immediately. In a page last updated October 6, 2022, the [U.S. Postal Inspection Service](https://www.uspis.gov/news/scam-article/work-from-home-scams-and-reshipping-schemes-2) warns about reshipping schemes, where people are asked to receive packages at home and forward them elsewhere. It says the packages often hold merchandise bought with stolen credit cards.
 
 ## Why a match asks you to receive packages
 
