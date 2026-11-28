@@ -27,7 +27,7 @@ Genuine service members have access to modern communication channels when off du
 Scammers rely on public misunderstandings of military operations to invent financial emergencies.
 
 1. Active-duty personnel never pay money to submit or receive approval for a leave request.
-2. The military covers transportation, medical care, and food for active-duty members.
+2. Treat any request to pay for a service member's leave, travel, medical care or food as a warning sign.
 3. Service members never need a civilian partner to pay for deployment paperwork or retirement processing.
 4. Genuine couriers do not require gift cards or wire transfers to deliver military care packages.
 5. Official military email addresses end in .mil rather than free commercial webmail domains.
