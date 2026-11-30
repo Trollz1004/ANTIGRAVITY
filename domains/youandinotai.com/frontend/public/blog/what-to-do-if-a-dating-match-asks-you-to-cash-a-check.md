@@ -8,7 +8,7 @@ canonical: 'https://youandinotai.com/blog/what-to-do-if-a-dating-match-asks-you-
 
 # What to do if a dating match asks you to cash a check
 
-Online dating conversations should build mutual understanding through honest communication. When an online match asks you to deposit or cash a check, stop and evaluate the request. Fraudulent accounts on dating platforms use check schemes to move stolen money and take your savings. In consumer advice published in August 2022, the [Federal Trade Commission](https://consumer.ftc.gov/articles/what-know-about-romance-scams) stated that scammers create fake profiles on dating sites and apps or through social media. The Federal Trade Commission stated that scammers say they cannot meet in person, make up emergencies to ask for money, and tell you to send money back. Learning how fake check schemes operate helps you safeguard your finances.
+Online dating conversations should build mutual understanding through honest communication. When an online match asks you to deposit or cash a check, stop and evaluate the request. Fraudulent accounts on dating platforms use check schemes to move stolen money and take your savings. In consumer advice published in August 2022, the [Federal Trade Commission](https://consumer.ftc.gov/articles/what-know-about-romance-scams) stated that scammers create fake profiles on dating sites and apps or through social media. The Federal Trade Commission advises never sending money or gifts to someone you have not met in person. Learning how fake check schemes operate helps you safeguard your finances.
 
 ## How fake check schemes work in online dating
 
@@ -24,7 +24,7 @@ A legitimate romantic partner will not ask you to process checks through your pe
 
 ## Why depositing a stranger's check puts you at risk
 
-Depositing a check from someone you met online creates serious financial liability for you. In consumer advice on fake checks, the [Federal Trade Commission](https://consumer.ftc.gov/articles/how-spot-avoid-report-fake-check-scams) explained that banks must make deposited funds available within days under federal law. The Federal Trade Commission noted that it can take weeks for a bank to discover that a check is counterfeit. When a bank uncovers a fake check, the bank subtracts the full amount from your account balance. If you sent money to the match, your own money is lost, and you must repay the bank.
+Depositing a check from someone you met online creates serious financial liability for you. In consumer advice on fake checks, the [Federal Trade Commission](https://consumer.ftc.gov/articles/how-spot-avoid-and-report-fake-check-scams) says that by law, banks have to make deposited funds available quickly, and that seeing the money in your account does not mean the check is good. Fake checks can take weeks to be discovered. By then the scammer has the money you sent, and you owe it back to the bank.
 
 ## Actions to take if a match asks you to cash a check
 
