@@ -8,7 +8,7 @@ canonical: 'https://youandinotai.com/blog/how-to-spot-a-romance-scam-on-a-dating
 
 # How to spot a romance scam on a dating site for older adults
 
-Older adults use online dating sites to find friendship, companionship, and long-term partners. Dishonest individuals create fake profiles on dating platforms to target people searching for connection. In a press release dated October 18, 2023, the [Federal Trade Commission](https://www.ftc.gov/news-events/news/press-releases/2023/10/ftc-issues-annual-report-congress-agencys-actions-protect-older-adults) reported that older adults reported losing more than $1.6 billion to fraud in 2022. Understanding how deceitful accounts operate helps you protect your funds.
+Older adults use online dating sites to find friendship, companionship, and long-term partners. Dishonest individuals create fake profiles on dating platforms to target people searching for connection. In a report to Congress dated October 18, 2023, the [Federal Trade Commission](https://www.ftc.gov/system/files/ftc_gov/pdf/p144400olderadultsreportoct2023.pdf) said people 60 and over reported losing more than $1.6 billion to fraud in 2022. Understanding how deceitful accounts operate helps you protect your funds.
 
 ## Warning signs in early conversations
 
@@ -24,7 +24,7 @@ Genuine singles take time to get to know you before declaring affection.
 
 ## Excuses used to avoid meeting in person
 
-Online impostors avoid in-person dates and live video calls. In consumer advice published in August 2022, the [Federal Trade Commission](https://consumer.ftc.gov/articles/what-know-about-romance-scams) stated that scammers create fake profiles on dating sites and apps or through social media. The Federal Trade Commission stated that scammers say they cannot meet in person, make up emergencies to ask for money, and tell you to pay by wiring money, with gift cards, or with cryptocurrency.
+Online impostors avoid in-person dates and live video calls. In consumer advice published in August 2022, the [Federal Trade Commission](https://consumer.ftc.gov/articles/what-know-about-romance-scams) stated that scammers create fake profiles on dating sites and apps or through social media.
 
 1. The person claims to work overseas on an oil rig, a construction project, or an international business deal.
 2. The person agrees to an in-person dinner date but cancels at the last minute with a sudden emergency.
@@ -32,7 +32,7 @@ Online impostors avoid in-person dates and live video calls. In consumer advice 
 4. The person claims internet connection issues prevent video calls while still sending long text messages.
 5. The person makes promises to visit as soon as an unexpected legal or business dispute ends.
 
-A refusal to meet or speak on camera indicates that the account is fake.
+A refusal to meet or speak on camera is a strong warning sign.
 
 ## Financial requests and sob stories
 
