@@ -8,16 +8,16 @@ canonical: 'https://youandinotai.com/blog/how-to-tell-if-a-match-is-using-a-fake
 
 # How to tell if a match is using a fake voice on a phone call
 
-Dating app conversations sometimes lead to a phone call before two people meet in person. A phone call lets you hear the person behind the profile. Some callers use voice alteration tools, voice changers, or artificial intelligence voice clones. On March 20, 2023, the [Federal Trade Commission](https://consumer.ftc.gov/consumer-alerts/2023/03/scammers-use-ai-enhance-their-family-emergency-schemes) published an alert titled "Scammers use AI to enhance their family emergency schemes". The alert explained that scammers use artificial intelligence software to clone voices from short audio clips. On February 13, 2024, the [Federal Trade Commission](https://www.ftc.gov/business-guidance/blog/2024/02/love-stinks-when-scammer-involved) published an article titled "Love Stinks – when a scammer is involved". The article stated that romance fraud caused $1.14 billion in reported losses in 2023 across 64,003 reports, with a median loss of $2,000 per person. When a caller sounds artificial or strange, you need clear ways to check the voice.
+Dating app conversations sometimes lead to a phone call before two people meet in person. A phone call lets you hear the person behind the profile. Some callers use voice alteration tools, voice changers, or artificial intelligence voice clones. On February 13, 2024, the [Federal Trade Commission](https://www.ftc.gov/business-guidance/blog/2024/02/love-stinks-when-scammer-involved) published an article titled "Love Stinks – when a scammer is involved". The article stated that romance fraud caused $1.14 billion in reported losses in 2023 across 64,003 reports, with a median loss of $2,000 per person. When a caller sounds artificial or strange, you need clear ways to check the voice.
 
 ## Signs that a match is using a fake voice on a phone call
 
-Vocal manipulation tools and voice cloning software leave subtle technical clues.
+Voice changers and voice cloning software can leave clues. None of these proves a voice is fake on its own, but several together are worth a closer look.
 
-1. Unnatural pauses before replies: Real-time voice software requires processing time to synthesize audio or apply pitch filters.
+1. Unnatural pauses before replies: Real-time voice software can need processing time to synthesize audio or apply pitch filters.
 2. Robotic cadence and monotone delivery: Cloned or generated speech can lack natural breath sounds, sighs, or emotional variations.
-3. Metallic buzz or digital distortion: Real-time voice filters produce audio artifacts, sudden pitch jumps, or background warbles.
-4. Evasive answers when interrupted: Callers playing pre-recorded audio clips struggle when you interrupt their sentences with unexpected questions.
+3. Metallic buzz or digital distortion: Real-time voice filters can produce audio artifacts, sudden pitch jumps, or background warbles.
+4. Evasive answers when interrupted: Callers playing pre-recorded audio clips can struggle when you interrupt their sentences with unexpected questions.
 5. Inconsistent accent or vocal pitch: The caller's voice may sound young on one sentence and older or robotic on the next sentence.
 
 ## Practical tests to verify a voice on a phone call
