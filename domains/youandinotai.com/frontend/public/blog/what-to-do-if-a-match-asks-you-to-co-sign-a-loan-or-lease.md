@@ -8,7 +8,7 @@ canonical: 'https://youandinotai.com/blog/what-to-do-if-a-match-asks-you-to-co-s
 
 # What to do if a match asks you to co-sign a loan or lease
 
-Dating platforms help people meet and connect. When an online dating match asks you to co-sign a loan or an apartment lease, refuse the request. On February 13, 2024, the Federal Trade Commission published an article titled ["Love Stinks – when a scammer is involved"](https://www.ftc.gov/business-guidance/blog/2024/02/love-stinks-when-scammer-involved). The article stated that romance fraud caused $1.14 billion in reported losses in 2023 across 64,003 reports, with a median loss of $2,000 per person. On April 2, 2024, the Federal Trade Commission published consumer guidance titled ["Cosigning a Loan FAQs"](https://consumer.ftc.gov/articles/cosigning-loan-faqs). The guidance stated that when you co-sign, you agree to be legally responsible for someone else's debt. It stated that if the borrower does not pay, you will have to pay up to the full amount of the debt plus late fees or collection costs. The creditor can collect from you without trying to collect from the primary borrower first. Co-signing for an online acquaintance puts your personal savings and credit standing at risk.
+Dating platforms help people meet and connect. When an online dating match asks you to co-sign a loan or an apartment lease, refuse the request. On February 13, 2024, the Federal Trade Commission published an article titled ["Love Stinks – when a scammer is involved"](https://www.ftc.gov/business-guidance/blog/2024/02/love-stinks-when-scammer-involved). The article stated that romance fraud caused $1.14 billion in reported losses in 2023 across 64,003 reports, with a median loss of $2,000 per person. In April 2024, the Federal Trade Commission published consumer guidance titled ["Cosigning a Loan FAQs"](https://consumer.ftc.gov/articles/cosigning-loan-faqs). The guidance says that if the main borrower misses or stops payments, you must repay the loan. You may have to pay up to the full amount of the debt, plus late fees or collection costs. It also says the creditor can collect from you without first trying to collect from the borrower, though some states require the creditor to try the borrower first. Co-signing for an online acquaintance puts your personal savings and credit standing at risk.
 
 ## Why a match asks you to co-sign a loan or lease
 
@@ -26,7 +26,7 @@ A person who respects you solves personal credit issues independently through li
 
 Co-signing a contract creates binding legal and financial liabilities.
 
-1. You are 100 percent legally responsible for the full debt, unpaid rent, and fees if the match stops paying.
+1. You may have to pay up to the full debt, plus late fees or collection costs, if the match stops paying.
 2. The lender or landlord can sue you or garnish your wages to collect unpaid balances.
 3. Missed payments and collections go directly onto your credit report and lower your credit score.
 4. The outstanding debt increases your debt-to-income ratio, which restricts your ability to get loans.
