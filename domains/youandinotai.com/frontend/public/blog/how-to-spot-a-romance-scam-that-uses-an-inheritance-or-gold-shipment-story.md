@@ -29,7 +29,7 @@ Interactions involving overseas gold or inheritance stories follow recognizable 
 4. Fake official documents: The person sends pictures of certificates, letters, or trunk boxes to look authentic.
 5. Untraceable payment methods: The person asks for payment through gift cards, wire transfers, or cryptocurrency.
 
-In consumer advice published in August 2022, the [Federal Trade Commission](https://consumer.ftc.gov/articles/what-know-about-romance-scams) stated that scammers create fake profiles on dating sites and apps or through social media. The Federal Trade Commission advised that you should never send money, gift cards, wire transfers, or cryptocurrency to an online romantic interest. In a consumer alert published on August 10, 2022, titled ["Contacted about a long-lost relative's inheritance? Hold on a minute"](https://consumer.ftc.gov/consumer-alerts/2022/08/contacted-about-long-lost-relatives-inheritance-hold-minute), the Federal Trade Commission explained that scammers invent fake inheritance claims to ask for fees or personal financial details.
+In consumer advice published in August 2022, the [Federal Trade Commission](https://consumer.ftc.gov/articles/what-know-about-romance-scams) stated that scammers create fake profiles on dating sites and apps or through social media. It advises never sending money or gifts to a sweetheart you have not met in person.
 
 ## Steps to take if a match mentions gold or an inheritance
 
