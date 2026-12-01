@@ -8,7 +8,7 @@ canonical: 'https://youandinotai.com/blog/what-to-do-if-a-match-invites-you-to-a
 
 # What to do if a match invites you to a group chat or investment club
 
-A real romantic match wants to get to know you one on one. If a match invites you to a group chat or an investment club, say no and do not join. On December 22, 2025, the U.S. Securities and Exchange Commission Office of Investor Education and Assistance published an [SEC Investor Alert on group chat scams](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/gateway-to-investment-scams) warning that fraudsters may use investment-related group chats to lure people into scams and stating that investors should never rely solely on information from group chats when making investment decisions. Earlier, on March 14, 2023, an [FBI IC3 Public Service Announcement on cryptocurrency schemes](https://www.ic3.gov/PSA/2023/PSA230314) reported that criminals defrauded victims of more than two billion US dollars in 2022 in schemes that target people on dating applications and messaging apps and claim an affiliation with experts.
+A real romantic match wants to get to know you one on one. If a match invites you to a group chat or an investment club, say no and do not join. On December 22, 2025, the U.S. Securities and Exchange Commission Office of Investor Education and Advocacy published an [SEC Investor Alert on group chat scams](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-alerts/group-chats-as-a-gateway-to-investment-scams) warning that fraudsters may use investment-related group chats to lure people into scams and stating that investors should never rely solely on information from group chats when making investment decisions. Earlier, on March 14, 2023, an [FBI IC3 Public Service Announcement on cryptocurrency schemes](https://www.ic3.gov/PSA/2023/PSA230314) reported that criminals defrauded victims of more than two billion US dollars in 2022 in schemes that target people on dating applications and messaging apps and claim an affiliation with experts.
 
 ## Why a match steers you toward a group chat or investment club
 
@@ -20,7 +20,7 @@ Moving a dating conversation into a group room gives a scammer social proof from
 4. An assistant in the room messages you privately to help you open a trading account or buy shares.
 5. The match encourages you to join the trade so the two of you can build wealth together.
 
-That December 22, 2025 SEC Investor Alert notes that in SEC v. Morocoin, the SEC charged three purported trading platforms and four supposed investment clubs that solicited people into WhatsApp group chats run by a purported professor and an assistant, shared fake trade screenshots, and demanded bogus fees when victims tried to withdraw money.
+That December 22, 2025 SEC Investor Alert notes that in SEC v. Morocoin, the SEC charged three purported trading platforms and four supposed investment clubs that solicited people into WhatsApp group chats run by a purported professor and an assistant, posted screenshots of purportedly successful trades, and charged investors bogus fees to withdraw their money. These are the SEC's allegations.
 
 ## How group chat and investment club scams take your money
 
