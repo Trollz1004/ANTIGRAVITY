@@ -38,7 +38,7 @@ A real person sometimes opens a fresh social media account after a break or a pr
 2. Willingness to video chat live: A genuine match agrees to a live video call where both of you talk in real time.
 3. Repeated excuses to avoid meeting: In its August 2022 consumer article, the Federal Trade Commission notes that scammers say they cannot meet in person and claim to live or travel outside the country, work on an oil rig, or serve in the military.
 4. Rushed intimacy and app switching: Be cautious if a match declares deep love right away or pushes you onto another chat app.
-5. Requests for money or favors: The August 2022 Federal Trade Commission consumer article advises never sending money or gifts to a sweetheart you have not met in person, whether by wire transfer, gift card, money transfer app, or cryptocurrency.
+5. Requests for money or favors: The August 2022 Federal Trade Commission consumer article advises never sending money or gifts to a sweetheart you have not met in person.
 
 ## What to do if your match's social account looks fake
 
