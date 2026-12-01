@@ -45,7 +45,7 @@ Follow a firm set of steps as soon as a match brings up a fee to unfreeze an acc
 
 ## What to do if you already paid a fee
 
-Act fast if you already sent money, gift card codes, or account details. Do not pay a second recovery or unfreezing fee to get the first payment back. In its August 2022 consumer advice article, the Federal Trade Commission advises contacting your bank or payment company right away if you paid a scammer with a gift card, wire transfer, credit or debit card, or cryptocurrency. Tell them you paid a scammer and ask whether the transaction can be reversed or refunded. File a report through the [Federal Trade Commission fraud reporting portal](https://reportfraud.ftc.gov/) and report the profile on the app where you met the person.
+Act fast if you already sent money, gift card codes, or account details. Do not pay a second recovery or unfreezing fee to get the first payment back. Contact your bank or payment company right away if you paid with a gift card, wire transfer, credit or debit card, or cryptocurrency. Tell them you paid a scammer and ask whether the transaction can be reversed or refunded. File a report through the [Federal Trade Commission fraud reporting portal](https://reportfraud.ftc.gov/) and report the profile on the app where you met the person.
 
 ## Features on YouAndINotAI
 
