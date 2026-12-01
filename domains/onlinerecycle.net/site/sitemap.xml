@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://onlinerecycle.net/blog/</loc>
-    <lastmod>2026-11-30</lastmod>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -435,6 +435,18 @@
   <url>
     <loc>https://onlinerecycle.net/blog/how-to-clear-out-old-electronics-from-a-small-law-or-accounting-office.html</loc>
     <lastmod>2026-11-30</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://onlinerecycle.net/blog/how-to-clear-out-old-electronics-from-a-real-estate-or-insurance-office.html</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://onlinerecycle.net/blog/how-to-clear-out-old-electronics-when-helping-a-parent-downsize.html</loc>
+    <lastmod>2026-12-01</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
