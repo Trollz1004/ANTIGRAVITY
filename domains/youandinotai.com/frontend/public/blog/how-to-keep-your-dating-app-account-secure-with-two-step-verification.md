@@ -12,7 +12,7 @@ Keeping your dating app account secure starts with adding a second login check b
 
 ## What two-step verification does
 
-Two-step verification, also called multifactor authentication, checks two or more credentials before letting someone into an account. On January 5, 2022, the Cybersecurity and Infrastructure Security Agency revised its [Cybersecurity and Infrastructure Security Agency publication on multifactor authentication](https://www.cisa.gov/resources-tools/resources/multi-factor-authentication-mfa). That publication defines multifactor authentication as a layered approach where a system requires two or more credentials to verify identity for login. It states that if one credential becomes compromised, unauthorized users cannot meet the second authentication requirement. Without that second credential, unauthorized users cannot access the targeted computing device, network, or database.
+Two-step verification, also called multifactor authentication, checks two or more credentials before letting someone into an account. The Cybersecurity and Infrastructure Security Agency explains this in its [publication on multifactor authentication](https://www.cisa.gov/publication/multi-factor-authentication-mfa). That publication defines multifactor authentication as a layered approach where a system requires two or more credentials to verify identity for login. It states that if one credential becomes compromised, unauthorized users cannot meet the second authentication requirement. Without that second credential, unauthorized users cannot access the targeted computing device, network, or database.
 
 ## How to set up two-step verification for dating accounts
 
