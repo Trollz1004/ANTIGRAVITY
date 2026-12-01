@@ -30,8 +30,20 @@ The post names the church office in its title, its heading, its sorting step, it
 
 Nothing for this ticket. If Josh wants a second church post, it needs a different angle from this one. The report does not pick one.
 
+## Second pass (same day, re-queue)
+
+The first pass left two gaps. Both are now closed.
+
+1. The home page list. `domains/onlinerecycle.net/site/index.html` lists accepted gear by kind of device: computers, laptops, servers, networking gear, phones, tablets, printers, game consoles, cables and batteries. It has no church category. It does have a "Business / Organization" field and the item tiers "1-5", "6-15", "16-50" and "50+". So a church office is not a separate listed category, and the existing post already covers it as an office.
+2. A search of the text, not only the file names. A case-insensitive search of every file under `domains/onlinerecycle.net/site/blog/` for church, parish, congregation, ministry and worship matched three files: the covering post (15 lines), `index.html` (8 lines, its link to the covering post) and `how-to-recycle-soundbars-and-subwoofers-in-central-florida.html` (one line, a passing mention). Only the covering post is about a church office.
+
+Open pull requests on 2026-12-01 were listed again with `gh pr list`: 771 (this one), 769, 768, 767, 766 and 765. None adds an OnlineRecycle blog post.
+
+## Eyes gate
+
+The re-queue note says the judge found no Eyes gate PASS report for a design-visual task. This ticket is not a design-visual task. It is a how-to post request that ended in a stop report. No screen, page, style or image changed, and there is no reference capture to compare. The Eyes gate in `docs/house/HOUSE-MOTION-RULE.md` is a seven-second capture of a built page against a reference. There is nothing here to capture. No Eyes report was written, because a PASS report for a page that does not exist would be false.
+
 ## Limits of this check
 
-- The finding rests on the file name list, one search of file names, one search of the covering post for the word "church", and a read of the covering post's top section. Another post that covers a church office without using the word "church" in its name is possible.
-- The home page's list of accepted items was not read, because a covering post already ends the ticket.
+- The overlap finding rests on the file list, the text search above and a read of the covering post's headings and church lines. It does not rest on a full read of all 76 files.
 - No outside page was opened and no outside figure is used.
