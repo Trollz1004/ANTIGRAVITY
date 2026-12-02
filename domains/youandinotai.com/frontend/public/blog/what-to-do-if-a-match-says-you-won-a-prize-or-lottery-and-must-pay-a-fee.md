@@ -8,7 +8,7 @@ canonical: 'https://youandinotai.com/blog/what-to-do-if-a-match-says-you-won-a-p
 
 # What to do if a match says you won a prize or lottery and must pay a fee to claim it
 
-A match tells you that you won a prize or a lottery. Then the match says you must pay a fee to claim it. Do not pay. The Federal Trade Commission page [Fake Prize, Sweepstakes, and Lottery Scams](https://consumer.ftc.gov/articles/fake-prize-sweepstakes-and-lottery-scams), dated September 2, 2025, says that if you have to pay to get your prize, it's a scam. This post covers how the story sounds and what to do next.
+A match tells you that you won a prize or a lottery. Then the match says you must pay a fee to claim it. Do not pay. The Federal Trade Commission page [Fake Prize, Sweepstakes, and Lottery Scams](https://consumer.ftc.gov/articles/fake-prize-sweepstakes-and-lottery-scams), dated September 2025, says that if you have to pay to get your prize, it's a scam. This post covers how the story sounds and what to do next.
 
 ## How the prize story can sound
 
@@ -25,7 +25,7 @@ Treat a request to keep the win quiet or to pay fast as a warning sign.
 
 ## What the FTC page says
 
-The page was published by the Federal Trade Commission. Its title is Fake Prize, Sweepstakes, and Lottery Scams. The date on the page is September 2, 2025.
+The page was published by the Federal Trade Commission. Its title is Fake Prize, Sweepstakes, and Lottery Scams. The date on the page is September 2025.
 
 1. The page says that if you have to pay to get your prize, it's a scam.
 2. The page says a scammer may call the charge taxes, shipping and handling charges, processing fees, or customs duties.
