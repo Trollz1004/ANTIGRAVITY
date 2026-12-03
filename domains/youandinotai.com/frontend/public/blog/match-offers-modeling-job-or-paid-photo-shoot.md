@@ -34,6 +34,6 @@ A Verified Human badge comes after a one dollar check. The check is one dollar, 
 
 Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
-[Sign up](/register)
+[Sign up](/register?src=blog-modeling-job-or-paid-photo-shoot)
 
 youandinotai.com is for adults 18 and over.
