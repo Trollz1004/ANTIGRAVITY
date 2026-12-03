@@ -255,7 +255,7 @@ Refer to agent skillsToLoad above.
 
 ### Systems & Ops
 
-[[systematic-debugging]] · [[database]] · [[sabretooth-ops]] · [[system-connector]]
+[[systematic-debugging]] · [[database]] · [[legacy-third-node-ops]] · [[system-connector]]
 
 ---
 

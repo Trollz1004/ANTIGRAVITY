@@ -576,7 +576,7 @@
   },
   {
    "fact": "hardcoded-user-path",
-   "file": ".agents/skills/sabretooth-ops/SKILL.md"
+   "file": ".agents/skills/legacy-third-node-ops/SKILL.md"
   },
   {
    "fact": "hardcoded-user-path",
@@ -1156,7 +1156,7 @@
   },
   {
    "fact": "loopback-address",
-   "file": ".agents/skills/sabretooth-ops/SKILL.md"
+   "file": ".agents/skills/legacy-third-node-ops/SKILL.md"
   },
   {
    "fact": "loopback-address",
@@ -2472,7 +2472,7 @@
   },
   {
    "fact": "loopback-address",
-   "file": "youtube-shorts-podcast-engine/boot-sabretooth-services.ps1"
+   "file": "youtube-shorts-podcast-engine/boot-media-services.ps1"
   },
   {
    "fact": "loopback-address",
@@ -2480,7 +2480,7 @@
   },
   {
    "fact": "loopback-address",
-   "file": "youtube-shorts-podcast-engine/sabretooth_opsis_worker.mjs"
+   "file": "youtube-shorts-podcast-engine/opsis_worker.mjs"
   },
   {
    "fact": "loopback-address",
@@ -2492,7 +2492,7 @@
   },
   {
    "fact": "loopback-address",
-   "file": "youtube-shorts-podcast-engine/test_sabretooth_opsis_worker.mjs"
+   "file": "youtube-shorts-podcast-engine/test_opsis_worker.mjs"
   },
   {
    "fact": "paperclip-retired",

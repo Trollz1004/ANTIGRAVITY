@@ -47,7 +47,7 @@ if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 11434)) {
 # 3. SABRETOOTH GPU MEDIA WORKER (:8391)
 if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 8391)) {
   Write-Host "[HEALING] Starting Sabretooth GPU Media & TTS Worker (:8391)..." -ForegroundColor Yellow
-  $workerScript = "C:\Ai-Dream-Team\Antigravity\youtube-shorts-podcast-engine\sabretooth_opsis_worker.mjs"
+  $workerScript = "$PSScriptRoot\opsis_worker.mjs"
   if (Test-Path $workerScript) {
     Invoke-WmiMethod -Class Win32_Process -Name Create -ArgumentList "cmd.exe /c node `"$workerScript`"" | Out-Null
     Start-Sleep -Seconds 2
@@ -77,9 +77,9 @@ if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 8082)) {
 # 6. SABRETOOTH COMMAND STUDIO GUI (:8392)
 if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 8392)) {
   Write-Host "[HEALING] Starting Sabretooth Command Studio GUI (:8392)..." -ForegroundColor Yellow
-  $serverJs = "C:\Ai-Dream-Team\Antigravity\apps\hermes-leadgen\server.js"
+  $serverJs = "$PSScriptRoot\..\apps\hermes-leadgen\server.js"
   if (Test-Path $serverJs) {
-    Invoke-WmiMethod -Class Win32_Process -Name Create -ArgumentList "cmd.exe /c cd /d C:\Ai-Dream-Team\Antigravity\apps\hermes-leadgen && node server.js" | Out-Null
+    Invoke-WmiMethod -Class Win32_Process -Name Create -ArgumentList "cmd.exe /c cd /d `"$PSScriptRoot\..\apps\hermes-leadgen`" && node server.js" | Out-Null
     Start-Sleep -Seconds 2
   }
 }

@@ -10,25 +10,22 @@ import {
   assertCustomerCopy,
   maskSecrets,
   TRUST_LEVEL_MAX_JUDGES,
-  revenuePolicy
+  revenuePolicy,
 } from './inbound-crm-engine.mjs';
 import {
   assertNaturalFemaleVoice,
   synthesizeGeminiFemaleVoiceWav,
   maskSecret,
-  loadChannelsConfig
+  loadChannelsConfig,
 } from './gemini_female_voice_tts.mjs';
-import {
-  validateShortsDuration,
-  validateChannelPackage
-} from './shorts_duration_guard.mjs';
+import { validateShortsDuration, validateChannelPackage } from './shorts_duration_guard.mjs';
 
 export const MIN_TARGET_US = 45_000_000;
 export const HARD_CEILING_US = 59_000_000;
 
 export const SABRETOOTH_WORKER_CONFIG = Object.freeze({
-  node: 'Sabretooth',
-  gpu: '16GB AMD Radeon RX 6800 (DirectML/Vulkan)',
+  node: 'i9',
+  gpu: 'NVIDIA GeForce RTX 4070 Ti',
   port: 8391,
   studio_port: 8390,
   min_target_us: MIN_TARGET_US,
@@ -44,7 +41,7 @@ export const SABRETOOTH_WORKER_CONFIG = Object.freeze({
     'af_bella',
     'LFM3-Omni-2B',
     'en-US-AvaMultilingualNeural',
-    'en-US-AriaNeural'
+    'en-US-AriaNeural',
   ]),
   banned_tts_engines: Object.freeze([
     'pyttsx3',
@@ -54,14 +51,9 @@ export const SABRETOOTH_WORKER_CONFIG = Object.freeze({
     'microsoft-david',
     'microsoft-zira',
     'sam',
-    'robotic-default'
+    'robotic-default',
   ]),
-  channels: Object.freeze([
-    '@DreamOnlineMMO',
-    '@OnlineRecycleTech',
-    '@AIDreamTeamStudio',
-    '@FactCheckinYT'
-  ]),
+  channels: Object.freeze(['@DreamOnlineMMO', '@OnlineRecycleTech', '@AIDreamTeamStudio', '@FactCheckinYT']),
   youtube_studio_channel_id: 'UCJnFUOdEfSOJiXLnx6lXSzg',
   youtube_studio_url: 'https://studio.youtube.com/channel/UCJnFUOdEfSOJiXLnx6lXSzg',
   youtube_publish_method: 'youtube-data-api-v3',
@@ -70,32 +62,30 @@ export const SABRETOOTH_WORKER_CONFIG = Object.freeze({
     selfDeclaredMadeForKids: false,
     privacyStatus: 'private',
     alteredOrSyntheticDisclosure: 'Made with AI — Built with Google Gemini',
-    founderApprovalRequiredOnDashboard: true
+    founderApprovalRequiredOnDashboard: true,
   }),
   gemini_notebook_remaster_source: Object.freeze({
     legacyVideoId: '9hNDPCQa3kw',
     legacyUrl: 'https://www.youtube.com/watch?v=9hNDPCQa3kw',
     action: 'TAKEDOWN_LEGACY_AND_REMASTER_WITH_GEMINI_NOTEBOOK',
-    takedownReason: 'Legacy NotebookLM video discusses pre-Trump tax law changes; remaster with current 90% taxable / 10% deduction ceiling compliance and 100% natural female voice.',
-    studioUrl: 'https://studio.youtube.com/channel/UCJnFUOdEfSOJiXLnx6lXSzg'
+    takedownReason:
+      'Legacy NotebookLM video discusses pre-Trump tax law changes; remaster with current 90% taxable / 10% deduction ceiling compliance and 100% natural female voice.',
+    studioUrl: 'https://studio.youtube.com/channel/UCJnFUOdEfSOJiXLnx6lXSzg',
   }),
   harvey_scraping_rules: Object.freeze({
     harvey_scraping_permitted: false,
-    rule_summary: 'Hermes and Harvey never scrape anything. Lead gen runs on official APIs and on research the official lanes (Claude and Gemini) leave in memory.',
+    rule_summary:
+      'Hermes and Harvey never scrape anything. Lead gen runs on official APIs and on research the official lanes (Claude and Gemini) leave in memory.',
     allowed_lead_sources: Object.freeze([
       'Official APIs and data services whose terms allow this use',
-      'Research gathered by official Claude and Gemini lanes in memory'
+      'Research gathered by official Claude and Gemini lanes in memory',
     ]),
     forbidden_scrape_targets: Object.freeze([
       'All web scraping by Hermes or local models (Playwright, browser automation, extensions, screenshot reading)',
-      'youtube.com and google.com (API v3 on own channel ONLY)'
+      'youtube.com and google.com (API v3 on own channel ONLY)',
     ]),
-    lead_types: Object.freeze([
-      '1-affiliate-dateapp',
-      '2-subscriptions-dateapp',
-      '3-funding-dream-online'
-    ]),
-    founder_approval_required: true
+    lead_types: Object.freeze(['1-affiliate-dateapp', '2-subscriptions-dateapp', '3-funding-dream-online']),
+    founder_approval_required: true,
   }),
   forbidden_automation: Object.freeze(['playwright', 'puppeteer', 'selenium', 'scraper']),
   strike_interval_hours: 4,
@@ -104,7 +94,7 @@ export const SABRETOOTH_WORKER_CONFIG = Object.freeze({
   ollama_url: 'http://127.0.0.1:11434',
   mission_control_url: process.env.MISSION_CONTROL_URL || 'http://127.0.0.1:3130/live',
   hermes_dashboard_url: 'http://127.0.0.1:8392',
-  revenue_policy: revenuePolicy
+  revenue_policy: revenuePolicy,
 });
 
 const HANDLE_TO_CHANNEL_ID = new Map([
@@ -115,7 +105,7 @@ const HANDLE_TO_CHANNEL_ID = new Map([
   ['@AIDreamTeamStudio', 'ai-dream-team-studio'],
   ['ai-dream-team-studio', 'ai-dream-team-studio'],
   ['@FactCheckinYT', 'onlinerecycle-tech'],
-  ['UCJnFUOdEfSOJiXLnx6lXSzg', 'onlinerecycle-tech']
+  ['UCJnFUOdEfSOJiXLnx6lXSzg', 'onlinerecycle-tech'],
 ]);
 
 /**
@@ -126,9 +116,11 @@ const HANDLE_TO_CHANNEL_ID = new Map([
 export function validateSabretoothVoice({
   engine = 'gemini-2.5-flash-preview-tts',
   voice = 'Aoede',
-  config = loadChannelsConfig()
+  config = loadChannelsConfig(),
 } = {}) {
-  const normalizedEngine = String(engine || '').trim().toLowerCase();
+  const normalizedEngine = String(engine || '')
+    .trim()
+    .toLowerCase();
   const normalizedVoice = String(voice || '').trim();
 
   for (const banned of SABRETOOTH_WORKER_CONFIG.banned_tts_engines) {
@@ -138,7 +130,7 @@ export function validateSabretoothVoice({
       /robotic/i.test(normalizedVoice)
     ) {
       throw new Error(
-        `BANNED_ROBOTIC_TTS_ENGINE: "${engine}/${voice}" is strictly forbidden. Use Aoede, Kore, af_heart, af_bella, or LFM3-Omni-2B.`
+        `BANNED_ROBOTIC_TTS_ENGINE: "${engine}/${voice}" is strictly forbidden. Use Aoede, Kore, af_heart, af_bella, or LFM3-Omni-2B.`,
       );
     }
   }
@@ -158,8 +150,8 @@ export function validateSabretoothVoice({
       sampleRateHz: 24000,
       profile: {
         role: 'Local 24 kHz Omni-Modal Natural Female Speech',
-        gender: 'female'
-      }
+        gender: 'female',
+      },
     };
   }
 
@@ -173,7 +165,7 @@ export function validateSabretoothVoice({
   return assertNaturalFemaleVoice({
     engine: inferredEngine,
     voiceName: normalizedVoice,
-    config
+    config,
   });
 }
 
@@ -187,7 +179,7 @@ export async function validateAndPrepareShort(payload = {}) {
   const channelId = HANDLE_TO_CHANNEL_ID.get(channelKey);
   if (!channelId) {
     throw new Error(
-      `UNKNOWN_CHANNEL: "${channelKey}". Allowed channels: ${SABRETOOTH_WORKER_CONFIG.channels.join(', ')}`
+      `UNKNOWN_CHANNEL: "${channelKey}". Allowed channels: ${SABRETOOTH_WORKER_CONFIG.channels.join(', ')}`,
     );
   }
 
@@ -196,13 +188,13 @@ export async function validateAndPrepareShort(payload = {}) {
   for (const forbidden of SABRETOOTH_WORKER_CONFIG.forbidden_automation) {
     if (methodLower.includes(forbidden) || JSON.stringify(payload).toLowerCase().includes(forbidden)) {
       throw new Error(
-        `FORBIDDEN_UNOFFICIAL_AUTOMATION: "${forbidden}" is strictly banned. Use 100% Official Google YouTube Data API v3 (videos.insert OAuth2) with human approval only.`
+        `FORBIDDEN_UNOFFICIAL_AUTOMATION: "${forbidden}" is strictly banned. Use 100% Official Google YouTube Data API v3 (videos.insert OAuth2) with human approval only.`,
       );
     }
   }
   if (method !== 'youtube-data-api-v3') {
     throw new Error(
-      `INVALID_YOUTUBE_METHOD: "${method}". Only official YouTube Data API v3 (videos.insert OAuth2) is permitted.`
+      `INVALID_YOUTUBE_METHOD: "${method}". Only official YouTube Data API v3 (videos.insert OAuth2) is permitted.`,
     );
   }
 
@@ -230,13 +222,13 @@ export async function validateAndPrepareShort(payload = {}) {
   const voiceValidation = validateSabretoothVoice({
     engine: voiceEngine,
     voice: voiceName,
-    config
+    config,
   });
 
   const combinedCopy = `${payload.title || ''}\n${payload.description || ''}\n${payload.scriptText || ''}`.trim();
   if (/youandinotai\.com|darlink\.ai|joshua-10c242|adult[_\s-]*affiliate/i.test(combinedCopy)) {
     throw new Error(
-      'CROSS_SURFACE_ISOLATION_VIOLATION: 18+ Date App / affiliate promos are strictly isolated from YouTube Shorts and DREAM Online.'
+      'CROSS_SURFACE_ISOLATION_VIOLATION: 18+ Date App / affiliate promos are strictly isolated from YouTube Shorts and DREAM Online.',
     );
   }
 
@@ -246,10 +238,8 @@ export async function validateAndPrepareShort(payload = {}) {
 
   let channelValidation = null;
   if (payload.title || payload.description || payload.scriptText) {
-    const mappedVoiceEngine =
-      voiceValidation.model === 'lfm3-omni-2b' ? 'kokoro-82m' : voiceValidation.model;
-    const mappedVoiceName =
-      voiceValidation.voiceName === 'LFM3-Omni-2B' ? 'af_heart' : voiceValidation.voiceName;
+    const mappedVoiceEngine = voiceValidation.model === 'lfm3-omni-2b' ? 'kokoro-82m' : voiceValidation.model;
+    const mappedVoiceName = voiceValidation.voiceName === 'LFM3-Omni-2B' ? 'af_heart' : voiceValidation.voiceName;
     channelValidation = validateChannelPackage({
       channelId,
       title: payload.title || 'DREAM Online — Built with Google Gemini',
@@ -258,7 +248,7 @@ export async function validateAndPrepareShort(payload = {}) {
       durationSeconds,
       voiceEngine: mappedVoiceEngine,
       voiceName: mappedVoiceName,
-      config
+      config,
     });
   }
 
@@ -266,7 +256,7 @@ export async function validateAndPrepareShort(payload = {}) {
     approved: payload.approved ?? true,
     method: 'youtube-data-api-v3',
     duration_us: Math.min(Math.round(durationUs), MAX_SHORT_US),
-    title: payload.title || ''
+    title: payload.title || '',
   });
 
   let ttsDryRun = null;
@@ -275,20 +265,17 @@ export async function validateAndPrepareShort(payload = {}) {
       text: payload.scriptText || 'Built with Google Gemini.',
       voiceName: voiceName === 'Kore' ? 'Kore' : 'Aoede',
       dryRun: true,
-      dryRunDurationSeconds: durationSeconds
+      dryRunDurationSeconds: durationSeconds,
     });
   }
 
   return {
     ok: true,
     channelId,
-    channelHandle: SABRETOOTH_WORKER_CONFIG.channels.find(
-      (h) => HANDLE_TO_CHANNEL_ID.get(h) === channelId
-    ),
+    channelHandle: SABRETOOTH_WORKER_CONFIG.channels.find((h) => HANDLE_TO_CHANNEL_ID.get(h) === channelId),
     duration_us: Math.round(durationUs),
     durationSeconds,
-    withinTargetWindow:
-      durationUs >= MIN_TARGET_US && durationUs <= MAX_SHORT_US && durationGuard.withinTargetWindow,
+    withinTargetWindow: durationUs >= MIN_TARGET_US && durationUs <= MAX_SHORT_US && durationGuard.withinTargetWindow,
     hardCeilingUs: HARD_CEILING_US,
     voice: voiceValidation,
     youtubeApi: {
@@ -302,11 +289,11 @@ export async function validateAndPrepareShort(payload = {}) {
       containsSyntheticMedia: true,
       selfDeclaredMadeForKids: false,
       madeWithAiDisclosure: 'Made with AI — Built with Google Gemini',
-      ...publication
+      ...publication,
     },
     channelValidation,
     ttsDryRun,
-    apiKeyMasked: maskSecret(payload.apiKey || process.env.GEMINI_API_KEY || '')
+    apiKeyMasked: maskSecret(payload.apiKey || process.env.GEMINI_API_KEY || ''),
   };
 }
 
@@ -326,7 +313,7 @@ export function generateFourHourStrikeDrafts(body = {}) {
     source_agent: 'sabretooth-hermes-opsis',
     item_type: 'social_strike',
     cost_usd: 0,
-    copy: social.drafts[0].body
+    copy: social.drafts[0].body,
   });
 
   return {
@@ -338,21 +325,17 @@ export function generateFourHourStrikeDrafts(body = {}) {
         omniroute_url: SABRETOOTH_WORKER_CONFIG.omniroute_url,
         ollama_url: SABRETOOTH_WORKER_CONFIG.ollama_url,
         adult_18_plus_model: 'Fable',
-        adult_surface_isolation: [
-          'no_youtube',
-          'no_dream_online',
-          'no_onlinerecycle'
-        ]
-      }
+        adult_surface_isolation: ['no_youtube', 'no_dream_online', 'no_onlinerecycle'],
+      },
     },
     judge,
     social: {
       ...social,
-      isolation: ['no_youtube', 'no_dream_online', 'no_onlinerecycle']
+      isolation: ['no_youtube', 'no_dream_online', 'no_onlinerecycle'],
     },
     musa,
     leadforge,
-    secrets_masked: maskSecrets(body.secrets || { apiKey: 'XXXX' })
+    secrets_masked: maskSecrets(body.secrets || { apiKey: 'XXXX' }),
   };
 }
 
@@ -494,9 +477,9 @@ export function renderOpsisStudioHtml() {
       <select id="voice">
         <option value="Aoede">Aoede (Gemini 2.5 Flash Lead Female Host)</option>
         <option value="Kore">Kore (Gemini 2.5 Flash Co-Host)</option>
-        <option value="af_heart">af_heart (Sabretooth Kokoro-82M Female)</option>
-        <option value="af_bella">af_bella (Sabretooth Kokoro-82M Female)</option>
-        <option value="LFM3-Omni-2B">LFM3-Omni-2B (Sabretooth 24 kHz Natural Speech)</option>
+        <option value="af_heart">af_heart (Local Kokoro-82M Female)</option>
+        <option value="af_bella">af_bella (Local Kokoro-82M Female)</option>
+        <option value="LFM3-Omni-2B">LFM3-Omni-2B (Local 24 kHz Natural Speech)</option>
       </select>
       <label>Duration in Seconds (Target 45.0s to 58.5s, Ceiling 59.0s)</label>
       <input id="duration" type="number" step="0.5" value="52.0" />
@@ -592,11 +575,11 @@ export function createSabretoothWorkerServer() {
       if (req.url === '/api/dry-run-timeline') {
         validateSabretoothVoice({
           engine: body.engine || 'gemini-2.5-flash-preview-tts',
-          voice: body.voice || 'Aoede'
+          voice: body.voice || 'Aoede',
         });
         if (Number.isFinite(body.duration_us) && body.duration_us > 0) {
           validateShortsDuration(Number((body.duration_us / 1_000_000).toFixed(3)), {
-            strictTargetCap: true
+            strictTargetCap: true,
           });
         }
         const plan = assemble(body);
@@ -617,9 +600,12 @@ export function createSabretoothWorkerServer() {
     } catch (err) {
       res.writeHead(400).end(
         JSON.stringify({
-          error: maskSecret(err.message) === 'XXXX' && err.message.length < 20 ? 'XXXX' : err.message || 'Invalid worker request',
-          apiKeyMasked: 'XXXX'
-        })
+          error:
+            maskSecret(err.message) === 'XXXX' && err.message.length < 20
+              ? 'XXXX'
+              : err.message || 'Invalid worker request',
+          apiKeyMasked: 'XXXX',
+        }),
       );
     }
   });

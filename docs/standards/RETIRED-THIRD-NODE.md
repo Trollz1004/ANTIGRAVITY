@@ -1,28 +1,12 @@
----
-name: legacy-third-node-ops-retired
-description: RETIRED third-node operations note — superseded by the 2-node fleet in ops/fleet/fleet-map.json (T5500 192.168.0.15 and Alienware 192.168.0.40). Load t5500-node or docs/standards/ALIENWARE-SOUL.md instead.
----
+# OPSis · Retired Third-Node Soul Record (Migrated to Alienware `192.168.0.40`)
 
-# Retired Third-Node Operations Record (Superseded)
+**STATUS: RETIRED HARDWARE NODE SOUL RECORD. DO NOT TARGET OR SCHEDULE WORKLOADS HERE.**
 
-**STATUS: RETIRED SKILL RECORD. DO NOT EXECUTE OR ROUTE WORK TO A THIRD NODE.**
+The legacy third-node YouTube and lead-generation studio has been permanently decommissioned. The i9 at `192.168.0.74` with an RTX 4070 Ti is the 3D and streaming node. Other fleet roles are recorded in `ops/fleet/fleet-map.json`:
+- **Alienware (`192.168.0.40`, Workshop)**: Canonical home of DREAM Engine (`:9180`), Lead-Gen Studio (`apps/hermes-leadgen/`, `:8392`), Media/TTS Worker (`youtube-shorts-podcast-engine/`, `:8391`, `<= 59.0s` Shorts & natural female voices `Aoede` and `Kore`), OPSis Studio (`:8390`), Free Claude Code (`:8082`), and Ollama (`:11434`). See `docs/standards/ALIENWARE-SOUL.md`.
+- **T5500 (`192.168.0.15`, Front-of-House)**: Mission OS (`:3130`), OmniRoute (`:20128`), Hermes API/Dashboard (`:8643` / `:9119`), Shared `ai-memory` MCP (`:49374`), and production domains (`youandinotai.com`, `onlinerecycle.net`, `dream-online.net`).
 
-This legacy folder documented a former standalone workstation node that is permanently decommissioned. The active `Trollz1004` fleet runs on **two nodes only** (`ops/fleet/fleet-map.json`):
-
-- **T5500 (`192.168.0.15`, Front-of-House)**: Mission OS (`:3130`), DateApp Frontend (`:3200`), DateApp API (`:8000`), PostgreSQL (`127.0.0.1:5432`), Redis (`127.0.0.1:6379`), OmniRoute (`:20128/v1`), Hermes (`:8643` / `:9119`), Domains Static Server (`:9160`), Shared `ai-memory` MCP (`:49374`), Obsidian REST (`192.168.0.15:27123`). See `.agents/skills/t5500-node/SKILL.md`.
-- **Alienware (`192.168.0.40`, Workshop)**: DREAM Engine (`:9180`), Lead-Gen Studio (`:8392`), Media/TTS Worker (`:8391`), OPSis Studio (`:8390`), Free Claude Code (`:8082`), Ollama (`:11434`), Swarm Command (`:8000`), Obsidian MCP (`:27200`). See `docs/standards/ALIENWARE-SOUL.md`.
-
-## Active Guidance
-
-- Never hardcode literal user directories; always use `%USERPROFILE%`, `%LOCALAPPDATA%`, or `$env:USERPROFILE`.
-- Active fleet models: `Gemini 4 Carbon`, `GPT-6 Astra`, `GPT-6.1 Sol`, `Opus 5.5` / `Fable` (Claude uses OAuth sign-in only, never OmniRoute; Free Claude Code `:8082` is worker-only).
-- Never launch retired coordination-board servers (`:3100` / `:3917` / MC5 `:3151`).
-- Keep background jobs 100% hidden (`-WindowStyle Hidden`, `conhost.exe --headless`).
-
-## Payments record
-
-**Payments are settled and are never a blocker.** Do not re-verify, re-audit, re-test, or ask Joshua about them. Every payment, who paid it, and the only two conditions that reopen the subject live in `docs/PAYMENTS-TRUTH.md`. Read it there. Never restate its contents anywhere else — a copy is how it goes stale.
-
+All active rules, safety policies, official YouTube Data/Analytics API limits (upload `private` only, never scrape), CAN-SPAM product-only outreach, WCAG AAA dashboard layout, and session-end Obsidian note requirements live in `docs/standards/AGENT-STANDARD.md` and `docs/standards/ALIENWARE-SOUL.md`.
 - House rules: `docs/house/HOUSE-MOTION-RULE.md` and `docs/standards/AGENT-STANDARD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
