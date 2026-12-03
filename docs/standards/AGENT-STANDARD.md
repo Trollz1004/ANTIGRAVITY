@@ -93,10 +93,12 @@ A refused, failed, or empty result is evidence about that one call, nothing more
 - When an official lane reads a single page Josh asked about in a live session, that is browsing with him, not scraping. For YouTube and Google pages, prefer Gemini in Chrome, which is Google's own.
 - Never scrape YouTube or any Google site, by any tool: no downloaders (`yt-dlp`, `youtube-dl`), no browser automation on YouTube/Google domains, no screenshot reading of their pages, no third-party scrapers. The only YouTube access is the official YouTube Data and Analytics API on Josh's own channel. Lead generation never uses YouTube as a source. Videos upload as `private` only, and Josh publishes them himself; no AI makes anything public on YouTube. This applies to every node and every agent.
 
-## 9. Two Fleet Nodes (`ops/fleet/fleet-map.json`) & Two Monorepos
+## 9. Fleet Nodes & Two Monorepos
 
 - **Alienware (`192.168.0.40`, Workshop — `Trollz1004/dream-online` & `Trollz1004/ANTIGRAVITY` Workshop)**: The 3D Game Engine (`RTX 3070 8 GB CUDA`, DREAM Engine on port `:9180`), Lead-Gen Studio (`:8392`), Media/TTS Worker (`:8391`, `<= 59.0s` Shorts & Natural Female Voice Podcast), OPSis Studio (`:8390`), Free Claude Code (`:8082`), and Swarm Command (`:8000`). Other private projects also live on this node, in their own folders, repositories and agent sessions on a separate drive. They are not part of this repo. Never open, read, copy or mix their files, prompts or memory with this repo. A task for one of them is written as a handoff file for its own session in the drop box, and nothing else is done. See `docs/standards/ALIENWARE-SOUL.md`.
 - **T5500 (`192.168.0.15`, Front-of-House — Platform Monorepo `Trollz1004/ANTIGRAVITY`)**: Shipped production domains (`youandinotai.com`, `onlinerecycle.net`, `dream-online.net`), streamable Mission OS on port `:3130`, OmniRoute `:20128`, Hermes API/Dashboard (`:8643` / `:9119`), OpenClaw watchdog only, and the shared fleet `ai-memory` MCP (`192.168.0.15:49374`). Leave it alone unless Josh says otherwise.
+
+- **i9 (`192.168.0.74`)**: 3D and streaming node with an RTX 4070 Ti. The former third node is retired; see `docs/standards/RETIRED-THIRD-NODE.md`.
 
 ## 10. How to answer Josh
 

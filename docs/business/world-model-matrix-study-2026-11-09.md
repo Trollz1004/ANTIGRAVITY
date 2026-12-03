@@ -71,7 +71,7 @@ Skywork AI (Kunlun Tech) maintains its open-source interactive world models in a
 
 ## 3. Hardware Needed to Run in Real Time
 
-None of the Matrix world models can run in real time on consumer browser hardware, nor can they run in real time on our local fleet nodes (**Alienware** has an `8 GB` VRAM NVIDIA GeForce RTX 3070 per `docs/standards/ALIENWARE-SOUL.md`, and **Sabretooth** has a `16 GB` VRAM AMD Radeon RX 6800 with no CUDA support per `docs/standards/SABRETOOTH-SOUL.md`):
+None of the Matrix world models can run in real time on consumer browser hardware, and this 2026-11-09 assessment predates the i9 node (see `docs/standards/RETIRED-THIRD-NODE.md`):
 
 - **'The Matrix' (`arXiv:2412.03568`, `2.7B` parameters):**
   - **Resolution and Speed:** `1280x720` (`720p`) at `8 to 16 FPS` (`0.8 FPS` before `SCM` consistency distillation) ([arXiv:2412.03568 Table 2](https://arxiv.org/html/2412.03568v1)).

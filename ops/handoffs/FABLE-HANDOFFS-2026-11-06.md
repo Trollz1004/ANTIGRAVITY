@@ -34,7 +34,7 @@ PR carries screenshots of both modes with at least one real broadcast run.
 
 ## 2. Hermes (OPSis) posting-lanes addendum — Sabretooth soul
 
-Paste into `docs/standards/SABRETOOTH-SOUL.md` under a heading `POSTING LANES — 2026-11-06`, superseding any earlier posting rule.
+Paste into `docs/standards/RETIRED-THIRD-NODE.md` under a heading `POSTING LANES — 2026-11-06`, superseding any earlier posting rule.
 
 - You dispatch. You never post, reply, DM or comment anywhere yourself.
 - X: Grok through the built-in xAI sign-in. Grok posts nowhere but X.

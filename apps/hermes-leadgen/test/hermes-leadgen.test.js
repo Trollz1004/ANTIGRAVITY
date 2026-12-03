@@ -247,17 +247,6 @@ test('3. Server API provides Node Status (Red/Green Light), Dual Graphies, Leads
   assert.ok(fs.existsSync(path.join(VAULT_DIR, 'Sabretooth', 'hermes-to-hermes.md')));
 });
 
-test('4. Gemini Easy Button bootstrap batch file exists, self-heals, and never closes window on error', () => {
-  const easyBtnPath = path.join(ROOT_DIR, 'SABRETOOTH-GEMINI-EASY-BUTTON.bat');
-  assert.ok(fs.existsSync(easyBtnPath), 'Missing SABRETOOTH-GEMINI-EASY-BUTTON.bat');
-  const bat = fs.readFileSync(easyBtnPath, 'utf8');
-  assert.ok(bat.includes('8392'), 'Bootstrap must check/start port 8392');
-  assert.ok(bat.includes('9119'), 'Bootstrap must check/start port 9119');
-  assert.ok(bat.includes('8082'), 'Bootstrap must check/start port 8082');
-  assert.ok(bat.includes('27123'), 'Bootstrap must check/start Obsidian port 27123');
-  assert.ok(bat.includes('pause') || bat.includes('cmd /k'), 'Bootstrap must not close terminal window on error');
-});
-
 test('5. Static & Live GitHub PR Gate Check: Verifies worktree branch on origin, real PR number when pushed, and honest non-faked hook statuses', async (t) => {
   const loopRes = await httpGetJson('http://127.0.0.1:8392/api/hooks/loop');
   assert.equal(loopRes.status, 200);

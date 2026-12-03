@@ -5,8 +5,8 @@ import {
   createSabretoothWorkerServer,
   validateSabretoothVoice,
   validateAndPrepareShort,
-  generateFourHourStrikeDrafts
-} from './sabretooth_opsis_worker.mjs';
+  generateFourHourStrikeDrafts,
+} from './opsis_worker.mjs';
 
 async function withWorkerServer(fn) {
   const server = createSabretoothWorkerServer();
@@ -26,8 +26,8 @@ test('1. Sabretooth worker config & GET /health expose canonical fleet, GPU, cha
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.equal(data.status, 'ok');
-    assert.equal(data.worker.node, 'Sabretooth');
-    assert.equal(data.worker.gpu, '16GB AMD Radeon RX 6800 (DirectML/Vulkan)');
+    assert.equal(data.worker.node, 'i9');
+    assert.equal(data.worker.gpu, 'NVIDIA GeForce RTX 4070 Ti');
     assert.equal(data.worker.port, 8391);
     assert.equal(data.worker.min_target_us, 45_000_000);
     assert.equal(data.worker.max_short_us, 58_500_000);
@@ -36,7 +36,7 @@ test('1. Sabretooth worker config & GET /health expose canonical fleet, GPU, cha
       '@DreamOnlineMMO',
       '@OnlineRecycleTech',
       '@AIDreamTeamStudio',
-      '@FactCheckinYT'
+      '@FactCheckinYT',
     ]);
     assert.deepEqual(data.worker.allowed_female_voices, [
       'Aoede',
@@ -45,7 +45,7 @@ test('1. Sabretooth worker config & GET /health expose canonical fleet, GPU, cha
       'af_bella',
       'LFM3-Omni-2B',
       'en-US-AvaMultilingualNeural',
-      'en-US-AriaNeural'
+      'en-US-AriaNeural',
     ]);
     assert.equal(data.worker.omniroute_url, 'http://127.0.0.1:20128/v1');
     assert.equal(data.worker.ollama_url, 'http://127.0.0.1:11434');
@@ -63,15 +63,12 @@ test('2. Natural female voices ONLY: approves Aoede, Kore, af_heart, af_bella, L
   }
 
   for (const banned of ['pyttsx3', 'espeak', 'sapi', 'Windows SAPI', 'sam', 'robotic-default']) {
-    assert.throws(
-      () => validateSabretoothVoice({ engine: banned, voice: 'Aoede' }),
-      /BANNED_ROBOTIC_TTS_ENGINE/
-    );
+    assert.throws(() => validateSabretoothVoice({ engine: banned, voice: 'Aoede' }), /BANNED_ROBOTIC_TTS_ENGINE/);
   }
 
   assert.throws(
     () => validateSabretoothVoice({ engine: 'gemini-2.5-flash-preview-tts', voice: 'RoboticMaleBot' }),
-    /BANNED_ROBOTIC_TTS_ENGINE|UNAPPROVED_GEMINI_VOICE/
+    /BANNED_ROBOTIC_TTS_ENGINE|UNAPPROVED_GEMINI_VOICE/,
   );
 });
 
@@ -87,7 +84,7 @@ test('3. Hard Shorts duration gate (45.0s-58.5s target, <= 59.0s ceiling) enforc
       method: 'youtube-data-api-v3',
       approved: true,
       synthesizeDryRun: true,
-      apiKey: ['AIza', 'SySecretKeyNeverEcho1234567890'].join('')
+      apiKey: ['AIza', 'SySecretKeyNeverEcho1234567890'].join(''),
     });
     assert.equal(valid.ok, true);
     assert.equal(valid.channelHandle, channel);
@@ -104,9 +101,9 @@ test('3. Hard Shorts duration gate (45.0s-58.5s target, <= 59.0s ceiling) enforc
         duration_us: 58_800_000,
         voice: 'Kore',
         method: 'youtube-data-api-v3',
-        approved: true
+        approved: true,
       }),
-    /SHORTS_TARGET_CAP_EXCEEDED/
+    /SHORTS_TARGET_CAP_EXCEEDED/,
   );
 
   await assert.rejects(
@@ -116,9 +113,9 @@ test('3. Hard Shorts duration gate (45.0s-58.5s target, <= 59.0s ceiling) enforc
         duration_us: 59_500_000,
         voice: 'af_heart',
         method: 'youtube-data-api-v3',
-        approved: true
+        approved: true,
       }),
-    /SHORTS_ALGORITHM_CEILING_EXCEEDED/
+    /SHORTS_ALGORITHM_CEILING_EXCEEDED/,
   );
 });
 
@@ -131,9 +128,9 @@ test('4. YouTube Data API v3 compliance & cross-surface isolation: blocks Playwr
           duration_us: 50_000_000,
           voice: 'Aoede',
           method: forbidden,
-          approved: true
+          approved: true,
         }),
-      /FORBIDDEN_UNOFFICIAL_AUTOMATION/
+      /FORBIDDEN_UNOFFICIAL_AUTOMATION/,
     );
   }
 
@@ -144,9 +141,9 @@ test('4. YouTube Data API v3 compliance & cross-surface isolation: blocks Playwr
         duration_us: 50_000_000,
         voice: 'Aoede',
         method: 'youtube-data-api-v3',
-        approved: false
+        approved: false,
       }),
-    /HUMAN_APPROVAL_REQUIRED/
+    /HUMAN_APPROVAL_REQUIRED/,
   );
 
   await assert.rejects(
@@ -157,9 +154,9 @@ test('4. YouTube Data API v3 compliance & cross-surface isolation: blocks Playwr
         duration_us: 50_000_000,
         voice: 'Aoede',
         method: 'youtube-data-api-v3',
-        approved: true
+        approved: true,
       }),
-    /CROSS_SURFACE_ISOLATION_VIOLATION/
+    /CROSS_SURFACE_ISOLATION_VIOLATION/,
   );
 });
 
@@ -175,9 +172,9 @@ test('5. POST /api/dry-run-timeline and POST /api/strike-drafts handle 4-hour so
         apiKey: 'AIzaSyFakeSecretShouldMask',
         words: [
           { text: 'Dream', position_us: 0, duration_us: 400_000 },
-          { text: 'Online', position_us: 450_000, duration_us: 450_000 }
-        ]
-      })
+          { text: 'Online', position_us: 450_000, duration_us: 450_000 },
+        ],
+      }),
     });
     assert.equal(timelineRes.status, 200);
     const timelineJson = await timelineRes.json();
@@ -196,19 +193,19 @@ test('5. POST /api/dry-run-timeline and POST /api/strike-drafts handle 4-hour so
             email: 'ops@acme-ewaste.com',
             consent: true,
             intent: 'corporate_pickup',
-            follow_up_requested: true
+            follow_up_requested: true,
           },
           {
             email: 'creator@verified-dating.org',
             consent: true,
             intent: 'partnership',
-            follow_up_requested: false
-          }
+            follow_up_requested: false,
+          },
         ],
         secrets: {
-          api_key: 'sk-super-secret-value-do-not-print-123456'
-        }
-      })
+          api_key: 'sk-super-secret-value-do-not-print-123456',
+        },
+      }),
     });
     assert.equal(strikeRes.status, 200);
     const strikeJson = await strikeRes.json();
@@ -248,8 +245,8 @@ test('5. POST /api/dry-run-timeline and POST /api/strike-drafts handle 4-hour so
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        copy: 'Sign up today to support our charity donation fundraiser for Shriners.'
-      })
+        copy: 'Sign up today to support our charity donation fundraiser for Shriners.',
+      }),
     });
     assert.equal(badCopyRes.status, 400);
     const badCopyJson = await badCopyRes.json();
