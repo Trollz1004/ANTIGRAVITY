@@ -3,7 +3,7 @@ title: "What to do if a match tells you to lie to your bank about why you are se
 description: "A match who tells you to lie to your bank about a money transfer wants the bank's questions to fail. Here is what to do, and what youandinotai.com gives you: messaging, topic boards, member events, a Verified Human badge after a one dollar check, discovery, block and report, 30-day deletion, and Founder prices."
 date: 2026-12-03
 keyword: "dating app match says lie to your bank"
-canonical: "https://youandinotai.com/blog/match-tells-you-to-lie-to-your-bank"
+canonical: "https://youandinotai.com/blog/match-tells-you-to-lie-to-your-bank/"
 ---
 
 # What to do if a match tells you to lie to your bank about why you are sending money

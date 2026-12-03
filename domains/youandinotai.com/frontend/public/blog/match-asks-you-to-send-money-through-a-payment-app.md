@@ -3,7 +3,7 @@ title: "What to do if a match asks you to send money through a payment app"
 description: "A match who asks you to send money through a payment app is asking a stranger for money that may be hard to get back. Here is what to do, and what youandinotai.com gives you: messaging, topic boards, member events, a Verified Human badge after a one dollar check, discovery, block and report, 30-day deletion, and Founder prices."
 date: 2026-12-03
 keyword: "dating app match asks for money on a payment app"
-canonical: "https://youandinotai.com/blog/match-asks-you-to-send-money-through-a-payment-app"
+canonical: "https://youandinotai.com/blog/match-asks-you-to-send-money-through-a-payment-app/"
 ---
 
 # What to do if a match asks you to send money through a payment app

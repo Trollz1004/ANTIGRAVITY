@@ -3,7 +3,7 @@ title: "What to do if a dating match says they were in a car accident and need m
 description: "A match you have never met asks for money after a car accident. Do not send it. Here is what to do instead, and what youandinotai.com offers."
 date: 2026-12-02
 keyword: "dating match car accident hospital money"
-canonical: "https://youandinotai.com/blog/dating-match-car-accident-hospital-money"
+canonical: "https://youandinotai.com/blog/dating-match-car-accident-hospital-money/"
 ---
 
 # What to do if a dating match says they were in a car accident and need money for the hospital
