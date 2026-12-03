@@ -3,7 +3,7 @@ title: "What to do if a match offers you a modeling job or a paid photo shoot"
 description: "A match who offers a modeling job or a paid photo shoot is asking you to send photos or money. Here is what to do, and what youandinotai.com gives you: messaging, topic boards, member events, a Verified Human badge after a one dollar check, discovery, block and report, 30-day deletion, and Founder prices."
 date: 2026-12-03
 keyword: "dating app modeling job photo shoot scam"
-canonical: "https://youandinotai.com/blog/match-offers-modeling-job-or-paid-photo-shoot"
+canonical: "https://youandinotai.com/blog/match-offers-modeling-job-or-paid-photo-shoot/"
 ---
 
 # What to do if a match offers you a modeling job or a paid photo shoot

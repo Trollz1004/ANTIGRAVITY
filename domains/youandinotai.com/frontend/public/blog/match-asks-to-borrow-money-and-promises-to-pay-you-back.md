@@ -3,7 +3,7 @@ title: "What to do if a match asks to borrow money and promises to pay you back"
 description: "A match who asks to borrow money and promises to pay you back is asking a stranger for a loan. The promise does not change the ask. Here is what to do, and what youandinotai.com gives you: messaging, topic boards, member events, a Verified Human badge after a one dollar check, discovery, block and report, 30-day deletion, and Founder prices."
 date: 2026-12-03
 keyword: "dating app match asks to borrow money and promises to pay it back"
-canonical: "https://youandinotai.com/blog/match-asks-to-borrow-money-and-promises-to-pay-you-back"
+canonical: "https://youandinotai.com/blog/match-asks-to-borrow-money-and-promises-to-pay-you-back/"
 ---
 
 # What to do if a match asks to borrow money and promises to pay you back
