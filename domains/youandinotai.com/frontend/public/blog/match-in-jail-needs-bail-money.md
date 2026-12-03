@@ -3,7 +3,7 @@ title: "What to do if a match says they are in jail and need money for bail or a
 description: "A match who says they are in jail and needs bail money is asking you to pay someone you have never met. What to do, and where to report it."
 date: 2026-12-03
 keyword: "dating match says they are in jail and needs bail money"
-canonical: "https://youandinotai.com/blog/match-in-jail-needs-bail-money"
+canonical: "https://youandinotai.com/blog/match-in-jail-needs-bail-money/"
 ---
 
 # What to do if a match says they are in jail and need money for bail or a lawyer
