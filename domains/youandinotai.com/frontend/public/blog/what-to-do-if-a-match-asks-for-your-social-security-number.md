@@ -44,7 +44,7 @@ Act the same day if you already gave your number to a dating match.
 1. Follow the reporting steps on the USA.gov [Identity theft page](https://www.usa.gov/identity-theft), which directs people to contact the Federal Trade Commission online or call 1-877-438-4338.
 2. Contact the three major credit reporting agencies to ask them to place fraud alerts and a credit freeze on your accounts.
 3. Notify the fraud departments at your credit card issuers, bank, and other places where you have accounts.
-4. Review the Internal Revenue Service [Get an identity protection PIN page](https://www.irs.gov/identity-theft-fraud-scams/get-an-identity-protection-pin) to enroll in a six-digit Identity Protection PIN, and check IRS Form 14039 if you suspect tax-related identity theft.
+4. Review the Internal Revenue Service [Get an identity protection PIN page](https://www.irs.gov/identity-theft-fraud-scams/get-an-identity-protection-pin) to learn about the six-digit Identity Protection PIN. The page says its online PIN system is offline for maintenance from November 16, 2026, until mid-January 2027.
 5. Watch your bank statements, credit card statements, credit reports, and mailbox for accounts you did not open or bills you did not charge.
 6. File a complaint on the [FBI Internet Crime Complaint Center website](https://www.ic3.gov/) and report the profile on the dating app where the contact started.
 
