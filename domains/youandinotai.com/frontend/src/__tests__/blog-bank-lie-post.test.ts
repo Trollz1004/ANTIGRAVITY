@@ -22,7 +22,9 @@ describe('blog post: a match tells you to lie to your bank', () => {
   it('exists as a markdown post the blog builder will pick up', () => {
     const text = read();
     expect(text.startsWith('---\n')).toBe(true);
-    expect(text).toContain('canonical: "https://youandinotai.com/blog/match-tells-you-to-lie-to-your-bank"');
+    expect(text).toContain(
+      'canonical: "https://youandinotai.com/blog/match-tells-you-to-lie-to-your-bank"'
+    );
   });
 
   it('keeps the dollar signs on the Founder prices', () => {
