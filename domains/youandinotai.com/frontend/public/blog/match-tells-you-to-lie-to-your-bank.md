@@ -14,7 +14,7 @@ A match asks you to send money. Then they tell you what to say when your bank as
 
 Your bank asks why the money is moving. The match wants you to answer with their story instead of yours. A gift. A loan to a friend. Help for a family member. Rent for a place you will share.
 
-Read it again before you answer. A person you just met is asking you to lie to your bank. The lie is the point. The true answer would stop the transfer.
+Read it again before you answer. A person you just met is asking you to lie to your bank. The lie is the point. The truth could get the transfer stopped.
 
 The same ask shows up in reverse. The match sends money to you and tells you to pass it on. They also tell you what to say about where it came from. Do not pass it on. Do not spend it.
 
