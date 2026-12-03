@@ -12,33 +12,36 @@
 #   - work was written against C:\antigravity, a stale path that still exists
 #     on disk, so files landed on the wrong drive and looked like they vanished
 #
-# Reads the tool-call JSON on stdin. A block is reported two ways, because the
-# two hook runners differ: JSON on stdout with
-# hookSpecificOutput.permissionDecision set to "deny" (what Codex reads), and
-# exit code 2 with the reason on stderr (what Claude Code reads, and the
-# fallback if the JSON is missed). Exit 0 = allow.
+# Reads the tool-call JSON on stdin. A block is a JSON line on stdout with
+# hookSpecificOutput.permissionDecision set to "deny" and exit code 0; both
+# Codex and Claude Code read it. Exit 0 with no output = allow.
 #
-# A thrown error must never let a write through silently, and Codex fails open
-# on a hook error, so every failure path ends in an explicit deny.
+# Codex fails open on a hook error, so every failure path ends in an explicit
+# deny.
 
 $ErrorActionPreference = 'Stop'
 
 function Deny($why, $instead) {
-  # Must write straight to stderr. Write-Error under ErrorActionPreference=
-  # 'Stop' throws first and the process exits 1, which Claude Code treats as
-  # "hook errored" and ALLOWS the write through.
-  [Console]::Error.WriteLine("BLOCKED: $why")
-  [Console]::Error.WriteLine($instead)
-  [Console]::Error.Flush()
+  # Codex 0.164 blocks a tool only when the hook exits 0 and prints this JSON,
+  # with hookEventName, on stdout. It treats exit code 2 as a failed hook and
+  # lets the tool run (tested live on the Alienware on 2026-12-03). Claude Code
+  # honours the same JSON on exit 0, so one form serves both runners.
   $decision = @{
     hookSpecificOutput = @{
+      hookEventName = 'PreToolUse'
       permissionDecision = 'deny'
-      permissionDecisionReason = "BLOCKED: $why"
+      permissionDecisionReason = "BLOCKED: $why $instead"
     }
   } | ConvertTo-Json -Compress
   [Console]::Out.WriteLine($decision)
   [Console]::Out.Flush()
-  exit 2
+  exit 0
+}
+
+# Any error from here on denies the write instead of failing open.
+trap {
+  Deny "the guard hit an error ($($_.Exception.Message)), so the write is blocked." `
+    'Fix the guard script before retrying the edit.'
 }
 
 try { $payload = [Console]::In.ReadToEnd() | ConvertFrom-Json } catch {
@@ -120,7 +123,7 @@ Windows refuses to rename an open handle. Use SQLite's backup API instead:
     '\\docs\\payments-truth\.md$',
     '\\docs\\node-state-.*\.md$',
     '\\\.github\\',
-    '^c:\sers\\[^\\]+\\onedrive\\claude-to-claude\\'
+    '^c:\\users\\[^\\]+\\onedrive\\claude-to-claude\\'
   )
   foreach ($pat in $protectedPatterns) {
     if ($p -match $pat) {

@@ -21,22 +21,30 @@ function runGuard(payload) {
 }
 
 function denied(result) {
-  const out = `${result.stdout || ''}`;
-  let decision = null;
+  // Codex 0.164 blocks only on exit 0 with this JSON; exit 2 counts as a failed hook.
+  let out = null;
   try {
-    decision = JSON.parse(out).hookSpecificOutput.permissionDecision;
+    out = JSON.parse(`${result.stdout || ''}`).hookSpecificOutput;
   } catch {
-    decision = null;
+    out = null;
   }
-  return decision === 'deny' || result.status === 2;
+  return (
+    result.status === 0 &&
+    out !== null &&
+    out.hookEventName === 'PreToolUse' &&
+    out.permissionDecision === 'deny'
+  );
 }
 
-test('hooks.json points at the guard script from the git root', () => {
+test('hooks.json runs the guard from the session folder, which is the git root for lane runs', () => {
   const hooks = JSON.parse(fs.readFileSync(HOOKS_JSON, 'utf8'));
-  const command = hooks.hooks.PreToolUse[0].hooks[0].command;
-  assert.equal(command.includes('C:\\ANTIGRAVITY'), false, command);
-  assert.match(command, /\.claude[\\/]hooks[\\/]guard-protected-paths\.ps1/);
-  assert.match(command, /CODEX_PROJECT_DIR/);
+  const hook = hooks.hooks.PreToolUse[0].hooks[0];
+  for (const command of [hook.command, hook.commandWindows]) {
+    assert.equal(command.includes('C:\\ANTIGRAVITY'), false, command);
+    assert.equal(command.includes('CODEX_PROJECT_DIR'), false, command);
+    assert.match(command, /-File \.claude[\\/]hooks[\\/]guard-protected-paths\.ps1$/);
+  }
+  assert.match(hooks.hooks.PreToolUse[0].matcher, /apply_patch/);
 });
 
 test('a Claude-shaped payload naming a protected path is blocked', () => {
@@ -60,4 +68,5 @@ test('a Bash payload is not blocked by this guard', () => {
     tool_input: { command: `Set-Content -Path '${FAKE_ENV}' -Value x` },
   });
   assert.equal(result.status, 0, JSON.stringify(result));
+  assert.equal(`${result.stdout || ''}`.trim(), '', JSON.stringify(result));
 });

@@ -6,8 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"$CODEX_PROJECT_DIR\\.claude\\hooks\\guard-protected-paths.ps1\"",
-            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File \"%CODEX_PROJECT_DIR%\\.claude\\hooks\\guard-protected-paths.ps1\""
+            "command": "pwsh -NoProfile -File .claude/hooks/guard-protected-paths.ps1",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File .claude\\hooks\\guard-protected-paths.ps1"
           }
         ]
       }
