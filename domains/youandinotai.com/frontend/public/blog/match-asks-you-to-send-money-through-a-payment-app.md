@@ -1,6 +1,6 @@
 ---
 title: "What to do if a match asks you to send money through a payment app"
-description: "A match who asks you to send money through a payment app wants the transfer off your bank statement and past the questions a bank would ask. Here is what to do, and what youandinotai.com gives you: messaging, topic boards, member events, a Verified Human badge after a one dollar check, discovery, block and report, 30-day deletion, and Founder prices."
+description: "A match who asks you to send money through a payment app is asking a stranger for money that may be hard to get back. Here is what to do, and what youandinotai.com gives you: messaging, topic boards, member events, a Verified Human badge after a one dollar check, discovery, block and report, 30-day deletion, and Founder prices."
 date: 2026-12-03
 keyword: "dating app match asks for money on a payment app"
 canonical: "https://youandinotai.com/blog/match-asks-you-to-send-money-through-a-payment-app"
@@ -12,7 +12,7 @@ A match asks you to send money. They name a payment app. Stop there. You have no
 
 ## What they are asking
 
-A payment app moves money between two people who already know each other. The match is not that person. They want the transfer to happen somewhere your bank does not see the reason, and somewhere the app's own rules say the money is a payment between friends.
+Treat a payment app like cash. Use it with people you know and trust. Once the money is sent, you may not get it back. The match is not someone you know yet.
 
 The story changes. A bill they cannot pay today. A ticket so they can visit you. A fee to unlock an account. A gift they will repay. The story is not the ask. The ask is the money, and the payment app is the route.
 
