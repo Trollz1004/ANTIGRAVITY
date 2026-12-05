@@ -1,0 +1,339 @@
+"""Story hooks: pull yesterday's items from public feeds, then check each one against its own page.
+
+A story is used only after its own page was opened and it passed every check: the page answers,
+stays on the same site, carries the same headline, states the story day as its own date, shows
+no paywall, and contains the lead sentence the feed gave.
+"""
+from __future__ import annotations
+
+import re
+from datetime import date, datetime, timezone
+from difflib import SequenceMatcher
+from email.utils import parsedate_to_datetime
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
+import xml.etree.ElementTree as ET
+
+from .text import clean_html, clean_summary, guard_hits, sentences_of, words
+
+USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) YesterdaysNewsToday/1.0"
+
+# Free to read, no sign-in. Order is priority: the first story of each feed comes before any second one.
+FEEDS = [
+    ("Reasons to be Cheerful", "https://reasonstobecheerful.world/feed/"),
+    ("The Optimist Daily", "https://www.optimistdaily.com/feed/"),
+    ("Good News Network", "https://www.goodnewsnetwork.org/feed/"),
+    ("NASA", "https://www.nasa.gov/news-release/feed/"),
+    ("ScienceDaily", "https://www.sciencedaily.com/rss/top/science.xml"),
+]
+
+PAYWALLED_HOSTS = (
+    "wsj.com", "ft.com", "nytimes.com", "bloomberg.com", "economist.com",
+    "washingtonpost.com", "thetimes.co.uk", "barrons.com", "dowjones.io",
+)
+
+# Topics an unattended good-news recap leaves alone: violence, death, medical treatment claims, elections.
+# "shoots" stays allowed: sea grass and seedlings have shoots.
+AVOID_RE = re.compile(
+    r"\b(kill(?:ed|s|ing)?|dead|deadly|deaths?|dies|died|dying|fatal\w*|murder\w*|"
+    r"shoot(?:ing|ings|er|ers|outs?)?|war|wars|attack\w*|"
+    r"bomb\w*|terror\w*|abuse\w*|assault\w*|suicide|overdose\w*|cancer\w*|tumou?r\w*|vaccin\w*|"
+    r"leuk(?:a)?emia|patients?|clinical|drug trials?|elections?|lawsuits?|crash\w*|disasters?)\b",
+    re.I,
+)
+
+PAYWALL_RE = re.compile(
+    r"(subscribe to (?:continue|read)|subscriber[- ]only|this (?:article|story) is (?:only )?for subscribers|"
+    r"to continue reading|create a free account to (?:continue|read)|paywall-(?:wrapper|content)|piano-offer)",
+    re.I,
+)
+
+_CONTENT = "{http://purl.org/rss/1.0/modules/content/}encoded"
+_DC_DATE = "{http://purl.org/dc/elements/1.1/}date"
+_ATOM = "{http://www.w3.org/2005/Atom}"
+
+
+def parse_date(text: str | None) -> datetime | None:
+    """RFC 822 (feeds) or ISO 8601 (pages). Naive times are read as UTC."""
+    if not text:
+        return None
+    text = text.strip()
+    dt = None
+    try:
+        dt = parsedate_to_datetime(text)
+    except (TypeError, ValueError, IndexError):
+        dt = None
+    if dt is None:
+        day_only = re.fullmatch(r"\d{4}-\d{2}-\d{2}", text)
+        try:
+            dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        except ValueError:
+            m = re.match(r"(\d{4}-\d{2}-\d{2})", text)
+            if not m:
+                return None
+            dt, day_only = datetime.fromisoformat(m.group(1)), True
+        if day_only:
+            # A bare date means that day. Midday UTC keeps it on that day in every zone from -11 to +11.
+            dt = dt.replace(hour=12)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt
+
+
+def local_date(dt: datetime, tz=None) -> date:
+    """The calendar day of a moment on this machine's clock (the studio runs on Eastern time)."""
+    return dt.astimezone(tz).date()
+
+
+def same_day(dt: datetime, target: date, tz=None) -> bool:
+    """True when a stamp is on the target day both as the publisher wrote it and on the studio clock.
+
+    A page stamped 00:00 on December 4 in its own zone is a December 4 story, even though that
+    moment is still December 3 in Florida, so the day as written must match. The studio clock must
+    match too, so a story is never called yesterday's when it was already today here.
+    """
+    return dt.date() == target and local_date(dt, tz) == target
+
+
+def paragraphs(fragment: str | None, min_len: int = 40) -> list[str]:
+    out = []
+    for p in re.findall(r"<p[^>]*>(.*?)</p>", fragment or "", re.S | re.I):
+        t = clean_html(p)
+        if len(t) >= min_len and "appeared first on" not in t:
+            out.append(t)
+    return out
+
+
+def parse_feed(xml_bytes: bytes, source: str) -> list[dict]:
+    """RSS 2.0 or Atom to plain items. Pure: no network."""
+    root = ET.fromstring(xml_bytes)
+    items = []
+    for it in root.iter("item"):
+        content = it.findtext(_CONTENT) or ""
+        items.append({
+            "source": source,
+            "title": clean_html(it.findtext("title")),
+            "url": (it.findtext("link") or "").strip(),
+            "published": parse_date(it.findtext("pubDate") or it.findtext(_DC_DATE)),
+            "summary": clean_summary(it.findtext("description")),
+            "content": "\n".join(paragraphs(content)),
+        })
+    for e in root.iter(_ATOM + "entry"):
+        link = ""
+        for ln in e.findall(_ATOM + "link"):
+            if ln.get("rel", "alternate") == "alternate" and ln.get("href"):
+                link = ln.get("href").strip()
+                break
+        content = e.findtext(_ATOM + "content") or ""
+        items.append({
+            "source": source,
+            "title": clean_html(e.findtext(_ATOM + "title")),
+            "url": link,
+            "published": parse_date(e.findtext(_ATOM + "published") or e.findtext(_ATOM + "updated")),
+            "summary": clean_summary(e.findtext(_ATOM + "summary")),
+            "content": "\n".join(paragraphs(content)),
+        })
+    return items
+
+
+def _host(url: str) -> str:
+    return (urlparse(url).hostname or "").lower()
+
+
+def _site(url: str) -> str:
+    parts = _host(url).split(".")
+    return ".".join(parts[-2:]) if len(parts) >= 2 else _host(url)
+
+
+def _norm_title(t: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (t or "").lower()).strip()
+
+
+def title_similarity(a: str, b: str) -> float:
+    na, nb = _norm_title(a), _norm_title(b)
+    if not na or not nb:
+        return 0.0
+    if na in nb or nb in na:
+        return 1.0
+    return SequenceMatcher(None, na, nb).ratio()
+
+
+def select_candidates(items: list[dict], target: date, banned_re=None, avoid_re=AVOID_RE,
+                      limit: int = 12) -> list[dict]:
+    """Items from the story day, cleaned of paywalls, house-banned wording and avoided topics.
+
+    Pure. Returns them interleaved by source so one feed cannot fill the episode.
+    """
+    by_source: dict[str, list[dict]] = {}
+    seen_urls: set[str] = set()
+    seen_titles: list[str] = []
+    for it in items:
+        if not it.get("title") or not it.get("url") or not it.get("published"):
+            continue
+        if local_date(it["published"]) != target:
+            continue
+        host = _host(it["url"])
+        if any(host == h or host.endswith("." + h) for h in PAYWALLED_HOSTS):
+            continue
+        blob = f"{it['title']} {it.get('summary', '')}"
+        if guard_hits(banned_re, blob):
+            continue
+        if avoid_re is not None and avoid_re.search(blob):
+            continue
+        if len(words(it.get("summary", ""))) < 12:
+            continue
+        key = it["url"].split("?")[0].rstrip("/")
+        if key in seen_urls or any(title_similarity(it["title"], t) > 0.85 for t in seen_titles):
+            continue
+        seen_urls.add(key)
+        seen_titles.append(it["title"])
+        by_source.setdefault(it["source"], []).append(it)
+    out: list[dict] = []
+    while len(out) < limit and any(by_source.values()):
+        for src in list(by_source):
+            if by_source[src] and len(out) < limit:
+                out.append(by_source[src].pop(0))
+    return out
+
+
+def _meta(page: str, prop: str) -> list[str]:
+    vals = []
+    p = re.escape(prop)
+    for pat in (r'<meta[^>]+(?:property|name|itemprop)=["\']%s["\'][^>]*content=["\']([^"\']*)["\']' % p,
+                r'<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name|itemprop)=["\']%s["\']' % p):
+        vals += [clean_html(v) for v in re.findall(pat, page, re.I)]
+    return vals
+
+
+def page_facts(page: str) -> dict:
+    """What a story page says about itself. Pure."""
+    title = (_meta(page, "og:title") or [""])[0]
+    if not title:
+        m = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
+        title = clean_html(m.group(1)) if m else ""
+    desc = (_meta(page, "og:description") or _meta(page, "description") or [""])[0]
+    dates = []
+    for prop in ("article:published_time", "og:published_time", "datePublished", "date",
+                 "citation_publication_date", "dc.date"):
+        dates += _meta(page, prop)
+    dates += re.findall(r'"datePublished"\s*:\s*"([^"]+)"', page)
+    dates += re.findall(r'<time[^>]+datetime=["\']([^"\']+)["\']', page, re.I)[:3]
+    body = page
+    m = re.search(r"<body[^>]*>(.*)</body>", page, re.S | re.I)
+    if m:
+        body = m.group(1)
+    return {
+        "title": title,
+        "description": desc,
+        "dates": [d for d in dict.fromkeys(dates) if d],
+        "text": clean_html(body),
+        "paragraphs": paragraphs(body),
+        "paywall": bool(PAYWALL_RE.search(page)),
+    }
+
+
+def lead_overlap(sentence: str, page_text: str) -> float:
+    """Share of the sentence's content words (4+ letters) that appear on the page."""
+    content = [w.lower() for w in words(sentence) if len(w) >= 4]
+    if not content:
+        return 0.0
+    low = page_text.lower()
+    return sum(1 for w in content if w in low) / len(content)
+
+
+def fetch_bytes(url: str, timeout: int = 25, max_bytes: int = 6_000_000) -> tuple[int, str, bytes, str]:
+    req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,application/xml"})
+    with urlopen(req, timeout=timeout) as r:
+        status, final = r.status, r.geturl()
+        raw = r.read(max_bytes)
+        charset = r.headers.get_content_charset() or "utf-8"
+    return status, final, raw, charset
+
+
+def fetch(url: str, timeout: int = 25, max_bytes: int = 6_000_000) -> tuple[int, str, str]:
+    status, final, raw, charset = fetch_bytes(url, timeout, max_bytes)
+    return status, final, raw.decode(charset, "replace")
+
+
+def check_story(item: dict, target: date, fetcher=fetch) -> dict:
+    """Open the story's own page and record every check. 'checked' is true only if all pass."""
+    rec = {k: item.get(k) for k in ("source", "title", "url", "summary")}
+    rec["published"] = item["published"].isoformat() if item.get("published") else None
+    checks: dict[str, bool] = {}
+    notes: list[str] = []
+    try:
+        status, final, page = fetcher(item["url"])
+    except Exception as exc:  # network, HTTP error, timeout
+        rec.update(checked=False, checks={"page_opened": False}, notes=[f"page did not open: {exc}"])
+        return rec
+    facts = page_facts(page)
+    checks["page_opened"] = status == 200
+    checks["same_site"] = _site(item["url"]) == _site(final)
+    checks["headline_matches"] = title_similarity(item["title"], facts["title"]) >= 0.6
+    page_dates = [d for d in (parse_date(x) for x in facts["dates"]) if d]
+    if page_dates:
+        # The first date is the most authoritative one (article:published_time before the rest).
+        checks["dated_story_day"] = same_day(page_dates[0], target)
+        if not checks["dated_story_day"]:
+            notes.append(f"page states {page_dates[0].isoformat()}, not {target.isoformat()}")
+    else:
+        checks["dated_story_day"] = bool(item.get("published")) and same_day(item["published"], target)
+        notes.append("page shows no machine-readable date; feed date used")
+    checks["no_paywall"] = not facts["paywall"]
+    lead = (sentences_of(item.get("summary", "")) or [""])[0]
+    checks["lead_on_page"] = lead_overlap(lead, facts["text"]) >= 0.6
+    body = item.get("content") or "\n".join(facts["paragraphs"][:40])
+    rec.update(
+        checked=all(checks.values()),
+        checks=checks,
+        notes=notes,
+        final_url=final,
+        page_title=facts["title"],
+        page_dates=facts["dates"][:4],
+        description=facts["description"],
+        source_text="\n".join(x for x in (item["title"], facts["description"], item.get("summary", ""), body) if x)[:20000],
+    )
+    return rec
+
+
+def load_feeds(feeds=FEEDS, log=print, feed_fetcher=fetch_bytes) -> list[dict]:
+    items: list[dict] = []
+    for name, url in feeds:
+        try:
+            status, _final, raw, _charset = feed_fetcher(url)
+            got = parse_feed(raw, name)
+            log(f"feed {name}: HTTP {status}, {len(got)} items")
+            items += got
+        except Exception as exc:
+            log(f"feed {name}: skipped ({type(exc).__name__}: {exc})")
+    return items
+
+
+def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, fetcher=fetch,
+           feed_fetcher=fetch_bytes, wanted_urls: list[str] | None = None) -> tuple[list[dict], list[dict]]:
+    """Checked hooks for the story day, and the ones that failed with the reason.
+
+    With wanted_urls (a hand-picked script), exactly those stories are checked, in that order.
+    """
+    items = load_feeds(feeds, log=log, feed_fetcher=feed_fetcher)
+    if wanted_urls:
+        by_url = {it["url"].split("?")[0].rstrip("/"): it for it in items}
+        cands = []
+        for u in wanted_urls:
+            it = by_url.get(u.split("?")[0].rstrip("/"))
+            if it is None:
+                raise RuntimeError(f"story {u} is not in today's feeds, so it cannot be checked")
+            cands.append(it)
+    else:
+        cands = select_candidates(items, target, banned_re=banned_re)
+        log(f"{len(cands)} candidate stories dated {target.isoformat()}")
+    checked, rejected = [], []
+    for it in cands:
+        rec = check_story(it, target, fetcher=fetcher)
+        failed = [k for k, v in rec.get("checks", {}).items() if not v]
+        log(f"check {'PASS' if rec['checked'] else 'FAIL'} {it['source']}: {it['title'][:80]}"
+            + (f" (failed: {', '.join(failed)})" if failed else ""))
+        (checked if rec["checked"] else rejected).append(rec)
+        if not wanted_urls and len(checked) >= need:
+            break
+    return checked, rejected

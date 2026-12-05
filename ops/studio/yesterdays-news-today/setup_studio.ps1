@@ -1,0 +1,84 @@
+<#
+Yesterday's News Today: one-time studio setup on the render node (STUDIO-4070TI).
+Safe to run again: it skips what is already in place and repairs what is missing.
+
+  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File setup_studio.ps1
+
+Everything lands under %USERPROFILE%\studio\yesterdays-news-today\ unless -StudioHome says otherwise:
+  venv\           Python 3.12 virtual environment with the packages in requirements.txt
+  models\         Kokoro-82M voice model (GitHub release of kokoro-onnx) and the faster-whisper small.en model
+  assets\fonts\   Space Grotesk and IBM Plex Sans (SIL Open Font License, from the google/fonts repository)
+  out\ work\ logs\
+
+Only free, public, open-source downloads. No account, no key, nothing paid. Opens no window.
+#>
+[CmdletBinding()]
+param(
+    [string]$StudioHome = (Join-Path $env:USERPROFILE 'studio\yesterdays-news-today')
+)
+
+$ErrorActionPreference = 'Stop'
+$ProgressPreference = 'SilentlyContinue'
+try { (Get-Process -Id $PID).PriorityClass = 'BelowNormal' } catch { }
+
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+function Say([string]$m) { Write-Output ("[setup] " + (Get-Date -Format 'HH:mm:ss') + " " + $m) }
+
+foreach ($d in 'venv', 'models', 'models\whisper', 'assets\fonts', 'out', 'work', 'logs') {
+    New-Item -ItemType Directory -Force -Path (Join-Path $StudioHome $d) | Out-Null
+}
+
+$venv = Join-Path $StudioHome 'venv'
+$py = Join-Path $venv 'Scripts\python.exe'
+if (-not (Test-Path $py)) {
+    Say "creating the Python 3.12 venv"
+    & py -3.12 -m venv $venv
+    if ($LASTEXITCODE -ne 0) { throw "venv creation failed (is Python 3.12 installed with the py launcher?)" }
+}
+
+Say "installing packages from requirements.txt"
+& $py -m pip install --disable-pip-version-check --quiet --upgrade pip
+if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed" }
+& $py -m pip install --disable-pip-version-check --quiet -r (Join-Path $here 'requirements.txt')
+if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
+
+# Release assets are immutable, so the voice model files are pinned by SHA-256.
+# Fonts come from the google/fonts main branch and are checked by the renderer when it loads them.
+$downloads = @(
+    @{ url = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx'; path = 'models\kokoro-v1.0.onnx'; sha256 = '7D5DF8ECF7D4B1878015A32686053FD0EEBE2BC377234608764CC0EF3636A6C5' },
+    @{ url = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin'; path = 'models\voices-v1.0.bin'; sha256 = 'BCA610B8308E8D99F32E6FE4197E7EC01679264EFED0CAC9140FE9C29F1FBF7D' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf'; path = 'assets\fonts\SpaceGrotesk-Variable.ttf'; sha256 = '' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/OFL.txt'; path = 'assets\fonts\SpaceGrotesk-OFL.txt'; sha256 = '' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf'; path = 'assets\fonts\IBMPlexSans-Variable.ttf'; sha256 = '' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/OFL.txt'; path = 'assets\fonts\IBMPlexSans-OFL.txt'; sha256 = '' }
+)
+foreach ($d in $downloads) {
+    $dest = Join-Path $StudioHome $d.path
+    $want = $d.sha256
+    $pinned = $want -and ($want -notmatch '_SHA256$')
+    $have = $false
+    if (Test-Path $dest) {
+        if ($pinned) { $have = ((Get-FileHash $dest -Algorithm SHA256).Hash -eq $want) } else { $have = $true }
+    }
+    if ($have) { Say "have $($d.path)"; continue }
+    Say "downloading $($d.path)"
+    $tmp = "$dest.part"
+    Invoke-WebRequest -Uri $d.url -OutFile $tmp -UseBasicParsing -UserAgent 'YesterdaysNewsToday-setup/1.0'
+    $hash = (Get-FileHash $tmp -Algorithm SHA256).Hash
+    if ($pinned -and $hash -ne $want) {
+        Remove-Item -Force $tmp
+        throw "checksum mismatch for $($d.path): expected $want, got $hash"
+    }
+    Move-Item -Force $tmp $dest
+    Say "  sha256 $hash"
+}
+
+Say "fetching the faster-whisper small.en model"
+$whisperDir = Join-Path $StudioHome 'models\whisper\small.en'
+& $py -c "import sys; from faster_whisper import download_model; download_model('small.en', output_dir=sys.argv[1])" $whisperDir
+if ($LASTEXITCODE -ne 0) { throw "whisper model download failed" }
+
+Say "checking the voice and the transcriber load"
+& $py -c "import kokoro_onnx, faster_whisper, PIL, numpy; print('imports ok', kokoro_onnx.__name__, PIL.__version__, numpy.__version__)"
+if ($LASTEXITCODE -ne 0) { throw "package import check failed" }
+Say "done: $StudioHome"

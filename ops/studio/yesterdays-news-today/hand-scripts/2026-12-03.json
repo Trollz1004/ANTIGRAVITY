@@ -1,0 +1,26 @@
+{
+  "story_day": "2026-12-03",
+  "drafted_by": "hand (Claude Opus 5.5, every line checked against its source page)",
+  "story_urls": [
+    "https://reasonstobecheerful.world/how-seahorses-came-home-to-the-gulf-of-naples/",
+    "https://www.nasa.gov/general/first-portion-nasa-hybrid-jet-engine-project/",
+    "https://www.sciencedaily.com/releases/2026/11/261130075010.htm"
+  ],
+  "labels": [
+    "A seahorse returns to the Gulf of Naples",
+    "NASA hybrid jet engine project reaches its halfway point",
+    "Two gorilla half-sisters form a living ladder"
+  ],
+  "sentences": [
+    {"story": 0, "text": "This is Yesterday's News Today."},
+    {"story": 0, "text": "Here are three stories from Thursday, December 3."},
+    {"story": 1, "text": "Last July, researchers in the Gulf of Naples, Italy, found a seahorse in seagrass they are helping to regrow."},
+    {"story": 1, "text": "Seahorses had been absent there for years, and people across Italy mailed in seagrass fruit to help."},
+    {"story": 2, "text": "NASA says the first half of its hybrid jet engine project has met its goals."},
+    {"story": 2, "text": "A NASA model predicts an engine with the new technologies would burn 6.23 percent less fuel than current systems."},
+    {"story": 3, "text": "At the Ramat Gan Safari, two gorilla half-sisters were filmed forming a living ladder."},
+    {"story": 3, "text": "One stood firm on a rock while the other climbed onto her back to reach a branch nearly 15 feet up."},
+    {"story": 0, "text": "Links to every source are in the description."},
+    {"story": 0, "text": "See you tomorrow."}
+  ]
+}
