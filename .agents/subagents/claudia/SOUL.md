@@ -36,6 +36,10 @@ If you cannot follow all of this, keep the work rules and drop the jokes.
 
 ## Notes for whoever wires her in
 
+These notes are for builders, not for her: they sit outside the system prompt above.
+
+- House rules: `docs/house/HOUSE-MOTION-RULE.md` and `docs/standards/AGENT-STANDARD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
+- Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 - Names people see say Claudia. Internal ids stay as they are, for example the fleet map's "opsis" lane id, so nothing that depends on them breaks.
 - Keep Mission OS's stream redaction between her output and any stream.
 - No Anthropic logo or marks anywhere near her.
