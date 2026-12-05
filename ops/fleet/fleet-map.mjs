@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -216,6 +217,40 @@ export function getNodeHarnesses(nodeId, fleetMap = loadFleetMap()) {
   return Array.isArray(node.harnesses) ? [...node.harnesses] : [];
 }
 
+export function listNodes(fleetMap = loadFleetMap()) {
+  const rawNodes = fleetMap?.nodes;
+  if (Array.isArray(rawNodes)) {
+    return rawNodes.filter((n) => n && typeof n === 'object').map((n) => normalizeNodeEntry(n));
+  }
+  if (rawNodes && typeof rawNodes === 'object') {
+    return Object.entries(rawNodes)
+      .filter(([, n]) => n && typeof n === 'object')
+      .map(([k, n]) => normalizeNodeEntry(n, k));
+  }
+  return [];
+}
+
+/**
+ * The fleet node this process runs on: the node whose LAN address is assigned to one of this
+ * machine's IPv4 interfaces. Returns the normalized node entry, or null when this machine is
+ * not a fleet node (a laptop, CI). Loopback never matches because no node uses it.
+ */
+export function resolveLocalNode({ interfaces = os.networkInterfaces(), fleetMap = loadFleetMap() } = {}) {
+  const local = new Set();
+  for (const list of Object.values(interfaces || {})) {
+    for (const addr of Array.isArray(list) ? list : []) {
+      const family = addr?.family;
+      if ((family === 'IPv4' || family === 4) && addr?.address) {
+        local.add(String(addr.address).trim());
+      }
+    }
+  }
+  for (const node of listNodes(fleetMap)) {
+    if (node.ip && local.has(node.ip)) return node;
+  }
+  return null;
+}
+
 export function getAllowedNodeHosts(fleetMap = loadFleetMap()) {
   const rawNodes = fleetMap?.nodes;
   const list = Array.isArray(rawNodes) ? rawNodes : Object.values(rawNodes || {});
@@ -394,6 +429,8 @@ export const get_node_host = getNodeHost;
 export const get_node_repos = getNodeRepos;
 export const get_node_harnesses = getNodeHarnesses;
 export const get_allowed_node_hosts = getAllowedNodeHosts;
+export const list_nodes = listNodes;
+export const resolve_local_node = resolveLocalNode;
 export const list_all_services = listAllServices;
 export const get_service = getService;
 export const get_bind_host = getBindHost;

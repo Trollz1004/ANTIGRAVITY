@@ -210,6 +210,68 @@ test('openclaw-autopull.ps1 exists and obeys static safety rules: pull-only, no 
   );
 });
 
+test(
+  'openclaw-autopull.ps1 skips a disabled Mission Control task (Mission OS placed on another node): no restart, no wait, no PAUSE-AUTOPULL',
+  { concurrency: true },
+  async () => {
+    const fx = createGitFixture();
+    const fxDry = createGitFixture();
+    const deadPort = await getFreePort();
+    const taskName = 'ANTIGRAVITY Test Mission Control';
+    const disabled = { AUTOPULL_SIMULATE_TASK_STATE: 'Disabled' };
+    try {
+      const newHead = pushUpstreamCommit(fx.seedDir, { 'mission-os/server.mjs': 'export const mos = 2;\n' });
+      pushUpstreamCommit(fxDry.seedDir, { 'mission-os/server.mjs': 'export const mos = 2;\n' });
+
+      const started = Date.now();
+      const res = await runAutopullAsync(
+        fx.cloneDir,
+        [
+          '-Apply',
+          '-SkipProcessStop',
+          '-MissionControlTask',
+          taskName,
+          '-MissionControlPort',
+          String(deadPort),
+          '-NodeHost',
+          LOCAL_BIND_HOST,
+          '-FallbackHost',
+          LOCAL_BIND_HOST,
+          '-WaitTimeoutSeconds',
+          '4',
+          '-PollIntervalMs',
+          '200',
+        ],
+        disabled,
+      );
+      assert.equal(res.status, 0, `apply failed: ${res.stderr}\n${res.stdout}`);
+      assert.match(res.stdout, new RegExp(`Skipped task '${taskName}' because it is disabled on this node`));
+      assert.doesNotMatch(res.stdout, /FAILED/);
+      assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), newHead, 'the pull itself must still happen');
+      assert.equal(fs.existsSync(path.join(fx.cloneDir, 'ops', 't5500', 'PAUSE-AUTOPULL')), false);
+      assert.ok(Date.now() - started < 60000);
+
+      const logDir = path.join(fx.cloneDir, 'logs', 'autopull');
+      const recFile = fs.readdirSync(logDir).filter((f) => f.endsWith('.json')).sort().pop();
+      const record = JSON.parse(fs.readFileSync(path.join(logDir, recFile), 'utf8'));
+      assert.equal(record.status, 'LIVE');
+      const mos = record.changedServices.find((s) => s.service === 'mission-os');
+      assert.equal(mos.taskStatus, 'task-disabled');
+      assert.equal(mos.status, 'SKIPPED');
+      assert.match(mos.note, /disabled on this node/);
+      assert.equal(mos.portAnswered, undefined, 'a skipped task is never waited on');
+
+      const dry = await runAutopullAsync(fxDry.cloneDir, ['-MissionControlTask', taskName], disabled);
+      assert.equal(dry.status, 0, `dry-run failed: ${dry.stderr}\n${dry.stdout}`);
+      assert.match(dry.stdout, new RegExp(`Would skip scheduled task '${taskName}' because it is disabled on this node`));
+      assert.doesNotMatch(dry.stdout, new RegExp(`Would restart scheduled task '${taskName}'`));
+    } finally {
+      fs.rmSync(fx.root, { recursive: true, force: true });
+      fs.rmSync(fxDry.root, { recursive: true, force: true });
+    }
+  },
+);
+
 test('openclaw-autopull.ps1 does nothing when ops\\t5500\\PAUSE-AUTOPULL exists', { concurrency: true }, async () => {
   const fx = createGitFixture();
   try {

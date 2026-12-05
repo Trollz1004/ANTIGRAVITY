@@ -56,7 +56,10 @@ test('tunnel-targets.ps1 dry-run prints diff without modifying config or creatin
     assert.match(out, /\+\s*service: http:\/\/192\.168\.0\.15:3200/);
     assert.match(out, /\+\s*service: http:\/\/192\.168\.0\.15:8000/);
     assert.match(out, /\+\s*service: "http:\/\/192\.168\.0\.15:9160" # static domains router/);
-    assert.match(out, /\+\s*service: http:\/\/192\.168\.0\.15:3130/);
+    // Mission OS (:3130) lives on STUDIO-4070TI in the fleet map, so the T5500 tunnel tool
+    // never rewrites a :3130 line to the T5500 address; it names the line and leaves it.
+    assert.doesNotMatch(out, /192\.168\.0\.15:3130/);
+    assert.match(out, /# NOTE: Line 17: port 3130 is not a LAN-scoped T5500 service in fleet-map\.json; keeping existing target\./);
     assert.doesNotMatch(out, /192\.168\.0\.15:5432/);
 
     assert.equal(fs.readFileSync(cfgPath, 'utf8'), SAMPLE_CONFIG);
@@ -102,7 +105,7 @@ test('tunnel-targets.ps1 -Apply on temp fixture backs up first, edits only hostn
       '  - hostname: aidoesitall.website',
       '    service: "http://192.168.0.15:9160" # static domains router',
       '  - hostname: mos.aidoesitall.website',
-      '    service: http://192.168.0.15:3130',
+      '    service: http://localhost:3130',
       '  - hostname: pg-local.internal',
       '    service: tcp://127.0.0.1:5432',
       '  - service: http_status:404',
