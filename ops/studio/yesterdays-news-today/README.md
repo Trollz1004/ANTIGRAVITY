@@ -25,11 +25,11 @@ Each story is then checked against its own page before a word of it is voiced. T
 
 The script is about 120 to 140 spoken words. When the claude CLI on the studio is signed in with the official login, it drafts the script from the checked source text. Otherwise a plain template reads each story's headline and its publisher's one-line summary. A hand-checked script can be given with `--script`; `hand-scripts\` keeps the ones used so far. Every draft passes the same gates before it is voiced: no links, quotation marks, exclamation marks, filler or hype, nothing on the house wording list, and every number and name in a story line must appear in that story's source text. If a draft fails, nothing is voiced and the day is marked FAILED.
 
-The voice is Kokoro-82M (voice af_heart), an open-source model that runs locally on the studio. If it cannot load, the installed Windows voice reads instead and the log says so. If the narration runs long, it is read again a little faster, never faster than 1.12 times normal; past that the day fails rather than rush.
+The voice is Kokoro-82M (voice af_heart), an open-weight model that runs locally on the studio; the description names it and links its model page. If it cannot load, the installed Windows voice reads instead, the log says so, and the description names the Windows voice and makes no Kokoro claim. If the narration runs long, it is read again a little faster, never faster than 1.12 times normal; past that the day fails rather than rush.
 
 The pictures are drawn by this code: moving type, shapes and a slow carbon-weave ground in the house colours, with no stock footage, no outside images, no logos and no faces. Captions are burned in, large, and timed to the voice word by word from a local faster-whisper transcription of the narration. Motion is gentle and nothing flashes. The fonts are Space Grotesk and IBM Plex Sans, both under the SIL Open Font License.
 
-The audio is normalised to about -14 LUFS, with true peaks kept below -1 dBTP. After encoding, the finished file is checked: ffprobe for duration, frame size and codecs; a loudness measurement; a transcript of the finished audio compared word for word with the script; and stills pulled from every segment.
+The audio is normalised to about -14 LUFS, with true peaks kept below -1 dBTP. After encoding, the finished file is checked: ffprobe for duration, frame size and codecs; a loudness measurement; a transcript of the finished audio compared word for word with the script; and stills pulled from every segment, each taken after its caption has faded in.
 
 ## Setting up the studio
 
