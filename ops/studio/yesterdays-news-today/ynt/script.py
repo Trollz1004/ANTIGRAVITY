@@ -314,7 +314,19 @@ def build_title(script: dict, story_day: date) -> str:
     return _trim(script["labels"][0], 100 - len(tail)) + tail
 
 
-def build_description(script: dict, stories: list[dict], story_day: date) -> str:
+KOKORO_URL = "https://huggingface.co/hexgrad/Kokoro-82M"   # the model's own page: open-weight, Apache-2.0
+FIXED_LINKS = {KOKORO_URL}
+
+
+def narration_lines(voice_name: str | None) -> list[str]:
+    """Say which voice really read this episode. Only the Kokoro voice gets the Kokoro line and link."""
+    if voice_name and voice_name.startswith("Kokoro-82M"):
+        return ["Narration: a synthetic voice made with Kokoro-82M, an open-weight text-to-speech model.",
+                KOKORO_URL]
+    return ["Narration: the synthetic speech voice that comes with Windows."]
+
+
+def build_description(script: dict, stories: list[dict], story_day: date, voice_name: str | None = None) -> str:
     n = len(stories)
     lines = [
         f"{SHOW} for {story_day.strftime('%A')}, {story_day.strftime('%B')} {story_day.day}, {story_day.year}: "
@@ -323,9 +335,9 @@ def build_description(script: dict, stories: list[dict], story_day: date) -> str
     ]
     for k, (st, label) in enumerate(zip(stories, script["labels"]), 1):
         lines += [f"{k}. {label}", f"Source: {st['source']}, {st.get('page_title') or st['title']}", st["url"], ""]
+    lines += narration_lines(voice_name)
     lines += [
-        "Narration: a synthetic voice (Kokoro-82M, open source). Captions and visuals are drawn for this channel; "
-        "no stock footage and no outside images.",
+        "Captions and visuals are drawn for this channel; no stock footage and no outside images.",
         "",
         "#YesterdaysNewsToday #GoodNews #DailyNews",
     ]
@@ -345,8 +357,10 @@ def gate_public_text(title: str, description: str, stories: list[dict], guard_re
         if st["url"] not in description:
             problems.append(f"description is missing the source link {st['url']}")
     for url in re.findall(r"https?://\S+", description):
-        if url not in {st["url"] for st in stories}:
+        if url not in {st["url"] for st in stories} | FIXED_LINKS:
             problems.append(f"description links a page that was not checked: {url}")
+    if "Kokoro" in description and KOKORO_URL not in description:
+        problems.append("description names the Kokoro voice without linking its model page")
     return problems
 
 

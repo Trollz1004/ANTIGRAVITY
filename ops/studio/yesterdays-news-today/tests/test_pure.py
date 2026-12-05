@@ -202,10 +202,24 @@ class ScriptTests(unittest.TestCase):
         stories = _stories()
         draft = script.draft_template(stories, DAY)
         title = script.build_title(draft, DAY)
-        desc = script.build_description(draft, stories, DAY)
+        desc = script.build_description(draft, stories, DAY, "Kokoro-82M (af_heart), local")
         self.assertLessEqual(len(title), 100)
         self.assertEqual(script.gate_public_text(title, desc, stories, None), [])
         self.assertIn("https://two.example/b", desc)
+        self.assertIn(script.KOKORO_URL, desc)
+
+    def test_description_names_the_voice_that_really_read_it(self):
+        stories = _stories()
+        draft = script.draft_template(stories, DAY)
+        title = script.build_title(draft, DAY)
+        desc = script.build_description(draft, stories, DAY, "installed Windows voice (last resort)")
+        self.assertNotIn("Kokoro", desc)
+        self.assertIn("comes with Windows", desc)
+        self.assertEqual(script.gate_public_text(title, desc, stories, None), [])
+        unlinked = desc + "Narration by Kokoro.\n"
+        self.assertTrue(any("Kokoro" in p for p in script.gate_public_text(title, unlinked, stories, None)))
+        stray = desc + "https://elsewhere.example/page\n"
+        self.assertTrue(any("not checked" in p for p in script.gate_public_text(title, stray, stories, None)))
 
 
 class CaptionTests(unittest.TestCase):
@@ -250,6 +264,18 @@ class CaptionTests(unittest.TestCase):
                                    spans, [filled, captions.fill_times(heard[1], sents[1], *spans[1])])
         self.assertEqual(cues[0]["end"], cues[1]["start"])
         self.assertIn("-->", captions.to_srt(cues))
+
+
+class CheckFrameTests(unittest.TestCase):
+    def test_check_frames_wait_for_a_caption_to_settle(self):
+        from types import SimpleNamespace
+        from ynt import pipeline
+        segs = [SimpleNamespace(kind="intro", start=0.0, end=5.0),
+                SimpleNamespace(kind="story", start=5.0, end=15.0)]
+        cues = [{"start": 1.7}, {"start": 6.7}, {"start": 12.0}]
+        times = pipeline._check_times(segs, cues)
+        self.assertEqual(times, [2.05, 7.05, 11.0])       # 1.8 and 6.8 sat on a fade-in; 11.0 was clear
+        self.assertEqual(pipeline._check_times(segs), [1.8, 6.8, 11.0])
 
 
 if __name__ == "__main__":

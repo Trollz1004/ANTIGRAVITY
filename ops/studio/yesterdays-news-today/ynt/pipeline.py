@@ -92,14 +92,23 @@ def _segments(sentences, spans, duration, fonts, stories, labels, story_day):
     return segs
 
 
-def _check_times(segs) -> list[float]:
+def _check_times(segs, cues=(), settle: float = 0.35) -> list[float]:
+    """Times to grab check frames: two per story, one per card. A time that lands just as a caption
+    fades in moves a little later, so the frame shows the caption as viewers read it."""
     times = []
     for s in segs:
         if s.kind == "story":
             times += [s.start + 1.8, (s.start + s.end) / 2 + 1.0]
         else:
             times.append(min(s.end - 0.6, s.start + 1.8))
-    return [round(t, 2) for t in times]
+    starts = sorted(c["start"] for c in cues)
+    out = []
+    for t in times:
+        for c0 in starts:
+            if c0 <= t < c0 + settle:
+                t = c0 + settle
+        out.append(round(t, 2))
+    return out
 
 
 def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: Path,
@@ -233,7 +242,7 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
 
         step = "title and description"
         title = build_title(script, story_day)
-        description = build_description(script, stories, story_day)
+        description = build_description(script, stories, story_day, voice.name)
         problems = gate_public_text(title, description, stories, guard)
         if problems:
             raise StepFailed(step, "; ".join(problems))
@@ -249,7 +258,7 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
             transcript, _ = transcriber.words(video)
             wer = ck.transcript_wer(" ".join(s["text"] for s in sentences), transcript)
             _write(out / "transcript.txt", transcript + "\n")
-        frame_paths = ck.frames(video, _check_times(segs), out / "frames")
+        frame_paths = ck.frames(video, _check_times(segs, cues), out / "frames")
         problems = ck.evaluate(info, loud, wer)
         report = {
             "run_day": run_day.isoformat(), "story_day": story_day.isoformat(), "version": __version__,
