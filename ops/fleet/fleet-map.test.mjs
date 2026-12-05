@@ -16,7 +16,23 @@ const GUARDIAN_PY = path.resolve(HERE, '..', '..', 'scripts', 'clawx-control', '
 const PY_MODULE = path.join(HERE, 'fleet_map.py');
 
 const LOOPBACK_IP = ['127', '0', '0', '1'].join('.');
-const CANONICAL_SHA256 = 'bfce109830341feea9f2a97960e15ed2cd0e3e0d4ea95c8bf03e658d1552cfd7';
+// SHA-256 of the reviewed ops/fleet/fleet-map.json bytes (LF line endings). Any change to the
+// map must update this hash in the same pull request, so a silent edit fails here.
+const CANONICAL_SHA256 = '9680f2c3e8e89c6ba43b7c481881be86e598bba8bede5ac5d7528be5d2c48fcd';
+const STUDIO_IP = '192.168.0.74';
+
+// STUDIO-4070TI carries only its name, CPU, RAM and LAN address (plus id and a short role).
+const EXPECTED_STUDIO_NODE = {
+  id: 'studio-4070ti',
+  name: 'STUDIO-4070TI',
+  host: STUDIO_IP,
+  ip: STUDIO_IP,
+  role: 'mission-control',
+  cpu: 'Intel Core i9-11900K',
+  ram: '64 GB',
+};
+
+const EXPECTED_STUDIO = [['mission-os', 3130, 'lan-guarded', 'FLEET_SHARED_TOKEN', '0.0.0.0']];
 
 const EXPECTED_ALIENWARE = [
   ['swarm-command', 8000, 'lan-guarded', 'FLEET_SHARED_TOKEN', '0.0.0.0'],
@@ -38,7 +54,6 @@ const EXPECTED_ALIENWARE = [
 ];
 
 const EXPECTED_T5500 = [
-  ['mission-os', 3130, 'lan-guarded', 'FLEET_SHARED_TOKEN', '0.0.0.0'],
   ['date-app-web', 3200, 'lan', '', '0.0.0.0'],
   ['date-app-api', 8000, 'lan', '', '0.0.0.0'],
   ['t5500-marketing-gateway', 8377, 'lan', 'API_SERVER_KEY', '0.0.0.0'],
@@ -55,8 +70,10 @@ const EXPECTED_T5500 = [
   ['t5500-obsidian-rest', 27123, 'this machine only', 'OBSIDIAN_API_KEY', LOOPBACK_IP],
 ];
 
+const EXPECTED_SERVICE_COUNT = EXPECTED_ALIENWARE.length + EXPECTED_T5500.length + EXPECTED_STUDIO.length;
+
 const ACTIVE_SERVICE_EXPECTATIONS = [
-  { id: 'mission-os', url: 'http://192.168.0.15:3130', bind: '0.0.0.0', tokenEnv: 'FLEET_SHARED_TOKEN' },
+  { id: 'mission-os', url: `http://${STUDIO_IP}:3130`, bind: '0.0.0.0', tokenEnv: 'FLEET_SHARED_TOKEN' },
   { id: 'domains-server', url: 'http://192.168.0.15:9160', bind: '0.0.0.0', tokenEnv: null },
   { id: 'dateapp-frontend', url: 'http://192.168.0.15:3200', bind: '0.0.0.0', tokenEnv: null },
   { id: 'dateapp-api', url: 'http://192.168.0.15:8000', bind: '0.0.0.0', tokenEnv: null },
@@ -88,25 +105,26 @@ const FALLBACK_SERVICE_EXPECTATIONS = [
   { id: 'onemin-shim', port: 20130, scope: 'lan-guarded', bind: '0.0.0.0', tokenEnv: 'ONEMIN_SHIM_TOKEN' },
 ];
 
-test('fleet-map.json matches canonical dream-online origin/main array-schema with ONLY alienware and t5500', () => {
+test('fleet-map.json matches the reviewed array-schema bytes with exactly alienware, studio-4070ti and t5500', () => {
   assert.ok(fs.existsSync(MAP_PATH), 'ops/fleet/fleet-map.json must exist');
   const raw = fs.readFileSync(MAP_PATH, 'utf8');
-  assert.doesNotMatch(raw, /sabretooth/i, 'fleet-map.json must never mention retired third node');
-  assert.ok(!raw.includes(['192', '168', '0', '8'].join('.')), 'fleet-map.json must never contain retired .8 IP');
+  assert.doesNotMatch(raw, /sabretooth/i, 'fleet-map.json must never mention the retired Sabretooth node');
+  assert.ok(!raw.includes(['192', '168', '0', '8'].join('.')), 'fleet-map.json must never contain the retired .8 IP');
 
   const normalized = raw.replace(/\r\n/g, '\n');
   const actualSha = crypto.createHash('sha256').update(normalized, 'utf8').digest('hex');
   assert.equal(
     actualSha,
     CANONICAL_SHA256,
-    'ops/fleet/fleet-map.json must match canonical dream-online origin/main bytes',
+    'ops/fleet/fleet-map.json must match the reviewed bytes; update CANONICAL_SHA256 in the same pull request',
   );
 
   const data = JSON.parse(raw);
   assert.equal(data.spine, 'docs/house/SPINE.md');
-  assert.deepEqual(Object.keys(data.nodes).sort(), ['alienware', 't5500']);
+  assert.deepEqual(Object.keys(data.nodes).sort(), ['alienware', 'studio-4070ti', 't5500']);
   assert.equal(data.nodes.t5500.ip, '192.168.0.15');
   assert.equal(data.nodes.alienware.ip, '192.168.0.40');
+  assert.deepEqual(data.nodes['studio-4070ti'], EXPECTED_STUDIO_NODE);
   assert.equal(data.nodes.alienware.githubAccount, 'Trollz1004');
   assert.equal(data.nodes.t5500.githubAccount, 'Trollz1004');
   assert.ok(Array.isArray(data.nodes.t5500.repos) && data.nodes.t5500.repos.includes('Trollz1004/ANTIGRAVITY'));
@@ -140,7 +158,34 @@ test('fleet-map.json matches canonical dream-online origin/main array-schema wit
     assert.equal(svc.host, scope === 'this machine only' ? LOOPBACK_IP : '192.168.0.15');
   }
 
-  assert.equal(data.services.length, EXPECTED_ALIENWARE.length + EXPECTED_T5500.length);
+  for (const [id, port, scope, authTokenEnv, bind] of EXPECTED_STUDIO) {
+    const svc = byId.get(id);
+    assert.ok(svc, `Missing studio-4070ti service ${id}`);
+    assert.equal(svc.node, 'studio-4070ti');
+    assert.equal(svc.port, port);
+    assert.equal(svc.scope, scope);
+    assert.equal(svc.authTokenEnv, authTokenEnv);
+    assert.equal(svc.bind, bind);
+    assert.equal(svc.host, STUDIO_IP);
+  }
+
+  // Mission OS moved node and host only; everything else about the entry is unchanged.
+  assert.deepEqual(byId.get('mission-os'), {
+    id: 'mission-os',
+    name: 'Mission OS',
+    node: 'studio-4070ti',
+    host: STUDIO_IP,
+    port: 3130,
+    protocol: 'http',
+    scope: 'lan-guarded',
+    bind: '0.0.0.0',
+    authTokenEnv: 'FLEET_SHARED_TOKEN',
+    healthPath: '/live',
+    expectedIdentity: 'mission-os',
+    ownerLane: 'opsis',
+  });
+
+  assert.equal(data.services.length, EXPECTED_SERVICE_COUNT);
 
   // Explicit guard & loopback checks
   assert.equal(byId.get('panda-router').scope, 'lan-guarded');
@@ -162,7 +207,13 @@ test('fleet-map.mjs resolves all active services, spine/repos/harnesses helpers,
   assert.equal(mod.getNodeIp('alienware'), '192.168.0.40');
   assert.equal(mod.getNodeHost('t5500'), '192.168.0.15');
   assert.equal(mod.getNodeHost('alienware'), '192.168.0.40');
-  assert.deepEqual(mod.getAllowedNodeHosts().sort(), ['192.168.0.15', '192.168.0.40']);
+  assert.equal(mod.getNodeIp('studio-4070ti'), STUDIO_IP);
+  assert.deepEqual(mod.getAllowedNodeHosts().sort(), ['192.168.0.15', '192.168.0.40', STUDIO_IP]);
+  assert.deepEqual(
+    mod.getServicesByNode('studio-4070ti').map((s) => s.id),
+    ['mission-os'],
+  );
+  assert.equal(mod.getService('mission-os').node, 'studio-4070ti');
   assert.ok(mod.getNodeRepos('t5500').includes('Trollz1004/ANTIGRAVITY'));
   assert.ok(mod.getNodeRepos('alienware').includes('Trollz1004/dream-online'));
   assert.ok(mod.getNodeHarnesses('t5500').includes('hermes'));
@@ -179,7 +230,7 @@ test('fleet-map.mjs resolves all active services, spine/repos/harnesses helpers,
     assert.equal(mod.getBindHost(exp.id), exp.bind, `Bind host mismatch for ${exp.id}`);
     assert.equal(svc.tokenEnv, exp.tokenEnv, `tokenEnv mismatch for ${exp.id}`);
   }
-  assert.equal(mod.getServiceUrl('mission-os', '/api/v1/status'), 'http://192.168.0.15:3130/api/v1/status');
+  assert.equal(mod.getServiceUrl('mission-os', '/api/v1/status'), `http://${STUDIO_IP}:3130/api/v1/status`);
   assert.equal(mod.getServiceUrl('domains-server', '/health'), 'http://192.168.0.15:9160/health');
   assert.equal(mod.getServiceUrl('swarm-command', '/health'), 'http://192.168.0.40:8000/health');
 
@@ -203,7 +254,7 @@ test('fleet-map.mjs resolves all active services, spine/repos/harnesses helpers,
   const allServices = mod.listAllServices();
   const t5500Services = mod.listServicesByNode('t5500');
   const alienwareServices = mod.listServicesByNode('alienware');
-  assert.equal(allServices.length, EXPECTED_ALIENWARE.length + EXPECTED_T5500.length);
+  assert.equal(allServices.length, EXPECTED_SERVICE_COUNT);
   assert.equal(t5500Services.length, EXPECTED_T5500.length);
   assert.equal(alienwareServices.length, EXPECTED_ALIENWARE.length);
   for (const fb of FALLBACK_SERVICE_EXPECTATIONS) {
@@ -241,6 +292,33 @@ test('fleet-map.mjs resolves all active services, spine/repos/harnesses helpers,
     ],
   };
   assert.equal(mod.getServiceUrl('odysseus', '', overrideMap), 'http://10.99.0.15:17011');
+});
+
+test('resolveLocalNode names the fleet node that owns one of this machine IPv4 addresses, and null off the fleet', async () => {
+  const mod = await import('./fleet-map.mjs');
+  assert.equal(typeof mod.resolveLocalNode, 'function');
+  const nic = (address, family = 'IPv4') => ({ address, family, internal: false });
+  const loop = { address: LOOPBACK_IP, family: 'IPv4', internal: true };
+
+  const onStudio = mod.resolveLocalNode({ interfaces: { lo: [loop], eth0: [nic('fe80::1', 'IPv6'), nic(STUDIO_IP)] } });
+  assert.equal(onStudio?.id, 'studio-4070ti');
+  assert.equal(onStudio?.ip, STUDIO_IP);
+  assert.equal(onStudio?.name, 'STUDIO-4070TI');
+
+  assert.equal(mod.resolveLocalNode({ interfaces: { eth0: [nic('192.168.0.15')] } })?.id, 't5500');
+  assert.equal(mod.resolveLocalNode({ interfaces: { eth0: [nic('192.168.0.40', 4)] } })?.id, 'alienware');
+
+  // A machine that is not a fleet node, or only has loopback, is never mistaken for one.
+  assert.equal(mod.resolveLocalNode({ interfaces: { lo: [loop], eth0: [nic('10.1.2.3')] } }), null);
+  assert.equal(mod.resolveLocalNode({ interfaces: {} }), null);
+
+  // Node addresses come from the map that is passed in, not from a hard-coded list.
+  const customMap = {
+    nodes: { t5500: { id: 't5500', ip: '10.99.0.15' }, alienware: { id: 'alienware', ip: '10.99.0.40' } },
+    services: [],
+  };
+  assert.equal(mod.resolveLocalNode({ interfaces: { eth0: [nic('10.99.0.40')] }, fleetMap: customMap })?.id, 'alienware');
+  assert.equal(mod.resolveLocalNode({ interfaces: { eth0: [nic(STUDIO_IP)] }, fleetMap: customMap }), null);
 });
 
 test('fleet_map.py resolves all active services, repo-auxiliary fallbacks with dynamic host, and canonical-only lists', () => {
@@ -305,7 +383,7 @@ test('fleet_map.py resolves all active services, repo-auxiliary fallbacks with d
   assert.equal(parsed.t5500, '192.168.0.15');
   assert.equal(parsed.alienware, '192.168.0.40');
   assert.equal(parsed.t5500_host, '192.168.0.15');
-  assert.deepEqual(parsed.allowed_hosts, ['192.168.0.15', '192.168.0.40']);
+  assert.deepEqual(parsed.allowed_hosts, ['192.168.0.15', '192.168.0.40', STUDIO_IP]);
   assert.ok(parsed.t5500_repos.includes('Trollz1004/ANTIGRAVITY'));
   assert.ok(parsed.aw_harnesses.includes('gemini'));
   assert.equal(parsed.mos_port, 3130);
@@ -313,7 +391,7 @@ test('fleet_map.py resolves all active services, repo-auxiliary fallbacks with d
   assert.equal(parsed.swarm_health, 'http://192.168.0.40:8000/api/health');
   assert.ok(parsed.local_only_count >= 3);
   assert.equal(parsed.t5500_by_node_alias, EXPECTED_T5500.length);
-  assert.equal(parsed.mos_status, 'http://192.168.0.15:3130/api/v1/status');
+  assert.equal(parsed.mos_status, `http://${STUDIO_IP}:3130/api/v1/status`);
   assert.equal(parsed.official_vote, 'http://192.168.0.15:9134/health');
   assert.equal(parsed.official_vote_bind, '0.0.0.0');
 
@@ -335,7 +413,7 @@ test('fleet_map.py resolves all active services, repo-auxiliary fallbacks with d
     });
     assert.ok(!parsed.all_ids.includes(fb.id), `list_all_services must not include fallback ${fb.id}`);
   }
-  assert.equal(parsed.all_ids.length, EXPECTED_ALIENWARE.length + EXPECTED_T5500.length);
+  assert.equal(parsed.all_ids.length, EXPECTED_SERVICE_COUNT);
   assert.equal(parsed.t5500_count, EXPECTED_T5500.length);
   assert.equal(parsed.alienware_count, EXPECTED_ALIENWARE.length);
   assert.equal(parsed.custom_odysseus, 'http://10.99.0.15:7011');
@@ -426,7 +504,7 @@ test('Get-FleetEndpoint.ps1 resolves active services, repo-auxiliary fallbacks w
       });
       assert.ok(!parsed.allIds.includes(fb.id), `Get-FleetServices must not include fallback ${fb.id}`);
     }
-    assert.equal(parsed.allIds.length, EXPECTED_ALIENWARE.length + EXPECTED_T5500.length);
+    assert.equal(parsed.allIds.length, EXPECTED_SERVICE_COUNT);
     assert.equal(parsed.customOdysseus, 'http://10.99.0.15:7011');
     assert.equal(parsed.customCount, 0);
   } finally {
@@ -445,6 +523,7 @@ test('dual-schema support: array-shaped and object-shaped services with "this ma
     nodes: {
       alienware: { id: 'alienware', name: 'Alienware', host: '192.168.0.40', ip: '192.168.0.40', role: 'workshop' },
       t5500: { id: 't5500', name: 'T5500', host: '192.168.0.15', ip: '192.168.0.15', role: 'front-of-house' },
+      'studio-4070ti': EXPECTED_STUDIO_NODE,
     },
     services: [
       {
@@ -692,6 +771,78 @@ test('dual-schema support: array-shaped and object-shaped services with "this ma
       { encoding: 'utf8', timeout: 8000 },
     ).trim();
     assert.deepEqual(JSON.parse(guardianOut), { passed: 1, failures: [] });
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+function runGuardianFleetCheck(rootDir) {
+  const out = execFileSync(
+    'python',
+    [
+      '-c',
+      [
+        'import importlib.util, json, pathlib',
+        `spec = importlib.util.spec_from_file_location("opus_guardian", ${JSON.stringify(GUARDIAN_PY)})`,
+        'mod = importlib.util.module_from_spec(spec)',
+        'spec.loader.exec_module(mod)',
+        `mod.ROOT = pathlib.Path(${JSON.stringify(rootDir)})`,
+        'res = mod.GuardianResult()',
+        'mod.check_fleet_address_doctrine(res)',
+        'print(json.dumps({"passed": len(res.passed), "failures": res.failures}))',
+      ].join('\n'),
+    ],
+    { encoding: 'utf8', timeout: 8000 },
+  ).trim();
+  return JSON.parse(out);
+}
+
+test('opus-guardian accepts the live three-node fleet map and still refuses an unknown or retired node', () => {
+  assert.deepEqual(runGuardianFleetCheck(path.resolve(HERE, '..', '..')), { passed: 1, failures: [] });
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fleet-guardian-'));
+  try {
+    const fleetDir = path.join(tmpDir, 'ops', 'fleet');
+    fs.mkdirSync(fleetDir, { recursive: true });
+    const live = JSON.parse(fs.readFileSync(MAP_PATH, 'utf8'));
+    live.nodes.mystery = { id: 'mystery', name: 'Mystery', host: '192.168.0.99', ip: '192.168.0.99', role: 'unknown' };
+    fs.writeFileSync(path.join(fleetDir, 'fleet-map.json'), JSON.stringify(live, null, 2), 'utf8');
+    const res = runGuardianFleetCheck(tmpDir);
+    assert.equal(res.passed, 0);
+    assert.equal(res.failures.length, 1);
+    assert.match(JSON.stringify(res.failures), /mystery/);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
+test('firewall-allowlist.ps1 prints the STUDIO-4070TI Mission OS rule from the live map and refuses unknown nodes', () => {
+  const run = (args) =>
+    execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', FW_SCRIPT, ...args], {
+      encoding: 'utf8',
+      timeout: 15000,
+    });
+
+  const all = run([]);
+  assert.match(all, /# Nodes: .*studio-4070ti=192\.168\.0\.74/);
+  assert.match(all, /# --- Node: studio-4070ti \(192\.168\.0\.74\) \[1 inbound TCP rules\] ---/);
+  assert.match(
+    all,
+    /New-NetFirewallRule -Name 'ANTIGRAVITY-Fleet-studio-4070ti-mission-os-TCP-3130' .*-LocalPort 3130 -RemoteAddress 192\.168\.0\.15,192\.168\.0\.40,192\.168\.0\.74 /,
+  );
+  assert.doesNotMatch(all, /ANTIGRAVITY-Fleet-t5500-mission-os-TCP-3130/);
+
+  const studioOnly = run(['-Node', 'studio-4070ti']);
+  assert.match(studioOnly, /ANTIGRAVITY-Fleet-studio-4070ti-mission-os-TCP-3130/);
+  assert.doesNotMatch(studioOnly, /ANTIGRAVITY-Fleet-t5500-/);
+
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fleet-fw-unknown-'));
+  try {
+    const live = JSON.parse(fs.readFileSync(MAP_PATH, 'utf8'));
+    live.nodes.mystery = { id: 'mystery', name: 'Mystery', host: '192.168.0.99', ip: '192.168.0.99', role: 'unknown' };
+    const mapPath = path.join(tmpDir, 'fleet-map.json');
+    fs.writeFileSync(mapPath, JSON.stringify(live, null, 2), 'utf8');
+    assert.throws(() => run(['-MapPath', mapPath]), /Refusing unexpected or retired node 'mystery'/);
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }

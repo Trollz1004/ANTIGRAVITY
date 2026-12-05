@@ -337,8 +337,10 @@ def check_env_file(result: GuardianResult):
     else:
         result.ok("ENV_FILE", "Required runtime keys present in process environment")
 
+FLEET_NODE_IDS = ["alienware", "studio-4070ti", "t5500"]
+
 def check_fleet_address_doctrine(result: GuardianResult):
-    """Verify ops/fleet/fleet-map.json exists, defines only t5500 & alienware, and keeps non-DB services off loopback."""
+    """Verify ops/fleet/fleet-map.json exists, defines exactly the fleet nodes, and keeps non-DB services off loopback."""
     fleet_file = ROOT / "ops" / "fleet" / "fleet-map.json"
     if not fleet_file.exists():
         result.fail("FLEET_MAP", "Missing ops/fleet/fleet-map.json")
@@ -363,8 +365,8 @@ def check_fleet_address_doctrine(result: GuardianResult):
         nodes = sorted(str(k).strip().lower() for k in raw_nodes.keys())
     else:
         nodes = []
-    if nodes != ["alienware", "t5500"]:
-        result.fail("FLEET_MAP", f"Expected nodes ['alienware', 't5500'], got {nodes}")
+    if nodes != FLEET_NODE_IDS:
+        result.fail("FLEET_MAP", f"Expected nodes {FLEET_NODE_IDS}, got {nodes}")
         return
 
     raw_services = data.get("services")
@@ -403,7 +405,7 @@ def check_fleet_address_doctrine(result: GuardianResult):
     elif bad_local_bind:
         result.fail("FLEET_MAP", f"Machine-local services not bound strictly to 127.0.0.1: {', '.join(bad_local_bind)}")
     else:
-        result.ok("FLEET_MAP", "Canonical 2-node fleet map verified (machine-local services strictly on 127.0.0.1)")
+        result.ok("FLEET_MAP", "Canonical 3-node fleet map verified (machine-local services strictly on 127.0.0.1)")
 
 def main():
     result = GuardianResult()

@@ -5,10 +5,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFile, spawn } from 'node:child_process';
-import { getNodeIp, getServiceUrl } from '../ops/fleet/fleet-map.mjs';
+import { getAllowedNodeHosts, getNodeIp, getServiceUrl } from '../ops/fleet/fleet-map.mjs';
 
 const T5500_IP = getNodeIp('t5500');
-const ALIENWARE_IP = getNodeIp('alienware');
+const LOOPBACK_HOST_NAMES = Object.freeze(['127.0.0.1', 'localhost']);
+const IPV4_LITERAL = /^(?:\d{1,3}\.){3}\d{1,3}$/;
+
+/**
+ * Host header names Mission OS answers to: loopback plus the LAN address of every node in
+ * ops/fleet/fleet-map.json, so it works on whichever node the map places it. Only literal
+ * IPv4 node addresses are taken from the map: never a wildcard, the any-address or a
+ * public hostname (the tunnel hostnames stay refused).
+ */
+export function allowedHostNames({ fleetMap = null } = {}) {
+  const fleetHosts = fleetMap ? getAllowedNodeHosts(fleetMap) : getAllowedNodeHosts();
+  const out = [...LOOPBACK_HOST_NAMES];
+  for (const raw of fleetHosts) {
+    const h = String(raw || '')
+      .trim()
+      .toLowerCase();
+    if (!IPV4_LITERAL.test(h) || h === '0.0.0.0' || h === '255.255.255.255') continue;
+    if (!out.includes(h)) out.push(h);
+  }
+  return out;
+}
 
 export function isLoopbackAddress(remoteAddress) {
   const remote = String(remoteAddress || '').trim();
@@ -59,9 +79,7 @@ export function guardRequest(req, port, opts = {}) {
   const host = String(headers.host || '')
     .trim()
     .toLowerCase();
-  const allowedHosts = ['127.0.0.1', 'localhost', T5500_IP.toLowerCase(), ALIENWARE_IP.toLowerCase()].map(
-    (h) => `${h}:${port}`,
-  );
+  const allowedHosts = allowedHostNames({ fleetMap: opts.fleetMap || null }).map((h) => `${h}:${port}`);
   if (!allowedHosts.includes(host)) return 403;
   if (headers['sec-fetch-site'] === 'cross-site') return 403;
 

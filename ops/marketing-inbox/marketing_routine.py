@@ -28,7 +28,13 @@ TODAY = dt.datetime.now().strftime("%Y-%m-%d")
 BLOG_DIR = INBOX / f"blogs-{TODAY}"
 PROMPTS_TXT = Path(r"C:/Users/joshi/Desktop/HERMES-PROMPTS.txt")
 
-JARVIS = "http://127.0.0.1:3130"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "fleet"))
+from fleet_map import get_service_url  # noqa: E402
+
+# Mission OS (the JARVIS social API) at the address ops/fleet/fleet-map.json gives it.
+JARVIS = get_service_url("mission-os")
+# LAN callers need the Mission OS token; it is read from the process environment by name only.
+_MISSION_OS_TOKEN = (os.environ.get("MISSION_OS_TOKEN") or os.environ.get("FLEET_SHARED_TOKEN") or "").strip()
 BRAND = "youandinotai"
 ADULT_FOOTER = "youandinotai.com is for adults 18 and over."
 EASTERN = dt.timezone(dt.timedelta(hours=-4))
@@ -220,7 +226,10 @@ def http_json(url: str, body: dict | None = None, method: str = "POST", timeout:
     last_exc = None
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method=method)
+            headers = {"Content-Type": "application/json"}
+            if _MISSION_OS_TOKEN and url.startswith(JARVIS):
+                headers["X-Mission-OS-Token"] = _MISSION_OS_TOKEN
+            req = urllib.request.Request(url, data=data, headers=headers, method=method)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8") or "{}")
         except (ConnectionResetError, ConnectionAbortedError, urllib.error.URLError) as exc:

@@ -1,11 +1,22 @@
-"""Live acceptance probes. No mocked network, telemetry or model replies."""
+"""Live acceptance probes. No mocked network, telemetry or model replies.
+
+Probes Mission OS at the address ops/fleet/fleet-map.json gives it (MOS_TEST_URL overrides).
+"""
 import json
 import os
+import sys
 import unittest
 import urllib.request
 import urllib.error
+from pathlib import Path
 
-BASE = os.environ.get('MOS_TEST_URL', 'http://192.168.0.15:3130')
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'ops' / 'fleet'))
+from fleet_map import get_service_url  # noqa: E402
+
+BASE = os.environ.get('MOS_TEST_URL') or get_service_url('mission-os')
+# LAN callers need the Mission OS token; it is read from the process environment by name only.
+_TOKEN = (os.environ.get('MISSION_OS_TOKEN') or os.environ.get('FLEET_SHARED_TOKEN') or '').strip()
+TOKEN_HEADERS = {'X-Mission-OS-Token': _TOKEN} if _TOKEN else {}
 LEGACY = ['mission_control_overview', 'mission_control_jarvis_command_console',
           'mission_control_agents_fleet', 'mission_control_board_journal',
           'mission_control_omniroute_gateway', 'mission_control_paperclip_marketing',
@@ -17,7 +28,8 @@ LEGACY = ['mission_control_overview', 'mission_control_jarvis_command_console',
 
 
 def get(route):
-    with urllib.request.urlopen(BASE + route, timeout=35) as response:
+    req = urllib.request.Request(BASE + route, headers=TOKEN_HEADERS)
+    with urllib.request.urlopen(req, timeout=35) as response:
         return response.read().decode('utf-8')
 
 
@@ -50,7 +62,8 @@ class LiveAcceptance(unittest.TestCase):
     def test_cross_origin_dispatch_is_rejected(self):
         req = urllib.request.Request(BASE + '/api/jarvis/dispatch',
             data=json.dumps({'brain': 'INVALID_TEST_BRAIN', 'prompt': 'must not execute'}).encode(),
-            headers={'Content-Type': 'application/json', 'Origin': 'https://untrusted.invalid'}, method='POST')
+            headers={'Content-Type': 'application/json', 'Origin': 'https://untrusted.invalid', **TOKEN_HEADERS},
+            method='POST')
         try:
             with urllib.request.urlopen(req, timeout=15) as response:
                 code = response.status

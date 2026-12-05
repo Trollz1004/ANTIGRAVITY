@@ -13,6 +13,9 @@ Follows ops/runbook/T5500-NODE-RUNBOOK.md section 3:
   * ops/domains-server, domains/onlinerecycle.net, domains/dream-online.net -> port 9160 (public check: onlinerecycle.net/health commit-specific fields or build stamp; picture: onlinerecycle.net)
   * mission-os -> scheduled task "ANTIGRAVITY Mission Control" (port 3130)
   * ops/t5500/keepalive.ps1 -> restart of scheduled task "ANTIGRAVITY T5500 Keepalive"
+  * A mapped scheduled task that is disabled on this node is skipped: it is not restarted or
+    waited on, and it never pauses the autopull. The keepalive disables "ANTIGRAVITY Mission
+    Control" once ops/fleet/fleet-map.json places Mission OS on another node and that copy answers.
   * domains/youandinotai.com/frontend -> no restart action (keepalive rebuilds port 3200; public check + picture: youandinotai.com)
 - Without -Apply: prints what it would do.
 - With -Apply:
@@ -250,7 +253,22 @@ function Get-AutopullDomainsHealthRequiredFields([string]$RepoRoot, [string[]]$E
     return $defaultFields
 }
 
+function Get-AutopullTaskState([string]$TaskName) {
+    $simulated = [Environment]::GetEnvironmentVariable('AUTOPULL_SIMULATE_TASK_STATE')
+    if ($simulated -and $simulated.Trim()) {
+        return $simulated.Trim()
+    }
+    try {
+        return [string](Get-ScheduledTask -TaskName $TaskName -ErrorAction Stop).State
+    } catch {
+        return 'Missing'
+    }
+}
+
 function Restart-AutopullTask([string]$TaskName) {
+    if ((Get-AutopullTaskState -TaskName $TaskName) -eq 'Disabled') {
+        return 'task-disabled'
+    }
     if ($SkipProcessStop) {
         return 'skipped'
     }
@@ -723,6 +741,8 @@ if (-not $Apply) {
         if ($svc.kind -eq 'port') {
             Write-Output ("Would stop process owning port {0} ({1})" -f $svc.port, $svc.action)
             Write-Output ("Would wait up to {0}s for {1}:{2}{3} (then {4}:{2}{3}) to answer" -f $WaitTimeoutSeconds, $NodeHost, $svc.checkPort, $svc.healthPath, $FallbackHost)
+        } elseif ((Get-AutopullTaskState -TaskName ([string]$svc.task)) -eq 'Disabled') {
+            Write-Output ("Would skip scheduled task '{0}' because it is disabled on this node ({1})" -f $svc.task, $svc.action)
         } else {
             Write-Output ("Would restart scheduled task '{0}' ({1})" -f $svc.task, $svc.action)
             if ($svc.checkPort -gt 0) {
@@ -946,7 +966,11 @@ foreach ($svc in $MappedServices) {
         }
     } else {
         $taskStatus = Restart-AutopullTask -TaskName ([string]$svc.task)
-        Write-Output ("Restarted task '{0}' (status={1})" -f $svc.task, $taskStatus)
+        if ($taskStatus -eq 'task-disabled') {
+            Write-Output ("Skipped task '{0}' because it is disabled on this node (status={1})" -f $svc.task, $taskStatus)
+        } else {
+            Write-Output ("Restarted task '{0}' (status={1})" -f $svc.task, $taskStatus)
+        }
         $RecordedServices += [ordered]@{
             service         = $svc.service
             kind            = 'task'
@@ -1017,6 +1041,14 @@ foreach ($rec in $RecordedServices) {
 
     if ($rec.kind -eq 'task' -and $rec.taskStatus -eq 'task-not-registered') {
         $rec.status = 'LIVE'
+        continue
+    }
+
+    # A disabled task is off on purpose on this node (for Mission OS: the fleet map places it on
+    # another node). Nothing was restarted, so there is nothing to wait for or fail on here.
+    if ($rec.kind -eq 'task' -and $rec.taskStatus -eq 'task-disabled') {
+        $rec.status = 'SKIPPED'
+        $rec['note'] = "scheduled task '$($rec.task)' is disabled on this node, so it was not restarted or checked here"
         continue
     }
 

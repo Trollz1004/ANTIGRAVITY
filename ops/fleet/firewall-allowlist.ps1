@@ -5,7 +5,7 @@ inbound allowlist rules from ops/fleet/fleet-map.json for LAN and LAN-guarded fl
 
 .DESCRIPTION
 Print-by-default safety script (FINALIZE Stage A):
-- Reads active fleet node IPs (t5500 192.168.0.15, alienware 192.168.0.40) and
+- Reads active fleet node IPs (t5500, alienware and studio-4070ti, addresses from the map) and
   service definitions from ops/fleet/fleet-map.json via Get-FleetEndpoint.ps1.
 - Emits inbound TCP allow rules restricted strictly to fleet node RemoteAddress IPs
   for services with scope 'lan' or 'lan-guarded'.
@@ -15,7 +15,7 @@ Print-by-default safety script (FINALIZE Stage A):
 [CmdletBinding()]
 param(
     [switch]$Apply,
-    [ValidateSet('all', 't5500', 'alienware')]
+    [ValidateSet('all', 't5500', 'alienware', 'studio-4070ti')]
     [string]$Node = 'all',
     [string]$MapPath = ''
 )
@@ -30,7 +30,7 @@ $requestedMapPath = $MapPath
 
 $map = Get-FleetMap -CustomMapPath $requestedMapPath
 
-$activeNodeIds = @('t5500', 'alienware')
+$knownNodeIds = @('t5500', 'alienware', 'studio-4070ti')
 $nodesList = @(Get-FleetNodes -FleetMap $map)
 if ($nodesList.Count -eq 0) {
     throw 'ops/fleet/fleet-map.json defines no nodes.'
@@ -39,11 +39,15 @@ if ($nodesList.Count -eq 0) {
 $allowedIps = New-Object System.Collections.Generic.List[string]
 $nodeSummary = New-Object System.Collections.Generic.List[string]
 
+$activeNodeIds = New-Object System.Collections.Generic.List[string]
 foreach ($n in $nodesList) {
     $nid = ([string]$n.id).Trim().ToLowerInvariant()
     $nip = ([string]$n.ip).Trim()
-    if ($nid -notin $activeNodeIds) {
+    if ($nid -notin $knownNodeIds) {
         throw "Refusing unexpected or retired node '$nid' ($nip) in fleet-map.json."
+    }
+    if (-not $activeNodeIds.Contains($nid)) {
+        $activeNodeIds.Add($nid)
     }
     if (-not ($nip -match '^\d{1,3}(\.\d{1,3}){3}$')) {
         throw "Invalid IPv4 address '$nip' on node '$nid'."

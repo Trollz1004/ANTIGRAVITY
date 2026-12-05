@@ -25,8 +25,18 @@ export const MONITORED_NODE_IDS = Object.freeze(['t5500', 'alienware']);
 export const DEFAULT_LOCAL_NODE_ID = 't5500';
 export const DEFAULT_POLL_INTERVAL_MS = 60000;
 export const DEFAULT_RED_ALERT_AFTER_MS = 300000;
-export const DEFAULT_INCIDENTS_PATH =
-  process.env.MISSION_OS_INCIDENTS_PATH || path.join(DEFAULT_ROOT, 'ops/t5500/watchdog-incidents.json');
+/**
+ * Where the watchdog keeps its incident state when MISSION_OS_INCIDENTS_PATH is not set:
+ * the per-user data folder, outside the repository tree, so a node that runs Mission OS
+ * from a clone never writes runtime state into that clone.
+ */
+export function defaultIncidentsPath(env = process.env) {
+  const explicit = String(env?.MISSION_OS_INCIDENTS_PATH || '').trim();
+  if (explicit) return explicit;
+  const base = String(env?.LOCALAPPDATA || '').trim() || os.homedir();
+  return path.join(base, 'mission-os', 'watchdog-incidents.json');
+}
+export const DEFAULT_INCIDENTS_PATH = defaultIncidentsPath(process.env);
 export const DEFAULT_KEEPALIVE_STATUS_PATH = path.join(DEFAULT_ROOT, 'ops/t5500/status.json');
 
 const SECRET_ENV_NAMES = [
@@ -486,6 +496,7 @@ export function createNodeWatchdog({
   fleetMapPath = DEFAULT_FLEET_MAP_PATH,
   incidentsPath = DEFAULT_INCIDENTS_PATH,
   keepaliveStatusPath = DEFAULT_KEEPALIVE_STATUS_PATH,
+  keepaliveUnavailableReason = null,
   localNodeId = null,
   pollIntervalMs = DEFAULT_POLL_INTERVAL_MS,
   redAlertAfterMs = DEFAULT_RED_ALERT_AFTER_MS,
@@ -740,7 +751,17 @@ export function createNodeWatchdog({
       });
     });
 
-    const keepalive = readKeepaliveSummary(keepaliveStatusPath);
+    // A null status path means this node cannot see the T5500 keepalive file: say so plainly
+    // instead of reporting zero stages as if the keepalive had stopped.
+    const keepalive = keepaliveStatusPath
+      ? readKeepaliveSummary(keepaliveStatusPath)
+      : {
+          available: false,
+          reason: keepaliveUnavailableReason || 'Keepalive status is not available on this node.',
+          updated: null,
+          stagesUp: 0,
+          stagesTotal: 0,
+        };
 
     const pollIntervalSeconds = Math.max(1, Math.round(pollIntervalMs / 1000));
     const redAlertAfterSeconds = Math.max(1, Math.round(redAlertAfterMs / 1000));

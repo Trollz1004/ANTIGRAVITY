@@ -1,6 +1,6 @@
 // Mission Control Bridge Registry (Directory, NOT a Door)
-// Holds one entry per agent lane per node across the 2-node fleet from ops/fleet/fleet-map.json:
-//   t5500 (192.168.0.15) and alienware (192.168.0.40) ONLY.
+// Holds one entry per agent lane for the t5500 and alienware nodes in ops/fleet/fleet-map.json.
+// Mission OS itself (and its /v1 bridge) is addressed at the fleet map's mission-os URL.
 // Judges every service by an identity string it returns, never by a bare port answering.
 // Records last_verified_at (ISO-8601) and computes age_seconds + stale dynamically on read
 // so Mission Control never silently returns stale state.
@@ -8,13 +8,18 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
-import { getNodeIp, getServiceUrl } from '../ops/fleet/fleet-map.mjs';
+import { getNodeIp, getServiceUrl, resolveLocalNode } from '../ops/fleet/fleet-map.mjs';
 
-export const STATE_FILE = 'C:/ANTIGRAVITY/ops/t5500/bridge-registry-state.json';
+// Registry state is runtime data: it lives in the per-user data folder, never in a repo tree,
+// so Mission OS can run from a clone on any fleet node.
+export const STATE_FILE =
+  String(process.env.MISSION_OS_BRIDGE_STATE_PATH || '').trim() ||
+  path.join(String(process.env.LOCALAPPDATA || '').trim() || os.homedir(), 'mission-os', 'bridge-registry-state.json');
 export const DEFAULT_STALE_AFTER_SECONDS = 120;
 
 const T5500_IP = process.env.T5500_IP || getNodeIp('t5500');
 const ALIENWARE_IP = process.env.ALIENWARE_IP || getNodeIp('alienware');
+const LOCAL_NODE_ID = resolveLocalNode()?.id || null;
 
 export const NODES = {
   t5500: { id: 't5500', name: 'T5500 (Front of House / Prod / DB)', ip: T5500_IP, isLocal: true },
@@ -120,7 +125,9 @@ export function buildCatalog() {
   const t5500HermesGatewayUrl = `http://${T5500_IP}:8643`;
   const t5500HermesDashboardUrl = `http://${T5500_IP}:9119`;
   const t5500OllamaUrl = `http://${T5500_IP}:11434`;
-  const t5500MissionOsUrl = `http://${T5500_IP}:3130`;
+  // Mission OS (and its /v1 Gemini bridge) runs wherever the fleet map places it.
+  const missionOsUrl = getServiceUrl('mission-os');
+  const missionOsHostPort = missionOsUrl.replace(/^https?:\/\//, '');
   const t5500OmniUrl = `http://${T5500_IP}:20128/v1`;
 
   return [
@@ -169,7 +176,7 @@ export function buildCatalog() {
         config: '~/.openclaw/openclaw.json',
       },
       bind_current: `${T5500_IP}:11434 (openclaw-sentry:latest) + local PowerShell watchdog (openclaw-sentry.ps1 & keepalive.ps1)`,
-      bind_recommended: `Keep watchdog local on T5500; expose openclaw-sentry:latest via ${T5500_IP}:11434 and status via ${T5500_IP}:3130`,
+      bind_recommended: `Keep watchdog local on T5500; expose openclaw-sentry:latest via ${T5500_IP}:11434 and status via Mission OS (${missionOsHostPort})`,
       auth: { method: 'local-watchdog+lan-token-gated', source: 'C:/ANTIGRAVITY/ops/t5500/openclaw-sentry.ps1 + ~/.openclaw/openclaw.json', configured: true },
       identity_probe: {
         target: `C:/ANTIGRAVITY/ops/t5500/status.json (node === "T5500-2-XEON-72") + GET ${t5500OllamaUrl}/api/tags (model "openclaw-sentry:latest")`,
@@ -230,14 +237,14 @@ export function buildCatalog() {
       node_ip: T5500_IP,
       lane: 'agy',
       transport: 'http+cli',
-      address: `${t5500MissionOsUrl}/v1`,
+      address: `${missionOsUrl}/v1`,
       secondary_addresses: { cli: '~/AppData/Local/Microsoft/WinGet/Links/agy.exe' },
       headless_command: 'agy.exe --print <prompt> --output-format stream-json',
-      bind_current: `0.0.0.0:3130 (${T5500_IP}:3130 MISSION_OS_TOKEN guarded)`,
-      bind_recommended: `0.0.0.0:3130 (${T5500_IP}:3130 MISSION_OS_TOKEN guarded)`,
+      bind_current: `0.0.0.0:3130 (${missionOsHostPort} MISSION_OS_TOKEN guarded)`,
+      bind_recommended: `0.0.0.0:3130 (${missionOsHostPort} MISSION_OS_TOKEN guarded)`,
       auth: { method: 'google-ultra-oauth+mission-os-token', source: '~/.gemini/antigravity-cli + MISSION_OS_TOKEN', configured: true },
       identity_probe: {
-        target: `GET ${t5500MissionOsUrl}/v1/models + agy.exe --version`,
+        target: `GET ${missionOsUrl}/v1/models + agy.exe --version`,
         expected_marker: 'owned_by === "agy-google-ultra" && agy semver',
       },
     },
@@ -461,12 +468,28 @@ export function decorateFreshness(entry, nowMs = Date.now(), staleAfterSeconds =
   };
 }
 
-export async function probeSingleEntry(entry, { fetchImpl = globalThis.fetch, nowIso = () => new Date().toISOString() } = {}) {
+export async function probeSingleEntry(
+  entry,
+  { fetchImpl = globalThis.fetch, nowIso = () => new Date().toISOString(), localNodeId = LOCAL_NODE_ID } = {},
+) {
   const checkedAt = nowIso();
   const id = entry.id;
   const t5500HermesBase = getServiceUrl('hermes-gateway');
-  const t5500MissionBase = getServiceUrl('mission-os');
+  const missionOsBase = getServiceUrl('mission-os');
   const t5500OllamaBase = getServiceUrl('ollama-t5500');
+
+  // T5500 CLI lanes and the T5500 sentry read local binaries and ops/t5500/status.json. From any
+  // other node those would describe the wrong machine, so say plainly they cannot be checked here.
+  const t5500LocalOnly = entry.node === 't5500' && (entry.transport === 'cli' || id === 't5500/openclaw');
+  if (t5500LocalOnly && localNodeId !== 't5500') {
+    return {
+      status: 'UNVERIFIED',
+      observed_identity: null,
+      error: `T5500 ${entry.lane} status is not available from this node (${localNodeId || 'not a fleet node'}); it can only be checked on the T5500 itself.`,
+      latency_ms: 0,
+      last_verified_at: checkedAt,
+    };
+  }
 
   // 1. T5500 Hermes (:8643 + :9119 + authenticated /v1/capabilities & /api/sessions)
   if (id === 't5500/hermes') {
@@ -557,7 +580,7 @@ export async function probeSingleEntry(entry, { fetchImpl = globalThis.fetch, no
   // 4. T5500 agy (/v1/models + CLI --version)
   if (id === 't5500/agy') {
     const [v1, cli] = await Promise.all([
-      httpProbe(`${t5500MissionBase}/v1/models`, { fetchImpl }),
+      httpProbe(`${missionOsBase}/v1/models`, { fetchImpl }),
       cliProbe('~/AppData/Local/Microsoft/WinGet/Links/agy.exe', ['--version']),
     ]);
     const v1Ok = v1.ok && v1.status === 200 && v1.json?.object === 'list' && Array.isArray(v1.json?.data) && v1.json.data.some((m) => m.owned_by === 'agy-google-ultra');

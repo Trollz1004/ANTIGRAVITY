@@ -47,6 +47,7 @@ import { CITIES, NICHES, BRAND_TAG, TARGET_POSTS } from '../ops/dateapp-marketin
 import { pick } from '../ops/dateapp-marketing-engine/rotation.js';
 import { generateComments } from '../ops/dateapp-marketing-engine/comments.js';
 import { runDaily as runTagCityDaily } from '../ops/dateapp-marketing-engine/engine.js';
+import { getServiceUrl } from '../ops/fleet/fleet-map.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT =
@@ -299,7 +300,7 @@ export const SCC_24_APIS = [
     type: 'llm',
     claw: 'Mission OS :3130/v1',
     api: 'Google AI Studio Ultra OAuth ($0)',
-    url: 'http://192.168.0.15:3130/v1/models',
+    url: getServiceUrl('mission-os', '/v1/models'),
   },
   {
     id: 'fable',
