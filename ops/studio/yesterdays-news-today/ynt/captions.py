@@ -6,6 +6,7 @@ words between two heard ones when it did not.
 """
 from __future__ import annotations
 
+import re
 from difflib import SequenceMatcher
 
 from .text import norm_tokens
@@ -15,37 +16,70 @@ FUNCTION_WORDS = {
     "that", "as", "its", "their", "his", "her", "our", "your", "is", "was", "are", "were", "be",
     "than", "into", "over", "about", "it", "this",
 }
+LEANING_WORDS = {"less", "more", "most", "nearly", "almost", "very", "some", "many"}
 
 
 def _bare(tok: str) -> str:
     return tok.strip(".,;:!?\"'’“”()").lower()
 
 
-def chunk_words(tokens: list[str], max_words: int = 6, max_chars: int = 30) -> list[tuple[int, int]]:
-    """Break a sentence's words into caption phrases: short, never ending on 'the' or 'of',
-    preferring to break after a comma, and never leaving one word alone at the end."""
+def _is_number(tok: str) -> bool:
+    return bool(re.fullmatch(r"\d[\d,.]*%?", _bare(tok)))
+
+
+def _is_name(tokens: list[str], k: int) -> bool:
+    """A capitalised word that is not just the first word of the sentence (acronyms count anywhere)."""
+    core = tokens[k].strip(".,;:!?\"'’“”()")
+    if not core or not core[0].isupper():
+        return False
+    return k > 0 or (len(core) > 1 and core.isupper())
+
+
+def _phrase_cost(tokens: list[str], i: int, j: int, max_words: int, max_chars: int) -> float | None:
+    """How bad tokens[i:j] is as one caption phrase, counting the break after it. None: does not fit."""
+    n = len(tokens)
+    chars = len(" ".join(tokens[i:j]))
+    if j - i > 1 and (j - i > max_words or chars > max_chars):
+        return None
+    cost = 6.0 + ((chars - 22) / 5.0) ** 2        # a phrase costs a little; about 22 characters reads best
+    if j - i == 1 and n > 1:
+        cost += 30.0                               # one word alone reads like a stutter
+    if j < n:
+        last, nxt = tokens[j - 1], tokens[j]
+        if last[-1:] in ",;:":
+            cost -= 25.0                           # a comma is the natural place to break
+        if _bare(last) in FUNCTION_WORDS:
+            cost += 40.0                           # never end a phrase on 'the', 'of', 'a'
+        elif _bare(last) in LEANING_WORDS:
+            cost += 12.0                           # 'less fuel', 'nearly 15': better kept together
+        if _is_number(last):
+            cost += 45.0                           # keep '6.23 percent' and '15 feet' together
+        if _is_name(tokens, j - 1) and (_is_name(tokens, j) or
+                                        (_bare(nxt) == "of" and j + 1 < n and _is_name(tokens, j + 1))):
+            cost += 35.0                           # keep names whole: 'Gulf of Naples', 'Ramat Gan Safari'
+    return cost
+
+
+def chunk_words(tokens: list[str], max_words: int = 6, max_chars: int = 32) -> list[tuple[int, int]]:
+    """Break a sentence's words into caption phrases, choosing the breaks with the lowest total cost:
+    phrases of about two dozen characters that break at commas, never end on 'the' or 'of', never
+    split a number from its unit or a name in two, and never leave one word alone."""
+    n = len(tokens)
+    if n == 0:
+        return []
+    best = [0.0] + [float("inf")] * n
+    back = [0] * (n + 1)
+    for j in range(1, n + 1):
+        for i in range(max(0, j - max_words), j):
+            c = _phrase_cost(tokens, i, j, max_words, max_chars)
+            if c is not None and best[i] + c < best[j]:
+                best[j], back[j] = best[i] + c, i
     chunks: list[tuple[int, int]] = []
-    start = 0
-    for i in range(len(tokens)):
-        if i > start:
-            span = tokens[start:i + 1]
-            if len(span) > max_words or len(" ".join(span)) > max_chars:
-                end = i
-                if end - start > 2 and _bare(tokens[end - 1]) in FUNCTION_WORDS:
-                    end -= 1
-                chunks.append((start, end))
-                start = end
-        if tokens[i][-1:] in ",;:" and i + 1 - start >= 2 and i + 1 < len(tokens):
-            chunks.append((start, i + 1))
-            start = i + 1
-    if start < len(tokens):
-        chunks.append((start, len(tokens)))
-    if len(chunks) >= 2 and chunks[-1][1] - chunks[-1][0] == 1:
-        a = chunks[-2][0]
-        merged = tokens[a:chunks[-1][1]]
-        if len(merged) <= max_words + 1 and len(" ".join(merged)) <= max_chars + 8:
-            chunks[-2:] = [(a, chunks[-1][1])]
-    return chunks
+    j = n
+    while j > 0:
+        chunks.append((back[j], j))
+        j = back[j]
+    return chunks[::-1]
 
 
 def _expand(words_with_times: list[tuple[str, float, float]]) -> list[tuple[str, float]]:

@@ -74,7 +74,7 @@ def main() -> int:
     ap.add_argument("--home", help="studio folder (default: %%USERPROFILE%%\\studio\\yesterdays-news-today)")
     ap.add_argument("--force", action="store_true", help="make it again even if today's episode is ready")
     ap.add_argument("--no-update", action="store_true", help="do not move the repo copy to origin/main first")
-    ap.add_argument("--out-dir", help="write the episode here instead of out\<run day> (for test runs)")
+    ap.add_argument("--out-dir", help="write the episode here instead of out\\<run day> (for test runs)")
     ap.add_argument("--log", help=argparse.SUPPRESS)
     args = ap.parse_args()
 

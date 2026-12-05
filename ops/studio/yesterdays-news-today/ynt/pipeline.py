@@ -219,14 +219,15 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
         from .render import Fonts, Scene, cover, encode, thumbnail
         fonts = Fonts(home / "assets" / "fonts")
         segs = _segments(sentences, spans, duration, fonts, stories, labels, story_day)
-        scene = Scene(fonts, segs, cues, duration, f"{story_day.strftime('%b')} {story_day.day}, {story_day.year}")
+        short_date = f"{story_day.strftime('%b')} {story_day.day}, {story_day.year}"
+        scene = Scene(fonts, segs, cues, duration, short_date)
         video = out / f"{SHOW_FILE}-{run_day.isoformat()}.mp4"
         t_render = time.time()
         encode(scene, work / "narration-48k.wav", video, work / "ffmpeg.log",
                progress=lambda i, n: log.info("render: frame %d of %d", i, n))
         log.info("render: %d frames in %.0f s, fonts %s", scene.frame_count(), time.time() - t_render,
                  ", ".join(sorted(fonts.used)))
-        cover(fonts, _date_text(story_day), labels, out / "cover.png")
+        cover(fonts, _date_text(story_day), labels, out / "cover.png", header_date=short_date)
         thumbnail(fonts, _date_text(story_day), script.get("thumb_text") or labels[0], len(stories) - 1,
                   out / "thumbnail.png")
 

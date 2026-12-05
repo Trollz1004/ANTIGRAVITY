@@ -222,6 +222,20 @@ class CaptionTests(unittest.TestCase):
         toks = "In Italy, researchers spotted a seahorse.".split()
         self.assertEqual(captions.chunk_words(toks)[0], (0, 2))
 
+    def test_phrases_keep_names_and_numbers_whole_and_leave_no_word_alone(self):
+        def phrases(sentence):
+            toks = sentence.split()
+            return [" ".join(toks[a:b]) for a, b in captions.chunk_words(toks)]
+        seahorse = phrases("Last July, researchers in the Gulf of Naples, Italy, found a seahorse in seagrass they are helping to regrow.")
+        self.assertTrue(any("Gulf of Naples" in p for p in seahorse), seahorse)
+        engine = phrases("A NASA model predicts an engine with the new technologies would burn 6.23 percent less fuel than current systems.")
+        self.assertTrue(any("6.23 percent" in p for p in engine), engine)
+        gorillas = phrases("At the Ramat Gan Safari, two gorilla half-sisters were filmed forming a living ladder.")
+        self.assertTrue(any("Ramat Gan Safari," in p for p in gorillas), gorillas)
+        for ps in (seahorse, engine, gorillas):
+            self.assertTrue(all(len(p.split()) > 1 for p in ps), ps)
+            self.assertTrue(all(len(p) <= 32 for p in ps), ps)
+
     def test_word_times_from_voice_then_by_length(self):
         sents = ["One small step today.".split(), "A second line here.".split()]
         spans = [(0.5, 2.0), (2.5, 4.0)]

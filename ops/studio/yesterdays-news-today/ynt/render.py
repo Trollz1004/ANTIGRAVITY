@@ -321,10 +321,16 @@ def draw_card(frame: Image.Image, seg: Segment, t: float) -> None:
 # ---------- header, progress bar, captions ----------
 
 def header_layer(fonts: Fonts, date_text: str) -> Image.Image:
+    """Show name on the left, date on the right. The date shrinks to fit, and is left out rather
+    than ever overlapping the show name."""
     im = Image.new("RGBA", (W, 190), (0, 0, 0, 0))
-    paste(im, text_image(fonts.get("display", 700, 34), "YESTERDAY'S NEWS TODAY", PORCELAIN, tracking=3.0), X0, 112)
-    right = text_image(fonts.get("text", 600, 30), date_text.upper(), SLATE, tracking=1.5)
-    paste(im, right, X1 - right.width, 115)
+    name = text_image(fonts.get("display", 700, 34), "YESTERDAY'S NEWS TODAY", PORCELAIN, tracking=3.0)
+    paste(im, name, X0, 112)
+    for size in (30, 26, 22):
+        right = text_image(fonts.get("text", 600, size), date_text.upper(), SLATE, tracking=1.5)
+        if X0 + name.width + 32 <= X1 - right.width:
+            paste(im, right, X1 - right.width, 115 + (30 - size) // 2)
+            break
     return im
 
 
@@ -351,7 +357,10 @@ class Captions:
 
     def _layout(self, cue: dict):
         text = " ".join(cue["words"])
-        font, lines, size = fit(self.fonts, "display", 600, text, CAP_W - 80, 2, 74, 56)
+        try:
+            font, lines, size = fit(self.fonts, "display", 600, text, CAP_W - 80, 2, 74, 56)
+        except ValueError:  # one very long word: smaller type rather than a failed day
+            font, lines, size = fit(self.fonts, "display", 600, text, CAP_W - 80, 2, 54, 36)
         lh = int(size * 1.2)
         asc, desc = font.getmetrics()
         y0 = (CAP_H - lh * len(lines)) / 2 + (lh - asc - desc) / 2
@@ -437,9 +446,9 @@ def encode(scene: Scene, audio_wav: Path, out_mp4: Path, log_path: Path, threads
 
 # ---------- stills ----------
 
-def cover(fonts: Fonts, date_text: str, labels: list[str], out: Path) -> None:
+def cover(fonts: Fonts, date_text: str, labels: list[str], out: Path, header_date: str | None = None) -> None:
     im = Ground().frame(4.0)
-    im.alpha_composite(header_layer(fonts, date_text), dest=(0, 0))
+    im.alpha_composite(header_layer(fonts, header_date or date_text), dest=(0, 0))
     seg = Segment("intro", 0.0, 1000.0, list_card(fonts, date_text, ["Yesterday's", "News Today"], labels, None))
     draw_card(im, seg, 10.0)
     im.convert("RGB").save(out, "PNG")
