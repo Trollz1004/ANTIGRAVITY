@@ -271,11 +271,11 @@ class CheckFrameTests(unittest.TestCase):
         from types import SimpleNamespace
         from ynt import pipeline
         segs = [SimpleNamespace(kind="intro", start=0.0, end=5.0),
-                SimpleNamespace(kind="story", start=5.0, end=15.0)]
-        cues = [{"start": 1.7}, {"start": 6.7}, {"start": 12.0}]
-        times = pipeline._check_times(segs, cues)
-        self.assertEqual(times, [2.05, 7.05, 11.0])       # 1.8 and 6.8 sat on a fade-in; 11.0 was clear
-        self.assertEqual(pipeline._check_times(segs), [1.8, 6.8, 11.0])
+                SimpleNamespace(kind="story", start=5.67, end=14.33)]
+        cues = [{"start": 1.7}, {"start": 7.5}, {"start": 12.0}]
+        # 1.8 sits on a fade-in; 7.47 grabs the frame at 7.50, the first frame of a cue; 11.0 is clear
+        self.assertEqual(pipeline._check_times(segs, cues), [2.05, 7.85, 11.0])
+        self.assertEqual(pipeline._check_times(segs), [1.8, 7.47, 11.0])
 
 
 if __name__ == "__main__":

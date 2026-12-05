@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 import shutil
 import sys
 import time
@@ -92,9 +93,10 @@ def _segments(sentences, spans, duration, fonts, stories, labels, story_day):
     return segs
 
 
-def _check_times(segs, cues=(), settle: float = 0.35) -> list[float]:
-    """Times to grab check frames: two per story, one per card. A time that lands just as a caption
-    fades in moves a little later, so the frame shows the caption as viewers read it."""
+def _check_times(segs, cues=(), settle: float = 0.35, fps: int = 30) -> list[float]:
+    """Times to grab check frames: two per story, one per card. A time whose frame lands just as a
+    caption fades in moves a little later, so the frame shows the caption as viewers read it. The
+    frame grabber takes the first frame at or after a time, so the test uses that frame's time."""
     times = []
     for s in segs:
         if s.kind == "story":
@@ -105,7 +107,8 @@ def _check_times(segs, cues=(), settle: float = 0.35) -> list[float]:
     out = []
     for t in times:
         for c0 in starts:
-            if c0 <= t < c0 + settle:
+            shown = math.ceil(t * fps - 1e-6) / fps
+            if c0 <= shown < c0 + settle:
                 t = c0 + settle
         out.append(round(t, 2))
     return out
@@ -225,7 +228,7 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
         log.info("narration measured %s LUFS before normalising to -14", measured.get("input_i"))
 
         step = "render"
-        from .render import Fonts, Scene, cover, encode, thumbnail
+        from .render import FPS, Fonts, Scene, cover, encode, thumbnail
         fonts = Fonts(home / "assets" / "fonts")
         segs = _segments(sentences, spans, duration, fonts, stories, labels, story_day)
         short_date = f"{story_day.strftime('%b')} {story_day.day}, {story_day.year}"
@@ -258,7 +261,7 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
             transcript, _ = transcriber.words(video)
             wer = ck.transcript_wer(" ".join(s["text"] for s in sentences), transcript)
             _write(out / "transcript.txt", transcript + "\n")
-        frame_paths = ck.frames(video, _check_times(segs, cues), out / "frames")
+        frame_paths = ck.frames(video, _check_times(segs, cues, fps=FPS), out / "frames")
         problems = ck.evaluate(info, loud, wer)
         report = {
             "run_day": run_day.isoformat(), "story_day": story_day.isoformat(), "version": __version__,
