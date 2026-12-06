@@ -38,7 +38,7 @@ class RentOrUtilityBillPostTests(unittest.TestCase):
         self.assertIn("2026-12-06", self.meta)
         canonical = "https://youandinotai.com/blog/" + SLUG + "/"
         self.assertIn(canonical, self.meta)
-        described = re.search(r'description: "(.+)"', self.meta).group(1)
+        described = re.search(r"description: ['\"](.+)['\"]", self.meta).group(1)
         self.assertLess(len(described), 160)
         self.assertNotRegex(described, r"https?://|youandinotai\.com")
 

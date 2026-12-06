@@ -1,9 +1,9 @@
 ---
-title: "What to do if a match asks you to pay their rent or utility bill"
-description: "Learn what to do if a dating match asks you to pay their rent or a utility bill, the warning signs, and the steps to take if you already paid."
+title: 'What to do if a match asks you to pay their rent or utility bill'
+description: 'Learn what to do if a dating match asks you to pay their rent or a utility bill, the warning signs, and the steps to take if you already paid.'
 date: 2026-12-06
-keyword: "what to do if a match asks you to pay their rent or utility bill"
-canonical: "https://youandinotai.com/blog/what-to-do-if-a-match-asks-you-to-pay-their-rent-or-utility-bill/"
+keyword: 'what to do if a match asks you to pay their rent or utility bill'
+canonical: 'https://youandinotai.com/blog/what-to-do-if-a-match-asks-you-to-pay-their-rent-or-utility-bill/'
 ---
 
 # What to do if a match asks you to pay their rent or utility bill
