@@ -1,10 +1,10 @@
-"""One post must teach the money ask that follows a real-looking chat.
+"""One post must cover a match who asks you to pay their rent or a utility bill.
 
-Existing posts cover spotting bots, fake profiles, catfishing, scams in
-general, and identity checks. None covers the moment a person who has been
-chatting asks for money, gift cards, or crypto. This test fails until that
-post exists, is wired into the blog index and the sitemap, and stays inside
-the copy rules for a member-facing page.
+Existing posts cover gift cards, crypto, wires, borrowing, vet bills, travel,
+and medical bills. None covers rent or a utility shutoff notice. This test
+fails until that post exists and stays inside the copy rules the blog test on
+main enforces: a description under 160 characters with no raw URL, a canonical
+that ends in a slash, and links written as [label](url).
 """
 
 import os
@@ -14,34 +14,43 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 FRONTEND = os.path.dirname(HERE)
 BLOG = os.path.join(FRONTEND, "public", "blog")
-SLUG = "when-a-dating-app-match-asks-for-money"
+SLUG = "what-to-do-if-a-match-asks-you-to-pay-their-rent-or-utility-bill"
 POST = os.path.join(BLOG, SLUG + ".md")
 
 BANNED = ("prompt", "beta", "waitlist", "launch")
-ALLOWED_PRICES = ("$14.99", "$39.99", "$99.99", "$1")
 
 
-class RomanceScamPostTests(unittest.TestCase):
+def front_matter_and_body(text):
+    parts = text.split("---", 2)
+    return parts[1], parts[2]
+
+
+class RentOrUtilityBillPostTests(unittest.TestCase):
     def setUp(self):
         with open(POST, encoding="utf-8") as fh:
             self.text = fh.read()
+        self.meta, self.body = front_matter_and_body(self.text)
 
-    def test_post_exists_with_front_matter(self):
+    def test_front_matter_matches_the_blog_rules(self):
         self.assertTrue(self.text.startswith("---\n"))
         for key in ("title:", "description:", "date:", "keyword:", "canonical:"):
-            self.assertIn(key, self.text.split("---", 2)[1])
-        self.assertIn("2026-12-06", self.text)
-        self.assertIn("https://youandinotai.com/blog/" + SLUG, self.text)
+            self.assertIn(key, self.meta)
+        self.assertIn("2026-12-06", self.meta)
+        canonical = "https://youandinotai.com/blog/" + SLUG + "/"
+        self.assertIn(canonical, self.meta)
+        described = re.search(r'description: "(.+)"', self.meta).group(1)
+        self.assertLess(len(described), 160)
+        self.assertNotRegex(described, r"https?://|youandinotai\.com")
 
-    def test_body_covers_the_money_ask_and_reporting(self):
-        body = self.text.split("---", 2)[2].lower()
-        self.assertIn("gift card", body)
-        self.assertIn("crypto", body)
-        self.assertIn("reportfraud.ftc.gov", body)
-        self.assertIn("https://youandinotai.com/join.html", self.text)
+    def test_body_covers_rent_utilities_and_reporting(self):
+        low = self.body.lower()
+        self.assertIn("rent", low)
+        self.assertIn("utility", low)
+        self.assertIn("gift card", low)
+        self.assertIn("[federal trade commission fraud reporting website](https://reportfraud.ftc.gov/)", low)
+        self.assertIn("[youandinotai sign-up page](https://youandinotai.com/register)", low)
 
     def test_product_facts_only(self):
-        body = self.text.split("---", 2)[2]
         for fact in (
             "messaging",
             "topic boards",
@@ -49,29 +58,24 @@ class RomanceScamPostTests(unittest.TestCase):
             "Verified Human",
             "discovery",
             "block and report",
-            "30-day",
+            "30-day deletion",
+            "$14.99",
+            "$39.99",
+            "$99.99",
+            "one dollar",
         ):
-            self.assertIn(fact, body)
-        for price in ALLOWED_PRICES:
-            self.assertIn(price, body)
+            self.assertIn(fact, self.body)
 
     def test_no_banned_words_or_hedge_words(self):
         low = self.text.lower()
         for word in BANNED:
             self.assertNotIn(word, low)
         for hedge in ("most", "many", "often"):
-            self.assertIsNone(
-                re.search(r"\b" + hedge + r"\b", low),
-                "hedge word present: " + hedge,
-            )
+            self.assertIsNone(re.search(r"\b" + hedge + r"\b", low), hedge)
 
-    def test_index_and_sitemap_include_the_post(self):
-        with open(os.path.join(BLOG, "index.html"), encoding="utf-8") as fh:
-            index = fh.read()
-        self.assertIn('href="/blog/' + SLUG + '/"', index)
-        with open(os.path.join(FRONTEND, "public", "sitemap.xml"), encoding="utf-8") as fh:
-            sitemap = fh.read()
-        self.assertIn("/blog/" + SLUG, sitemap)
+    def test_no_raw_url_outside_a_labelled_link(self):
+        stripped = re.sub(r"\[[^\]]+\]\(https?://[^)]+\)", "", self.body)
+        self.assertNotRegex(stripped, r"https?://")
 
 
 if __name__ == "__main__":

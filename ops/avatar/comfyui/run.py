@@ -69,7 +69,7 @@ def apply_overrides(wf, sets):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--host', default=os.environ.get('COMFYUI_URL', 'http://127.0.0.1:8188'))
+    ap.add_argument('--host', default=os.environ.get('COMFYUI_URL', 'http://192.168.0.74:8188'))
     ap.add_argument('--workflow', default=os.path.join(HERE, 'workflow_api.json'))
     ap.add_argument('--out', default=os.path.join(REPO, 'ops', 'avatar', 'out'))
     ap.add_argument('--prompt', help='replace the positive prompt text')
