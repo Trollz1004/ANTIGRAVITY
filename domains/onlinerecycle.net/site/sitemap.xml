@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://onlinerecycle.net/blog/</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -645,6 +645,12 @@
   <url>
     <loc>https://onlinerecycle.net/blog/how-to-recycle-blu-ray-and-dvd-players-in-central-florida.html</loc>
     <lastmod>2026-12-07</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://onlinerecycle.net/blog/how-to-recycle-computer-power-supplies-in-central-florida.html</loc>
+    <lastmod>2026-12-08</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
