@@ -3,7 +3,7 @@ title: 'How to decide whether to go on a second date'
 description: 'A plain way to decide on a second date: what you noticed, what you felt, and what you want to know next.'
 date: 2026-12-08
 keyword: 'how to decide on a second date'
-canonical: 'https://youandinotai.com/blog/how-to-decide-on-a-second-date'
+canonical: 'https://youandinotai.com/blog/how-to-decide-on-a-second-date/'
 ---
 
 # How to decide whether to go on a second date
@@ -50,7 +50,7 @@ Keep the planning inside the app you met on until you trust them. Someone who pu
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. You can delete your account and your data within 30 days. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
+youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
 Create an account: https://youandinotai.com/register
 
