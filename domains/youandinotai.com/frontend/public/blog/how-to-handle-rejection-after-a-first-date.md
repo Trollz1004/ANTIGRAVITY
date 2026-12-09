@@ -3,7 +3,7 @@ title: 'How to handle rejection after a first date'
 description: 'What to do when a first date ends in a no: how to read it, how to answer it, and how to move on without guessing.'
 date: 2026-12-08
 keyword: 'how to handle rejection after a first date'
-canonical: 'https://youandinotai.com/blog/how-to-handle-rejection-after-a-first-date'
+canonical: 'https://youandinotai.com/blog/how-to-handle-rejection-after-a-first-date/'
 ---
 
 # How to handle rejection after a first date
@@ -46,7 +46,7 @@ Keep your plans and your personal details inside the app until you trust someone
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. You can delete your account and your data within 30 days. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
+youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
 Create an account: https://youandinotai.com/register
 
