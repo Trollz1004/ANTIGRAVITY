@@ -9,7 +9,7 @@ The Mission OS avatar operator, labelled OPSIS until now, becomes Claudia: Josh'
 ## Gates
 
 - The Mission OS screen job below starts only when Josh tells you the Mission Control move has merged. That pull request changes mission-os files, and this work must not collide with it.
-- The 3D avatar comes to you later as a separate private ticket. Do not start it from this file.
+- The 3D avatar job, with her full system prompt, is in [CLAUDIA-FREEBUFF-BRIEF-2026-12-08.md](CLAUDIA-FREEBUFF-BRIEF-2026-12-08.md) in this folder. Do not start it from this file.
 
 ## The Mission OS screen job
 
