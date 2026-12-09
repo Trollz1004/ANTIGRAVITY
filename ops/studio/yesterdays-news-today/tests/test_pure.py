@@ -5,11 +5,14 @@ script gates, caption phrases and timing. Standard library only:
 """
 from __future__ import annotations
 
+import json
+import os
 import sys
 import tempfile
 import unittest
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
@@ -786,6 +789,54 @@ class SourceTermsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             self.assertIsNone(script.draft_claude(stories, DAY, Path(tmp), log=logs.append))
         self.assertTrue(any("feed" in line for line in logs), logs)
+
+
+class DrafterSignInTests(unittest.TestCase):
+    """The model drafter runs only on the official sign-in. A Claude Code settings file can bring in an API
+    key of its own (apiKeyHelper, or an env block), so such a file keeps the drafter off."""
+
+    PAID = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL",
+            "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX", "CLAUDE_CONFIG_DIR")
+
+    @staticmethod
+    def _signed_in(folder: Path) -> Path:
+        """A profile with the CLI installed and the official sign-in's credentials file (empty stand-ins)."""
+        (folder / ".local" / "bin").mkdir(parents=True)
+        (folder / ".local" / "bin" / "claude.exe").write_bytes(b"")
+        (folder / ".claude").mkdir()
+        (folder / ".claude" / ".credentials.json").write_text("{}", encoding="utf-8")
+        return folder / ".local" / "bin" / "claude.exe"
+
+    def test_a_settings_file_that_could_bring_an_api_key_keeps_the_drafter_off(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"USERPROFILE": tmp}):
+            for name in self.PAID:
+                os.environ.pop(name, None)
+            exe = str(self._signed_in(Path(tmp)))
+            self.assertEqual(script.claude_cli(), exe)
+            settings = Path(tmp) / ".claude" / "settings.json"
+            for risky in ({"apiKeyHelper": "XXXX"}, {"env": {"ANTHROPIC_API_KEY": "XXXX"}},
+                          {"env": {"ANTHROPIC_AUTH_TOKEN": "XXXX"}}, {"env": {"ANTHROPIC_BASE_URL": "XXXX"}},
+                          {"env": {"CLAUDE_CODE_USE_BEDROCK": "1"}}):
+                settings.write_text(json.dumps(risky), encoding="utf-8")
+                self.assertIsNone(script.claude_cli(), risky)
+            settings.write_text("{not json", encoding="utf-8")
+            self.assertIsNone(script.claude_cli())          # a file it cannot read keeps it off too
+            settings.write_text(json.dumps({"env": {"DISABLE_TELEMETRY": "1"}, "theme": "dark"}), encoding="utf-8")
+            self.assertEqual(script.claude_cli(), exe)
+
+    def test_a_moved_config_folder_is_the_one_checked(self):
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"USERPROFILE": tmp}):
+            for name in self.PAID:
+                os.environ.pop(name, None)
+            exe = str(self._signed_in(Path(tmp)))
+            moved = Path(tmp) / "moved-config"
+            moved.mkdir()
+            os.environ["CLAUDE_CONFIG_DIR"] = str(moved)
+            self.assertIsNone(script.claude_cli())          # no sign-in in the folder the CLI would use
+            (moved / ".credentials.json").write_text("{}", encoding="utf-8")
+            self.assertEqual(script.claude_cli(), exe)
+            (moved / "settings.json").write_text(json.dumps({"apiKeyHelper": "XXXX"}), encoding="utf-8")
+            self.assertIsNone(script.claude_cli())
 
 
 class HandOffTests(unittest.TestCase):

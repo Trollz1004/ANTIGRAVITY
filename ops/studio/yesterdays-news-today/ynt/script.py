@@ -319,16 +319,47 @@ def extract_json(text: str) -> dict | None:
     return None
 
 
+# Settings that would make the claude CLI use an API key, a cloud account or another endpoint instead of
+# the official sign-in.
+PAID_ENV = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL",
+            "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX")
+
+
+def claude_config_dir() -> Path:
+    """Where the claude CLI keeps its sign-in and settings: CLAUDE_CONFIG_DIR, else %USERPROFILE%\\.claude."""
+    moved = os.environ.get("CLAUDE_CONFIG_DIR")
+    return Path(moved) if moved else Path(os.environ.get("USERPROFILE", "")) / ".claude"
+
+
+def settings_could_use_api(path: Path) -> bool:
+    """True when a Claude Code settings file could give the CLI an API key of its own: an apiKeyHelper, or
+    an env entry named in PAID_ENV. Only the names are checked; no value is logged or kept. A file that
+    cannot be read counts as true, so the check fails closed."""
+    if not path.exists():
+        return False
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return True
+    if not isinstance(data, dict):
+        return True
+    env = data.get("env") or {}
+    return "apiKeyHelper" in data or not isinstance(env, dict) or any(k in env for k in PAID_ENV)
+
+
 def claude_cli() -> str | None:
-    """The claude CLI, only if it is signed in with the official login and no API key is set."""
+    """The claude CLI, only if it is signed in with the official login and nothing can give it an API key:
+    no API-key variable here, and no apiKeyHelper or key entry in its own settings file."""
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"):
         if os.environ.get(var):
             return None
     exe = Path(os.environ.get("USERPROFILE", "")) / ".local" / "bin" / "claude.exe"
-    creds = Path(os.environ.get("USERPROFILE", "")) / ".claude" / ".credentials.json"
-    if exe.exists() and creds.exists():
-        return str(exe)
-    return None
+    config = claude_config_dir()
+    if not exe.exists() or not (config / ".credentials.json").exists():
+        return None
+    if settings_could_use_api(config / "settings.json"):
+        return None
+    return str(exe)
 
 
 def claude_brief(stories: list[dict], story_day: date) -> str:
@@ -385,7 +416,8 @@ def draft_claude(stories: list[dict], story_day: date, workdir: Path, log=print)
         return None
     exe = claude_cli()
     if not exe:
-        log("drafter: claude CLI is not signed in on this node; using the plain template")
+        log("drafter: the claude CLI here is not signed in with the official login, or its settings could "
+            "give it an API key; using the plain template")
         return None
     env = {k: v for k, v in os.environ.items() if k not in (
         "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN",
