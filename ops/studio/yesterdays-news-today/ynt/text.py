@@ -6,13 +6,20 @@ from __future__ import annotations
 
 import html
 import re
+from difflib import SequenceMatcher
 from pathlib import Path
 
 _TAG_RE = re.compile(r"<[^>]+>")
 _WS_RE = re.compile(r"\s+")
 _SCRIPT_STYLE_RE = re.compile(r"(?is)<(script|style|noscript)[^>]*>.*?</\1>")
-_POST_TAIL_RE = re.compile(r"\s*The post .{0,300}? appeared first on .{0,160}?\.?\s*$", re.S)
+# WordPress feeds end an item with 'The post X appeared first on Y.' (some say 'first appeared on').
+_POST_TAIL_RE = re.compile(r"\s*The post .{0,300}? (?:appeared first|first appeared) on .{0,160}?\.?\s*$", re.S)
 _ELLIPSIS_TAIL_RE = re.compile(r"\s*\[(?:…|\.\.\.)\]\s*$")
+_DOUBLE_QUOTES_RE = re.compile(r"[\"“”„‟]")
+
+# The house rule for public copy: no wording about children, hospitals, good causes or giving.
+# Whole words only, so Thanksgiving, forgiving, hospitality and kidney stay allowed.
+HOUSE_RE = re.compile(r"(?<![A-Za-z])(?:child\w*|kids?|hospitals?|giving|good causes?)(?![A-Za-z])", re.I)
 _BYLINE_RE = re.compile(r"^BY [A-Z][A-Z .'’-]{2,60}?(?=\s[A-Z][a-z])")
 
 # One spoken word: letters or digits, joined by an apostrophe, a dot (6.23) or a hyphen.
@@ -64,6 +71,30 @@ def clean_summary(text: str | None) -> str:
     t = _ELLIPSIS_TAIL_RE.sub("", t)
     t = _BYLINE_RE.sub("", t).strip()
     return t
+
+
+def strip_double_quotes(text: str | None) -> str:
+    """Take out straight and curly double quotes and fold the spaces they leave."""
+    return _WS_RE.sub(" ", _DOUBLE_QUOTES_RE.sub("", text or "")).strip()
+
+
+def norm_title(t: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (t or "").lower()).strip()
+
+
+def title_similarity(a: str, b: str) -> float:
+    """1.0 when one text holds the other, else how alike their letters and digits are (0 to 1)."""
+    na, nb = norm_title(a), norm_title(b)
+    if not na or not nb:
+        return 0.0
+    if na in nb or nb in na:
+        return 1.0
+    return SequenceMatcher(None, na, nb).ratio()
+
+
+def house_hits(text: str | None) -> list[str]:
+    """Words the house rule keeps out of public copy (children, kids, hospitals, giving, good causes)."""
+    return sorted({m.group(0) for m in HOUSE_RE.finditer(text or "")})
 
 
 def words(text: str) -> list[str]:
@@ -195,6 +226,11 @@ def proper_nouns(sentence: str) -> list[str]:
     return out
 
 
+def has_name(name: str, text: str) -> bool:
+    """The whole name appears in the text: 'York' matches 'York,' and "York's" but not 'Yorkshire'."""
+    return re.search(r"(?<![A-Za-z0-9])" + re.escape(name) + r"(?![A-Za-z0-9])", text or "") is not None
+
+
 def untraceable(sentence: str, source_text: str) -> list[str]:
     """Numbers and names in a sentence that its source text does not contain."""
     problems = []
@@ -203,6 +239,70 @@ def untraceable(sentence: str, source_text: str) -> list[str]:
         if n not in src_numbers:
             problems.append(f"number {n}")
     for name in proper_nouns(sentence):
-        if name not in source_text:
+        if not has_name(name, source_text):
             problems.append(f"name {name}")
+    return problems
+
+
+# ---------- grounding: a drafted line against the one source sentence it rests on ----------
+
+GROUNDING_SHARE = 0.85      # share of a line's longer words that must be in its source sentence
+NEGATIONS = {"not", "no", "never", "without", "none", "nothing", "nobody", "neither", "nor"}
+
+
+def _flat(text: str) -> str:
+    """Text for a word-for-word comparison: plain quotes, apostrophes and dashes, single spaces, lower case."""
+    t = (text or "").replace("’", "'").replace("‘", "'").replace("“", '"').replace("”", '"')
+    t = t.replace("–", "-").replace("—", "-").replace(" ", " ")
+    return _WS_RE.sub(" ", t).strip().lower()
+
+
+def _stem(word: str) -> str:
+    w = re.sub(r"['’]s$", "", word.lower())
+    return w[:-1] if len(w) > 4 and w.endswith("s") else w
+
+
+def content_words(text: str) -> list[str]:
+    """Words of four letters or more, lower case, possessive and plural s set aside; '%' reads 'percent'."""
+    t = (text or "").replace("%", " percent ")
+    return [_stem(w) for w in words(t) if sum(c.isalpha() for c in w) >= 4]
+
+
+def negation_words(text: str) -> set[str]:
+    t = _flat(text).replace("cannot", "can not")
+    t = re.sub(r"n't\b", " not", t)
+    return {w for w in re.findall(r"[a-z]+", t) if w in NEGATIONS}
+
+
+def grounding_problems(sentence: str, quote: str, source_text: str) -> list[str]:
+    """Why a drafted line does not rest on the source sentence quoted for it. Empty means it does.
+
+    The quote must be in the story's source text word for word. At least 85 percent of the line's
+    longer words must be in the quote, every number and name in the line must be in the quote, and
+    the line must carry the same negation words (not, no, never, without) as the quote, so a line
+    cannot reverse its source while reusing the source's own names and numbers.
+    """
+    quote = (quote or "").strip()
+    if not quote:
+        return ["has no source sentence"]
+    if _flat(quote) not in _flat(source_text):
+        return ["its source sentence is not word for word in the source"]
+    problems = []
+    mine = content_words(sentence)
+    theirs = set(content_words(quote))
+    if mine:
+        share = sum(1 for w in mine if w in theirs) / len(mine)
+        if share < GROUNDING_SHARE:
+            problems.append(f"only {share:.0%} of its longer words are in its source sentence")
+    quoted_numbers = numbers_in(quote)
+    for n in sorted(script_numbers(sentence)):
+        if n not in quoted_numbers:
+            problems.append(f"number {n} is not in its source sentence")
+    for name in proper_nouns(sentence):
+        if not has_name(name, quote):
+            problems.append(f"name {name} is not in its source sentence")
+    a, b = negation_words(sentence), negation_words(quote)
+    if a != b:
+        problems.append(f"negation words differ from its source sentence ({', '.join(sorted(a)) or 'none'} "
+                        f"against {', '.join(sorted(b)) or 'none'})")
     return problems

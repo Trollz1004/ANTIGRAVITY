@@ -165,13 +165,48 @@ class ScriptTests(unittest.TestCase):
         sents = [{"story": 0, "text": "x"}, {"story": 1, "text": "y"}, {"story": 1, "text": "z"}, {"story": 0, "text": "w"}]
         self.assertAlmostEqual(script.fixed_seconds(sents),
                                script.LEAD_IN + script.TAIL + script.GAP_SEGMENT * 2 + script.GAP_SENTENCE)
-        self.assertEqual(script.speed_for(50.0, 5.0), 1.0)
-        self.assertAlmostEqual(script.speed_for(55.0, 5.0), round(55.0 / 53.5 + 0.01, 3))
-        self.assertIsNone(script.speed_for(62.0, 5.0))
-        words130 = [{"story": 1, "text": " ".join(["word"] * 130)}]
-        est = script.estimate_seconds(words130)
-        self.assertAlmostEqual(est, script.LEAD_IN + script.TAIL + 130 / script.WORDS_PER_SECOND)
+        letters = [{"story": 1, "text": " ".join(["word"] * 130)}]     # 520 letters
+        est = script.estimate_seconds(letters)
+        self.assertAlmostEqual(est, script.LEAD_IN + script.TAIL + 520 / script.CHARS_PER_SECOND)
+        self.assertLess(script.estimate_seconds(letters, speed=1.1), est)
         self.assertLess(est, script.HARD_LIMIT_SECONDS)
+
+    def test_length_is_planned_by_letters_as_the_voice_reads_them(self):
+        # Real narrations on STUDIO-4070TI: the first episode (129 words, 587 letters and digits) ran
+        # 48.99 s; the 2026-12-08 test run (134 long words, 759) ran 60.9 s at normal speed. Words per
+        # second swung from 3.0 to 2.4 while letters per second stayed at 13.7 to 13.8.
+        first = [{"story": 0, "text": "x" * 6}] * 2 + [{"story": k, "text": "x"} for k in (1, 1, 2, 2, 3, 3)] + [{"story": 0, "text": "x"}] * 2
+        first[2] = {"story": 1, "text": "y" * (587 - 6 * 2 - 7)}
+        self.assertEqual(sum(script.spoken_chars(s["text"]) for s in first), 587)
+        long_day = [{"story": 0, "text": "y"}] + [{"story": k, "text": "y"} for k in (1, 1, 1, 2, 2, 2, 3)] + [{"story": 0, "text": "y"}]
+        long_day[1] = {"story": 1, "text": "y" * (759 - 8)}
+        for sents, real in ((first, 48.99), (long_day, 60.9)):
+            est = script.estimate_seconds(sents)
+            self.assertGreaterEqual(est, real)            # plans a little slow, never fast
+            self.assertLess(est, real * 1.08)
+        self.assertEqual(script.spoken_chars("It burns 6.23% less fuel."), 18)
+
+    def test_a_script_too_long_for_the_real_voice_fails_the_gate(self):
+        stories = [{"url": f"https://x.example/{k}", "source": "X", "title": "t", "source_text": "y " * 2000} for k in (1, 2, 3)]
+        sents = ([{"story": 0, "text": script.intro_line(3, DAY)}]
+                 + [{"story": k, "text": " ".join(["yyyyyy"] * 18) + "."} for k in (1, 1, 2, 2, 3, 3)]
+                 + [{"story": 0, "text": script.OUTRO_LINE}])
+        draft = {"labels": ["t", "t", "t"], "sentences": sents, "story_urls": [s["url"] for s in stories]}
+        self.assertLessEqual(script.total_words(sents), script.MAX_WORDS)
+        self.assertTrue(any("too long" in p for p in script.gate_script(draft, stories, DAY, None)))
+
+    def test_the_voice_is_read_again_faster_from_what_was_measured(self):
+        # 2026-12-08 on the studio: 54.9 s of speech at speed 1.0 with 6.0 s of pauses; asking for 1.055
+        # gave 53.6 s, only 2.4 percent shorter. The next try learns from that and asks for more.
+        first = script.next_speed([(1.0, 54.9)], 6.0)
+        self.assertGreater(first, 1.055)
+        self.assertLessEqual(first, script.MAX_SPEED)
+        second = script.next_speed([(1.0, 54.9), (1.055, 53.6)], 6.0)
+        self.assertGreater(second, 1.1)
+        self.assertLessEqual(second, script.MAX_SPEED)
+        self.assertEqual(script.next_speed([(1.0, 50.0)], 6.0), 1.0)                  # fits: no change
+        self.assertEqual(script.next_speed([(1.0, 62.0)], 5.0), script.MAX_SPEED)    # try the fastest once
+        self.assertIsNone(script.next_speed([(1.0, 62.0), (script.MAX_SPEED, 59.0)], 5.0))
 
     def test_template_draft_passes_its_own_gates(self):
         stories = _stories()
@@ -276,6 +311,379 @@ class CheckFrameTests(unittest.TestCase):
         # 1.8 sits on a fade-in; 7.47 grabs the frame at 7.50, the first frame of a cue; 11.0 is clear
         self.assertEqual(pipeline._check_times(segs, cues), [2.05, 7.85, 11.0])
         self.assertEqual(pipeline._check_times(segs), [1.8, 7.47, 11.0])
+
+
+# ---------- real stories from the live feeds (judge review of PR #834, 2026-12-08) ----------
+
+def _real(source, title, url, description, summary=""):
+    return {"source": source, "title": title, "url": url, "description": description, "summary": summary or description,
+            "source_text": "\n".join(x for x in (title, description, summary or description) if x)}
+
+
+# Story day 2026-12-05: three ScienceDaily stories that passed their page checks. Headlines of 73 to 77
+# characters, one with curly quotes. The PR head failed its own gates on this day.
+DEC5 = date(2026, 12, 5)
+REAL_DEC5 = [
+    _real("ScienceDaily", "Nuclear fusion breakthrough could help unlock the power of the Sun on Earth",
+          "https://www.sciencedaily.com/releases/2026/12/261202080914.htm",
+          "Scientists at EPFL have developed a new theory that could help overcome one of the biggest challenges in "
+          "nuclear fusion: keeping superheated plasma stable enough to produce energy efficiently. For more than four "
+          "decades, researchers have known that heating plasma beyond a critical threshold dramatically reduces "
+          "turbulence and prevents heat from escaping, but predicting that threshold has remained difficult. The new "
+          "theory explains how plasma flows, magnetic fields, and particle interactions work together to trigger this "
+          "remarkable transformation."),
+    _real("ScienceDaily", "Archaeologists discover 40,000-year-old masterpieces named “find of the year”",
+          "https://www.sciencedaily.com/releases/2026/12/261201010146.htm",
+          "Two astonishingly detailed, 40,000-year-old bird sculptures carved from mammoth ivory have been discovered "
+          "in a German cave. Measuring just two centimeters long, the figurines capture remarkably lifelike features "
+          "and behaviors, showcasing the sophisticated artistic abilities of early modern humans."),
+    _real("ScienceDaily", "Scientists finally crack the secret code of a 400-year-old shipwreck lock",
+          "https://www.sciencedaily.com/releases/2026/12/261201005910.htm",
+          "Scientists have used advanced CT scanning technology to crack the secret four-letter code of a combination "
+          "lock recovered from a shipwreck more than 400 years old. The discovery solves a centuries-old mystery while "
+          "raising intriguing new questions about the treasure the lock once protected and the meaning behind its code."),
+]
+
+# Story day 2026-12-07: headlines of 53, 76 and 81 characters, one with curly quotes, and story 3 whose
+# headline says almost the same as its lead.
+DEC7 = date(2026, 12, 7)
+REAL_DEC7 = [
+    _real("Reasons to be Cheerful", "Uzbekistan Is Writing a New Chapter for Young Readers",
+          "https://reasonstobecheerful.world/translating-books-into-uzbek/",
+          "Few major scientific and literary works have been translated into Uzbek. “A Thousand Books for Youth” is "
+          "changing that, one book at a time.",
+          "As a high school student in Uzbekistan, Komiljon Ibrokhimov was frustrated by his inability to access "
+          "important books in his mother tongue. The 20-year-old aspiring economist wanted to read the great works of "
+          "Adam Smith, Karl Marx and more. “I couldn’t find these books in Uzbek,” says Ibrokhimov, who lives..."),
+    _real("ScienceDaily", "Scientists discover how to destroy nearly indestructible “forever chemicals”",
+          "https://www.sciencedaily.com/releases/2026/12/261207182504.htm",
+          "Scientists have developed an innovative technology that uses hydrogen and palladium nanoparticles to break "
+          "apart notoriously persistent forever chemicals. The system removed more than 90% of six tested PFAS "
+          "compounds while chemically dismantling much of their extraordinarily durable structure."),
+    _real("ScienceDaily", "MIT physicists push a surprisingly large object to the brink of the quantum world",
+          "https://www.sciencedaily.com/releases/2026/12/261207182454.htm",
+          "MIT physicists have brought a surprisingly large object to the brink of the quantum world simply by "
+          "measuring its movements. Using laser light and sophisticated data filtering, the researchers stripped away "
+          "much of the ordinary vibrational noise in a mechanical beam about as long as the width of a human hair. The "
+          "achievement pushes the boundaries of quantum physics and could help scientists finally determine whether "
+          "gravity obeys quantum rules."),
+]
+
+
+def _in_draft_order(draft, stories):
+    by_url = {s["url"]: s for s in stories}
+    return [by_url[u] for u in draft["story_urls"]]
+
+
+class TemplateOnRealHeadlinesTests(unittest.TestCase):
+    def test_real_long_headlines_with_curly_quotes_pass_the_gates(self):
+        for day, stories in ((DEC5, REAL_DEC5), (DEC7, REAL_DEC7)):
+            self.assertTrue(any(len(s["title"]) >= 76 for s in stories))
+            self.assertTrue(any("“" in s["title"] for s in stories))
+            draft = script.draft_template(stories, day)
+            self.assertIsNotNone(draft, day)
+            used = _in_draft_order(draft, stories)
+            self.assertEqual(script.gate_script(draft, used, day, None), [], day)
+            self.assertEqual(len(used), 3, day)
+            spoken = " ".join(s["text"] for s in draft["sentences"])
+            for mark in "\"“”!":
+                self.assertNotIn(mark, spoken)
+                self.assertFalse(any(mark in lab for lab in draft["labels"]), draft["labels"])
+            self.assertGreaterEqual(script.total_words(draft["sentences"]), script.MIN_WORDS)
+            self.assertLessEqual(script.estimate_seconds(draft["sentences"]), script.PLAN_SECONDS)
+
+    def test_the_draft_that_ran_long_on_the_studio_is_not_made_again(self):
+        # On 2026-12-08 the template read all of this and the voice ran 60.9 s; the day failed.
+        draft = script.draft_template(REAL_DEC7, DEC7)
+        spoken = sum(script.spoken_chars(s["text"]) for s in draft["sentences"])
+        self.assertLess(spoken, 759)
+        self.assertLessEqual(script.estimate_seconds(draft["sentences"]), script.PLAN_SECONDS)
+
+    def test_labels_are_the_headlines_without_their_double_quotes(self):
+        draft = script.draft_template(REAL_DEC5, DEC5)
+        self.assertIn("Archaeologists discover 40,000-year-old masterpieces named find of the year", draft["labels"])
+        self.assertEqual(script.headline_label("Wow! Bees “count” to   five"), "Wow: Bees count to five")
+        self.assertLessEqual(max(len(x) for x in draft["labels"]), script.LABEL_MAX)
+
+    def test_a_headline_that_repeats_its_lead_is_not_read_twice(self):
+        draft = script.draft_template(REAL_DEC7, DEC7)
+        k = draft["story_urls"].index(REAL_DEC7[2]["url"]) + 1
+        lines = [s["text"] for s in draft["sentences"] if s["story"] == k]
+        self.assertNotIn("MIT physicists push a surprisingly large object to the brink of the quantum world.", lines)
+        self.assertIn("MIT physicists have brought a surprisingly large object to the brink of the quantum world "
+                      "simply by measuring its movements.", lines)
+        for a in lines:
+            for b in lines:
+                if a is not b:
+                    self.assertLess(hooks.title_similarity(a, b), 0.6, (a, b))
+
+    def test_a_story_whose_headline_is_over_the_label_cap_is_skipped(self):
+        long_title = "A " + " ".join(["very"] * 20) + " long headline about a quiet bay"
+        self.assertGreater(len(long_title), script.LABEL_MAX)
+        stories = [dict(_stories()[0], title=long_title, url="https://one.example/long",
+                        source_text=long_title + ". " + _stories()[0]["source_text"])] + _stories()
+        draft = script.draft_template(stories, DAY)
+        self.assertIsNotNone(draft)
+        self.assertNotIn("https://one.example/long", draft["story_urls"])
+        self.assertEqual(script.gate_script(draft, _in_draft_order(draft, stories), DAY, None), [])
+
+    def test_the_gate_holds_labels_to_the_cap_quotes_and_exclamation_marks(self):
+        stories = _stories()
+        draft = script.draft_template(stories, DAY)
+        used = _in_draft_order(draft, stories)
+        too_long = dict(draft, labels=["x" * (script.LABEL_MAX + 1)] + draft["labels"][1:])
+        self.assertTrue(any("longer than" in p for p in script.gate_script(too_long, used, DAY, None)))
+        quoted = dict(draft, labels=["A “quiet” bay"] + draft["labels"][1:])
+        self.assertTrue(any("quotation marks in label" in p for p in script.gate_script(quoted, used, DAY, None)))
+        shouted = dict(draft, labels=["A quiet bay!"] + draft["labels"][1:])
+        self.assertTrue(any("exclamation mark in label" in p for p in script.gate_script(shouted, used, DAY, None)))
+
+    def test_a_long_label_keeps_the_title_whole(self):
+        draft = {"labels": ["Archaeologists discover 40,000-year-old masterpieces named find of the year"]}
+        title = script.build_title(draft, DEC5)
+        self.assertLessEqual(len(title), 100)
+        self.assertTrue(title.startswith(draft["labels"][0]))
+        self.assertNotIn("…", title)
+        short = script.build_title({"labels": ["A seahorse returns to the Gulf of Naples"]}, DAY)
+        self.assertEqual(short, "A seahorse returns to the Gulf of Naples | Yesterday's News Today, Dec 3, 2026")
+
+
+class HouseRuleTests(unittest.TestCase):
+    def test_house_words_are_found_and_lookalikes_are_not(self):
+        self.assertEqual(text.house_hits("A children’s hospital and kids giving to good causes"),
+                         ["children", "giving", "good causes", "hospital", "kids"])
+        self.assertEqual(text.house_hits("A Childhood promise"), ["Childhood"])
+        for clean in ("Thanksgiving dinner", "a forgiving judge", "hospitality jobs", "kidney stones",
+                      "NASA sends a rover"):
+            self.assertEqual(text.house_hits(clean), [], clean)
+
+    def test_candidates_with_house_words_are_skipped(self):
+        base = "A long enough summary sentence about something calm and useful that happened in a town."
+        items = [
+            {"source": "A", "title": "Kids build a robot", "url": "https://a.example/1", "published": at_noon(DAY), "summary": base},
+            {"source": "A", "title": "New wing opens", "url": "https://a.example/2", "published": at_noon(DAY),
+             "summary": base + " The hospital says it will open in May."},
+            {"source": "B", "title": "Library adds evening hours", "url": "https://b.example/3", "published": at_noon(DAY), "summary": base},
+        ]
+        self.assertEqual([p["title"] for p in hooks.select_candidates(items, DAY)], ["Library adds evening hours"])
+
+    def test_the_script_gate_catches_house_words(self):
+        stories = _stories()
+        draft = script.draft_template(stories, DAY)
+        used = _in_draft_order(draft, stories)
+        bad = dict(draft, sentences=list(draft["sentences"]))
+        k = next(i for i, s in enumerate(bad["sentences"]) if s["story"] == 1)
+        bad["sentences"][k] = {"story": 1, "text": "Divers in the bay counted new shoots with children from the town."}
+        self.assertTrue(any("house rule" in p for p in script.gate_script(bad, used, DAY, None)))
+        bad_label = dict(draft, labels=["Kids count sea grass"] + draft["labels"][1:])
+        self.assertTrue(any("house rule" in p for p in script.gate_script(bad_label, used, DAY, None)))
+
+    def test_public_text_gate_catches_house_words(self):
+        stories = _stories()
+        draft = script.draft_template(stories, DAY)
+        used = _in_draft_order(draft, stories)
+        desc = script.build_description(draft, used, DAY, "Kokoro-82M (af_heart), local")
+        self.assertEqual(script.gate_public_text("A quiet bay | Yesterday's News Today", desc, used, None), [])
+        problems = script.gate_public_text("A children's hospital opens | Yesterday's News Today", desc, used, None)
+        self.assertTrue(any("house rule" in p and "title" in p for p in problems), problems)
+        problems = script.gate_public_text("A quiet bay", desc + "Giving season.\n", used, None)
+        self.assertTrue(any("house rule" in p and "description" in p for p in problems), problems)
+
+    def test_template_never_reads_a_house_word(self):
+        stories = _stories()
+        stories[1] = dict(stories[1], description="Volunteers from the town hospital now meet every Saturday to "
+                                                  "repair radios, lamps and toasters that people would otherwise throw away.")
+        stories[1]["source_text"] += " " + stories[1]["description"]
+        draft = script.draft_template(stories, DAY)
+        if draft:
+            self.assertFalse(any(text.house_hits(s["text"]) for s in draft["sentences"]))
+
+    def test_medical_claims_are_left_alone(self):
+        for blob in ("Popular joint pain supplement glucosamine linked to faster Alzheimer's progression",
+                     "A hidden switch that could fight osteoporosis",
+                     "The body's hidden off switch for inflammation"):
+            self.assertIsNotNone(hooks.AVOID_RE.search(blob), blob)
+        self.assertIsNone(hooks.AVOID_RE.search("Scientists crack the secret code of a 400-year-old shipwreck lock"))
+
+
+NASA_SOURCE = ("NASA hybrid jet engine project reaches its halfway point\n"
+               "NASA said the first half of its hybrid jet engine project met its goals. "
+               "A model predicts the engine would burn 6.23% less fuel than current systems.")
+NASA_TRUE = "NASA said the first half of its hybrid jet engine project met its goals."
+
+
+class GroundingTests(unittest.TestCase):
+    def test_an_invented_line_built_from_source_names_and_numbers(self):
+        invented = "NASA says the first half of its hybrid jet engine project missed its goals."
+        # The old gate only looked for the line's numbers and names in the source, so this passed it.
+        self.assertEqual(text.untraceable(invented, NASA_SOURCE), [])
+        # Now the line must rest on an exact source sentence that says the same thing.
+        self.assertTrue(text.grounding_problems(invented, "", NASA_SOURCE))
+        made_up_quote = "NASA said the first half of its hybrid jet engine project missed its goals."
+        self.assertTrue(any("not word for word" in p for p in text.grounding_problems(invented, made_up_quote, NASA_SOURCE)))
+        self.assertTrue(any("words" in p for p in text.grounding_problems(invented, NASA_TRUE, NASA_SOURCE)))
+        flipped = "NASA said the first half of its hybrid jet engine project has not met its goals."
+        self.assertEqual(text.untraceable(flipped, NASA_SOURCE), [])
+        self.assertTrue(any("negation" in p for p in text.grounding_problems(flipped, NASA_TRUE, NASA_SOURCE)))
+        wrong_number = "A model predicts the engine would burn 7.23 percent less fuel than current systems."
+        quote = "A model predicts the engine would burn 6.23% less fuel than current systems."
+        self.assertTrue(any("7.23" in p for p in text.grounding_problems(wrong_number, quote, NASA_SOURCE)))
+
+    def test_a_true_line_with_its_source_sentence_passes(self):
+        self.assertEqual(text.grounding_problems(NASA_TRUE, NASA_TRUE, NASA_SOURCE), [])
+        self.assertEqual(text.grounding_problems(
+            "A model predicts the engine would burn 6.23 percent less fuel than current systems.",
+            "A model predicts the engine would burn 6.23% less fuel than current systems.", NASA_SOURCE), [])
+        self.assertEqual(text.grounding_problems(
+            "NASA says the first half of its hybrid jet engine project met its goals.", NASA_TRUE, NASA_SOURCE), [])
+
+    def _model_draft(self, story_line, quote):
+        return {"drafted_by": "claude-cli", "labels": ["NASA hybrid jet engine project reaches its halfway point"],
+                "story_urls": ["https://www.nasa.gov/x"],
+                "sentences": [{"story": 0, "text": script.intro_line(1, DAY)},
+                              {"story": 1, "text": story_line, "source": quote},
+                              {"story": 0, "text": script.OUTRO_LINE}]}
+
+    def test_the_script_gate_checks_model_lines_against_their_sources(self):
+        story = {"source": "NASA", "title": "NASA hybrid jet engine project reaches its halfway point",
+                 "url": "https://www.nasa.gov/x", "source_text": NASA_SOURCE}
+        good = self._model_draft(NASA_TRUE, NASA_TRUE)
+        self.assertFalse([p for p in script.gate_script(good, [story], DAY, None) if "source sentence" in p or "word for word" in p])
+        bad = self._model_draft("NASA says the first half of its hybrid jet engine project missed its goals.", NASA_TRUE)
+        self.assertTrue(any("story 1" in p for p in script.gate_script(bad, [story], DAY, None)
+                            if "words" in p))
+        no_quote = self._model_draft(NASA_TRUE, "")
+        self.assertTrue(any("source sentence" in p for p in script.gate_script(no_quote, [story], DAY, None)))
+
+    def test_story_zero_is_only_the_show_lines_and_stories_come_in_order(self):
+        stories = _stories()
+        draft = script.draft_template(stories, DAY)
+        used = _in_draft_order(draft, stories)
+        claim = dict(draft, sentences=[draft["sentences"][0], {"story": 0, "text": "Scientists found a new planet."}]
+                     + draft["sentences"][1:])
+        self.assertTrue(any("show's own lines" in p for p in script.gate_script(claim, used, DAY, None)))
+        sents = draft["sentences"]
+        firsts = {s["story"]: s for s in sents}
+        shuffled = dict(draft, sentences=[sents[0], firsts[1], firsts[2], firsts[1], firsts[3], sents[-1]])
+        self.assertTrue(any("in order" in p for p in script.gate_script(shuffled, used, DAY, None)))
+        split = dict(draft, sentences=[{"story": 0, "text": "This is Yesterday's News Today."},
+                                       {"story": 0, "text": "Here are three stories from Thursday, December 3."}]
+                     + sents[1:-1] + [{"story": 0, "text": "Links to every source are in the description."},
+                                      {"story": 0, "text": "See you tomorrow."}])
+        self.assertFalse([p for p in script.gate_script(split, used, DAY, None) if "show's own lines" in p])
+
+    def test_model_reply_keeps_each_source_sentence_and_one_story_per_label(self):
+        stories = _stories()
+        reply = ('Here it is: {"sentences": [{"story": 0, "text": "Intro."}, '
+                 '{"story": 1, "text": "Divers counted new shoots.", "source": "Divers in the bay counted about 1,000 new shoots."}, '
+                 '{"story": 2, "text": "Volunteers fix radios.", "source": "Volunteers in the town of Elmford now meet."}, '
+                 '{"story": 0, "text": "Outro."}], "labels": ["Sea grass returns", "Radios fixed"]}')
+        got = script.parse_claude_reply(reply, stories, DAY)
+        self.assertEqual(got["drafted_by"], "claude-cli")
+        self.assertEqual(got["sentences"][1]["source"], "Divers in the bay counted about 1,000 new shoots.")
+        self.assertEqual(got["story_urls"], [stories[0]["url"], stories[1]["url"]])
+        self.assertIsNone(script.parse_claude_reply("no json", stories, DAY))
+
+    def test_the_model_runs_with_no_tools_no_mcp_servers_and_no_saved_session(self):
+        cmd = script.claude_command("claude.exe")
+        self.assertEqual(cmd[:2], ["claude.exe", "-p"])
+        i = cmd.index("--tools")
+        self.assertEqual(cmd[i + 1], "")
+        self.assertIn("--strict-mcp-config", cmd)
+        self.assertIn("--no-session-persistence", cmd)
+        self.assertLess(cmd.index("-p") + 1, i)    # the prompt comes before the list option, never inside it
+
+    def test_custom_thumbnail_text_is_gated(self):
+        stories = _stories()
+        draft = script.draft_template(stories, DAY)
+        used = _in_draft_order(draft, stories)
+        odd = dict(draft, thumb_text="999 new moons found")
+        self.assertTrue(any("thumbnail" in p for p in script.gate_script(odd, used, DAY, None)))
+
+
+class DateTests(unittest.TestCase):
+    SCIENCEDAILY = ('<html><head><meta property="og:title" content="Scientists finally crack the secret code of a '
+                    '400-year-old shipwreck lock"><title>x</title></head><body><dl><dt>Date:</dt>'
+                    '<dd id="date_posted">December 5, 2026</dd><dt>Source:</dt><dd id="source">Museum Wales</dd></dl>'
+                    '<p>Scientists have used advanced CT scanning technology to crack the secret four-letter code of a '
+                    'combination lock recovered from a shipwreck more than 400 years old.</p></body></html>')
+
+    def test_written_out_and_impossible_dates(self):
+        self.assertEqual(hooks.parse_date("December 5, 2026").date(), date(2026, 12, 5))
+        self.assertEqual(hooks.parse_date("Saturday, December 5, 2026").date(), date(2026, 12, 5))
+        self.assertTrue(hooks.same_day(hooks.parse_date("December 5, 2026"), DEC5, timezone(timedelta(hours=-5))))
+        for bad in ("2026-02-30", "2026-02-30T10:00:00Z", "February 30, 2026", "Mon, 31 Feb 2026 10:00:00 +0000"):
+            self.assertIsNone(hooks.parse_date(bad), bad)
+
+    def test_sciencedaily_page_date_is_read_and_preferred_over_the_feed(self):
+        facts = hooks.page_facts(self.SCIENCEDAILY)
+        self.assertEqual(facts["dates"][0], "December 5, 2026")
+        item = {"source": "ScienceDaily", "title": "Scientists finally crack the secret code of a 400-year-old shipwreck lock",
+                "url": "https://www.sciencedaily.com/releases/2026/12/261201005910.htm",
+                "summary": "Scientists have used advanced CT scanning technology to crack the secret four-letter code of a "
+                           "combination lock recovered from a shipwreck more than 400 years old.",
+                "published": hooks.parse_date("Sat, 05 Dec 2026 11:49:51 -0500"), "content": ""}
+        rec = hooks.check_story(item, DEC5, fetcher=lambda url: (200, url, self.SCIENCEDAILY))
+        self.assertTrue(rec["checked"], rec)
+        self.assertFalse(any("feed date" in n for n in rec["notes"]), rec["notes"])
+        # The page wins over the feed: a page dated the day before is not this day's story.
+        earlier = self.SCIENCEDAILY.replace("December 5, 2026", "December 4, 2026")
+        rec = hooks.check_story(item, DEC5, fetcher=lambda url: (200, url, earlier))
+        self.assertFalse(rec["checks"]["dated_story_day"])
+
+    def test_a_story_is_picked_on_the_day_its_publisher_wrote(self):
+        base = "A long enough summary sentence about something calm and useful that happened in a town."
+        # The Optimist Daily stamps its feed with its own midnight marked as UTC, and its page says the same
+        # moment in Pacific time. Both say December 8, so it is a December 8 story.
+        optimist = {"source": "The Optimist Daily", "title": "Largest wildlife crossing opens over a freeway",
+                    "url": "https://www.optimistdaily.com/2026/12/crossing/", "summary": base,
+                    "published": hooks.parse_date("Tue, 08 Dec 2026 00:00:55 +0000")}
+        # NASA stamps real UTC: 02:03 on December 9 is 21:03 on December 8 in Florida, and its page says December 8.
+        nasa = {"source": "NASA", "title": "Perseverance views layered slopes", "url": "https://science.nasa.gov/x/",
+                "summary": base, "published": hooks.parse_date("Wed, 09 Dec 2026 02:03:37 +0000")}
+        dec8, eastern = date(2026, 12, 8), timezone(timedelta(hours=-5))
+        picked = hooks.select_candidates([optimist, nasa], dec8, tz=eastern)
+        self.assertEqual({p["source"] for p in picked}, {"The Optimist Daily", "NASA"})
+        page = ('<html><head><meta property="og:title" content="Largest wildlife crossing opens over a freeway">'
+                '<meta property="article:published_time" content="2026-12-08T00:00:55-08:00"></head>'
+                '<body><p>' + base + '</p></body></html>')
+        rec = hooks.check_story(optimist, dec8, fetcher=lambda url: (200, url, page), tz=eastern)
+        self.assertTrue(rec["checks"]["dated_story_day"], rec)
+        self.assertTrue(rec["checked"], rec)
+
+    def test_wordpress_post_tail_variants_are_cleaned(self):
+        raw = ("<p>For most of its 75 years, the pageant had a strict idea of who could compete. A winner had to "
+               "stay unmarried […]</p><p>The post <a href='https://x.example'>A first</a> first appeared on "
+               "<a href='https://x.example'>Example: Making News</a>.</p>")
+        self.assertEqual(text.clean_summary(raw),
+                         "For most of its 75 years, the pageant had a strict idea of who could compete. A winner had to stay unmarried")
+
+
+class HandOffTests(unittest.TestCase):
+    def test_checks_report_carries_the_video_hash(self):
+        import hashlib
+        from ynt import pipeline
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp) / "v.mp4"
+            p.write_bytes(b"not really a video" * 1000)
+            self.assertEqual(pipeline.file_sha256(p), hashlib.sha256(p.read_bytes()).hexdigest())
+
+    def test_a_run_that_hits_the_time_limit_ends_in_failed(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        import run_daily
+        with tempfile.TemporaryDirectory() as tmp:
+            out, log_path = Path(tmp) / "out" / "2026-12-08", Path(tmp) / "run.log"
+            child = [sys.executable, "-c", "import time; time.sleep(60)"]
+            t0 = datetime.now()
+            rc = run_daily.run_episode(child, out, date(2026, 12, 8), log_path, limit=2)
+            self.assertLess((datetime.now() - t0).total_seconds(), 40)
+            self.assertNotEqual(rc, 0)
+            failed = (out / "FAILED.txt").read_text(encoding="utf-8")
+            self.assertIn("time limit", failed)
+            self.assertFalse((out / "READY.txt").exists())
+            ok = run_daily.run_episode([sys.executable, "-c", "pass"], Path(tmp) / "out2", date(2026, 12, 8), log_path, limit=30)
+            self.assertEqual(ok, 0)
+            self.assertFalse((Path(tmp) / "out2" / "FAILED.txt").exists())
 
 
 if __name__ == "__main__":

@@ -31,6 +31,16 @@ X0, X1 = 72, 1008                # header and progress bar run edge to edge insi
 TEXT_RIGHT = 960                 # card text stays clear of the Shorts button column
 CAP_W, CAP_TOP, CAP_H = 840, 1128, 252
 
+# How each place lays out a story label: most lines, then (largest, smallest) type size. A label only
+# gets smaller type when it would not fit otherwise. tests/test_render.py shows every label up to
+# script.LABEL_MAX characters fits these; the smallest list and thumbnail sizes were 38 and 68 before
+# 2026-12-08, when real headlines of 76 to 85 characters needed one more step down.
+STORY_LABEL_LINES, STORY_LABEL_SIZES = 4, (96, 64)
+LIST_ITEM_LINES, LIST_ITEM_SIZES = 2, (46, 36)
+LIST_ITEM_WIDTH = TEXT_RIGHT - X0 - 70
+THUMB_LINES, THUMB_SIZES = 3, (112, 62)
+THUMB_TEXT_WIDTH, THUMB_TOP = 1280 - 96 - 110, 222
+
 
 def clamp01(x: float) -> float:
     return 0.0 if x <= 0 else 1.0 if x >= 1 else x
@@ -118,6 +128,26 @@ def fit(fonts: Fonts, family: str, weight: int, text: str, max_w: float, max_lin
                 raise ValueError(f"text does not fit the frame even at {size}px: {text}")
             return f, lines, size
         size -= 2
+
+
+def story_label_layout(fonts: Fonts, label: str):
+    """Font, lines and size of a label on its story card."""
+    return fit(fonts, "display", 700, label, TEXT_RIGHT - X0, STORY_LABEL_LINES, *STORY_LABEL_SIZES)
+
+
+def list_item_layout(fonts: Fonts, items: list[str]):
+    """One font and size for every item of the intro and cover list, so each item keeps to its lines."""
+    size, min_size = LIST_ITEM_SIZES
+    while True:
+        font = fonts.get("text", 600, size)
+        if size <= min_size or all(len(wrap(font, it, LIST_ITEM_WIDTH)) <= LIST_ITEM_LINES for it in items):
+            return font, size
+        size -= 2
+
+
+def thumb_layout(fonts: Fonts, headline: str):
+    """Font, lines and size of the headline on the thumbnail."""
+    return fit(fonts, "display", 700, headline, THUMB_TEXT_WIDTH, THUMB_LINES, *THUMB_SIZES)
 
 
 def text_image(font, text: str, fill: tuple, tracking: float = 0.0) -> Image.Image:
@@ -249,7 +279,7 @@ def _tag(fonts: Fonts, text: str, x: float, y: float, order: int) -> Element:
 
 def story_card(fonts: Fonts, k: int, n: int, label: str, source: str, host: str) -> tuple[list[Element], tuple]:
     els = [_tag(fonts, f"Story {k} of {n}", X0, 352, 0)]
-    font, lines, size = fit(fonts, "display", 700, label, TEXT_RIGHT - X0, 4, 96, 64)
+    font, lines, size = story_label_layout(fonts, label)
     lh = int(size * 1.08)
     y = 420
     for i, line in enumerate(lines):
@@ -272,10 +302,10 @@ def list_card(fonts: Fonts, tag: str, heading: list[str] | None, items: list[str
             y += int(118 * 1.02)
         y += 46
     num_font = fonts.get("display", 700, 46)
-    item_font, _, size = fit(fonts, "text", 600, max(items, key=len), TEXT_RIGHT - X0 - 70, 2, 46, 38)
+    item_font, size = list_item_layout(fonts, items)
     for i, item in enumerate(items, 1):
         els.append(Element(text_image(num_font, str(i), YELLOW), X0, y, order))
-        lines = wrap(item_font, item, TEXT_RIGHT - X0 - 70)
+        lines = wrap(item_font, item, LIST_ITEM_WIDTH)
         for j, line in enumerate(lines):
             els.append(Element(text_image(item_font, line, FOG), X0 + 70, y + j * int(size * 1.25), order))
             order += 1
@@ -460,9 +490,9 @@ def thumbnail(fonts: Fonts, date_text: str, headline: str, more: int, out: Path)
     im = g.frame(6.0)
     paste(im, text_image(fonts.get("display", 700, 34), "YESTERDAY'S NEWS TODAY", YELLOW, tracking=3.0), 96, 92)
     paste(im, text_image(fonts.get("text", 600, 32), date_text, FOG), 96, 140)
-    font, lines, size = fit(fonts, "display", 700, headline, tw - 96 - 110, 3, 112, 68)
+    font, lines, size = thumb_layout(fonts, headline)
     lh = int(size * 1.06)
-    y = 222
+    y = THUMB_TOP
     for i, line in enumerate(lines):
         paste(im, text_image(font, line, PORCELAIN), 96, y + i * lh)
     bottom = y + len(lines) * lh

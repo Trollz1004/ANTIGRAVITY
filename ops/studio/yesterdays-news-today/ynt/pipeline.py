@@ -3,6 +3,7 @@ and the files Josh gets. Every run writes a log. Any failure writes FAILED.txt w
 note in that day's output folder. Nothing is ever uploaded."""
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import math
@@ -16,7 +17,7 @@ from urllib.parse import urlparse
 from . import __version__
 from . import hooks as hk
 from .script import (MAX_SECONDS, build_description, build_title, draft_claude, draft_template,
-                     fixed_seconds, gate_public_text, gate_script, load_script, segments_of, speed_for,
+                     fixed_seconds, gate_public_text, gate_script, load_script, next_speed, segments_of,
                      total_words)
 from .text import load_guard_regex
 
@@ -48,6 +49,15 @@ def _date_text(d: date) -> str:
 
 def _write(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
+
+
+def file_sha256(path: Path) -> str:
+    """SHA-256 of a file, lower-case hex. The copy on the T5500 is checked against it."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
 
 
 def _loudnorm(src: Path, dst: Path) -> dict:
@@ -142,7 +152,9 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
 
         step = "hooks"
         hand = load_script(script_file) if script_file else None
-        checked, rejected = hk.gather(story_day, need=3, banned_re=guard, log=log.info,
+        # Five checked stories: the drafters use three, and the plain template has spares when a
+        # story's headline or summary is one it may not read.
+        checked, rejected = hk.gather(story_day, need=5, banned_re=guard, log=log.info,
                                       wanted_urls=hand["story_urls"] if hand else None)
         sources = [{k: r.get(k) for k in ("source", "title", "url", "published", "page_title", "page_dates",
                                           "checked", "checks", "notes")} for r in checked + rejected]
@@ -159,9 +171,11 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
         if hand:
             script = hand
         else:
-            script = draft_claude(stories, story_day, work, log=log.info)
+            first = stories[:3]
+            script = draft_claude(first, story_day, work, log=log.info)
             if script:
-                problems = gate_script(script, stories[:len(script["labels"])], story_day, guard)
+                # The draft covers one story per label; every line must rest on its own source sentence.
+                problems = gate_script(script, first[:len(script["labels"])], story_day, guard)
                 if problems:
                     log.info("drafter: claude draft failed the gates (%s); using the plain template", "; ".join(problems[:4]))
                     script = None
@@ -192,12 +206,19 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
         fixed = fixed_seconds(sentences)
         speech = speech_seconds(clips)
         speed = 1.0
-        if fixed + speech > MAX_SECONDS:
-            speed = speed_for(speech, fixed)
-            if speed is None:
-                raise StepFailed(step, f"the narration runs {fixed + speech:.1f} s, too long for the 60-second budget")
-            log.info("narration ran %.1f s at speed 1.0; reading again at speed %.3f", fixed + speech, speed)
+        tries = [(speed, speech)]
+        # Too long: read again a little faster, learning from each reading how much faster the voice
+        # really gets, never past MAX_SPEED and at most three more readings.
+        while fixed + speech > MAX_SECONDS:
+            nxt = next_speed(tries, fixed)
+            if nxt is None or len(tries) > 3:
+                raise StepFailed(step, f"the narration runs {fixed + speech:.1f} s even at speed {speed:.3f}, "
+                                       f"too long for the 60-second budget")
+            log.info("narration ran %.1f s at speed %.3f; reading again at speed %.3f", fixed + speech, speed, nxt)
+            speed = nxt
             clips = narrate(voice, sentences, speed)
+            speech = speech_seconds(clips)
+            tries.append((speed, speech))
         audio, spans = assemble(clips, sentences)
         duration = len(audio) / SR
         if duration > MAX_SECONDS + 0.4:
@@ -265,7 +286,8 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
         problems = ck.evaluate(info, loud, wer)
         report = {
             "run_day": run_day.isoformat(), "story_day": story_day.isoformat(), "version": __version__,
-            "video": str(video), "probe": info, "loudness": loud,
+            "video": str(video), "video_file": video.name, "sha256": file_sha256(video),
+            "probe": info, "loudness": loud,
             "transcript_word_error_rate": wer, "frames": frame_paths, "voice": voice.name, "speed": speed,
             "drafted_by": script.get("drafted_by"), "words": total_words(sentences),
             "caption_words_timed_from_voice": hits, "problems": problems, "uploaded": False,

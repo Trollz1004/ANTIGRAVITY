@@ -24,6 +24,9 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
+# The scheduled task stops after two hours. The episode gets 100 minutes, so a stuck run still ends
+# with a FAILED.txt written here instead of being cut off with no note at all.
+CHILD_LIMIT_SECONDS = 100 * 60
 
 
 def studio_home(arg: str | None) -> Path:
@@ -66,6 +69,49 @@ def self_update(log_path: Path) -> None:
         note(log_path, f"update: skipped ({exc})")
 
 
+def stop_tree(pid: int) -> None:
+    """Stop a process and everything it started (ffmpeg, the voice), with no window."""
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(pid)], capture_output=True, timeout=60,
+                           creationflags=NO_WINDOW)
+        else:
+            os.kill(pid, 9)
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+def _failed(out: Path, run_day: date, step: str, reason: str, log_path: Path) -> None:
+    sys.path.insert(0, str(HERE))
+    from ynt.pipeline import write_failed
+    write_failed(out, run_day, step, reason, log_path)
+
+
+def run_episode(child: list[str], out: Path, run_day: date, log_path: Path,
+                limit: float = CHILD_LIMIT_SECONDS) -> int:
+    """Run the episode in a child process. A child past the time limit is stopped with all it started,
+    and a child that ends without explaining itself gets a FAILED.txt, so every run ends in
+    READY.txt or FAILED.txt."""
+    proc = subprocess.Popen(child, creationflags=NO_WINDOW)
+    try:
+        rc = proc.wait(timeout=limit)
+    except subprocess.TimeoutExpired:
+        stop_tree(proc.pid)
+        try:
+            proc.wait(timeout=60)
+        except subprocess.TimeoutExpired:
+            pass
+        minutes = limit / 60
+        note(log_path, f"time limit: the run passed {minutes:g} minutes and was stopped")
+        if not (out / "READY.txt").exists() and not (out / "FAILED.txt").exists():
+            _failed(out, run_day, "time limit",
+                    f"the run took longer than {minutes:g} minutes and was stopped before it finished", log_path)
+        return 3
+    if rc not in (0, 2) and not (out / "FAILED.txt").exists():
+        _failed(out, run_day, "start", f"the run stopped with exit code {rc} before it could explain", log_path)
+    return rc
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Make today's Yesterday's News Today episode. Never uploads.")
     ap.add_argument("--date", help="run day, YYYY-MM-DD (default: today on this machine)")
@@ -94,14 +140,8 @@ def main() -> int:
             child.append("--force")
         if args.out_dir:
             child += ["--out-dir", args.out_dir]
-        rc = subprocess.run(child, creationflags=NO_WINDOW).returncode
         out = Path(args.out_dir) if args.out_dir else home / "out" / run_day.isoformat()
-        if rc not in (0, 2) and not (out / "FAILED.txt").exists():
-            sys.path.insert(0, str(HERE))
-            from ynt.pipeline import write_failed
-            write_failed(out, run_day, "start", f"the run stopped with exit code {rc} before it could explain",
-                         log_path)
-        return rc
+        return run_episode(child, out, run_day, log_path)
 
     sys.path.insert(0, str(HERE))
     from ynt.pipeline import run

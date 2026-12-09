@@ -8,13 +8,12 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime, timezone
-from difflib import SequenceMatcher
 from email.utils import parsedate_to_datetime
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
-from .text import clean_html, clean_summary, guard_hits, sentences_of, words
+from .text import clean_html, clean_summary, guard_hits, house_hits, sentences_of, title_similarity, words
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) YesterdaysNewsToday/1.0"
 
@@ -32,13 +31,16 @@ PAYWALLED_HOSTS = (
     "washingtonpost.com", "thetimes.co.uk", "barrons.com", "dowjones.io",
 )
 
-# Topics an unattended good-news recap leaves alone: violence, death, medical treatment claims, elections.
+# Topics an unattended good-news recap leaves alone: violence, death, medical and health claims, elections.
 # "shoots" stays allowed: sea grass and seedlings have shoots.
 AVOID_RE = re.compile(
     r"\b(kill(?:ed|s|ing)?|dead|deadly|deaths?|dies|died|dying|fatal\w*|murder\w*|"
     r"shoot(?:ing|ings|er|ers|outs?)?|war|wars|attack\w*|"
     r"bomb\w*|terror\w*|abuse\w*|assault\w*|suicide|overdose\w*|cancer\w*|tumou?r\w*|vaccin\w*|"
-    r"leuk(?:a)?emia|patients?|clinical|drug trials?|elections?|lawsuits?|crash\w*|disasters?)\b",
+    r"leuk(?:a)?emia|patients?|clinical|drug trials?|elections?|lawsuits?|crash\w*|disasters?|"
+    r"alzheimer\w*|dementia|parkinson\w*|osteoporosis|diabet\w*|obesity|diseases?|disorders?|"
+    r"inflammat\w*|infections?|pandemic|epidemic|covid\w*|supplements?|medications?|medicines?|"
+    r"therap(?:y|ies)|treatments?|diagnos\w*|symptoms?|surger(?:y|ies)|cures?)\b",
     re.I,
 )
 
@@ -53,28 +55,61 @@ _DC_DATE = "{http://purl.org/dc/elements/1.1/}date"
 _ATOM = "{http://www.w3.org/2005/Atom}"
 
 
+_MONTHS = ("january", "february", "march", "april", "may", "june", "july", "august", "september",
+           "october", "november", "december")
+
+
+def _month(name: str) -> int | None:
+    n = name.lower().rstrip(".")
+    for i, full in enumerate(_MONTHS, 1):
+        if n == full or (len(n) >= 3 and full.startswith(n)):
+            return i
+    return None
+
+
+def _written_day(text: str) -> datetime | None:
+    """A date written out on a page: 'December 3, 2026', 'Thursday, December 3, 2026', '3 December 2026'."""
+    m = re.fullmatch(r"(?:[A-Za-z]+,?\s+)?([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})", text)
+    if m and _month(m.group(1)):
+        return datetime(int(m.group(3)), _month(m.group(1)), int(m.group(2)))
+    m = re.fullmatch(r"(?:[A-Za-z]+,?\s+)?(\d{1,2})\s+([A-Za-z]{3,9})\.?,?\s+(\d{4})", text)
+    if m and _month(m.group(2)):
+        return datetime(int(m.group(3)), _month(m.group(2)), int(m.group(1)))
+    return None
+
+
 def parse_date(text: str | None) -> datetime | None:
-    """RFC 822 (feeds) or ISO 8601 (pages). Naive times are read as UTC."""
+    """RFC 822 (feeds), ISO 8601 (pages) or a date written out in words. Naive times are read as UTC.
+
+    A stamp that cannot be read, or names a day that does not exist (February 30), is None and
+    never an error, so one bad stamp cannot stop a feed or a run."""
     if not text:
         return None
     text = text.strip()
-    dt = None
     try:
-        dt = parsedate_to_datetime(text)
-    except (TypeError, ValueError, IndexError):
         dt = None
-    if dt is None:
-        day_only = re.fullmatch(r"\d{4}-\d{2}-\d{2}", text)
         try:
-            dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
-        except ValueError:
-            m = re.match(r"(\d{4}-\d{2}-\d{2})", text)
-            if not m:
+            dt = parsedate_to_datetime(text)
+        except (TypeError, ValueError, IndexError):
+            dt = None
+        if dt is None:
+            day_only = False
+            try:
+                dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+                day_only = bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", text))
+            except ValueError:
+                m = re.match(r"(\d{4}-\d{2}-\d{2})(?:$|[T ])", text)
+                if m:
+                    dt, day_only = datetime.fromisoformat(m.group(1)), True
+                else:
+                    dt, day_only = _written_day(text), True
+            if dt is None:
                 return None
-            dt, day_only = datetime.fromisoformat(m.group(1)), True
-        if day_only:
-            # A bare date means that day. Midday UTC keeps it on that day in every zone from -11 to +11.
-            dt = dt.replace(hour=12)
+            if day_only:
+                # A bare date means that day. Midday UTC keeps it on that day in every zone from -11 to +11.
+                dt = dt.replace(hour=12)
+    except (ValueError, OverflowError):
+        return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
     return dt
@@ -83,6 +118,15 @@ def parse_date(text: str | None) -> datetime | None:
 def local_date(dt: datetime, tz=None) -> date:
     """The calendar day of a moment on this machine's clock (the studio runs on Eastern time)."""
     return dt.astimezone(tz).date()
+
+
+def on_story_day(dt: datetime, target: date, tz=None) -> bool:
+    """A feed item counts as a candidate for the day its publisher wrote or the studio clock's day.
+
+    The page check that follows is the strict one (see same_day). Feeds disagree about zones: The
+    Optimist Daily stamps its own midnight as if it were UTC, so only the written day finds it, while
+    NASA stamps real UTC, so an evening story there is found only by the studio clock's day."""
+    return dt.date() == target or local_date(dt, tz) == target
 
 
 def same_day(dt: datetime, target: date, tz=None) -> bool:
@@ -145,22 +189,10 @@ def _site(url: str) -> str:
     return ".".join(parts[-2:]) if len(parts) >= 2 else _host(url)
 
 
-def _norm_title(t: str) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", (t or "").lower()).strip()
-
-
-def title_similarity(a: str, b: str) -> float:
-    na, nb = _norm_title(a), _norm_title(b)
-    if not na or not nb:
-        return 0.0
-    if na in nb or nb in na:
-        return 1.0
-    return SequenceMatcher(None, na, nb).ratio()
-
-
 def select_candidates(items: list[dict], target: date, banned_re=None, avoid_re=AVOID_RE,
-                      limit: int = 12) -> list[dict]:
-    """Items from the story day, cleaned of paywalls, house-banned wording and avoided topics.
+                      limit: int = 12, tz=None) -> list[dict]:
+    """Items from the story day, cleaned of paywalls, house-banned wording, the house rule's words
+    and avoided topics.
 
     Pure. Returns them interleaved by source so one feed cannot fill the episode.
     """
@@ -170,13 +202,14 @@ def select_candidates(items: list[dict], target: date, banned_re=None, avoid_re=
     for it in items:
         if not it.get("title") or not it.get("url") or not it.get("published"):
             continue
-        if local_date(it["published"]) != target:
+        if not on_story_day(it["published"], target, tz):
             continue
         host = _host(it["url"])
         if any(host == h or host.endswith("." + h) for h in PAYWALLED_HOSTS):
             continue
         blob = f"{it['title']} {it.get('summary', '')}"
-        if guard_hits(banned_re, blob):
+        # The link is printed in the description too, so its words count for the house rule.
+        if guard_hits(banned_re, blob) or house_hits(f"{blob} {it['url']}"):
             continue
         if avoid_re is not None and avoid_re.search(blob):
             continue
@@ -217,6 +250,10 @@ def page_facts(page: str) -> dict:
                  "citation_publication_date", "dc.date"):
         dates += _meta(page, prop)
     dates += re.findall(r'"datePublished"\s*:\s*"([^"]+)"', page)
+    # A date the page prints in a field of its own: ScienceDaily shows only
+    # <dd id="date_posted">December 3, 2026</dd>, with no machine-readable stamp.
+    dates += [clean_html(x) for x in re.findall(
+        r'<(?:dd|span|div|p)\b[^>]*\bid=["\']date_posted["\'][^>]*>([^<]{6,40})<', page, re.I)]
     dates += re.findall(r'<time[^>]+datetime=["\']([^"\']+)["\']', page, re.I)[:3]
     body = page
     m = re.search(r"<body[^>]*>(.*)</body>", page, re.S | re.I)
@@ -255,7 +292,7 @@ def fetch(url: str, timeout: int = 25, max_bytes: int = 6_000_000) -> tuple[int,
     return status, final, raw.decode(charset, "replace")
 
 
-def check_story(item: dict, target: date, fetcher=fetch) -> dict:
+def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
     """Open the story's own page and record every check. 'checked' is true only if all pass."""
     rec = {k: item.get(k) for k in ("source", "title", "url", "summary")}
     rec["published"] = item["published"].isoformat() if item.get("published") else None
@@ -273,13 +310,18 @@ def check_story(item: dict, target: date, fetcher=fetch) -> dict:
     page_dates = [d for d in (parse_date(x) for x in facts["dates"]) if d]
     if page_dates:
         # The first date is the most authoritative one (article:published_time before the rest).
-        checks["dated_story_day"] = same_day(page_dates[0], target)
+        checks["dated_story_day"] = same_day(page_dates[0], target, tz)
         if not checks["dated_story_day"]:
             notes.append(f"page states {page_dates[0].isoformat()}, not {target.isoformat()}")
     else:
-        checks["dated_story_day"] = bool(item.get("published")) and same_day(item["published"], target)
-        notes.append("page shows no machine-readable date; feed date used")
+        checks["dated_story_day"] = bool(item.get("published")) and same_day(item["published"], target, tz)
+        notes.append("page shows no date of its own; feed date used")
     checks["no_paywall"] = not facts["paywall"]
+    # The page's own title is printed in the description and its own summary feeds the script.
+    checks["house_rule_clear"] = not house_hits(f"{facts['title']} {facts['description']}")
+    if not checks["house_rule_clear"]:
+        notes.append("the page's title or summary talks about " + ", ".join(
+            house_hits(f"{facts['title']} {facts['description']}")))
     lead = (sentences_of(item.get("summary", "")) or [""])[0]
     checks["lead_on_page"] = lead_overlap(lead, facts["text"]) >= 0.6
     body = item.get("content") or "\n".join(facts["paragraphs"][:40])
@@ -310,7 +352,7 @@ def load_feeds(feeds=FEEDS, log=print, feed_fetcher=fetch_bytes) -> list[dict]:
 
 
 def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, fetcher=fetch,
-           feed_fetcher=fetch_bytes, wanted_urls: list[str] | None = None) -> tuple[list[dict], list[dict]]:
+           feed_fetcher=fetch_bytes, wanted_urls: list[str] | None = None, tz=None) -> tuple[list[dict], list[dict]]:
     """Checked hooks for the story day, and the ones that failed with the reason.
 
     With wanted_urls (a hand-picked script), exactly those stories are checked, in that order.
@@ -325,11 +367,11 @@ def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, 
                 raise RuntimeError(f"story {u} is not in today's feeds, so it cannot be checked")
             cands.append(it)
     else:
-        cands = select_candidates(items, target, banned_re=banned_re)
+        cands = select_candidates(items, target, banned_re=banned_re, tz=tz)
         log(f"{len(cands)} candidate stories dated {target.isoformat()}")
     checked, rejected = [], []
     for it in cands:
-        rec = check_story(it, target, fetcher=fetcher)
+        rec = check_story(it, target, fetcher=fetcher, tz=tz)
         failed = [k for k, v in rec.get("checks", {}).items() if not v]
         log(f"check {'PASS' if rec['checked'] else 'FAIL'} {it['source']}: {it['title'][:80]}"
             + (f" (failed: {', '.join(failed)})" if failed else ""))

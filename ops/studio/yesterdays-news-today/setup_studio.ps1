@@ -31,9 +31,27 @@ foreach ($d in 'venv', 'models', 'models\whisper', 'assets\fonts', 'out', 'work'
 $venv = Join-Path $StudioHome 'venv'
 $py = Join-Path $venv 'Scripts\python.exe'
 if (-not (Test-Path $py)) {
-    Say "creating the Python 3.12 venv"
-    & py -3.12 -m venv $venv
-    if ($LASTEXITCODE -ne 0) { throw "venv creation failed (is Python 3.12 installed with the py launcher?)" }
+    # Python 3.12: the py launcher when it has 3.12, else the per-user install from python.org.
+    $base = $null
+    $baseArgs = @()
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        # Windows PowerShell turns a redirected error line into a stopping error under 'Stop'.
+        $ErrorActionPreference = 'Continue'
+        & py -3.12 -c "import sys" 2>$null | Out-Null
+        $hasPy312 = ($LASTEXITCODE -eq 0)
+        $ErrorActionPreference = 'Stop'
+        if ($hasPy312) { $base = 'py'; $baseArgs = @('-3.12') }
+    }
+    if (-not $base) {
+        $userPython = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
+        if (Test-Path $userPython) { $base = $userPython }
+    }
+    if (-not $base) {
+        throw "Python 3.12 was not found. Install Python 3.12 from python.org for this user (it goes to %LOCALAPPDATA%\Programs\Python\Python312), then run this again."
+    }
+    Say "creating the Python 3.12 venv with $base"
+    & $base @baseArgs -m venv $venv
+    if ($LASTEXITCODE -ne 0) { throw "venv creation failed with $base" }
 }
 
 Say "installing packages from requirements.txt"
@@ -81,4 +99,17 @@ if ($LASTEXITCODE -ne 0) { throw "whisper model download failed" }
 Say "checking the voice and the transcriber load"
 & $py -c "import kokoro_onnx, faster_whisper, PIL, numpy; print('imports ok', kokoro_onnx.__name__, PIL.__version__, numpy.__version__)"
 if ($LASTEXITCODE -ne 0) { throw "package import check failed" }
+
+# ffmpeg and ffprobe are not installed here: the pipeline finds them in YNT_FFMPEG_DIR, on PATH, or in
+# the folder winget uses for the Gyan.FFmpeg package.
+$ffmpeg = $null
+if ($env:YNT_FFMPEG_DIR -and (Test-Path (Join-Path $env:YNT_FFMPEG_DIR 'ffmpeg.exe'))) { $ffmpeg = Join-Path $env:YNT_FFMPEG_DIR 'ffmpeg.exe' }
+if (-not $ffmpeg) { $found = Get-Command ffmpeg -ErrorAction SilentlyContinue; if ($found) { $ffmpeg = $found.Source } }
+if (-not $ffmpeg) {
+    $wingetFfmpeg = Get-ChildItem -Path (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages') -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -like '*Gyan.FFmpeg*\bin\ffmpeg.exe' } | Select-Object -First 1
+    if ($wingetFfmpeg) { $ffmpeg = $wingetFfmpeg.FullName }
+}
+if ($ffmpeg) { Say "ffmpeg: $ffmpeg" }
+else { Say "ffmpeg is missing: install it with 'winget install Gyan.FFmpeg' (free), or set YNT_FFMPEG_DIR to a folder holding ffmpeg.exe and ffprobe.exe. No episode can be made without it." }
 Say "done: $StudioHome"

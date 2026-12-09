@@ -3,27 +3,39 @@ and the title and description that go with it.
 
 A script is a list of sentences, each tied to a story (0 is the show's own opening and closing
 lines), plus one short on-screen label per story. Every number and name in a story sentence
-must appear in that story's checked source text.
+must appear in that story's checked source text. A line drafted by a model must also rest on one
+exact sentence of that source, quoted with it.
 """
 from __future__ import annotations
 
 import json
+import math
 import os
 import re
 import subprocess
 from datetime import date
+from itertools import combinations
 from pathlib import Path
 
 from .tools import NO_WINDOW
-from .text import (NUMBER_NAMES, guard_hits, hype_hits, script_numbers, sentences_of,
-                   untraceable, word_count)
+from .text import (NUMBER_NAMES, grounding_problems, guard_hits, house_hits, hype_hits, script_numbers,
+                   sentences_of, strip_double_quotes, title_similarity, untraceable, word_count)
 
 SHOW = "Yesterday's News Today"
 MIN_WORDS, MAX_WORDS = 100, 145      # the brief asks for about 120 to 140 spoken words
+TARGET_WORDS = 120                   # a plain draft adds sentences until it reaches this
+LABEL_MAX = 85                       # longest on-screen label; tests/test_render.py shows it fits every card
+NEAR_REPEAT = 0.6                    # title_similarity at which two lines say the same thing
 HARD_LIMIT_SECONDS = 60.0            # the finished video must stay under this
 MAX_SECONDS = 58.5                   # the budget the narration plans to, leaving margin
-WORDS_PER_SECOND = 2.55              # Kokoro af_heart at speed 1.0, measured on STUDIO-4070TI 2026-12-04
+# Kokoro af_heart at speed 1.0 reads a steady 13.7 to 13.8 letters and digits a second (STUDIO-4070TI:
+# 587 in 42.7 s on 2026-12-04, 759 in 54.9 s on 2026-12-08), while words per second swung from 3.0 to
+# 2.4 with long words. Length is planned by letters, a little slow on purpose.
+CHARS_PER_SECOND = 13.0
+# Asking Kokoro for speed s shortens its speech by only about s ** 0.45 (1.055 gave 2.4 percent there).
+SPEED_EFFECT = 0.45
 MAX_SPEED = 1.12                     # faster than this stops sounding natural
+PLAN_SECONDS = 57.0                  # the plain draft plans to fit this at normal speed (about 54 s in fact)
 LEAD_IN, TAIL = 0.6, 1.4             # seconds of quiet before the first word and after the last
 GAP_SENTENCE, GAP_SEGMENT = 0.30, 0.70
 
@@ -57,21 +69,35 @@ def total_words(sentences: list[dict]) -> int:
     return sum(word_count(s["text"]) for s in sentences)
 
 
+def spoken_chars(text: str) -> int:
+    """Letters and digits: what the voice's reading time follows."""
+    return len(re.sub(r"[^A-Za-z0-9]", "", text or ""))
+
+
 def estimate_seconds(sentences: list[dict], speed: float = 1.0) -> float:
-    return fixed_seconds(sentences) + total_words(sentences) / (WORDS_PER_SECOND * speed)
+    chars = sum(spoken_chars(s["text"]) for s in sentences)
+    return fixed_seconds(sentences) + chars / (CHARS_PER_SECOND * speed ** SPEED_EFFECT)
 
 
-def speed_for(speech_seconds: float, fixed: float, limit: float = MAX_SECONDS) -> float | None:
-    """Voice speed that fits measured speech into the budget; None if it cannot fit naturally."""
-    room = limit - fixed
+def next_speed(tries: list[tuple[float, float]], fixed: float, limit: float = MAX_SECONDS) -> float | None:
+    """The voice speed to read at next so the speech fits the budget, or None when it cannot fit
+    naturally. tries holds each (speed, measured seconds of speech) so far, the latest last; from two
+    of them the step learns how much faster this voice really gets."""
+    speed, speech = tries[-1]
+    if fixed + speech <= limit:
+        return speed
+    room = limit - fixed - 0.3            # aim a little under the limit
     if room <= 0:
         return None
-    need = speech_seconds / room
-    if need <= 1.0:
-        return 1.0
-    if need + 0.01 <= MAX_SPEED:
-        return round(need + 0.01, 3)
-    return None
+    effect = SPEED_EFFECT
+    if len(tries) >= 2:
+        (s0, d0), (s1, d1) = tries[-2], tries[-1]
+        if s1 > s0 and d0 > d1 > 0:
+            effect = max(0.2, min(1.0, math.log(d0 / d1) / math.log(s1 / s0)))
+    want = speed * (speech / room) ** (1.0 / effect)
+    if want > MAX_SPEED:
+        return MAX_SPEED if speed < MAX_SPEED else None
+    return round(max(want, speed + 0.005), 3)
 
 
 def spoken_date(d: date) -> str:
@@ -89,64 +115,161 @@ def intro_line(n: int, story_day: date) -> str:
 OUTRO_LINE = "Links to every source are in the description. See you tomorrow."
 
 
+def _norm_line(t: str) -> str:
+    return re.sub(r"\s+", " ", (t or "").replace("’", "'")).strip()
+
+
+def show_lines(n: int, story_day: date) -> set[str]:
+    """The show's own opening and closing lines, whole or split into their sentences."""
+    out: set[str] = set()
+    for whole in (intro_line(n, story_day), OUTRO_LINE):
+        out |= {_norm_line(x) for x in [whole] + sentences_of(whole)}
+    return out
+
+
+def headline_label(title: str) -> str:
+    """A headline as an on-screen label: double quotes taken out, an exclamation mark that ends a
+    phrase turned into a colon and any other one dropped, spaces folded."""
+    t = strip_double_quotes(title)
+    t = re.sub(r"!+(?=\s)", ":", t).replace("!", "")
+    return re.sub(r"\s+", " ", t).strip()
+
+
 # ---------- drafting ----------
 
-def _lead_options(story: dict) -> list[str]:
-    opts = []
-    for text in (story.get("description") or "", story.get("summary") or ""):
-        first = (sentences_of(text) or [""])[0].strip()
-        if first and first not in opts:
-            opts.append(first)
-    return opts
+# A byline or picture credit is not news.
+_NOT_NARRATION_RE = re.compile(
+    r"^(?:(?:written|posted|reported|edited|compiled|photographed|illustrated) by\b|by\s+[A-Z]|"
+    r"(?:photo|image|credit|source|via|editor'?s note|update|description)\b)", re.I)
+# A publisher speaking as 'we' or to 'you' would put words in the show's mouth that are not true of it.
+_PERSON_RE = re.compile(r"\b(?:I|we|We|our|Our|ours|us|my|My|me|Me|you|You|your|Your|yours)\b")
+# A sentence that leans on the one before it cannot open a story's lines.
+_LEANS_BACK_RE = re.compile(r"^(?:This|These|That|Those|It|Its|They|Their|Them|He|She|His|Her|But|And|"
+                            r"Also|However|Instead|Meanwhile|Still|Yet|So|Then)\b")
 
 
-def _usable(sentence: str, story: dict, guard_re) -> bool:
-    n = word_count(sentence)
-    return (8 <= n <= 32 and not hype_hits(sentence) and not guard_hits(guard_re, sentence)
-            and not re.search(r"[\"“”!]", sentence)
-            and not untraceable(sentence, story.get("source_text", "")))
+def _speakable(sentence: str, story: dict, guard_re, min_words: int = 8) -> bool:
+    """A sentence the plain draft may read as it stands: a whole sentence of news, with nothing the
+    gates would refuse."""
+    s = sentence.strip()
+    return (min_words <= word_count(s) <= 32 and s.endswith(".") and not s.endswith("..")
+            and "…" not in s and "[" not in s
+            and not _NOT_NARRATION_RE.search(s) and not _PERSON_RE.search(s)
+            and not re.search(r"[\"“”!?]", s) and not re.search(r"https?://|www\.|<[a-zA-Z/]", s)
+            and not hype_hits(s) and not guard_hits(guard_re, s) and not house_hits(s)
+            and not untraceable(s, story.get("source_text", "")))
+
+
+def _lead_sentences(story: dict, guard_re) -> list[str]:
+    """Sentences a plain draft may read for a story, in their own order: the page's description, then
+    the feed's summary. Both are the publisher's own summary of this story, never the page around it.
+    Each is read from its start and stops at its first sentence that may not be read, so a later
+    sentence never loses the one it leans on. A line that repeats one already kept is passed over."""
+    pool: list[str] = []
+    for block in (story.get("description") or "", story.get("summary") or ""):
+        for i, s in enumerate(sentences_of(block)):
+            s = s.strip()
+            if not _speakable(s, story, guard_re) or (i == 0 and _LEANS_BACK_RE.search(s)):
+                break
+            if any(title_similarity(s, p) >= NEAR_REPEAT for p in pool):
+                continue
+            pool.append(s)
+    return pool
+
+
+def _headline_sentence(label: str, story: dict, guard_re) -> str | None:
+    s = label.rstrip(" .:;,-") + "."
+    return s if _speakable(s, story, guard_re, min_words=4) else None
 
 
 def draft_template(stories: list[dict], story_day: date, guard_re=None) -> dict | None:
-    """Plain fallback draft: each story's headline and the publisher's own one-line summary.
+    """Plain fallback draft: each story's headline, then the publisher's own summary sentences.
 
-    Used when no signed-in drafter is available. The words are the sources' own, so nothing is invented.
+    Used when no signed-in drafter is available. Every line is the sources' own words, so nothing is
+    invented. Headlines lose their double quotes; a story whose headline is longer than LABEL_MAX is
+    left out; a headline that says the same as a summary line is not read twice. The draft that comes
+    back has passed gate_script; when no set of stories gives one, the answer is None.
     """
     picked = []
     for st in stories:
-        lead = next((s for s in _lead_options(st) if _usable(s, st, guard_re)), None)
-        headline = re.sub(r"\s+", " ", st["title"]).strip().rstrip(".!?:") + "."
-        if hype_hits(headline) or guard_hits(guard_re, headline):
-            headline = None
-        if not lead and not headline:
+        label = headline_label(st.get("title") or "")
+        if (not label or len(label) > LABEL_MAX or hype_hits(label) or guard_hits(guard_re, label)
+                or house_hits(label) or untraceable(label, st.get("source_text", ""))):
             continue
-        picked.append((st, headline, lead))
-    if len(picked) < 2:
-        return None
-    for count in (min(3, len(picked)), 2):
-        use = picked[:count]
-        parts = [[h, l] for _, h, l in use]
-        sents = _assemble(use, parts, story_day)
-        # Too long: drop headline sentences from the longest stories first.
-        while total_words(sents) > 140:
-            lens = [sum(word_count(x) for x in p if x) if (p[0] and p[1]) else -1 for p in parts]
-            if max(lens) < 0:
-                break
-            parts[lens.index(max(lens))][0] = None
-            sents = _assemble(use, parts, story_day)
-        if MIN_WORDS <= total_words(sents) <= MAX_WORDS:
-            return {
-                "story_day": story_day.isoformat(),
-                "drafted_by": "template",
-                "labels": [re.sub(r"\s+", " ", st["title"]).strip() for st, _, _ in use],
-                "sentences": sents,
-                "story_urls": [st["url"] for st, _, _ in use],
-            }
+        leads = _lead_sentences(st, guard_re)
+        headline = _headline_sentence(label, st, guard_re)
+        if headline and any(title_similarity(headline, x) >= NEAR_REPEAT for x in leads):
+            headline = None      # the summary says the same thing in full
+        if leads or headline:
+            picked.append({"story": st, "label": label, "headline": headline, "leads": leads})
+    picked.sort(key=lambda p: 0 if p["leads"] else 1)     # stories with more than a headline first
+    for count in (3, 2):
+        for combo in list(combinations(range(len(picked)), count))[:20]:
+            use = [picked[i] for i in combo]
+            draft = _fit(use, story_day)
+            if draft and not gate_script(draft, [p["story"] for p in use], story_day, guard_re):
+                return draft
     return None
 
 
-def _assemble(use, parts, story_day):
-    sents = [{"story": 0, "text": intro_line(len(use), story_day)}]
+def _fit(use: list[dict], story_day: date) -> dict | None:
+    """Lay the chosen stories into one script of MIN_WORDS to MAX_WORDS words, about TARGET_WORDS, that
+    the voice can read within PLAN_SECONDS at normal speed."""
+    plan = [[p["headline"]] + p["leads"][:1] for p in use]
+    taken = [min(1, len(p["leads"])) for p in use]
+    done = [False] * len(use)
+
+    def now() -> list[dict]:
+        return _assemble(len(use), plan, story_day)
+
+    def fits() -> bool:
+        sents = now()
+        return total_words(sents) <= MAX_WORDS and estimate_seconds(sents) <= PLAN_SECONDS
+
+    # Short: give the story with the fewest words its next summary sentence, while it still fits.
+    while total_words(now()) < TARGET_WORDS and not all(done):
+        i = min((j for j in range(len(use)) if not done[j]),
+                key=lambda j: sum(word_count(x) for x in plan[j] if x))
+        if taken[i] >= len(use[i]["leads"]):
+            done[i] = True
+            continue
+        plan[i].append(use[i]["leads"][taken[i]])
+        if fits():
+            taken[i] += 1
+        else:
+            plan[i].pop()
+            done[i] = True
+    # Long: take lines away from the longest story, extra summary lines first, then a headline.
+    while not fits() and _shorten(plan):
+        pass
+    sents = now()
+    if not MIN_WORDS <= total_words(sents) <= MAX_WORDS or estimate_seconds(sents) > PLAN_SECONDS:
+        return None
+    return {
+        "story_day": story_day.isoformat(),
+        "drafted_by": "template",
+        "labels": [p["label"] for p in use],
+        "sentences": sents,
+        "story_urls": [p["story"]["url"] for p in use],
+    }
+
+
+def _shorten(plan: list[list[str | None]]) -> bool:
+    """Drop one line from the longest story that can spare one. False when none can."""
+    order = sorted(range(len(plan)), key=lambda i: -sum(word_count(x) for x in plan[i] if x))
+    for i in order:
+        if len([x for x in plan[i][1:] if x]) > 1:
+            plan[i].pop()
+            return True
+    for i in order:
+        if plan[i][0] and any(plan[i][1:]):
+            plan[i][0] = None
+            return True
+    return False
+
+
+def _assemble(n: int, parts: list[list[str | None]], story_day: date) -> list[dict]:
+    sents = [{"story": 0, "text": intro_line(n, story_day)}]
     for k, p in enumerate(parts, 1):
         for x in p:
             if x:
@@ -161,16 +284,20 @@ a vertical video of about 55 seconds read by a calm synthetic voice.
 Rules:
 - Use only facts stated in each story's SOURCE TEXT. No outside knowledge, no guesses, no opinion.
 - Plain words and short sentences. No hype, no quotation marks, no exclamation marks, no links.
-- Every number and every name you write must appear in that story's source text.
+- Every story sentence rests on one sentence of that story's SOURCE TEXT. Copy that source sentence
+  into "source" exactly as it is written there. Stay close to its wording: use its own words, numbers
+  and names, keep every not, no, never or without it has, and never reverse or stretch what it says.
 - Keep the stories in the order given. Two or three sentences per story, 30 to 38 words per story.
 - The first sentence is story 0 and reads exactly: {intro}
 - The last sentence is story 0 and reads exactly: {outro}
 - 120 to 140 words in total.
 - Give each story a short on-screen label of 4 to 8 words that is true to its source.
+- Never write about children, kids, hospitals, giving or good causes.
 
 Reply with JSON only, in this shape:
-{{"sentences": [{{"story": 0, "text": "..."}}, {{"story": 1, "text": "..."}}], "labels": ["...", "..."]}}
+{{"sentences": [{{"story": 0, "text": "..."}}, {{"story": 1, "text": "...", "source": "..."}}], "labels": ["...", "..."]}}
 """
+CLAUDE_PROMPT = "Follow the instructions on standard input. Reply with the JSON only."
 
 
 def extract_json(text: str) -> dict | None:
@@ -204,6 +331,48 @@ def claude_cli() -> str | None:
     return None
 
 
+def claude_brief(stories: list[dict], story_day: date) -> str:
+    brief = CLAUDE_INSTRUCTIONS.format(intro=intro_line(len(stories), story_day), outro=OUTRO_LINE)
+    for k, st in enumerate(stories, 1):
+        brief += f"\n\nSTORY {k}: {st['title']} ({st['source']})\nSOURCE TEXT:\n{st['source_text'][:6000]}"
+    return brief
+
+
+def claude_command(exe: str) -> list[str]:
+    """The claude CLI call. Its input carries text from web pages, so it runs with no tools, no MCP
+    servers and no saved session: the model can only read and answer."""
+    return [exe, "-p", CLAUDE_PROMPT, "--output-format", "text",
+            "--tools", "", "--strict-mcp-config", "--no-session-persistence"]
+
+
+def parse_claude_reply(text: str, stories: list[dict], story_day: date) -> dict | None:
+    """The draft in a model reply, each story line with the source sentence it rests on. Pure.
+
+    The draft covers one story per label, so every gate sees the same stories the draft speaks about."""
+    data = extract_json(text)
+    if not data or not isinstance(data.get("sentences"), list) or not isinstance(data.get("labels"), list):
+        return None
+    try:
+        sents = []
+        for s in data["sentences"]:
+            line = {"story": int(s["story"]), "text": str(s["text"]).strip()}
+            if s.get("source"):
+                line["source"] = str(s["source"]).strip()
+            sents.append(line)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+    labels = [str(x).strip() for x in data["labels"]][:len(stories)]
+    if not labels:
+        return None
+    return {
+        "story_day": story_day.isoformat(),
+        "drafted_by": "claude-cli",
+        "labels": labels,
+        "sentences": sents,
+        "story_urls": [st["url"] for st in stories[:len(labels)]],
+    }
+
+
 def draft_claude(stories: list[dict], story_day: date, workdir: Path, log=print) -> dict | None:
     exe = claude_cli()
     if not exe:
@@ -212,44 +381,54 @@ def draft_claude(stories: list[dict], story_day: date, workdir: Path, log=print)
     env = {k: v for k, v in os.environ.items() if k not in (
         "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_BASE_URL", "CLAUDE_CODE_OAUTH_TOKEN",
         "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX")}
-    brief = CLAUDE_INSTRUCTIONS.format(intro=intro_line(len(stories), story_day), outro=OUTRO_LINE)
-    for k, st in enumerate(stories, 1):
-        brief += f"\n\nSTORY {k}: {st['title']} ({st['source']})\nSOURCE TEXT:\n{st['source_text'][:6000]}"
     try:
-        proc = subprocess.run(
-            [exe, "-p", "Follow the instructions on standard input. Reply with the JSON only.", "--output-format", "text"],
-            input=brief, capture_output=True, text=True, encoding="utf-8", timeout=300,
-            cwd=str(workdir), env=env, creationflags=NO_WINDOW)
+        proc = subprocess.run(claude_command(exe), input=claude_brief(stories, story_day), capture_output=True,
+                              text=True, encoding="utf-8", timeout=300, cwd=str(workdir), env=env,
+                              creationflags=NO_WINDOW)
     except (OSError, subprocess.TimeoutExpired) as exc:
         log(f"drafter: claude CLI did not answer ({exc}); using the plain template")
         return None
-    data = extract_json(proc.stdout)
-    if not data or not isinstance(data.get("sentences"), list) or not isinstance(data.get("labels"), list):
+    draft = parse_claude_reply(proc.stdout, stories, story_day)
+    if not draft:
         log(f"drafter: claude CLI reply was not usable (exit {proc.returncode}); using the plain template")
-        return None
-    try:
-        sents = [{"story": int(s["story"]), "text": str(s["text"]).strip()} for s in data["sentences"]]
-    except (KeyError, TypeError, ValueError):
-        return None
-    return {
-        "story_day": story_day.isoformat(),
-        "drafted_by": "claude-cli",
-        "labels": [str(x).strip() for x in data["labels"]][:len(stories)],
-        "sentences": sents,
-        "story_urls": [st["url"] for st in stories],
-    }
+    return draft
 
 
 # ---------- gates ----------
 
+def _label_problems(name: str, lab: str, source_text: str, guard_re) -> list[str]:
+    """What keeps an on-screen label (or the thumbnail's text) off the screen. Labels are public text too."""
+    problems = []
+    if not lab or len(lab) > LABEL_MAX:
+        problems.append(f"{name} is empty or longer than {LABEL_MAX} characters")
+    lab = lab or ""
+    if re.search(r"[\"“”]", lab):
+        problems.append(f"quotation marks in {name}: {lab}")
+    if "!" in lab:
+        problems.append(f"exclamation mark in {name}: {lab}")
+    for h in hype_hits(lab):
+        problems.append(f"filler or hype ({h}) in {name}: {lab}")
+    for g in guard_hits(guard_re, lab):
+        problems.append(f"house-banned wording ({g}) in {name}: {lab}")
+    for w in house_hits(lab):
+        problems.append(f"house rule wording ({w}) in {name}: {lab}")
+    for p in untraceable(lab, source_text):
+        problems.append(f"{name}: {p} is not in its source: {lab}")
+    return problems
+
+
 def gate_script(script: dict, stories: list[dict], story_day: date, guard_re) -> list[str]:
-    """Every reason this script may not be voiced. Empty means it passes."""
+    """Every reason this script may not be voiced. Empty means it passes.
+
+    A draft from the model (drafted_by claude-cli) must also show, for every story line, the exact
+    source sentence it rests on, and the line must agree with it (text.grounding_problems)."""
     problems: list[str] = []
     sents = script.get("sentences") or []
     labels = script.get("labels") or []
     n = len(stories)
     if not sents:
         return ["the script has no sentences"]
+    model = script.get("drafted_by") == "claude-cli"
     words_total = total_words(sents)
     if not MIN_WORDS <= words_total <= MAX_WORDS:
         problems.append(f"{words_total} spoken words; a script needs {MIN_WORDS} to {MAX_WORDS}")
@@ -261,6 +440,11 @@ def gate_script(script: dict, stories: list[dict], story_day: date, guard_re) ->
     for k in range(1, n + 1):
         if k not in present:
             problems.append(f"story {k} has no sentence")
+    tags = [s["story"] for s in sents]
+    order = [k for i, k in enumerate(tags) if i == 0 or tags[i - 1] != k]
+    if order != [0] + list(range(1, n + 1)) + [0]:
+        problems.append(f"the stories must come once each, in order, between the opening and closing lines (got {order})")
+    own_lines = show_lines(n, story_day)
     allowed_show_numbers = {str(story_day.day), str(story_day.year), str(n)}
     for s in sents:
         k, t = s["story"], s["text"]
@@ -277,22 +461,27 @@ def gate_script(script: dict, stories: list[dict], story_day: date, guard_re) ->
             problems.append(f"filler or hype ({h}) in: {t}")
         for g in guard_hits(guard_re, t):
             problems.append(f"house-banned wording ({g}) in: {t}")
+        for w in house_hits(t):
+            problems.append(f"house rule wording ({w}) in: {t}")
         if k == 0:
+            # Story 0 is only the show's own opening and closing words, never a claim of its own.
+            if _norm_line(t) not in own_lines:
+                problems.append(f"story 0 line is not one of the show's own lines: {t}")
             extra = script_numbers(t) - allowed_show_numbers
             if extra:
                 problems.append(f"show line states numbers {sorted(extra)}: {t}")
         else:
-            for p in untraceable(t, stories[k - 1].get("source_text", "")):
+            source_text = stories[k - 1].get("source_text", "")
+            for p in untraceable(t, source_text):
                 problems.append(f"story {k}: {p} is not in its source: {t}")
+            if model or "source" in s:
+                for p in grounding_problems(t, s.get("source", ""), source_text):
+                    problems.append(f"story {k}: {p}: {t}")
     for k, lab in enumerate(labels[:n], 1):
-        if not lab or len(lab) > 70:
-            problems.append(f"label {k} is empty or longer than 70 characters")
-        for h in hype_hits(lab):
-            problems.append(f"filler or hype ({h}) in label {k}: {lab}")
-        for g in guard_hits(guard_re, lab):
-            problems.append(f"house-banned wording ({g}) in label {k}: {lab}")
-        for p in untraceable(lab, stories[k - 1].get("source_text", "")):
-            problems.append(f"label {k}: {p} is not in its source: {lab}")
+        problems += _label_problems(f"label {k}", lab, stories[k - 1].get("source_text", ""), guard_re)
+    if script.get("thumb_text") and stories:
+        problems += _label_problems("the thumbnail text", script["thumb_text"],
+                                    stories[0].get("source_text", ""), guard_re)
     if estimate_seconds(sents, speed=MAX_SPEED) > MAX_SECONDS:
         problems.append("too long to fit under 60 seconds even at the fastest natural pace")
     return problems
@@ -308,10 +497,15 @@ def _trim(text: str, limit: int) -> str:
 
 
 def build_title(script: dict, story_day: date) -> str:
+    """The first label and the show's name, within 100 characters. A long label keeps its words: the
+    date goes first, then the show's name, and only a label that is too long alone is cut."""
     if script.get("title"):
         return _trim(script["title"].strip(), 100)
-    tail = f" | {SHOW}, {story_day.strftime('%b')} {story_day.day}, {story_day.year}"
-    return _trim(script["labels"][0], 100 - len(tail)) + tail
+    label = script["labels"][0]
+    for tail in (f" | {SHOW}, {story_day.strftime('%b')} {story_day.day}, {story_day.year}", f" | {SHOW}", ""):
+        if len(label) + len(tail) <= 100:
+            return label + tail
+    return _trim(label, 100)
 
 
 KOKORO_URL = "https://huggingface.co/hexgrad/Kokoro-82M"   # the model's own page: open-weight, Apache-2.0
@@ -349,6 +543,8 @@ def gate_public_text(title: str, description: str, stories: list[dict], guard_re
     for name, text in (("title", title), ("description", description)):
         for g in guard_hits(guard_re, text):
             problems.append(f"house-banned wording ({g}) in the {name}")
+        for w in house_hits(text):
+            problems.append(f"house rule wording ({w}) in the {name}")
     for h in hype_hits(title):
         problems.append(f"filler or hype ({h}) in the title")
     if len(title) > 100:
