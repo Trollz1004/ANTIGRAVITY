@@ -54,6 +54,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlsplit
 
 HOST = "127.0.0.1"
 FAKE_PORT = 8097
@@ -536,9 +537,15 @@ def run_browser(shots: Path, counts: Counts) -> dict:
 
     report["blocked_requests"] = sorted(set(blocked))
     report["blocked_youandinotai_requests"] = sum(
-        1 for url in blocked if "youandinotai.com" in url
+        1 for url in blocked if is_live_site_host(url)
     )
     return report
+
+
+def is_live_site_host(url: str) -> bool:
+    """True when the URL's host is youandinotai.com or one of its subdomains."""
+    host = (urlsplit(url).hostname or "").lower()
+    return host == "youandinotai.com" or host.endswith(".youandinotai.com")
 
 
 def proof_holds(report: dict) -> bool:
