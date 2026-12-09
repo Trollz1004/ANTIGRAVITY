@@ -152,8 +152,8 @@ def _stories():
          "description": "Divers in the bay counted about 1,000 new shoots this autumn and saw small fish and crabs move back into the growing meadow.",
          "summary": "", "source_text": "Sea Grass Meadow Returns to a Quiet Bay. Divers in the bay counted about 1,000 new shoots this autumn and saw small fish and crabs move back into the growing meadow."},
         {"source": "Example Two", "title": "Town Library Opens a Workshop for Fixing Old Radios", "url": "https://two.example/b",
-         "description": "Volunteers in the town of Elmford now meet every Saturday to repair radios, lamps and toasters that people would otherwise throw away.",
-         "summary": "", "source_text": "Town Library Opens a Workshop for Fixing Old Radios. Volunteers in the town of Elmford now meet every Saturday to repair radios, lamps and toasters that people would otherwise throw away."},
+         "description": "Neighbours in the town of Elmford now meet every Saturday to repair radios, lamps and toasters that people would otherwise throw away.",
+         "summary": "", "source_text": "Town Library Opens a Workshop for Fixing Old Radios. Neighbours in the town of Elmford now meet every Saturday to repair radios, lamps and toasters that people would otherwise throw away."},
         {"source": "Example Three", "title": "Small Satellite Maps Water Use on Farms", "url": "https://three.example/c",
          "description": "A small satellite team built a tool that lets water managers see how much water each field used, month by month, going back many years.",
          "summary": "", "source_text": "Small Satellite Maps Water Use on Farms. A small satellite team built a tool that lets water managers see how much water each field used, month by month, going back many years."},
@@ -377,14 +377,18 @@ def _in_draft_order(draft, stories):
 
 class TemplateOnRealHeadlinesTests(unittest.TestCase):
     def test_real_long_headlines_with_curly_quotes_pass_the_gates(self):
-        for day, stories in ((DEC5, REAL_DEC5), (DEC7, REAL_DEC7)):
+        # On December 7 the Young Readers story is left out by the house rule (judge review of PR #834,
+        # 2026-12-08), so that day's draft covers the other two stories.
+        for day, stories, count in ((DEC5, REAL_DEC5, 3), (DEC7, REAL_DEC7, 2)):
             self.assertTrue(any(len(s["title"]) >= 76 for s in stories))
             self.assertTrue(any("“" in s["title"] for s in stories))
             draft = script.draft_template(stories, day)
             self.assertIsNotNone(draft, day)
             used = _in_draft_order(draft, stories)
             self.assertEqual(script.gate_script(draft, used, day, None), [], day)
-            self.assertEqual(len(used), 3, day)
+            self.assertEqual(len(used), count, day)
+            self.assertFalse(any(text.house_hits(s["text"]) for s in draft["sentences"]), day)
+            self.assertFalse(any(text.house_hits(lab) for lab in draft["labels"]), day)
             spoken = " ".join(s["text"] for s in draft["sentences"])
             for mark in "\"“”!":
                 self.assertNotIn(mark, spoken)
@@ -457,6 +461,50 @@ class HouseRuleTests(unittest.TestCase):
                       "NASA sends a rover"):
             self.assertEqual(text.house_hits(clean), [], clean)
 
+    def test_words_about_young_people_schools_and_giving_are_found(self):
+        # Judge review of PR #834, 2026-12-08: the list missed all of these, so a template run titled its
+        # episode "Uzbekistan Is Writing a New Chapter for Young Readers".
+        self.assertEqual(text.house_hits("Uzbekistan Is Writing a New Chapter for Young Readers"), ["Young Readers"])
+        self.assertEqual(text.house_hits("“A Thousand Books for Youth” is changing that"), ["Youth"])
+        self.assertEqual(text.house_hits("As a high school student in Uzbekistan"), ["school", "student"])
+        for found in ("youths", "young people", "young adults", "young ones", "youngsters", "teenagers", "teens",
+                      "adolescents", "juveniles", "babies", "a baby", "infants", "toddlers", "a newborn", "boys",
+                      "a girl", "pupils", "students", "schools", "schoolchildren", "preschool", "pre-school",
+                      "kindergartens", "pediatricians", "paediatric", "orphaned", "grandchildren", "classrooms",
+                      "charities", "donating", "donors", "fundraiser", "fundraising", "philanthropy",
+                      "volunteers", "volunteering"):
+            self.assertTrue(text.house_hits(found), found)
+        for clean in ("canteen", "fifteen", "nineteen", "schooner", "infantry", "boycott", "a young star",
+                      "Neil Young", "Babylon", "buoys"):
+            self.assertEqual(text.house_hits(clean), [], clean)
+
+    def test_the_young_readers_story_of_december_7_is_left_out(self):
+        story = REAL_DEC7[0]
+        item = {"source": story["source"], "title": story["title"], "url": story["url"],
+                "summary": story["summary"], "published": at_noon(DEC7)}
+        cleared = {story["source"]}     # so only the house rule can drop it
+        self.assertEqual(hooks.select_candidates([item], DEC7, cleared=cleared), [])
+        # The headline alone keeps it out: with a plain summary it is still dropped, and without
+        # the words Young Readers the same item is picked.
+        base = "A long enough summary sentence about something calm and useful that happened in a town."
+        plain = dict(item, summary=base)
+        self.assertEqual(hooks.select_candidates([plain], DEC7, cleared=cleared), [])
+        control = dict(plain, title="Uzbekistan Is Writing a New Chapter for Readers")
+        self.assertEqual(len(hooks.select_candidates([control], DEC7, cleared=cleared)), 1)
+        # The page check refuses it too: its own title and description name young readers and youth.
+        page = ('<html><head><meta property="og:title" content="' + story["title"] + '">'
+                '<meta property="og:description" content="' + story["description"] + '">'
+                '<meta property="article:published_time" content="2026-12-07T13:00:00+00:00"></head>'
+                '<body><p>' + story["summary"] + '</p></body></html>')
+        self.assertIn("A Thousand Books for Youth", page)
+        rec = hooks.check_story(item, DEC7, fetcher=lambda url: (200, url, page))
+        self.assertFalse(rec["checks"]["house_rule_clear"], rec)
+        self.assertFalse(rec["checked"])
+        self.assertTrue(any("Young Readers" in n and "Youth" in n for n in rec["notes"]), rec["notes"])
+        # And the plain template never reads it.
+        draft = script.draft_template(REAL_DEC7, DEC7)
+        self.assertNotIn(story["url"], draft["story_urls"])
+
     def test_candidates_with_house_words_are_skipped(self):
         base = "A long enough summary sentence about something calm and useful that happened in a town."
         items = [
@@ -492,7 +540,7 @@ class HouseRuleTests(unittest.TestCase):
 
     def test_template_never_reads_a_house_word(self):
         stories = _stories()
-        stories[1] = dict(stories[1], description="Volunteers from the town hospital now meet every Saturday to "
+        stories[1] = dict(stories[1], description="Neighbours from the town hospital now meet every Saturday to "
                                                   "repair radios, lamps and toasters that people would otherwise throw away.")
         stories[1]["source_text"] += " " + stories[1]["description"]
         draft = script.draft_template(stories, DAY)
@@ -577,7 +625,7 @@ class GroundingTests(unittest.TestCase):
         stories = _stories()
         reply = ('Here it is: {"sentences": [{"story": 0, "text": "Intro."}, '
                  '{"story": 1, "text": "Divers counted new shoots.", "source": "Divers in the bay counted about 1,000 new shoots."}, '
-                 '{"story": 2, "text": "Volunteers fix radios.", "source": "Volunteers in the town of Elmford now meet."}, '
+                 '{"story": 2, "text": "Neighbours fix radios.", "source": "Neighbours in the town of Elmford now meet."}, '
                  '{"story": 0, "text": "Outro."}], "labels": ["Sea grass returns", "Radios fixed"]}')
         got = script.parse_claude_reply(reply, stories, DAY)
         self.assertEqual(got["drafted_by"], "claude-cli")

@@ -17,9 +17,20 @@ _POST_TAIL_RE = re.compile(r"\s*The post .{0,300}? (?:appeared first|first appea
 _ELLIPSIS_TAIL_RE = re.compile(r"\s*\[(?:…|\.\.\.)\]\s*$")
 _DOUBLE_QUOTES_RE = re.compile(r"[\"“”„‟]")
 
-# The house rule for public copy: no wording about children, hospitals, good causes or giving.
-# Whole words only, so Thanksgiving, forgiving, hospitality and kidney stay allowed.
-HOUSE_RE = re.compile(r"(?<![A-Za-z])(?:child\w*|kids?|hospitals?|giving|good causes?)(?![A-Za-z])", re.I)
+# The house rule for public copy: no wording about children and young people, schools, hospitals, good
+# causes or giving. Whole words only, so Thanksgiving, forgiving, hospitality, kidney, canteen, fifteen,
+# schooner, infantry and boycott stay allowed. A word that matches by mistake only skips a story.
+HOUSE_RE = re.compile(
+    r"(?<![A-Za-z])(?:"
+    r"(?:grand|step|god)?child\w*|kids?|kiddos?|bab(?:y|ies)|babysit\w*|infants?|toddlers?|newborns?|"
+    r"boys?|girls?|youth\w*|youngsters?|(?:young|little)\s+ones|young\s+(?:readers?|people|adults?|learners?|minds)|"
+    r"teen\w*|adolescen\w*|juvenile\w*|orphan\w*|pa?ediatric\w*|"
+    r"(?:home|pre-?)?school\w*|kindergarten\w*|classrooms?|pupils?|students?|"
+    r"hospitals?|"
+    r"giving|good\s+causes?|charit\w*|donat\w*|donors?|non-?profits?|fundrais\w*|philanthrop\w*|volunteer\w*"
+    r")(?![A-Za-z])",
+    re.I,
+)
 _BYLINE_RE = re.compile(r"^BY [A-Z][A-Z .'’-]{2,60}?(?=\s[A-Z][a-z])")
 
 # One spoken word: letters or digits, joined by an apostrophe, a dot (6.23) or a hyphen.
@@ -93,7 +104,8 @@ def title_similarity(a: str, b: str) -> float:
 
 
 def house_hits(text: str | None) -> list[str]:
-    """Words the house rule keeps out of public copy (children, kids, hospitals, giving, good causes)."""
+    """Words the house rule keeps out of public copy: children and young people, schools, hospitals,
+    good causes and giving (HOUSE_RE)."""
     return sorted({m.group(0) for m in HOUSE_RE.finditer(text or "")})
 
 

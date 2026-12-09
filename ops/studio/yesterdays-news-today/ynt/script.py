@@ -292,7 +292,7 @@ Rules:
 - The last sentence is story 0 and reads exactly: {outro}
 - 120 to 140 words in total.
 - Give each story a short on-screen label of 4 to 8 words that is true to its source.
-- Never write about children, kids, hospitals, giving or good causes.
+- Never write about children, young people, students, schools, hospitals, giving, volunteering or good causes.
 
 Reply with JSON only, in this shape:
 {{"sentences": [{{"story": 0, "text": "..."}}, {{"story": 1, "text": "...", "source": "..."}}], "labels": ["...", "..."]}}
