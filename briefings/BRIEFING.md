@@ -56,10 +56,7 @@ below is non-negotiable.
 **My code and my customer surfaces must contain ZERO of the following:**
 
 - canonical-7 banned words: `, `, `payment`, `payment`,
-  `outreach`, `payout`, `tax-deductible`, ``, `for-profit`,
-`501(c)`, `proceeds go to`, `every dollar`, `funds children`.
 - ** logic**: no , no `Router`, no `Gospelpayment`,
-  no "100% to ", no on-chain payment splitter, no split contracts.
 
 **Why:** flag bots read the LIVE deployed site and keyword-match. A sentence
 saying "this is NOT a outreach" still trips. The only safe rule

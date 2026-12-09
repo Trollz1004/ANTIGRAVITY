@@ -6,7 +6,6 @@ paper: light 99.5 100
 display: grotesk-sans Epilogue
 accent: chromatic-teal 190
 posture: restrained
-keywords: library, lending, community, civic, notice board, catalogue, rota, volunteer, non-profit, neighbourhood, borrow, tools, repair, membership, events, local, competent, monochrome
 material: white paper, a black with no hue, Epilogue 700 over Epilogue 400, hairline rules and state pills, one teal that means in
 photo: muted
 pictured: Catalogue, Settled hero

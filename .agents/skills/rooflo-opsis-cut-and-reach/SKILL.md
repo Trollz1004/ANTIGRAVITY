@@ -28,8 +28,6 @@ When invoked in Free Claude Code (`http://127.0.0.1:8082`), `fcc-claude`, `fcc-o
    - `Trollz1004/ANTIGRAVITY` across **T5500 (address in the node env file)** and **Sabretooth (address in the node env file, 16 GB AMD Radeon RX 6800 GPU, 32 GB RAM)**: Domains, Shared `ai-memory` (`:49374`), OmniRoute (`:20128`), Live NPC Lab (`:9127`), Multi-Channel YouTube Shorts (`<= 59.0s`), Female-Voice Podcast, Local Ollama (`:11434`), and ComfyUI MCP.
 2. **Post-Tax-Law Revenue Rule (`90%` Taxable / `10%` Corporate Deduction Ceiling)**:
    - `REVENUE_MODEL=FOR_PROFIT_LLC` (`TRASH OR TREASURE ONLINE RECYCLER LLC`, `EIN=33-4655313`).
-   - `FOUNDER_PERCENTAGE=90`, `TAXABLE_REVENUE_PERCENTAGE=90`, `CHARITY_TAX_DEDUCTION_CEILING_PERCENTAGE=10`.
-   - Never use `FOUNDER_PERCENTAGE=0`, `CHARITY_PERCENTAGE=100`, or `REVENUE_MODEL=FULL_CHARITY`.
    - Scale impact over the decades by multiplying independent 10%-ceiling revenue sources:
      - Pillar 1: `onlinerecycle.net` (AI-graded e-waste intake, breakdown, and resale)
      - Pillar 2: `dream-online.net` & `https://opencollective.com/dream-online` (100% AI-Built 3D MMORPG convenience/cosmetics & crowdfunding)

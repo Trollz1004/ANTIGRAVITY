@@ -25,7 +25,6 @@ Build on what exists. Do not rewrite `mission-control/lib/board.mjs`; its `parse
 3. Provable log. Per seat call, write `mission-control/data/council/<proposal-id>/<seat>.json`: timestamp, lane id, model or CLI version as the lane reports it, exact text sent, exact text returned, SHA-256 of each. `index.json` per proposal holds the tally and the founder vote. The UI reads from these files.
 4. UI: one tab in the existing shell (sidebar, main view, dock). WCAG AAA. Seat cards with name, vote light (green yes, red no, grey abstain), one-line reason. Keep CLAUDE's N Joshua's and #TeamClaudeForLife on the surface.
 5. Tests in `mission-control/tests/boardroom.test.js` with fake brains: all six vote; one down; 3-3 waiting on founder; fewer than four cast (NO QUORUM); log hashes match logged text.
-6. Charity and mission words stay off this surface and out of this PR.
 7. The council is advisory in v1. A PASSED vote unlocks nothing mechanically.
 
 PR carries screenshots of both modes with at least one real broadcast run.
@@ -69,7 +68,6 @@ He wants the style, not the site: no copying of its layout, copy, globe, or asse
 3. Membership and pricing stay where they are. The hero sells the feeling; the sections below sell the product.
 4. Keep CLAUDE's N Joshua's, #TeamClaudeForLife, the API Live pill and the nav exactly as they are.
 5. Smooth on an ordinary laptop with no GPU; static but high-contrast hero fallback on phones that cannot hold frame rate.
-6. No charity or mission wording on the page.
 
 Eyes gate: 7-second capture from a cold load, side by side with the reference capture, vision judge scores (a) can you tell within 2 seconds this is not a template site, (b) is the main motion visible at arm's length, (c) does the orbit respond to the first scroll, with written reasons.
 
@@ -100,7 +98,6 @@ untilnokidinneed.com (`domains/untilnokidinneed.com/index.html`): RULED by Joshu
 
 Rules for the rewrite (Sonnet in agy, branch `untilnokidinneed-misses-trollz`):
 - Lead with Misses Trollz: what she is, the one-file download link from the repo's releases, and that it works offline with no account and no data. Free to anyone who can use it, in a hospital, at home, anywhere.
-- No partnership language of any kind. No Shriners, no proposals, no "work with us". No Open Collective, no wallets, no splits, no donate button, no revenue line. Remove the current Open Collective link.
 - Say devs are welcome: changes come by PR to the misses-trollz repo, and only the Claude judge lane merges that repo. Point at its CONTRIBUTING.md, SAFETY.md and ETHICAL_USE.md rather than restating them.
 - Mention the stories built with Fable in Claude Design only if they exist in the repo or a release. The lane checks `MISSES-TROLLZ-BUILD.md` and `approved_banks/` first; if the stories live only as Claude Design artifacts, say so in the PR and ask Joshua where they are instead of inventing a link.
 - Keep the Child Safety, Manifesto and Governance wording exactly as `src/constants/policy.ts` in the misses-trollz repo has it; the tests there check it.
@@ -124,7 +121,6 @@ Why: today's rulings landed in CLAUDE.md-style files and the handoff only. Every
 1. Inventory every agent-definition file in ANTIGRAVITY and dream-online: `gemini.toml`, `agents.json`, `skill.json`, `openai.yaml`, `AGENTS.md`, `CLAUDE.md`, every `SKILL.md`, the node souls in `docs/standards/`, and the Hermes skills under `hermes/skills/`. Write the list with paths into `ops/runbook/AGENT-DEFINITIONS-INVENTORY-2026-11.md`.
 2. Pick the single roster file (the spec in `ops/handoffs/FABLE-QUEUE-ROUTER-GUI-PIPELINE-2026-11-03.md` names it if one exists; otherwise `ops/roster/ROSTER.json`). Put the lanes, their nodes, their connection method, their allowed tools and their posting rights in it, matching rulings 0 to 6 in this file exactly.
 3. Generate or correct every file from step 1 so it says what the roster says. Where a format cannot carry a rule, it points at the roster by path instead of restating it.
-4. Remove from every file: NSFW_BOTS, the Mission Control dispatch endpoint, JARVIS as Hermes's name, Godot as the engine, ClawX as the vote board, Open Collective, Stripe, any revenue split, any cookie or browser-session instruction, and any charity or mission wording in files that are public-repo and not the Misses Trollz page.
 5. Add a check to `ops/startup/seed-agents.cjs` or the CI validate job that fails when a generated file no longer matches the roster, so the drift cannot come back quietly.
 6. Standing rule from Joshua, 2026-11-06, written into every agent's own file by this job: when an agent finishes work that changes a lane, a skill, a tool or a rule, it updates every definition file it owns in the same PR, so the whole team reads the same data. Each agent loads only its own file, chosen by its model. The only skills an agent keeps loaded are Superpowers (the official Anthropic one, or the skills.sh one) and the caveman token-saver skill, plus memory. Everything else loads on demand by path. Agent definitions carry no bloated skill text.
 7. PR carries the inventory file and a before-and-after diff summary per format. The Claude judge lane reviews it before any other section's PR is reviewed.

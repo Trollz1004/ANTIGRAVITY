@@ -49,7 +49,6 @@ NOT marketing anything yet. Active work: the date app (YouAndINotAI, `apps/youan
   - **YouAndINotAI**: human verification, anti-bot matching, community boards, local volunteer meetups.
   - **Dream Online**: persistent-memory AI NPCs, kid-safe environments, free-to-play with cosmetic/convenience options.
   - **Business Exchange & AI Solutions**: direct utility and software tools.
-- Zero charity buzzwords, zero solicitation language (FL §496.405 compliance).
 
 ## Hard rule: human approval for marketing content
 

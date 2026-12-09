@@ -20,7 +20,6 @@ Every job: the nav carries the job's own action word (Book, Tickets, Shop, Liste
 
 ## visit (a shop, a gallery, a venue, a place)
 
-- **Action:** today's hours and the address, in the nav or the hero; tickets or donate only if the prompt has them.
 - **Sections:** what is on now as the lead picture; what is coming as dated rows (an Index or a Schedule, a This week and Next week switch); for a shop, the shelves (a Rail or a Grid of the prompt's own things); getting there.
 - **Ends:** visit information and the address, or the mailing list for what is on next.
 
