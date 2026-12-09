@@ -20,6 +20,7 @@ from sqlalchemy import select
 from app.auth import create_access_token, get_current_user, hash_password
 from app.main import app
 from app.models import Profile, User, VerificationEvent
+from app.square_checkout import SquareLinkResult
 from tests.helpers import override_user, seed, verified_profile
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -405,7 +406,9 @@ class TestVerifyConfirm:
         )
         app.dependency_overrides[get_current_user] = override_user(user)
         mock_square_link = AsyncMock(
-            return_value="https://square.link/u/should-not-be-called"
+            return_value=SquareLinkResult(
+                url="https://square.link/u/should-not-be-called"
+            )
         )
         try:
             confirm_resp = client.post("/api/v1/verify/confirm")
@@ -427,9 +430,8 @@ class TestVerifyConfirm:
                     return_value=("What is 12 + 7?", "19"),
                 ),
                 patch.object(verify_mod, "MIN_SOLVE_TIME_SECONDS", 0),
-                patch.object(
-                    verify_mod,
-                    "create_square_payment_link",
+                patch(
+                    "app.checkout_sessions.create_square_payment_link_details",
                     mock_square_link,
                 ),
                 patch.object(

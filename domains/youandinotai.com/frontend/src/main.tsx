@@ -18,6 +18,7 @@ import { AppShell } from './app/AppShell';
 import { Matches } from './app/pages/Matches';
 import { Inbox } from './app/pages/Inbox';
 import { ProfileSetup } from './app/pages/ProfileSetup';
+import { CheckoutReturnRedirect } from './app/components/CheckoutReturnRedirect';
 import { Chat } from './app/pages/Chat';
 import { VideoCallPage } from './app/pages/VideoCall';
 import { Events } from './app/pages/Events';
@@ -276,7 +277,9 @@ createRoot(document.getElementById('root')!).render(
                         />
                       )}
                     >
-                      <ProfileSetup />
+                      <CheckoutReturnRedirect>
+                        <ProfileSetup />
+                      </CheckoutReturnRedirect>
                     </ErrorBoundary>
                   }
                 />

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Banknote,
@@ -8,8 +8,21 @@ import {
   Wallet,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import {
+  checkoutKeyFor,
+  createPayLock,
+  errorStatus,
+  goToCheckout,
+} from '../../lib/checkoutSession';
 
 type Rail = 'square' | 'paypal' | 'paypal_qr' | 'cashapp';
+
+const RAIL_NAMES: Record<Rail, string> = {
+  square: 'Square',
+  paypal: 'PayPal',
+  paypal_qr: 'PayPal',
+  cashapp: 'Cash App',
+};
 
 /** Public PayPal managed QR links decoded from Telegram screenshots 2026-08-04 */
 export const PAYPAL_QR = {
@@ -35,11 +48,31 @@ export function PayMethods() {
   const [tier, setTier] = useState('founding_member');
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
+  const [alreadyPaid, setAlreadyPaid] = useState(false);
   const [qrWhich, setQrWhich] = useState<'primary' | 'tipJar'>('primary');
+  // Taken on the first click, before React re-renders the button, so a double
+  // click can never start two checkouts. It stays held while the page leaves.
+  const payLock = useRef(createPayLock());
+
+  // Coming back with the browser's Back button restores this page from the
+  // back-forward cache with the button still locked; unlock it then.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        payLock.current.release();
+        setBusy(false);
+      }
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
 
   const launch = async () => {
+    if (!payLock.current.tryAcquire()) return;
+    let leaving = false;
     setBusy(true);
     setMsg('');
+    setAlreadyPaid(false);
     try {
       if (rail === 'paypal_qr') {
         window.open(PAYPAL_QR[qrWhich].href, '_blank', 'noopener,noreferrer');
@@ -53,9 +86,11 @@ export function PayMethods() {
           '/billing/checkout-link',
           {
             tier,
+            idempotency_key: checkoutKeyFor(tier),
           }
         );
-        window.location.href = res.checkout_url;
+        leaving = true;
+        goToCheckout(res.checkout_url);
         return;
       }
       if (rail === 'paypal') {
@@ -66,7 +101,8 @@ export function PayMethods() {
               tier,
             }
           );
-          window.location.href = res.approve_url;
+          leaving = true;
+          goToCheckout(res.approve_url);
           return;
         } catch {
           // API not configured — fall through to managed QR
@@ -78,19 +114,29 @@ export function PayMethods() {
         }
       }
       if (rail === 'cashapp') {
+        // Same key as the Square rail: the API answers both with the one link.
         const res = await api.post<{ checkout_url: string }>(
           '/billing/cashapp/checkout',
           {
             tier,
+            idempotency_key: checkoutKeyFor(tier),
           }
         );
-        window.location.href = res.checkout_url;
+        leaving = true;
+        goToCheckout(res.checkout_url);
         return;
       }
     } catch (err: any) {
+      if (errorStatus(err) === 409) {
+        setAlreadyPaid(true);
+      }
       setMsg(err?.message || 'Checkout unavailable for this rail right now.');
     } finally {
-      setBusy(false);
+      // Keep the button locked while the browser leaves for checkout.
+      if (!leaving) {
+        payLock.current.release();
+        setBusy(false);
+      }
     }
   };
 
@@ -240,19 +286,28 @@ export function PayMethods() {
       <button
         type="button"
         disabled={busy}
-        onClick={launch}
-        className="km-btn-gradient mt-5 w-full justify-center disabled:opacity-50"
+        aria-busy={busy}
+        onClick={() => void launch()}
+        className="km-btn-gradient mt-5 w-full justify-center disabled:cursor-wait disabled:opacity-80"
       >
         {busy
-          ? 'Starting…'
+          ? `Opening secure ${RAIL_NAMES[rail]} checkout…`
           : rail === 'paypal_qr'
             ? `Open ${activeQr.label} PayPal`
             : `Pay with ${rail}`}
       </button>
 
       {msg && (
-        <div className="mt-4 rounded-2xl border border-[var(--km-border)] bg-[var(--km-surface-2)] px-4 py-3 text-sm">
-          {msg}
+        <div
+          role={alreadyPaid ? 'status' : 'alert'}
+          className="mt-4 rounded-2xl border border-[var(--km-border)] bg-[var(--km-surface-2)] px-4 py-3 text-sm"
+        >
+          {alreadyPaid && (
+            <p className="font-semibold text-[var(--km-text)]">
+              You already paid for this plan.
+            </p>
+          )}
+          <p className={alreadyPaid ? 'mt-1' : undefined}>{msg}</p>
         </div>
       )}
 

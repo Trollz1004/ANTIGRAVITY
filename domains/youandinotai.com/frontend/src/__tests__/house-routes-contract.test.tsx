@@ -902,6 +902,7 @@ describe('YouAndINotAI House Look v1 — Route & Form Endpoint Contract', () => 
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith('/billing/checkout-link', {
         tier: 'founding_member',
+        idempotency_key: expect.stringMatching(/^[A-Za-z0-9-]{16,64}$/),
       });
     });
     unmountCheckout();
@@ -1084,9 +1085,13 @@ describe('YouAndINotAI House Look v1 — Route & Form Endpoint Contract', () => 
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledWith('/billing/checkout-link', {
         tier: 'founding_member',
+        idempotency_key: expect.stringMatching(/^[A-Za-z0-9-]{16,64}$/),
       });
       expect(getByText('Square checkout link failed')).toBeTruthy();
     });
+    const firstBody = vi.mocked(api.post).mock.calls[0][1] as {
+      idempotency_key: string;
+    };
 
     // Spinner is hidden when error state is active
     expect(container.querySelector('.animate-spin')).toBeNull();
@@ -1106,10 +1111,12 @@ describe('YouAndINotAI House Look v1 — Route & Form Endpoint Contract', () => 
     );
     fireEvent.click(tryAgainButton);
 
+    // The retry sends the same checkout key, so Square answers with one link.
     await waitFor(() => {
       expect(api.post).toHaveBeenCalledTimes(2);
       expect(api.post).toHaveBeenLastCalledWith('/billing/checkout-link', {
         tier: 'founding_member',
+        idempotency_key: firstBody.idempotency_key,
       });
     });
   });

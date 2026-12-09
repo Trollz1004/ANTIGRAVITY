@@ -224,6 +224,73 @@ class Message(Base):
     )
 
 
+class CheckoutSession(Base):
+    """One Square payment link per member, plan and open checkout.
+
+    ``open_slot`` is ``"open"`` while the checkout can still be paid and NULL
+    once it is paid or closed. The unique constraint lets a member hold one
+    open checkout per flow, so two requests (or two API processes) cannot
+    each make a link. Every retry sends Square the stored key and body, which
+    Square answers with the same link.
+    """
+
+    __tablename__ = "checkout_sessions"
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "flow",
+            "open_slot",
+            name="uq_checkout_sessions_one_open_per_flow",
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    flow: Mapped[str] = mapped_column(String(32), nullable=False)
+    client_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    square_idempotency_key: Mapped[str] = mapped_column(
+        String(64), unique=True, nullable=False
+    )
+    status: Mapped[str] = mapped_column(
+        String(16), default="open", nullable=False
+    )  # open, paid, closed
+    open_slot: Mapped[str | None] = mapped_column(
+        String(8), default="open", nullable=True
+    )
+    verification_event_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), nullable=True
+    )
+    request_body: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    amount_cents: Mapped[int] = mapped_column(Integer, nullable=False)
+    square_payment_link_id: Mapped[str | None] = mapped_column(
+        String(255), nullable=True
+    )
+    square_order_id: Mapped[str | None] = mapped_column(
+        String(255), nullable=True, index=True
+    )
+    checkout_url: Mapped[str | None] = mapped_column(String(1024), nullable=True)
+    square_payment_id: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        onupdate=func.now(),
+        nullable=False,
+    )
+    paid_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
 class WebhookEvent(Base):
     __tablename__ = "webhook_events"
 

@@ -1,5 +1,9 @@
 """Authenticated checkout launch routes.
 
+Square checkout links come from ``app.checkout_sessions``: one link per member
+and plan, reused on every click, double submit and reload, and a plan the
+member already paid for is answered with 409 instead of a new link.
+
 Rails allowed on dating surface:
   - Square (primary, live)
   - PayPal
@@ -19,20 +23,24 @@ from urllib.parse import quote
 
 import httpx
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user
+from app.checkout_sessions import (
+    CheckoutAlreadyPaid,
+    CheckoutUnavailable,
+    ReturnHints,
+    already_paid_message,
+    confirm_paid_checkout,
+    get_or_create_checkout_link,
+)
 from app.config import get_settings
 from app.database import get_db
-from app.error_responses import bad_request, service_unavailable
+from app.error_responses import bad_request, conflict, service_unavailable
 from app.models import User, VerificationEvent
-from app.payment_truth import (
-    build_account_bound_checkout_request,
-    build_checkout_reference,
-    email_supported_for_square_checkout,
-)
-from app.square_checkout import create_square_payment_link
+from app.payment_truth import email_supported_for_square_checkout
+from app.subscriptions import normalize_datetime
 
 logger = logging.getLogger(__name__)
 
@@ -57,12 +65,27 @@ TIER_LABELS = {
 
 class CheckoutLinkRequest(BaseModel):
     tier: TierLiteral
+    # One key per browser tab, reused on every click and reload of this checkout.
+    idempotency_key: str | None = Field(default=None, max_length=128)
 
 
 class CheckoutLinkResponse(BaseModel):
     checkout_url: str
     session_id: str
     rail: str = "square"
+
+
+class CheckoutConfirmRequest(BaseModel):
+    tier: TierLiteral
+    # Ids Square adds to the return address. The API checks them with Square.
+    order_id: str | None = Field(default=None, max_length=128)
+    transaction_id: str | None = Field(default=None, max_length=128)
+
+
+class CheckoutConfirmResponse(BaseModel):
+    paid: bool
+    tier: str
+    active_until: str | None = None
 
 
 class PayPalCreateOrderRequest(BaseModel):
@@ -77,6 +100,8 @@ class PayPalCreateOrderResponse(BaseModel):
 
 class CashAppCheckoutRequest(BaseModel):
     tier: TierLiteral
+    # The same per-tab key the Square rail sends, so both rails share one link.
+    idempotency_key: str | None = Field(default=None, max_length=128)
 
 
 class CashAppCheckoutResponse(BaseModel):
@@ -147,51 +172,60 @@ async def create_checkout_link(
     if not email_supported_for_square_checkout(user.email):
         raise bad_request(message="Use a real email address to launch Square checkout.")
 
-    checkout_event = VerificationEvent(
-        user_id=user.id,
-        challenge_type="payment",
-        status="pending",
-    )
-    db.add(checkout_event)
-    await db.flush()
-
-    checkout_ref = build_checkout_reference(
-        user_id=user.id,
-        event_id=checkout_event.id,
-        tier=payload.tier,
-        secret=settings.jwt_secret,
-    )
-    checkout_event.challenge_token = checkout_ref
-
-    request_body = build_account_bound_checkout_request(
-        app_url=str(
-            getattr(settings, "app_url", "https://youandinotai.com")
-            or "https://youandinotai.com"
-        ),
-        location_id=str(getattr(settings, "square_location_id", "") or "").strip(),
-        buyer_email=user.email,
-        checkout_ref=checkout_ref,
-        tier=payload.tier,
-        redirect_path=f"/app/profile?checkout=success&tier={payload.tier}",
-    )
-    checkout_url = await create_square_payment_link(
-        request_body=request_body,
-        settings=settings,
-    )
-
-    if not checkout_url:
-        checkout_event.status = "failed"
-        checkout_event.completed_at = datetime.now(timezone.utc)
-        await db.commit()
+    try:
+        checkout = await get_or_create_checkout_link(
+            db,
+            user=user,
+            flow=payload.tier,
+            client_key=payload.idempotency_key,
+            settings=settings,
+        )
+    except CheckoutAlreadyPaid as exc:
+        raise conflict(message=already_paid_message(payload.tier)) from exc
+    except CheckoutUnavailable as exc:
         raise service_unavailable(
             message="Secure Square checkout is temporarily unavailable. Please try again shortly."
-        )
+        ) from exc
 
-    await db.commit()
     return CheckoutLinkResponse(
-        checkout_url=checkout_url,
-        session_id=str(checkout_event.id),
+        checkout_url=checkout.checkout_url,
+        session_id=str(checkout.session_id),
         rail="square",
+    )
+
+
+@router.post("/checkout/confirm", response_model=CheckoutConfirmResponse)
+async def confirm_checkout(
+    payload: CheckoutConfirmRequest,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> CheckoutConfirmResponse:
+    """Say whether the member paid for ``tier``, asking Square when needed.
+
+    The plan page calls this when the buyer comes back from Square. The answer
+    comes from the API's own records, or from Square itself (the member's own
+    checkout orders, then the order or payment id on the return address),
+    never from the query string alone.
+    """
+    _assert_not_stripe("square")
+    found = await confirm_paid_checkout(
+        db,
+        user=user,
+        flow=payload.tier,
+        settings=get_settings(),
+        hints=ReturnHints(
+            order_id=payload.order_id,
+            transaction_id=payload.transaction_id,
+        ),
+    )
+    active_until = None
+    if found.paid:
+        expires_at = normalize_datetime(user.subscription_expires_at)
+        active_until = expires_at.isoformat() if expires_at else None
+    return CheckoutConfirmResponse(
+        paid=found.paid,
+        tier=payload.tier,
+        active_until=active_until,
     )
 
 
@@ -325,11 +359,35 @@ async def cashapp_checkout(
 
     Preference order:
       1) CASHAPP_CHECKOUT_BASE_URL (hosted)
-      2) Square payment link (Cash App Pay often available on Square checkout)
+      2) Square payment link (Cash App Pay often available on Square checkout).
+         It is the member's one open Square link for the plan, shared with the
+         Square rail, so a second click or a change of rail never makes a
+         second link, and a plan the member already paid for answers 409.
       3) cashtag deep-link assist (manual — last resort)
     """
     _assert_not_stripe("cashapp")
     settings = get_settings()
+
+    hosted = str(getattr(settings, "cashapp_checkout_base_url", "") or "").strip()
+    if not hosted and email_supported_for_square_checkout(user.email):
+        try:
+            checkout = await get_or_create_checkout_link(
+                db,
+                user=user,
+                flow=payload.tier,
+                client_key=payload.idempotency_key,
+                settings=settings,
+            )
+        except CheckoutAlreadyPaid as exc:
+            raise conflict(message=already_paid_message(payload.tier)) from exc
+        except CheckoutUnavailable:
+            checkout = None
+        if checkout is not None:
+            return CashAppCheckoutResponse(
+                checkout_url=checkout.checkout_url,
+                session_id=str(checkout.session_id),
+                rail="cashapp",
+            )
 
     event = VerificationEvent(
         user_id=user.id,
@@ -339,7 +397,6 @@ async def cashapp_checkout(
     db.add(event)
     await db.flush()
 
-    hosted = str(getattr(settings, "cashapp_checkout_base_url", "") or "").strip()
     if hosted:
         sep = "&" if "?" in hosted else "?"
         url = f"{hosted}{sep}tier={payload.tier}&uid={user.id}&evt={event.id}"
@@ -348,38 +405,6 @@ async def cashapp_checkout(
         return CashAppCheckoutResponse(
             checkout_url=url, session_id=str(event.id), rail="cashapp"
         )
-
-    # Fall through to Square (supports Cash App Pay on many merchant accounts)
-    if email_supported_for_square_checkout(user.email):
-        checkout_ref = build_checkout_reference(
-            user_id=user.id,
-            event_id=event.id,
-            tier=payload.tier,
-            secret=settings.jwt_secret,
-        )
-        event.challenge_token = checkout_ref
-        request_body = build_account_bound_checkout_request(
-            app_url=str(
-                getattr(settings, "app_url", "https://youandinotai.com")
-                or "https://youandinotai.com"
-            ),
-            location_id=str(getattr(settings, "square_location_id", "") or "").strip(),
-            buyer_email=user.email,
-            checkout_ref=checkout_ref,
-            tier=payload.tier,
-            redirect_path=f"/app/profile?checkout=success&rail=cashapp&tier={payload.tier}",
-        )
-        checkout_url = await create_square_payment_link(
-            request_body=request_body,
-            settings=settings,
-        )
-        if checkout_url:
-            await db.commit()
-            return CashAppCheckoutResponse(
-                checkout_url=checkout_url,
-                session_id=str(event.id),
-                rail="cashapp",
-            )
 
     cashtag = str(getattr(settings, "cashapp_cashtag", "") or "").strip().lstrip("$")
     if cashtag:
