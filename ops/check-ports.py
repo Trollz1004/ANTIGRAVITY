@@ -12,10 +12,9 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "fleet"))
-from fleet_map import get_service_url  # noqa: E402
+from fleet_map import get_reachable_service_url, get_service_url  # noqa: E402
 
 MISSION_OS_BASE = get_service_url("mission-os")
-_MISSION_OS = urllib.parse.urlsplit(MISSION_OS_BASE)
 LOCAL = "127.0.0.1"
 
 ports_to_check = [
@@ -23,14 +22,20 @@ ports_to_check = [
     (LOCAL, 4747, "/api/health"),
     (LOCAL, 20128, "/api/v1/models"),  # OmniRoute
     (LOCAL, 8643, "/api/health"),  # Hermes gateway
-    (_MISSION_OS.hostname, _MISSION_OS.port, "/health"),  # Mission OS (fleet map placement)
 ]
+
+
+def mission_os_base() -> str:
+    """Loopback on the node Mission OS runs on or when its fleet address does not answer."""
+    return get_reachable_service_url("mission-os")
 
 
 def main() -> None:
     print("=== PORT CHECK ===\n")
 
-    for host, port, endpoint in ports_to_check:
+    mission_os = urllib.parse.urlsplit(mission_os_base())
+    # Mission OS is checked where the fleet map places it, or on loopback when that is this machine.
+    for host, port, endpoint in [*ports_to_check, (mission_os.hostname, mission_os.port, "/health")]:
         # Check if port is open
         sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
         sock.settimeout(2)

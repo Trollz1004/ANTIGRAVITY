@@ -18,8 +18,18 @@ const PY_MODULE = path.join(HERE, 'fleet_map.py');
 const LOOPBACK_IP = ['127', '0', '0', '1'].join('.');
 // SHA-256 of the reviewed ops/fleet/fleet-map.json bytes (LF line endings). Any change to the
 // map must update this hash in the same pull request, so a silent edit fails here.
-const CANONICAL_SHA256 = '0bc8483d30fb038255ff688f15c4bebe328e74694097c3f07cb436f5ce499170';
+const CANONICAL_SHA256 = 'a6d8e54f965a785475dff1be0031e8880d92a479795dd0540d9355e054dcd81b';
 const STUDIO_IP = '192.168.0.74';
+
+// Where the fleet map places Mission OS. The tests read it from the map, so moving Mission OS
+// is its own reviewed pull request: the node and host of the mission-os entry plus
+// CANONICAL_SHA256 above, and no other test change. The hash still pins the placement.
+const LIVE_MAP = JSON.parse(fs.readFileSync(MAP_PATH, 'utf8'));
+const MISSION_OS_NODES = ['t5500', 'studio-4070ti'];
+const MISSION_OS_NODE = String(LIVE_MAP.services.find((s) => s.id === 'mission-os')?.node || '');
+const MISSION_OS_HOST = String(LIVE_MAP.nodes?.[MISSION_OS_NODE]?.ip || '');
+const MISSION_OS_ROW = ['mission-os', 3130, 'lan-guarded', 'FLEET_SHARED_TOKEN', '0.0.0.0'];
+const missionOsRowsFor = (nodeId) => (MISSION_OS_NODE === nodeId ? [MISSION_OS_ROW] : []);
 
 // Josh's order of 2026-12-04: fleet docs carry only a node's name, CPU, RAM and LAN address. The id
 // repeats the map key, and host repeats the LAN address because map readers look for either one.
@@ -32,7 +42,7 @@ const EXPECTED_STUDIO_NODE = {
   ram: '64 GB',
 };
 
-const EXPECTED_STUDIO = [['mission-os', 3130, 'lan-guarded', 'FLEET_SHARED_TOKEN', '0.0.0.0']];
+const EXPECTED_STUDIO = [...missionOsRowsFor('studio-4070ti')];
 
 const EXPECTED_ALIENWARE = [
   ['swarm-command', 8000, 'lan-guarded', 'FLEET_SHARED_TOKEN', '0.0.0.0'],
@@ -54,6 +64,7 @@ const EXPECTED_ALIENWARE = [
 ];
 
 const EXPECTED_T5500 = [
+  ...missionOsRowsFor('t5500'),
   ['date-app-web', 3200, 'lan', '', '0.0.0.0'],
   ['date-app-api', 8000, 'lan', '', '0.0.0.0'],
   ['t5500-marketing-gateway', 8377, 'lan', 'API_SERVER_KEY', '0.0.0.0'],
@@ -73,7 +84,7 @@ const EXPECTED_T5500 = [
 const EXPECTED_SERVICE_COUNT = EXPECTED_ALIENWARE.length + EXPECTED_T5500.length + EXPECTED_STUDIO.length;
 
 const ACTIVE_SERVICE_EXPECTATIONS = [
-  { id: 'mission-os', url: `http://${STUDIO_IP}:3130`, bind: '0.0.0.0', tokenEnv: 'FLEET_SHARED_TOKEN' },
+  { id: 'mission-os', url: `http://${MISSION_OS_HOST}:3130`, bind: '0.0.0.0', tokenEnv: 'FLEET_SHARED_TOKEN' },
   { id: 'domains-server', url: 'http://192.168.0.15:9160', bind: '0.0.0.0', tokenEnv: null },
   { id: 'dateapp-frontend', url: 'http://192.168.0.15:3200', bind: '0.0.0.0', tokenEnv: null },
   { id: 'dateapp-api', url: 'http://192.168.0.15:8000', bind: '0.0.0.0', tokenEnv: null },
@@ -169,12 +180,14 @@ test('fleet-map.json matches the reviewed array-schema bytes with exactly alienw
     assert.equal(svc.host, STUDIO_IP);
   }
 
-  // Mission OS moved node and host only; everything else about the entry is unchanged.
+  // Mission OS runs on the T5500 or STUDIO-4070TI, at that node's LAN address. Only node and host
+  // may differ between the two; everything else about the entry is fixed.
+  assert.ok(MISSION_OS_NODES.includes(MISSION_OS_NODE), `mission-os is placed on unexpected node ${MISSION_OS_NODE}`);
   assert.deepEqual(byId.get('mission-os'), {
     id: 'mission-os',
     name: 'Mission OS',
-    node: 'studio-4070ti',
-    host: STUDIO_IP,
+    node: MISSION_OS_NODE,
+    host: data.nodes[MISSION_OS_NODE].ip,
     port: 3130,
     protocol: 'http',
     scope: 'lan-guarded',
@@ -211,9 +224,9 @@ test('fleet-map.mjs resolves all active services, spine/repos/harnesses helpers,
   assert.deepEqual(mod.getAllowedNodeHosts().sort(), ['192.168.0.15', '192.168.0.40', STUDIO_IP]);
   assert.deepEqual(
     mod.getServicesByNode('studio-4070ti').map((s) => s.id),
-    ['mission-os'],
+    EXPECTED_STUDIO.map(([id]) => id),
   );
-  assert.equal(mod.getService('mission-os').node, 'studio-4070ti');
+  assert.equal(mod.getService('mission-os').node, MISSION_OS_NODE);
   assert.ok(mod.getNodeRepos('t5500').includes('Trollz1004/ANTIGRAVITY'));
   assert.ok(mod.getNodeRepos('alienware').includes('Trollz1004/dream-online'));
   assert.ok(mod.getNodeHarnesses('t5500').includes('hermes'));
@@ -230,7 +243,7 @@ test('fleet-map.mjs resolves all active services, spine/repos/harnesses helpers,
     assert.equal(mod.getBindHost(exp.id), exp.bind, `Bind host mismatch for ${exp.id}`);
     assert.equal(svc.tokenEnv, exp.tokenEnv, `tokenEnv mismatch for ${exp.id}`);
   }
-  assert.equal(mod.getServiceUrl('mission-os', '/api/v1/status'), `http://${STUDIO_IP}:3130/api/v1/status`);
+  assert.equal(mod.getServiceUrl('mission-os', '/api/v1/status'), `http://${MISSION_OS_HOST}:3130/api/v1/status`);
   assert.equal(mod.getServiceUrl('domains-server', '/health'), 'http://192.168.0.15:9160/health');
   assert.equal(mod.getServiceUrl('swarm-command', '/health'), 'http://192.168.0.40:8000/health');
 
@@ -391,7 +404,7 @@ test('fleet_map.py resolves all active services, repo-auxiliary fallbacks with d
   assert.equal(parsed.swarm_health, 'http://192.168.0.40:8000/api/health');
   assert.ok(parsed.local_only_count >= 3);
   assert.equal(parsed.t5500_by_node_alias, EXPECTED_T5500.length);
-  assert.equal(parsed.mos_status, `http://${STUDIO_IP}:3130/api/v1/status`);
+  assert.equal(parsed.mos_status, `http://${MISSION_OS_HOST}:3130/api/v1/status`);
   assert.equal(parsed.official_vote, 'http://192.168.0.15:9134/health');
   assert.equal(parsed.official_vote_bind, '0.0.0.0');
 
@@ -816,28 +829,40 @@ test('opus-guardian accepts the live three-node fleet map and still refuses an u
   }
 });
 
-test('firewall-allowlist.ps1 prints the STUDIO-4070TI Mission OS rule from the live map and refuses unknown nodes', () => {
+test('firewall-allowlist.ps1 prints the Mission OS rule for the node the map places it on, STUDIO-4070TI included, and refuses unknown nodes', () => {
   const run = (args) =>
     execFileSync('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', FW_SCRIPT, ...args], {
       encoding: 'utf8',
       timeout: 15000,
     });
+  const ruleFor = (nodeId) =>
+    new RegExp(
+      `New-NetFirewallRule -Name 'ANTIGRAVITY-Fleet-${nodeId}-mission-os-TCP-3130' .*-LocalPort 3130 -RemoteAddress 192\\.168\\.0\\.15,192\\.168\\.0\\.40,192\\.168\\.0\\.74 `,
+    );
 
+  // The live map: the rule follows the mission-os placement, and every fleet node may call it.
   const all = run([]);
   assert.match(all, /# Nodes: .*studio-4070ti=192\.168\.0\.74/);
-  assert.match(all, /# --- Node: studio-4070ti \(192\.168\.0\.74\) \[1 inbound TCP rules\] ---/);
-  assert.match(
-    all,
-    /New-NetFirewallRule -Name 'ANTIGRAVITY-Fleet-studio-4070ti-mission-os-TCP-3130' .*-LocalPort 3130 -RemoteAddress 192\.168\.0\.15,192\.168\.0\.40,192\.168\.0\.74 /,
-  );
-  assert.doesNotMatch(all, /ANTIGRAVITY-Fleet-t5500-mission-os-TCP-3130/);
-
-  const studioOnly = run(['-Node', 'studio-4070ti']);
-  assert.match(studioOnly, /ANTIGRAVITY-Fleet-studio-4070ti-mission-os-TCP-3130/);
-  assert.doesNotMatch(studioOnly, /ANTIGRAVITY-Fleet-t5500-/);
+  assert.match(all, ruleFor(MISSION_OS_NODE));
+  for (const other of MISSION_OS_NODES.filter((n) => n !== MISSION_OS_NODE)) {
+    assert.doesNotMatch(all, new RegExp(`ANTIGRAVITY-Fleet-${other}-mission-os-TCP-3130`));
+  }
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fleet-fw-unknown-'));
   try {
+    // A map that places Mission OS on STUDIO-4070TI gives STUDIO exactly that one inbound rule.
+    const studioMap = JSON.parse(fs.readFileSync(MAP_PATH, 'utf8'));
+    Object.assign(studioMap.services.find((s) => s.id === 'mission-os'), { node: 'studio-4070ti', host: STUDIO_IP });
+    const studioMapPath = path.join(tmpDir, 'fleet-map-studio.json');
+    fs.writeFileSync(studioMapPath, JSON.stringify(studioMap, null, 2), 'utf8');
+    const studioAll = run(['-MapPath', studioMapPath]);
+    assert.match(studioAll, /# --- Node: studio-4070ti \(192\.168\.0\.74\) \[1 inbound TCP rules\] ---/);
+    assert.match(studioAll, ruleFor('studio-4070ti'));
+    assert.doesNotMatch(studioAll, /ANTIGRAVITY-Fleet-t5500-mission-os-TCP-3130/);
+    const studioOnly = run(['-Node', 'studio-4070ti', '-MapPath', studioMapPath]);
+    assert.match(studioOnly, /ANTIGRAVITY-Fleet-studio-4070ti-mission-os-TCP-3130/);
+    assert.doesNotMatch(studioOnly, /ANTIGRAVITY-Fleet-t5500-/);
+
     const live = JSON.parse(fs.readFileSync(MAP_PATH, 'utf8'));
     live.nodes.mystery = { id: 'mystery', name: 'Mystery', host: '192.168.0.99', ip: '192.168.0.99', role: 'unknown' };
     const mapPath = path.join(tmpDir, 'fleet-map.json');

@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 import json
+import socket
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
+from urllib.parse import urlsplit
 
 DEFAULT_FLEET_MAP_PATH = Path(__file__).resolve().parent / "fleet-map.json"
+LOOPBACK_HOST = "127.0.0.1"
 _CACHED_DEFAULT_MAP: dict[str, Any] | None = None
 
 SERVICE_ALIASES: dict[str, list[str]] = {
@@ -316,6 +319,69 @@ def get_service_url(
         return base
     suffix = str(path_suffix) if str(path_suffix).startswith("/") else f"/{path_suffix}"
     return f"{base}{suffix}"
+
+
+def _tcp_accepts(host: str, port: int, timeout: float) -> bool:
+    """True when host:port accepts a TCP connection within timeout seconds."""
+    try:
+        with socket.create_connection((host, int(port)), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
+def _is_local_address(host: str) -> bool:
+    """True when this machine owns the IPv4 address: a socket can bind to it only here."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+            probe.bind((host, 0))
+        return True
+    except OSError:
+        return False
+
+
+def get_reachable_service_url(
+    service_id: str | int,
+    path_suffix: str = "",
+    fleet_map: dict[str, Any] | None = None,
+    *,
+    timeout: float = 1.5,
+    tcp_accepts: Callable[[str, int, float], bool] | None = None,
+    is_local_address: Callable[[str], bool] | None = None,
+) -> str:
+    """The URL a script on this machine should use to reach a fleet service.
+
+    The fleet map gives the LAN address. On the node the map places the service on, loopback is
+    tried first: Mission OS binds 127.0.0.1 there until it has a token, and loopback callers need
+    no token, so the LAN address can refuse callers on the very node that runs it. Anywhere else
+    the LAN address comes first, and loopback is the fallback when it does not accept a
+    connection, as the T5500 keepalive and the node watchdog already do. When nothing answers,
+    the fleet map URL comes back, so errors name the real address. This makes TCP connections
+    only; it never sends a request.
+    """
+    placed = get_service_url(service_id, fleet_map=fleet_map)
+    parts = urlsplit(placed)
+    host = parts.hostname or ""
+    port = parts.port or int(get_service(service_id, fleet_map)["port"])
+    accepts = tcp_accepts or _tcp_accepts
+    is_local = is_local_address or _is_local_address
+    loopback = f"{parts.scheme}://{LOOPBACK_HOST}:{port}"
+    if host in (LOOPBACK_HOST, "localhost"):
+        candidates = [placed]
+    elif is_local(host):
+        candidates = [loopback, placed]
+    else:
+        candidates = [placed, loopback]
+    chosen = placed
+    for base in candidates:
+        target = urlsplit(base)
+        if accepts(target.hostname or "", target.port or port, timeout):
+            chosen = base
+            break
+    if not path_suffix:
+        return chosen
+    suffix = str(path_suffix) if str(path_suffix).startswith("/") else f"/{path_suffix}"
+    return f"{chosen}{suffix}"
 
 
 def get_service_health_url(

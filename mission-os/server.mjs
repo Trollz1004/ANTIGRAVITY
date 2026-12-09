@@ -1100,9 +1100,24 @@ async function state() {
 const IS_MAIN_MODULE = Boolean(
   process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url)),
 );
+
+/**
+ * Where this Mission OS keeps its watchdog incidents. On the T5500 that is the file the OpenClaw
+ * sentry passes to its node watchdog (ops/t5500/watchdog-incidents.json under the repo it runs
+ * from), as before 2026-12-05, so the two share one incident history and one alert state.
+ * Anywhere else it is the per-user data folder, outside the tree Mission OS runs from.
+ * MISSION_OS_INCIDENTS_PATH wins everywhere.
+ */
+export function missionOsIncidentsPath({ env = process.env, localNodeId = LOCAL_NODE_ID, root = ROOT } = {}) {
+  const explicit = String(env?.MISSION_OS_INCIDENTS_PATH || '').trim();
+  if (explicit) return explicit;
+  if (localNodeId === 't5500') return path.join(root, 'ops', 't5500', 'watchdog-incidents.json');
+  return defaultIncidentsPath(env);
+}
+
 const defaultWatchdog = createNodeWatchdog({
   fleetMapPath: path.join(ROOT, 'ops/fleet/fleet-map.json'),
-  incidentsPath: defaultIncidentsPath(process.env),
+  incidentsPath: missionOsIncidentsPath({ env: process.env, localNodeId: LOCAL_NODE_ID, root: ROOT }),
   keepaliveStatusPath: ON_T5500 ? STATUS : null,
   keepaliveUnavailableReason: ON_T5500 ? null : readKeepaliveStatus().reason,
   localNodeId: LOCAL_NODE_ID,
@@ -1123,21 +1138,33 @@ if (IS_MAIN_MODULE && process.env.MISSION_OS_NO_BACKGROUND !== '1') {
 
 const esc = (v) =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-function renderNodeLightsSection(nodeStatus) {
+// A service nobody probed (it listens on another node's loopback) is NOT CHECKED: it is never
+// counted as UP or as failing, and a node with nothing checked shows a grey light.
+const isNotChecked = (sv) => sv?.checked === false || sv?.status === 'NOT CHECKED';
+
+export function renderNodeLightsSection(nodeStatus) {
   const nodes = Array.isArray(nodeStatus?.nodes) ? nodeStatus.nodes : [];
   const hasSimulated = nodes.some((n) => (n.services || []).some((sv) => /\[SIMULATED/i.test(String(sv.reason || ''))));
   const buttonsHtml = nodes
     .map((n, idx) => {
-      const total = Array.isArray(n.services) ? n.services.length : 0;
-      const downCount = (n.services || []).filter((sv) => !sv.up).length;
+      const checked = (n.services || []).filter((sv) => !isNotChecked(sv));
+      const notChecked = (n.services || []).length - checked.length;
+      const downCount = checked.filter((sv) => !sv.up).length;
       const isRed = n.light === 'red';
-      const summary = isRed ? `RED · ${downCount} of ${total} DOWN — Click to inspect` : `GREEN · ${total}/${total} UP`;
+      const isGrey = !isRed && (n.light === 'grey' || checked.length === 0);
+      const notCheckedNote = notChecked ? ` · ${notChecked} NOT CHECKED` : '';
+      const summary = isRed
+        ? `RED · ${downCount} of ${checked.length} checked DOWN${notCheckedNote} — Click to inspect`
+        : isGrey
+          ? `NOT CHECKED · ${notChecked ? `${notChecked} service(s) listen only on that node` : 'no fleet service is placed here'}`
+          : `GREEN · ${checked.length}/${checked.length} checked UP${notCheckedNote}`;
+      const tone = isRed ? 'red' : isGrey ? 'grey' : 'green';
       const defaultExpanded = isRed && idx === 0 ? 'true' : 'false';
-      return `<button type="button" id="d1-light-${esc(n.id)}" class="d1-light-btn ${isRed ? 'is-red' : 'is-green'}" data-node-toggle="${esc(n.id)}" aria-expanded="${defaultExpanded}" aria-controls="d1-panel-${esc(n.id)}">
-        <span class="d1-lamp ${isRed ? 'red' : 'green'}${n.flashing ? ' flashing' : ''}" aria-hidden="true"></span>
+      return `<button type="button" id="d1-light-${esc(n.id)}" class="d1-light-btn is-${tone}" data-node-toggle="${esc(n.id)}" aria-expanded="${defaultExpanded}" aria-controls="d1-panel-${esc(n.id)}">
+        <span class="d1-lamp ${tone}${n.flashing ? ' flashing' : ''}" aria-hidden="true"></span>
         <span class="d1-node-meta">
           <span class="d1-node-title">${esc(n.name)} <span class="d1-node-ip">${esc(n.host)}</span></span>
-          <span class="d1-node-summary ${isRed ? 'down' : 'up'}">${esc(summary)}</span>
+          <span class="d1-node-summary ${isRed ? 'down' : isGrey ? 'na' : 'up'}">${esc(summary)}</span>
         </span>
       </button>`;
     })
@@ -1145,8 +1172,12 @@ function renderNodeLightsSection(nodeStatus) {
 
   const panelsHtml = nodes
     .map((n, idx) => {
-      const failing = (n.services || []).filter((sv) => !sv.up);
+      const unchecked = (n.services || []).filter((sv) => isNotChecked(sv));
+      const failing = (n.services || []).filter((sv) => !isNotChecked(sv) && !sv.up);
       const isRed = n.light === 'red';
+      const uncheckedHtml = unchecked.length
+        ? `<p class="d1-not-checked">Not checked from this node: ${esc(unchecked.map((sv) => sv.name).join(', '))}. ${esc(unchecked[0].reason || 'They listen on loopback only on their own node.')}</p>`
+        : '';
       const openByDefault = isRed && idx === 0;
       const cardsHtml = isRed
         ? failing
@@ -1168,15 +1199,23 @@ function renderNodeLightsSection(nodeStatus) {
         </div>`,
             )
             .join('')
-        : `<p class="d1-all-clear">Every monitored service on <strong>${esc(n.name)}</strong> (${esc(n.host)}) answered its health check at <code>${esc(nodeStatus?.checkedAt || '')}</code>.</p>`;
+        : (n.services || []).length > unchecked.length
+          ? `<p class="d1-all-clear">Every checked service on <strong>${esc(n.name)}</strong> (${esc(n.host)}) answered its health check at <code>${esc(nodeStatus?.checkedAt || '')}</code>.</p>`
+          : `<p class="d1-all-clear">Nothing on <strong>${esc(n.name)}</strong> (${esc(n.host)}) was checked from this node${unchecked.length ? '' : ': no fleet service is placed there'}.</p>`;
+      const topLine = isRed
+        ? `${failing.length} service(s) failing`
+        : (n.services || []).length > unchecked.length
+          ? 'All checked services healthy'
+          : 'Not checked from this node';
 
       return `<div id="d1-panel-${esc(n.id)}" class="d1-node-panel${openByDefault ? '' : ' is-hidden'}" role="region" aria-label="${esc(n.name)} health details">
         <div class="d1-panel-top">
-          <strong>${esc(n.name)} (${esc(n.host)}) — ${isRed ? `${failing.length} service(s) failing` : 'All monitored services healthy'}</strong>
+          <strong>${esc(n.name)} (${esc(n.host)}) — ${topLine}</strong>
           <span class="d1-sub-note">Polled every 60s · 5-min continuous red alerts Telegram once per incident</span>
         </div>
         <div class="d1-feedback" id="d1-feedback-${esc(n.id)}" role="status" aria-live="polite"></div>
         ${cardsHtml}
+        ${uncheckedHtml}
       </div>`;
     })
     .join('');
@@ -1244,6 +1283,9 @@ code{color:#bae6fd;font-size:15px}
 .d1-lamp{width:20px;height:20px;border-radius:999px;flex:0 0 20px;display:inline-block}
 .d1-lamp.green{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,0.28)}
 .d1-lamp.red{background:#ef4444;box-shadow:0 0 0 4px rgba(248,113,113,0.35);border:2px solid #fecaca}
+.d1-lamp.grey{background:#a1a1aa;box-shadow:0 0 0 3px rgba(161,161,170,0.28)}
+.d1-light-btn.is-grey{border-color:#a1a1aa}
+.d1-not-checked{margin:10px 0 0;color:#e4e4e7;font-size:15px}
 @keyframes d1-red-flash{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.45;transform:scale(0.92)}}
 .d1-lamp.flashing{animation:d1-red-flash 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.d1-lamp.flashing{animation:none !important}}

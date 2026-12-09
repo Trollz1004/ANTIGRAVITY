@@ -7,7 +7,7 @@
       "runtimeArgs": ["server.mjs"],
       "cwd": "mission-os",
       "port": 3130,
-      "url": "http://192.168.0.74:3130"
+      "url": "http://192.168.0.15:3130"
     },
     {
       "name": "leadgen-desk",

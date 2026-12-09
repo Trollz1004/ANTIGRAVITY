@@ -29,10 +29,16 @@ BLOG_DIR = INBOX / f"blogs-{TODAY}"
 PROMPTS_TXT = Path(r"C:/Users/joshi/Desktop/HERMES-PROMPTS.txt")
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "fleet"))
-from fleet_map import get_service_url  # noqa: E402
+from fleet_map import get_reachable_service_url, get_service_url  # noqa: E402
 
-# Mission OS (the JARVIS social API) at the address ops/fleet/fleet-map.json gives it.
+# Mission OS (the JARVIS social API) at the address ops/fleet/fleet-map.json gives it. main()
+# switches to mission_os_base() before the first call.
 JARVIS = get_service_url("mission-os")
+
+
+def mission_os_base() -> str:
+    """Loopback on the node Mission OS runs on or when JARVIS does not answer; otherwise JARVIS."""
+    return get_reachable_service_url("mission-os")
 # LAN callers need the Mission OS token; it is read from the process environment by name only.
 _MISSION_OS_TOKEN = (os.environ.get("MISSION_OS_TOKEN") or os.environ.get("FLEET_SHARED_TOKEN") or "").strip()
 BRAND = "youandinotai"
@@ -738,6 +744,8 @@ def main() -> int:
       5. All proposals go to JARVIS for Fable to review.
       6. Reports appended to HERMES-PROMPTS.txt.
     """
+    global JARVIS
+    JARVIS = mission_os_base()
     BLOG_DIR.mkdir(parents=True, exist_ok=True)
     ts = dt.datetime.now().isoformat(timespec="seconds")
 

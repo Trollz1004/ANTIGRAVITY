@@ -8,6 +8,23 @@ New-Item -ItemType Directory -Force -Path (Join-Path $tmpRepo 'logs') | Out-Null
 
 . (Join-Path $here 'keepalive.ps1') -FunctionsOnly -RepoPath $tmpRepo
 
+# An error that carries an HTTP answer, the way Invoke-WebRequest throws on a 4xx or 5xx under
+# Windows PowerShell 5.1 (WebException.Response.StatusCode).
+if (-not ('KeepaliveTestHttpException' -as [type])) {
+    Add-Type -TypeDefinition @'
+public class KeepaliveTestHttpResponse {
+    public int StatusCode;
+    public KeepaliveTestHttpResponse(int code) { StatusCode = code; }
+}
+public class KeepaliveTestHttpException : System.Exception {
+    public KeepaliveTestHttpResponse Response;
+    public KeepaliveTestHttpException(int code) : base("The remote server returned an error: (" + code + ").") {
+        Response = new KeepaliveTestHttpResponse(code);
+    }
+}
+'@
+}
+
 function New-PlacementPlan([hashtable]$p) {
     $defaults = @{
         MapReadable          = $true
@@ -16,10 +33,12 @@ function New-PlacementPlan([hashtable]$p) {
         RemoteUrl            = 'http://192.168.0.74:3130'
         RemoteAnswers        = $false
         RemoteFailStreak     = 0
+        RemoteOkStreak       = 0
         TaskState            = 'Ready'
         PortListening        = $false
         PortOwnerIsMissionOs = $false
         FallbackAfterPasses  = 3
+        HandoverAfterPasses  = 3
     }
     foreach ($k in $p.Keys) { $defaults[$k] = $p[$k] }
     return (Resolve-MissionControlPlacement @defaults)
@@ -47,6 +66,7 @@ function Get-TestLogLines {
 function Reset-PlacementState {
     $script:McPlacement = $null
     $script:McRemoteFailStreak = 0
+    $script:McRemoteOkStreak = 0
     $script:LogOnceState = @{}
     Remove-Item -LiteralPath $LogFile -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath (Join-Path $tmpRepo 'ops\t5500\PAUSE') -Force -ErrorAction SilentlyContinue
@@ -112,7 +132,7 @@ try {
 
     Describe 'Resolve-MissionControlPlacement: placed on another node and that copy answers' {
         It 'disables, stops and kills the T5500 copy only when the port owner is node mission-os' {
-            $plan = New-PlacementPlan @{ RemoteAnswers = $true; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
+            $plan = New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 3; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
             $plan.Mode | Should Be 'remote'
             $plan.HealLocally | Should Be $false
             $plan.ProbeRemote | Should Be $true
@@ -120,14 +140,14 @@ try {
             $plan.Line | Should Match 'answers on studio-4070ti at http://192\.168\.0\.74:3130'
         }
         It 'never kills a port owner that is not node running mission-os\server.mjs' {
-            $plan = New-PlacementPlan @{ RemoteAnswers = $true; TaskState = 'Ready'; PortListening = $true; PortOwnerIsMissionOs = $false }
+            $plan = New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 3; TaskState = 'Ready'; PortListening = $true; PortOwnerIsMissionOs = $false }
             (@($plan.Actions) -join ',') | Should Be 'disable-task,leave-port-owner'
         }
         It 'disables a task that is not running without trying to stop it' {
-            (@((New-PlacementPlan @{ RemoteAnswers = $true; TaskState = 'Ready' }).Actions) -join ',') | Should Be 'disable-task'
+            (@((New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 3; TaskState = 'Ready' }).Actions) -join ',') | Should Be 'disable-task'
         }
         It 'treats an Unknown task state as enabled' {
-            (@((New-PlacementPlan @{ RemoteAnswers = $true; TaskState = 'Unknown' }).Actions) -join ',') | Should Be 'disable-task'
+            (@((New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 3; TaskState = 'Unknown' }).Actions) -join ',') | Should Be 'disable-task'
         }
         It 'is idempotent once cut over: nothing left to do' {
             $plan = New-PlacementPlan @{ RemoteAnswers = $true; TaskState = 'Disabled'; PortListening = $false }
@@ -138,7 +158,30 @@ try {
             (@((New-PlacementPlan @{ RemoteAnswers = $true; TaskState = 'Disabled'; PortListening = $true; PortOwnerIsMissionOs = $true }).Actions) -join ',') | Should Be 'stop-port-owner'
         }
         It 'handles a missing task' {
-            (@((New-PlacementPlan @{ RemoteAnswers = $true; TaskState = 'Missing'; PortListening = $true; PortOwnerIsMissionOs = $true }).Actions) -join ',') | Should Be 'stop-port-owner'
+            (@((New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 3; TaskState = 'Missing'; PortListening = $true; PortOwnerIsMissionOs = $true }).Actions) -join ',') | Should Be 'stop-port-owner'
+        }
+    }
+
+    Describe 'Resolve-MissionControlPlacement: a ready copy must answer three passes in a row before the hand-over' {
+        It 'keeps the T5500 copy running and healed while the placed copy has answered fewer than three passes in a row' {
+            foreach ($streak in 0, 1, 2) {
+                $plan = New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = $streak; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
+                $plan.Mode | Should Be 'handover-wait'
+                $plan.HealLocally | Should Be $true
+                (@($plan.Actions) -join ',') | Should Be ''
+                $plan.Line | Should Match 'ready for LAN callers; the T5500 keeps its own copy running until that holds for 3 passes in a row'
+            }
+        }
+        It 'hands over on the third good pass in a row' {
+            (New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 3; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }).Mode | Should Be 'remote'
+            (New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 7; TaskState = 'Ready' }).Mode | Should Be 'remote'
+        }
+        It 'needs no new count while the T5500 copy is already stopped' {
+            (New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 1; TaskState = 'Disabled' }).Mode | Should Be 'remote'
+            (New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 1; TaskState = 'Missing'; PortListening = $false }).Mode | Should Be 'remote'
+        }
+        It 'waits for the count when a copy still listens on the T5500, even with the task missing' {
+            (New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 2; TaskState = 'Missing'; PortListening = $true; PortOwnerIsMissionOs = $true }).Mode | Should Be 'handover-wait'
         }
     }
 
@@ -254,6 +297,15 @@ try {
             $v.Ok | Should Be $false
             $v.Reason | Should Match 'HTTP 204'
         }
+        It 'names the HTTP status when the copy answers with an error, which Windows PowerShell 5.1 throws' {
+            foreach ($code in 403, 500) {
+                $v = Get-RemoteMissionOsVerdict -BaseUrl 'http://192.168.0.74:3130' -ExpectedNode 'studio-4070ti' -Fetch ({ param($u) throw (New-Object KeepaliveTestHttpException $code) }.GetNewClosure())
+                $v.Ok | Should Be $false
+                $v.Reason | Should Be ('answered HTTP ' + $code)
+            }
+            # An error without an answer is still "did not answer".
+            (Get-RemoteMissionOsVerdict -BaseUrl 'http://192.168.0.74:3130' -ExpectedNode 'studio-4070ti' -Fetch { param($u) throw (New-Object System.Net.WebException 'Unable to connect to the remote server') }).Reason | Should Be 'did not answer'
+        }
         It 'refuses when the fleet map gives no address' {
             (Get-RemoteMissionOsVerdict -BaseUrl '' -ExpectedNode 'studio-4070ti' -Fetch { param($u) throw 'must not be asked' }).Ok | Should Be $false
         }
@@ -300,13 +352,18 @@ try {
             (Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops).Mode | Should Be 'fallback-local'
             $rec.Calls.Count | Should Be 0
         }
-        It 'cuts over once the placed copy is mission-os on that node and ready for LAN callers' {
+        It 'cuts over once the placed copy is mission-os on that node and ready for LAN callers three passes in a row' {
             Reset-PlacementState
             $f = New-FactReads $studioReadyBody 'Running' $missionOsNode
-            $facts = Get-MissionControlFacts -MapPath (New-TestFleetMap 'studio-4070ti' '192.168.0.74') -Ops $f.Reads
-            $facts.RemoteAnswers | Should Be $true
+            $mapPath = New-TestFleetMap 'studio-4070ti' '192.168.0.74'
             $rec = New-RecordingOps $missionOsNode
-            $plan = Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops
+            foreach ($pass in 1, 2) {
+                $facts = Get-MissionControlFacts -MapPath $mapPath -Ops $f.Reads
+                $facts.RemoteAnswers | Should Be $true
+                (Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops).Mode | Should Be 'handover-wait'
+                $rec.Calls.Count | Should Be 0
+            }
+            $plan = Update-MissionControlPlacement -Facts (Get-MissionControlFacts -MapPath $mapPath -Ops $f.Reads) -Ops $rec.Ops
             $plan.Mode | Should Be 'remote'
             ($rec.Calls -join '|') | Should Be 'DisableTask:ANTIGRAVITY Mission Control|StopTask:ANTIGRAVITY Mission Control|GetPortOwner:3130|StopProcess:4242'
         }
@@ -330,7 +387,7 @@ try {
         It 'runs the cut-over in order and logs each action once' {
             Reset-PlacementState
             $rec = New-RecordingOps $missionOsNode
-            $plan = New-PlacementPlan @{ RemoteAnswers = $true; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
+            $plan = New-PlacementPlan @{ RemoteAnswers = $true; RemoteOkStreak = 3; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
             Invoke-MissionControlPlacementActions -Plan $plan -Ops $rec.Ops
             ($rec.Calls -join '|') | Should Be 'DisableTask:ANTIGRAVITY Mission Control|StopTask:ANTIGRAVITY Mission Control|GetPortOwner:3130|StopProcess:4242'
             $log = Get-TestLogLines
@@ -362,19 +419,56 @@ try {
     }
 
     Describe 'Update-MissionControlPlacement' {
-        It 'acts once, then stays quiet across idempotent passes' {
+        It 'acts once, on the third good pass in a row, then stays quiet across idempotent passes' {
             Reset-PlacementState
             $rec = New-RecordingOps $missionOsNode
             $facts = @{ MapReadable = $true; PlacedNode = 'studio-4070ti'; RemoteUrl = 'http://192.168.0.74:3130'; RemoteAnswers = $true; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
-            $first = Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops
-            $first.Mode | Should Be 'remote'
+            (Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops).Mode | Should Be 'handover-wait'
+            (Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops).Mode | Should Be 'handover-wait'
+            $rec.Calls.Count | Should Be 0
+            $third = Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops
+            $third.Mode | Should Be 'remote'
             $rec.Calls.Count | Should Be 4
 
             $after = @{ MapReadable = $true; PlacedNode = 'studio-4070ti'; RemoteUrl = 'http://192.168.0.74:3130'; RemoteAnswers = $true; TaskState = 'Disabled'; PortListening = $false; PortOwnerIsMissionOs = $false }
             $null = Update-MissionControlPlacement -Facts $after -Ops $rec.Ops
             $null = Update-MissionControlPlacement -Facts $after -Ops $rec.Ops
             $rec.Calls.Count | Should Be 4
-            @(Get-TestLogLines | Where-Object { $_ -match 'Mission Control: Mission OS answers on studio-4070ti' }).Count | Should Be 1
+            $log = Get-TestLogLines
+            @($log | Where-Object { $_ -match 'Mission Control: Mission OS answers on studio-4070ti' }).Count | Should Be 1
+            @($log | Where-Object { $_ -match 'until that holds for 3 passes in a row' }).Count | Should Be 1
+        }
+        It 'starts the count again after a failed pass' {
+            Reset-PlacementState
+            $rec = New-RecordingOps $missionOsNode
+            $ready = @{ MapReadable = $true; PlacedNode = 'studio-4070ti'; RemoteUrl = 'http://192.168.0.74:3130'; RemoteAnswers = $true; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
+            $down = $ready.Clone(); $down.RemoteAnswers = $false
+            foreach ($f in $ready, $ready, $down, $ready, $ready) {
+                $null = Update-MissionControlPlacement -Facts $f -Ops $rec.Ops
+            }
+            $script:McRemoteOkStreak | Should Be 2
+            $rec.Calls.Count | Should Be 0
+            (Update-MissionControlPlacement -Facts $ready -Ops $rec.Ops).Mode | Should Be 'remote'
+            $rec.Calls.Count | Should Be 4
+        }
+        It 'after a fallback, hands over again only after three more good passes in a row' {
+            Reset-PlacementState
+            $rec = New-RecordingOps $null
+            $cutOver = @{ MapReadable = $true; PlacedNode = 'studio-4070ti'; RemoteUrl = 'http://192.168.0.74:3130'; RemoteAnswers = $false; TaskState = 'Disabled'; PortListening = $false; PortOwnerIsMissionOs = $false }
+            # The placed copy stops answering after the hand-over: Mission Control is dark for up to
+            # three passes, then the T5500 copy comes back.
+            (Update-MissionControlPlacement -Facts $cutOver -Ops $rec.Ops).Mode | Should Be 'remote-grace'
+            (Update-MissionControlPlacement -Facts $cutOver -Ops $rec.Ops).Mode | Should Be 'remote-grace'
+            (Update-MissionControlPlacement -Facts $cutOver -Ops $rec.Ops).Mode | Should Be 'fallback-local'
+            ($rec.Calls -join '|') | Should Be 'EnableTask:ANTIGRAVITY Mission Control|StartTask:ANTIGRAVITY Mission Control'
+
+            # The placed copy answers again while the T5500 copy runs: one good pass is not enough.
+            $back = @{ MapReadable = $true; PlacedNode = 'studio-4070ti'; RemoteUrl = 'http://192.168.0.74:3130'; RemoteAnswers = $true; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
+            (Update-MissionControlPlacement -Facts $back -Ops $rec.Ops).Mode | Should Be 'handover-wait'
+            (Update-MissionControlPlacement -Facts $back -Ops $rec.Ops).Mode | Should Be 'handover-wait'
+            $rec.Calls.Count | Should Be 2
+            (Update-MissionControlPlacement -Facts $back -Ops $rec.Ops).Mode | Should Be 'remote'
+            ($rec.Calls -join '|') | Should Be 'EnableTask:ANTIGRAVITY Mission Control|StartTask:ANTIGRAVITY Mission Control|DisableTask:ANTIGRAVITY Mission Control|StopTask:ANTIGRAVITY Mission Control|GetPortOwner:3130'
         }
         It 'logs the fallback in one plain line and counts failed passes' {
             Reset-PlacementState
@@ -390,17 +484,29 @@ try {
             $up = $down.Clone(); $up.RemoteAnswers = $true
             $null = Update-MissionControlPlacement -Facts $up -Ops $rec.Ops
             $script:McRemoteFailStreak | Should Be 0
+            $script:McRemoteOkStreak | Should Be 1
         }
         It 'runs no action while the keepalive PAUSE file exists' {
             Reset-PlacementState
             Set-Content -LiteralPath (Join-Path $tmpRepo 'ops\t5500\PAUSE') -Value 'paused for a test'
             $rec = New-RecordingOps $missionOsNode
             $facts = @{ MapReadable = $true; PlacedNode = 'studio-4070ti'; RemoteUrl = 'http://192.168.0.74:3130'; RemoteAnswers = $true; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
-            $null = Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops
-            $null = Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops
+            foreach ($pass in 1, 2, 3, 4) { $null = Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops }
             $rec.Calls.Count | Should Be 0
             @(Get-TestLogLines | Where-Object { $_ -match 'healing is paused; not running disable-task, stop-task, stop-port-owner' }).Count | Should Be 1
             Remove-Item -LiteralPath (Join-Path $tmpRepo 'ops\t5500\PAUSE') -Force
+        }
+        It 'never probes another node and never acts while the fleet map places Mission OS on the T5500' {
+            Reset-PlacementState
+            $f = New-FactReads $studioReadyBody 'Running' $missionOsNode
+            $mapPath = New-TestFleetMap 't5500' '192.168.0.15'
+            $rec = New-RecordingOps $missionOsNode
+            foreach ($pass in 1, 2, 3, 4) {
+                (Update-MissionControlPlacement -Facts (Get-MissionControlFacts -MapPath $mapPath -Ops $f.Reads) -Ops $rec.Ops).Mode | Should Be 'local'
+            }
+            $f.Asked.Count | Should Be 0
+            $rec.Calls.Count | Should Be 0
+            $script:McRemoteOkStreak | Should Be 0
         }
         It 'reads the placement from a fleet map file' {
             $mapPath = Join-Path $tmpRepo 'fleet-map.json'

@@ -1,5 +1,6 @@
-// Mission OS runs on whichever fleet node ops/fleet/fleet-map.json places it on (STUDIO-4070TI
-// since 2026-12-05). These tests pin the parts that used to assume the T5500.
+// Mission OS runs on whichever fleet node ops/fleet/fleet-map.json places it on: the T5500 today,
+// STUDIO-4070TI after its own reviewed move. These tests pin the parts that used to assume the
+// T5500; the ones about STUDIO-4070TI inject that node instead of reading the placement.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -26,6 +27,8 @@ const REPO_ROOT = path.resolve(HERE, '..');
 const LOOPBACK = ['127', '0', '0', '1'].join('.');
 const STUDIO_IP = '192.168.0.74';
 const STUDIO_NODE = { id: 'studio-4070ti', name: 'STUDIO-4070TI', ip: STUDIO_IP, host: STUDIO_IP };
+// The address the fleet map gives Mission OS, whichever node that is.
+const MISSION_OS_HOST = new URL(getServiceUrl('mission-os')).hostname;
 
 function insideRepo(p) {
   const rel = path.relative(REPO_ROOT, path.resolve(p));
@@ -216,8 +219,8 @@ test('Postgres, Redis and other T5500-only services are reported as local to the
 
   // Mission OS's own entries are probed at the fleet map address, wherever this process runs.
   for (const id of ['mission-control', 'social-command-center']) {
-    assert.deepEqual(serviceProbeTarget(byId.get(id), 'studio-4070ti'), { probe: true, host: STUDIO_IP }, id);
-    assert.deepEqual(serviceProbeTarget(byId.get(id), 't5500'), { probe: true, host: STUDIO_IP }, id);
+    assert.deepEqual(serviceProbeTarget(byId.get(id), 'studio-4070ti'), { probe: true, host: MISSION_OS_HOST }, id);
+    assert.deepEqual(serviceProbeTarget(byId.get(id), 't5500'), { probe: true, host: MISSION_OS_HOST }, id);
   }
   // T5500 LAN services stay on the T5500 address.
   assert.deepEqual(serviceProbeTarget(byId.get('frontend'), 'studio-4070ti'), { probe: true, host: '192.168.0.15' });
@@ -259,11 +262,116 @@ test('the node watchdog says plainly when T5500 keepalive status is not availabl
 
 test('the bridge registry builds the Mission OS URL from the fleet map', () => {
   const missionOs = getServiceUrl('mission-os');
-  assert.equal(missionOs, `http://${STUDIO_IP}:3130`);
+  assert.equal(missionOs, `http://${MISSION_OS_HOST}:3130`);
   const agy = buildCatalog().find((e) => e.id === 't5500/agy');
   assert.equal(agy.address, `${missionOs}/v1`);
   assert.match(agy.identity_probe.target, new RegExp(`^GET ${missionOs.replaceAll('.', '\\.')}/v1/models `));
-  assert.doesNotMatch(JSON.stringify(buildCatalog()), /192\.168\.0\.15:3130/);
+  // Every :3130 address in the catalog is the fleet map's Mission OS address, never another node's
+  // (0.0.0.0 is the bind address, not an address anyone calls).
+  const hosts = [...JSON.stringify(buildCatalog()).matchAll(/(\d{1,3}(?:\.\d{1,3}){3}):3130\b/g)]
+    .map((m) => m[1])
+    .filter((h) => h !== '0.0.0.0');
+  assert.ok(hosts.length > 0);
+  assert.deepEqual([...new Set(hosts)], [MISSION_OS_HOST]);
+});
+
+// On the T5500, Mission OS and the OpenClaw sentry's node watchdog share one incidents file,
+// ops/t5500/watchdog-incidents.json (the sentry passes it as --incidents-file), so the dashboard
+// keeps its incident history and the two never disagree. Anywhere else the file lives in the
+// per-user data folder, outside the tree Mission OS runs from.
+test('Mission OS keeps the sentry incidents file on the T5500 and the per-user file elsewhere', () => {
+  const { missionOsIncidentsPath } = serverModule;
+  assert.equal(typeof missionOsIncidentsPath, 'function', 'server.mjs must export missionOsIncidentsPath');
+  const root = path.join(os.tmpdir(), 'mos-root');
+  const data = path.join(os.tmpdir(), 'mos-data');
+  assert.equal(
+    missionOsIncidentsPath({ env: { LOCALAPPDATA: data }, localNodeId: 't5500', root }),
+    path.join(root, 'ops', 't5500', 'watchdog-incidents.json'),
+  );
+  assert.equal(
+    missionOsIncidentsPath({ env: { LOCALAPPDATA: data }, localNodeId: 'studio-4070ti', root }),
+    path.join(data, 'mission-os', 'watchdog-incidents.json'),
+  );
+  assert.equal(
+    missionOsIncidentsPath({ env: { LOCALAPPDATA: data }, localNodeId: null, root }),
+    path.join(data, 'mission-os', 'watchdog-incidents.json'),
+  );
+  // MISSION_OS_INCIDENTS_PATH wins everywhere.
+  for (const localNodeId of ['t5500', 'studio-4070ti', null]) {
+    assert.equal(
+      missionOsIncidentsPath({ env: { MISSION_OS_INCIDENTS_PATH: 'D:/x/incidents.json' }, localNodeId, root }),
+      'D:/x/incidents.json',
+    );
+  }
+  // The sentry passes that same T5500 file to the node watchdog.
+  const sentry = fs.readFileSync(path.join(REPO_ROOT, 'ops', 't5500', 'openclaw-sentry.ps1'), 'utf8');
+  assert.match(sentry, /\$IncidentsFile\s*=\s*Join-Path \$Repo 'ops\\t5500\\watchdog-incidents\.json'/);
+  assert.match(sentry, /'--incidents-file', \$IncidentsFile/);
+});
+
+// The D1 node lights never show a service as UP that nobody probed. Services that listen on
+// loopback only on another node are NOT CHECKED, and a node with nothing checked is grey.
+test('the node lights show NOT CHECKED services as not checked and never count them as UP', () => {
+  const { renderNodeLightsSection } = serverModule;
+  assert.equal(typeof renderNodeLightsSection, 'function', 'server.mjs must export renderNodeLightsSection');
+  const html = renderNodeLightsSection({
+    checkedAt: '2026-12-09T00:00:00.000Z',
+    nodes: [
+      {
+        id: 't5500',
+        name: 'T5500',
+        host: '192.168.0.15',
+        light: 'green',
+        up: true,
+        flashing: false,
+        services: [
+          { id: 'domains-server', name: 'Domains', host: '192.168.0.15', port: 9160, up: true, checked: true, status: 'UP', reason: 'Healthy' },
+          {
+            id: 't5500-postgres',
+            name: 'PostgreSQL',
+            host: LOOPBACK,
+            port: 5432,
+            up: null,
+            checked: false,
+            status: 'NOT CHECKED',
+            reason: 'Listens on this machine only on t5500; not probed from studio-4070ti',
+          },
+        ],
+      },
+      { id: 'studio-4070ti', name: 'STUDIO-4070TI', host: STUDIO_IP, light: 'grey', up: null, flashing: false, services: [] },
+      {
+        id: 'alienware',
+        name: 'Alienware',
+        host: '192.168.0.40',
+        light: 'red',
+        up: false,
+        flashing: true,
+        services: [
+          { id: 'swarm-command', name: 'Swarm Command', host: '192.168.0.40', port: 8000, up: false, checked: true, status: 'DOWN', reason: 'Connection refused' },
+          {
+            id: 'alienware-obsidian-rest',
+            name: 'Obsidian REST (Alienware)',
+            host: LOOPBACK,
+            port: 27123,
+            up: null,
+            checked: false,
+            status: 'NOT CHECKED',
+            reason: 'Listens on this machine only on alienware; not probed from t5500',
+          },
+        ],
+      },
+    ],
+  });
+  assert.match(html, /GREEN · 1\/1 checked UP · 1 NOT CHECKED/);
+  assert.doesNotMatch(html, /2\/2 UP/);
+  assert.match(html, /class="d1-lamp grey"/);
+  assert.match(html, /NOT CHECKED · no fleet service is placed here/);
+  assert.match(html, /RED · 1 of 1 checked DOWN · 1 NOT CHECKED/);
+  // A NOT CHECKED service is never listed as failing.
+  assert.doesNotMatch(html, /data-fix-service="alienware-obsidian-rest"/);
+  assert.match(html, /data-fix-service="swarm-command"/);
+  // The panel names what was not checked and why.
+  assert.match(html, /Not checked from this node: PostgreSQL/);
 });
 
 test('off the T5500 the bridge registry does not read a T5500 status file or local CLIs as T5500 lanes', async () => {

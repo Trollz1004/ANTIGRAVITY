@@ -537,23 +537,29 @@ function Get-KeepaliveAgentDriftAndEnv {
 }
 
 # ── Stages (dependency order) ──────────────────────────────────────────────
-# -- Mission Control placement (2026-12-05) --------------------------------------------------
-# ops/fleet/fleet-map.json names the node that runs Mission OS (:3130). When that is another
-# node (STUDIO-4070TI), this keepalive stops healing its own copy and probes the remote copy's
-# /health instead. Only once that copy answers as mission-os, names the placed node as its own
-# (fleetNode) and says LAN callers can use it (lanReady: it listens beyond loopback, has a token
-# and its Host guard accepts its own address) does the keepalive disable the local
+# -- Mission Control placement (2026-12-05, hand-over count 2026-12-09) ---------------------
+# ops/fleet/fleet-map.json names the node that runs Mission OS (:3130). While that is the T5500,
+# this keepalive runs and heals Mission OS here exactly as before and asks no other node anything.
+# Moving Mission OS is a reviewed pull request of its own that changes the map. Once the map
+# places it on another node (STUDIO-4070TI), the keepalive probes that copy's /health each pass.
+# Only after that copy has answered three passes in a row as mission-os, naming the placed node as
+# its own (fleetNode) and saying LAN callers can use it (lanReady: it listens beyond loopback, has
+# a token and its Host guard accepts its own address), does the keepalive disable the local
 # "ANTIGRAVITY Mission Control" task, stop it, and stop a local node mission-os\server.mjs
 # process on :3130. A copy that only says mission-os is not enough: code from before this check
-# answers /health but refuses every LAN page. Otherwise the T5500 copy keeps running and is
-# healed as before, so Mission Control never goes dark. Moving mission-os back to t5500 in the
-# map re-enables and starts the local task. Nothing here reads or changes the tunnel.
+# answers /health but refuses every LAN page. Until then the T5500 copy keeps running and is
+# healed as before. If the placed copy stops passing after a hand-over, Mission Control is dark
+# for up to three passes, then the local task is re-enabled and started; handing over again takes
+# three more good passes in a row. Moving mission-os back to t5500 in the map re-enables and
+# starts the local task. Nothing here reads or changes the tunnel.
 $KeepaliveNodeId                   = 't5500'
 $MissionControlTask                = 'ANTIGRAVITY Mission Control'
 $MissionControlPort                = 3130
 $MissionControlFallbackAfterPasses = 3
+$MissionControlHandoverAfterPasses = 3
 $script:McPlacement        = $null
 $script:McRemoteFailStreak = 0
+$script:McRemoteOkStreak   = 0
 $script:LogOnceState       = @{}
 
 # Logs a message only when it differs from the last one logged under the same key.
@@ -611,6 +617,24 @@ function Get-MissionOsPlacement([string]$MapPath = '') {
     }
 }
 
+# The HTTP status an error carries, or 0 when there was no answer at all. Windows PowerShell 5.1's
+# Invoke-WebRequest throws on any 4xx or 5xx answer, with the status on Exception.Response.
+function Get-HttpStatusFromError($ErrorRecord) {
+    $e = $null
+    if ($null -ne $ErrorRecord) { $e = $ErrorRecord.Exception }
+    for ($depth = 0; $null -ne $e -and $depth -lt 4; $depth++) {
+        try {
+            $resp = $e.Response
+            if ($null -ne $resp -and $null -ne $resp.StatusCode) {
+                $code = [int]$resp.StatusCode
+                if ($code -ge 100 -and $code -le 599) { return $code }
+            }
+        } catch {}
+        $e = $e.InnerException
+    }
+    return 0
+}
+
 # Asks the copy at the fleet map address for /health, which answers without a token on any node,
 # so this needs no secret. -Fetch exists for tests; it gets the URL and returns StatusCode and Content.
 function Get-RemoteMissionOsVerdict {
@@ -620,6 +644,8 @@ function Get-RemoteMissionOsVerdict {
     try {
         $r = if ($Fetch) { & $Fetch $url } else { Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec $TimeoutSec }
     } catch {
+        $code = Get-HttpStatusFromError $_
+        if ($code -gt 0) { return (New-MissionOsVerdict $false ('answered HTTP ' + $code)) }
         return (New-MissionOsVerdict $false 'did not answer')
     }
     if ($null -eq $r) { return (New-MissionOsVerdict $false 'did not answer') }
@@ -641,10 +667,14 @@ function Get-PortListenerInfo([int]$Port) {
 
 # The cut-over decision. Pure: it only reads its parameters, so every branch is testable.
 # RemoteAnswers means the placed copy passed Get-MissionOsHealthVerdict (mission-os, on the placed
-# node, ready for LAN callers); RemoteReason is that verdict's plain-words reason.
+# node, ready for LAN callers); RemoteReason is that verdict's plain-words reason. RemoteOkStreak
+# and RemoteFailStreak count the passes in a row it passed or failed, this one included.
 #   local          the map places Mission OS on the T5500: heal it here as always
-#   remote         the map places it elsewhere and that copy is usable: stop the T5500 copy
-#   remote-grace   that copy is not usable yet, the T5500 copy was already stopped: wait
+#   handover-wait  that copy is usable, but not yet for HandoverAfterPasses passes in a row while
+#                  the T5500 copy still runs: keep healing the T5500 copy and wait
+#   remote         that copy is usable and has been long enough (or the T5500 copy is already
+#                  stopped): stop the T5500 copy
+#   remote-grace   that copy is not usable, the T5500 copy was already stopped: wait
 #   fallback-local that copy is not usable: keep (or bring back) the T5500 copy
 #   hold           the map could not be read: change nothing this pass
 function Resolve-MissionControlPlacement {
@@ -656,14 +686,17 @@ function Resolve-MissionControlPlacement {
         [bool]$RemoteAnswers = $false,
         [string]$RemoteReason = '',
         [int]$RemoteFailStreak = 0,
+        [int]$RemoteOkStreak = 0,
         [string]$TaskState = 'Missing',
         [bool]$PortListening = $false,
         [bool]$PortOwnerIsMissionOs = $false,
         [int]$FallbackAfterPasses = 3,
+        [int]$HandoverAfterPasses = 3,
         [string]$TaskName = 'ANTIGRAVITY Mission Control'
     )
     $placed = ([string]$PlacedNode).Trim().ToLowerInvariant()
     $localId = ([string]$LocalNode).Trim().ToLowerInvariant()
+    $localStopped = ($TaskState -eq 'Disabled') -or ($TaskState -eq 'Missing' -and -not $PortListening)
     $actions = New-Object System.Collections.Generic.List[string]
     $why = if (([string]$RemoteReason).Trim()) { ([string]$RemoteReason).Trim() } else { 'did not answer as a LAN-ready mission-os' }
     $plan = [ordered]@{
@@ -690,6 +723,12 @@ function Resolve-MissionControlPlacement {
         } else {
             $plan.Line = 'Mission Control: the fleet map places Mission OS on the T5500; the keepalive runs and heals it here.'
         }
+    } elseif ($RemoteAnswers -and -not $localStopped -and $RemoteOkStreak -lt $HandoverAfterPasses) {
+        # A copy that just came up, or came back after a fallback, has to stay usable for several
+        # passes before the T5500 copy is stopped, so a flapping copy never takes Mission Control dark.
+        $plan.Mode = 'handover-wait'
+        $plan.ProbeRemote = $true
+        $plan.Line = ('Mission Control: Mission OS on ' + $placed + ' at ' + $RemoteUrl + ' answers and is ready for LAN callers; the T5500 keeps its own copy running until that holds for ' + $HandoverAfterPasses + ' passes in a row.')
     } elseif ($RemoteAnswers) {
         $plan.Mode = 'remote'
         $plan.HealLocally = $false
@@ -701,7 +740,6 @@ function Resolve-MissionControlPlacement {
         }
         $plan.Line = ('Mission Control: Mission OS answers on ' + $placed + ' at ' + $RemoteUrl + ' and is ready for LAN callers; the T5500 copy stays stopped and its task disabled.')
     } else {
-        $localStopped = ($TaskState -eq 'Disabled') -or ($TaskState -eq 'Missing' -and -not $PortListening)
         $healthUrl = ([string]$RemoteUrl).TrimEnd('/') + '/health'
         if ($localStopped -and $RemoteFailStreak -lt $FallbackAfterPasses) {
             $plan.Mode = 'remote-grace'
@@ -812,18 +850,26 @@ function Update-MissionControlPlacement {
     if ($null -eq $Facts) {
         $Facts = Get-MissionControlFacts -MapPath $MapPath -Ops $Ops
     }
+    # Passes in a row the placed copy failed or passed. A map that cannot be read changes neither.
     $elsewhereNow = [bool]$Facts.MapReadable -and [bool]$Facts.PlacedNode -and ([string]$Facts.PlacedNode -ne $KeepaliveNodeId)
     if ($elsewhereNow -and -not [bool]$Facts.RemoteAnswers) {
         $script:McRemoteFailStreak = 1 + [int]$script:McRemoteFailStreak
+        $script:McRemoteOkStreak = 0
+    } elseif ($elsewhereNow) {
+        $script:McRemoteFailStreak = 0
+        $script:McRemoteOkStreak = 1 + [int]$script:McRemoteOkStreak
     } elseif ([bool]$Facts.MapReadable) {
         $script:McRemoteFailStreak = 0
+        $script:McRemoteOkStreak = 0
     }
     $plan = Resolve-MissionControlPlacement -MapReadable ([bool]$Facts.MapReadable) -PlacedNode ([string]$Facts.PlacedNode) `
         -LocalNode $KeepaliveNodeId -RemoteUrl ([string]$Facts.RemoteUrl) -RemoteAnswers ([bool]$Facts.RemoteAnswers) `
         -RemoteReason ([string]$Facts.RemoteReason) `
-        -RemoteFailStreak ([int]$script:McRemoteFailStreak) -TaskState ([string]$Facts.TaskState) `
+        -RemoteFailStreak ([int]$script:McRemoteFailStreak) -RemoteOkStreak ([int]$script:McRemoteOkStreak) `
+        -TaskState ([string]$Facts.TaskState) `
         -PortListening ([bool]$Facts.PortListening) -PortOwnerIsMissionOs ([bool]$Facts.PortOwnerIsMissionOs) `
-        -FallbackAfterPasses $MissionControlFallbackAfterPasses -TaskName $MissionControlTask
+        -FallbackAfterPasses $MissionControlFallbackAfterPasses -HandoverAfterPasses $MissionControlHandoverAfterPasses `
+        -TaskName $MissionControlTask
     $script:McPlacement = $plan
     Write-KeepaliveLogOnce 'mc-placement' $plan.Line
     if (@($plan.Actions).Count -gt 0) {

@@ -16,7 +16,7 @@ Follows ops/runbook/T5500-NODE-RUNBOOK.md section 3:
   * A mapped scheduled task that is disabled on this node is skipped: it is not restarted or
     waited on, and it never pauses the autopull. The keepalive disables "ANTIGRAVITY Mission
     Control" once ops/fleet/fleet-map.json places Mission OS on another node and that copy's
-    /health names that node and says it is ready for LAN callers.
+    /health has named that node and said it is ready for LAN callers three passes in a row.
   * domains/youandinotai.com/frontend -> no restart action (keepalive rebuilds port 3200; public check + picture: youandinotai.com)
 - Without -Apply: prints what it would do.
 - With -Apply:

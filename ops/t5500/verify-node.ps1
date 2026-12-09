@@ -81,7 +81,8 @@ foreach ($t in $tasks) {
   if (-not $task) { Add-Result 'task' $t 'NOT CONFIGURED' 'no scheduled task'; continue }
   $i = Get-ScheduledTaskInfo -TaskName $t
   if ($t -eq 'ANTIGRAVITY Mission Control' -and $mosNode -ne 't5500') {
-    # The fleet map places Mission OS on another node; the keepalive disables this task once that copy answers.
+    # The fleet map places Mission OS on another node; the keepalive disables this task once that copy
+    # has passed its /health check three passes in a row.
     $mcState = if ($task.State -eq 'Disabled') { 'UP' } else { 'PENDING' }
     Add-Result 'task' $t $mcState ("{0}; Mission OS is placed on {1}, so this task is expected to be disabled here" -f $task.State, $mosNode)
     continue

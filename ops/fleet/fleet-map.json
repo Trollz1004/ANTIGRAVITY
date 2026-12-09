@@ -285,8 +285,8 @@
     {
       "id": "mission-os",
       "name": "Mission OS",
-      "node": "studio-4070ti",
-      "host": "192.168.0.74",
+      "node": "t5500",
+      "host": "192.168.0.15",
       "port": 3130,
       "protocol": "http",
       "scope": "lan-guarded",

@@ -63,7 +63,11 @@ Proof in the pull request: headless screenshots of Claudia on her stage at deskt
 
 ## Freebuff job 3: the Mission OS screen labels
 
-This one waits. It starts only when Josh tells you the Mission Control move (ANTIGRAVITY pull request #836) has merged, because that pull request changes the same mission-os files. When it opens, follow [FREEBUFF-CLAUDIA-2026-12-05.md](FREEBUFF-CLAUDIA-2026-12-05.md) in this folder, which sorts every place OPSIS appears by what it means there.
+This one waits. It starts only when Josh tells you that ANTIGRAVITY pull request #836, which prepares the Mission Control move, has merged, because that pull request changes the same mission-os files. When it opens, follow [FREEBUFF-CLAUDIA-2026-12-05.md](FREEBUFF-CLAUDIA-2026-12-05.md) in this folder, which sorts every place OPSIS appears by what it means there.
+
+## Freebuff job 4: the Mission OS move steps on STUDIO
+
+This one waits for Josh too, and for #836 to merge. Mission Control stays on the T5500 until its own reviewed pull request moves it, and the steps on STUDIO come first, in a fixed order with checks. Follow [FREEBUFF-MISSION-OS-MOVE-2026-12-09.md](FREEBUFF-MISSION-OS-MOVE-2026-12-09.md) in this folder. Those steps work in %USERPROFILE%\studio\mission-control\, which rule 3 below keeps closed to you until Josh opens it for this job.
 
 ## Rules, no exceptions
 

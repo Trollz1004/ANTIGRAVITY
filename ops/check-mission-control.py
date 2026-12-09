@@ -8,7 +8,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "fleet"))
-from fleet_map import get_service_url  # noqa: E402
+from fleet_map import get_reachable_service_url, get_service_url  # noqa: E402
 
 API_BASE = get_service_url("mission-os")
 COMPANY_HERMES = "88ebbf4a-a225-4bc5-abdb-cebdb59be57e"
@@ -23,8 +23,13 @@ if _TOKEN:
     headers["X-Mission-OS-Token"] = _TOKEN
 
 
-def api_get(endpoint):
-    url = f"{API_BASE}{endpoint}"
+def mission_os_base() -> str:
+    """Loopback on the node Mission OS runs on or when API_BASE does not answer; otherwise API_BASE."""
+    return get_reachable_service_url("mission-os")
+
+
+def api_get(base, endpoint):
+    url = f"{base}{endpoint}"
     try:
         req = urllib.request.Request(url, headers=headers)
         with urllib.request.urlopen(req, timeout=15) as resp:
@@ -36,7 +41,8 @@ def api_get(endpoint):
 
 
 def main() -> None:
-    print(f"=== ACCESSING MISSION CONTROL ({API_BASE}) ===\n")
+    base = mission_os_base()
+    print(f"=== ACCESSING MISSION CONTROL ({base}) ===\n")
 
     # Try different endpoints
     endpoints = [
@@ -51,7 +57,7 @@ def main() -> None:
 
     for ep in endpoints:
         print(f"GET {ep}:")
-        status, data = api_get(ep)
+        status, data = api_get(base, ep)
         print(f"  Status: {status}")
         if status == 200:
             try:

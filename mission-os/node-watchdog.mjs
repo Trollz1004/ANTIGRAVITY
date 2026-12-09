@@ -1,5 +1,9 @@
 // Mission OS D1 Node Lights & 5-Minute Telegram Watchdog.
-// Monitors ONLY t5500 (192.168.0.15) and alienware (192.168.0.40) from ops/fleet/fleet-map.json.
+// Watches every node in ops/fleet/fleet-map.json (t5500 and alienware first, then the others in
+// map order, STUDIO-4070TI included) and every service the map places on each one.
+// A service nobody probed is NOT CHECKED, never UP: a "this machine only" service on another node
+// listens on that node's loopback and cannot be reached from here. NOT CHECKED never turns a light
+// red and never sends an alert; a node with nothing checked is grey.
 // Never opens environment files on disk; reads token/chat configuration strictly from process.env by variable name.
 import { execFile } from 'node:child_process';
 import fs from 'node:fs';
@@ -12,6 +16,7 @@ import {
   getNode,
   getServiceTokenEnv,
   isMachineLocalScope,
+  listNodes,
   listServicesByNode,
   loadFleetMap,
 } from '../ops/fleet/fleet-map.mjs';
@@ -21,8 +26,29 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = process.env.MISSION_OS_ROOT || path.resolve(HERE, '..');
 const LOOPBACK_HOST = '127.0.0.1';
 
-export const MONITORED_NODE_IDS = Object.freeze(['t5500', 'alienware']);
+// The order the lights have always used; any other fleet node follows in map order.
+const PREFERRED_NODE_ORDER = Object.freeze(['t5500', 'alienware']);
+export const NOT_CHECKED = 'NOT CHECKED';
 export const DEFAULT_LOCAL_NODE_ID = 't5500';
+
+/** The node ids the watchdog walks: every node in the fleet map, t5500 and alienware first. */
+export function monitoredNodeIds(fleetMap) {
+  const ids = [];
+  for (const node of listNodes(fleetMap)) {
+    const id = String(node?.id || '')
+      .trim()
+      .toLowerCase();
+    if (id && !ids.includes(id)) ids.push(id);
+  }
+  const rank = (id) => {
+    const i = PREFERRED_NODE_ORDER.indexOf(id);
+    return i === -1 ? PREFERRED_NODE_ORDER.length : i;
+  };
+  return ids
+    .map((id, i) => ({ id, i }))
+    .sort((a, b) => rank(a.id) - rank(b.id) || a.i - b.i)
+    .map((x) => x.id);
+}
 export const DEFAULT_POLL_INTERVAL_MS = 60000;
 export const DEFAULT_RED_ALERT_AFTER_MS = 300000;
 /**
@@ -207,10 +233,12 @@ export async function probeFleetService(
   const isLocalNode = !svcNode || svcNode === normalizedLocalNode;
 
   if (machineLocal && !isLocalNode) {
+    // It listens on its own node's loopback, so nothing here can reach it. Say so; never call it UP.
     return {
-      up: true,
-      status: 'UP',
-      reason: 'Machine-local service on remote node (not probed across LAN)',
+      up: null,
+      checked: false,
+      status: NOT_CHECKED,
+      reason: `Listens on this machine only on ${svcNode}; not probed from ${normalizedLocalNode}`,
       lastError: null,
     };
   }
@@ -595,7 +623,7 @@ export function createNodeWatchdog({
     const tgConfig = resolveTelegramConfig();
 
     const rawNodeResults = [];
-    for (const nodeId of MONITORED_NODE_IDS) {
+    for (const nodeId of monitoredNodeIds(map)) {
       const nodeInfo = getNode(nodeId, map);
       const services = listServicesByNode(nodeId, map);
 
@@ -603,6 +631,23 @@ export function createNodeWatchdog({
         services.map(async (svc) => {
           const probeOpts = { env, localNodeId: resolvedLocalNodeId, fetchImpl, tcpProbeImpl };
           const rawProbe = probeService ? await probeService(svc, probeOpts) : await probeFleetService(svc, probeOpts);
+          const base = {
+            id: svc.id,
+            name: svc.name || svc.id,
+            host: svc.host,
+            port: Number(svc.port),
+            scope: svc.scope || 'lan',
+          };
+          if (rawProbe?.checked === false || rawProbe?.status === NOT_CHECKED) {
+            return {
+              ...base,
+              up: null,
+              checked: false,
+              status: NOT_CHECKED,
+              reason: String(rawProbe?.reason || 'Not checked from this node'),
+              lastError: null,
+            };
+          }
           const up = Boolean(rawProbe?.up);
           const status = up ? 'UP' : rawProbe?.status === 'AUTH REQUIRED' ? 'AUTH REQUIRED' : 'DOWN';
           const lastError = up ? null : singleLineError(rawProbe?.lastError || rawProbe?.reason || 'Probe failed', env);
@@ -611,12 +656,9 @@ export function createNodeWatchdog({
             : String(rawProbe?.reason || plainWordsReason(lastError));
 
           return {
-            id: svc.id,
-            name: svc.name || svc.id,
-            host: svc.host,
-            port: Number(svc.port),
-            scope: svc.scope || 'lan',
+            ...base,
             up,
+            checked: true,
             status,
             reason,
             lastError,
@@ -636,28 +678,33 @@ export function createNodeWatchdog({
       const persisted = loadPersistedIncidents(incidentsPath);
 
       for (const { nodeId, nodeInfo, probedList: baseProbedList } of rawNodeResults) {
+        // A service keeps its "since" while it stays in the same state: up, down, or not checked.
+        const stateOf = (s) => (s?.status === NOT_CHECKED ? 'not-checked' : s?.up ? 'up' : 'down');
         const probedList = baseProbedList.map((svc) => {
           const svcKey = `${nodeId}:${svc.id}`;
           const prevSvc = persisted.serviceSince[svcKey];
           const since =
-            prevSvc && Boolean(prevSvc.up) === svc.up && typeof prevSvc.since === 'string' && prevSvc.since
+            prevSvc && stateOf(prevSvc) === stateOf(svc) && typeof prevSvc.since === 'string' && prevSvc.since
               ? prevSvc.since
               : checkedAt;
           nextServiceSince[svcKey] = { up: svc.up, status: svc.status, since };
           return { ...svc, since };
         });
 
-        const failing = probedList.filter((s) => !s.up);
-        const nodeUp = failing.length === 0;
-        const light = nodeUp ? 'green' : 'red';
-        const flashing = !nodeUp;
+        // Only what was checked decides the light. NOT CHECKED never turns a node red, and a node
+        // with nothing checked is grey: no green, no red, no alert.
+        const checkedList = probedList.filter((s) => s.checked !== false);
+        const failing = checkedList.filter((s) => !s.up);
+        const light = failing.length > 0 ? 'red' : checkedList.length > 0 ? 'green' : 'grey';
+        const nodeUp = light === 'red' ? false : light === 'green' ? true : null;
+        const flashing = light === 'red';
 
         const prevNode = persisted.nodes[nodeId] || {};
         let redSince = null;
         let alertSentAt = null;
         let lastAlertError = null;
 
-        if (!nodeUp) {
+        if (light === 'red') {
           redSince = typeof prevNode.redSince === 'string' && prevNode.redSince ? prevNode.redSince : checkedAt;
           alertSentAt = typeof prevNode.alertSentAt === 'string' && prevNode.alertSentAt ? prevNode.alertSentAt : null;
           lastAlertError = prevNode.lastAlertError ? redactSecrets(prevNode.lastAlertError, env) : null;
@@ -692,7 +739,7 @@ export function createNodeWatchdog({
 
         statusNodes.push({
           id: nodeId,
-          name: nodeInfo.name || (nodeId === 't5500' ? 'T5500' : 'Alienware'),
+          name: nodeInfo.name || ({ t5500: 'T5500', alienware: 'Alienware' })[nodeId] || nodeId.toUpperCase(),
           host: nodeInfo.host || nodeInfo.ip,
           up: nodeUp,
           light,
@@ -901,11 +948,19 @@ if (IS_MAIN) {
           process.stdout.write(`${JSON.stringify(snap, null, 2)}\n`);
         } else {
           for (const node of snap.status.nodes) {
-            const failCount = node.services.filter((s) => !s.up).length;
-            const detail =
-              failCount === 0
-                ? `${node.services.length}/${node.services.length} services UP`
-                : `${failCount} of ${node.services.length} DOWN`;
+            const checked = node.services.filter((s) => s.checked !== false);
+            const notChecked = node.services.length - checked.length;
+            const failCount = checked.filter((s) => !s.up).length;
+            let detail;
+            if (node.light === 'grey') {
+              detail = notChecked ? `${notChecked} NOT CHECKED from this node` : 'no fleet service placed here';
+            } else {
+              detail =
+                failCount === 0
+                  ? `${checked.length}/${checked.length} checked services UP`
+                  : `${failCount} of ${checked.length} checked DOWN`;
+              if (notChecked) detail += `, ${notChecked} NOT CHECKED from this node`;
+            }
             process.stdout.write(`[watchdog] ${node.name} (${node.host}): ${node.light.toUpperCase()} — ${detail}\n`);
           }
         }
