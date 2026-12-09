@@ -2,7 +2,9 @@
 Yesterday's News Today: one-time studio setup on the render node (STUDIO-4070TI).
 Safe to run again: it skips what is already in place and repairs what is missing.
 
-  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File setup_studio.ps1
+  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File setup_studio.ps1 -Apply
+
+Without -Apply, checks inputs and prints the plan without changing the machine.
 
 Everything lands under %USERPROFILE%\studio\yesterdays-news-today\ unless -StudioHome says otherwise:
   venv\           Python 3.12 virtual environment with the packages in requirements.txt
@@ -14,15 +16,55 @@ Only free, public, open-source downloads. No account, no key, nothing paid. Open
 #>
 [CmdletBinding()]
 param(
-    [string]$StudioHome = (Join-Path $env:USERPROFILE 'studio\yesterdays-news-today')
+    [string]$StudioHome = (Join-Path $env:USERPROFILE 'studio\yesterdays-news-today'),
+    [switch]$Apply
 )
 
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
-try { (Get-Process -Id $PID).PriorityClass = 'BelowNormal' } catch { }
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 function Say([string]$m) { Write-Output ("[setup] " + (Get-Date -Format 'HH:mm:ss') + " " + $m) }
+
+$venv = Join-Path $StudioHome 'venv'
+$py = Join-Path $venv 'Scripts\python.exe'
+$requirements = Join-Path $here 'requirements.txt'
+if (-not (Test-Path -LiteralPath $requirements -PathType Leaf)) { throw "missing $requirements" }
+if (-not (Test-Path -LiteralPath $py -PathType Leaf)) {
+    $hasPy312 = $false
+    if (Get-Command py -ErrorAction SilentlyContinue) {
+        $ErrorActionPreference = 'Continue'
+        & py -3.12 -c "import sys" 2>$null | Out-Null
+        $hasPy312 = ($LASTEXITCODE -eq 0)
+        $ErrorActionPreference = 'Stop'
+    }
+    if (-not $hasPy312 -and -not (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe') -PathType Leaf)) {
+        throw 'Python 3.12 was not found. Install it before setup.'
+    }
+}
+# Release assets are immutable, so the voice model files are pinned by SHA-256.
+# Fonts come from the google/fonts main branch and are checked by the renderer when it loads them.
+$downloads = @(
+    @{ url = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx'; path = 'models\kokoro-v1.0.onnx'; sha256 = '7D5DF8ECF7D4B1878015A32686053FD0EEBE2BC377234608764CC0EF3636A6C5' },
+    @{ url = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin'; path = 'models\voices-v1.0.bin'; sha256 = 'BCA610B8308E8D99F32E6FE4197E7EC01679264EFED0CAC9140FE9C29F1FBF7D' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf'; path = 'assets\fonts\SpaceGrotesk-Variable.ttf'; sha256 = '' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/OFL.txt'; path = 'assets\fonts\SpaceGrotesk-OFL.txt'; sha256 = '' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf'; path = 'assets\fonts\IBMPlexSans-Variable.ttf'; sha256 = '' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/OFL.txt'; path = 'assets\fonts\IBMPlexSans-OFL.txt'; sha256 = '' }
+)
+if (-not $Apply) {
+    foreach ($d in 'venv', 'models', 'models\whisper', 'assets\fonts', 'out', 'work', 'logs') { Say "create folder $(Join-Path $StudioHome $d) if needed" }
+    Say "create Python 3.12 venv at $venv if missing"
+    Say "upgrade pip and install packages from $requirements"
+    foreach ($d in $downloads) {
+        $hash = if ($d.sha256) { $d.sha256 } else { 'not pinned' }
+        Say "download if needed $($d.url) -> $(Join-Path $StudioHome $d.path); SHA-256: $hash"
+    }
+    Say "download faster-whisper small.en to $(Join-Path $StudioHome 'models\whisper\small.en'); SHA-256: not pinned by setup"
+    Say 'check package imports and locate ffmpeg (no install)'
+    return
+}
+try { (Get-Process -Id $PID).PriorityClass = 'BelowNormal' } catch { }
 
 foreach ($d in 'venv', 'models', 'models\whisper', 'assets\fonts', 'out', 'work', 'logs') {
     New-Item -ItemType Directory -Force -Path (Join-Path $StudioHome $d) | Out-Null
@@ -60,16 +102,6 @@ if ($LASTEXITCODE -ne 0) { throw "pip upgrade failed" }
 & $py -m pip install --disable-pip-version-check --quiet -r (Join-Path $here 'requirements.txt')
 if ($LASTEXITCODE -ne 0) { throw "pip install failed" }
 
-# Release assets are immutable, so the voice model files are pinned by SHA-256.
-# Fonts come from the google/fonts main branch and are checked by the renderer when it loads them.
-$downloads = @(
-    @{ url = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx'; path = 'models\kokoro-v1.0.onnx'; sha256 = '7D5DF8ECF7D4B1878015A32686053FD0EEBE2BC377234608764CC0EF3636A6C5' },
-    @{ url = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin'; path = 'models\voices-v1.0.bin'; sha256 = 'BCA610B8308E8D99F32E6FE4197E7EC01679264EFED0CAC9140FE9C29F1FBF7D' },
-    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf'; path = 'assets\fonts\SpaceGrotesk-Variable.ttf'; sha256 = '' },
-    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/OFL.txt'; path = 'assets\fonts\SpaceGrotesk-OFL.txt'; sha256 = '' },
-    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf'; path = 'assets\fonts\IBMPlexSans-Variable.ttf'; sha256 = '' },
-    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/OFL.txt'; path = 'assets\fonts\IBMPlexSans-OFL.txt'; sha256 = '' }
-)
 foreach ($d in $downloads) {
     $dest = Join-Path $StudioHome $d.path
     $want = $d.sha256

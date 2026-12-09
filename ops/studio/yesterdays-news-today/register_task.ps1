@@ -5,7 +5,9 @@ The task runs every morning, hidden, whether or not anyone is signed in. It uses
 no password is stored and nothing appears on the desktop: no window, no focus change. It runs at
 below-normal priority, never twice at once, and gives up after two hours.
 
-  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File register_task.ps1
+  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File register_task.ps1 -Apply
+
+Without -Apply, checks inputs and prints the plan without changing the machine.
 
 Run it from an administrator session (an SSH session as an administrator is one). It replaces an
 older task of the same name. To remove the task:
@@ -18,7 +20,7 @@ The task runs exactly this, which is also the command to run by hand:
 
 Proving the scheduled path before calling it live:
 
-  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File register_task.ps1 -TestRun
+  powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File register_task.ps1 -TestRun -Apply
 
 -TestRun does not register the daily task. It registers a one-off task with the same account, logon
 type, rights and settings, adds --out-dir (a fresh folder under test-runs\) so the real out\<day>
@@ -29,6 +31,7 @@ only when the day is READY and the Kokoro voice read it. Run it again any time t
 #>
 [CmdletBinding()]
 param(
+    [switch]$Apply,
     [string]$StudioHome = (Join-Path $env:USERPROFILE 'studio\yesterdays-news-today'),
     [string]$At = '05:00',
     [string]$TaskName = 'YesterdaysNewsToday-Daily',
@@ -45,6 +48,27 @@ foreach ($p in @($pythonw, $entry)) {
 }
 
 $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
+$baseArgs = '"{0}" --home "{1}"' -f $entry, $StudioHome
+if (-not $Apply) {
+    if ($TestMinutes -le 0) { throw 'TestMinutes must be positive' }
+    if (-not $TestRun) { try { [void][datetime]::Parse($At) } catch { throw "invalid daily time: $At" } }
+    $plannedName = if ($TestRun) { "$TaskName-TestRun" } else { $TaskName }
+    Write-Output "Plan: task $plannedName; account $me; logon S4U; run level Limited"
+    Write-Output 'Settings: StartWhenAvailable, AllowStartIfOnBatteries, DontStopIfGoingOnBatteries, 2 hour limit, IgnoreNew, priority 7, hidden; replace existing task'
+    if ($TestRun) {
+        $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+        $runDay = Get-Date -Format 'yyyy-MM-dd'
+        $testOut = Join-Path $StudioHome "test-runs\$stamp\$runDay"
+        $testLog = Join-Path $StudioHome "logs\testrun-$stamp.log"
+        $testArgs = '{0} --out-dir "{1}" --log "{2}"' -f $baseArgs, $testOut, $testLog
+        Write-Output "Trigger: none; register, start, wait up to $TestMinutes minutes, stop if still running, remove task and read $testLog"
+        Write-Output "Action: `"$pythonw`" $testArgs; working directory: $StudioHome"
+    } else {
+        Write-Output "Trigger: daily at $At"
+        Write-Output "Action: `"$pythonw`" $baseArgs; working directory: $StudioHome"
+    }
+    return
+}
 $principal = New-ScheduledTaskPrincipal -UserId $me -LogonType S4U -RunLevel Limited
 $settingsArgs = @{
     StartWhenAvailable         = $true

@@ -6,6 +6,8 @@ Each morning this tries to make one finished vertical video from yesterday's che
 
 Each run fills `%USERPROFILE%\studio\yesterdays-news-today\out\<run day>\` on STUDIO-4070TI.
 
+The narration is a synthetic voice. When Josh uploads the video, he sets [AI use to Yes in YouTube Studio](https://support.google.com/youtube/answer/14328491).
+
 The video is `yesterdays-news-today-<run day>.mp4`: 1080 by 1920, H.264 video with AAC audio, under 60 seconds. Next to it are `title.txt`, `description.txt`, `thumbnail.png` (1280 by 720) and `cover.png` (1080 by 1920).
 
 `READY.txt` means every check passed. `FAILED.txt` means the run stopped; it names the step and says what went wrong in one plain line, and the full log sits next to it as `run.log`. A failed day never leaves a half-made video marked ready, and a run that passes 100 minutes is stopped and marked FAILED too.
@@ -18,7 +20,7 @@ The folder also keeps the evidence: `script.txt` (what was voiced), `captions.sr
 
 It only reads from the studio: it never deletes or changes anything there and never uploads. It reaches the studio with the T5500's existing SSH key for the `studio` host in batch mode, so it never prompts, and no new key, account or password is involved.
 
-`register_pull_task.ps1`, run once on the T5500 from an administrator session, registers it as the hidden task `YesterdaysNewsToday-Pull` at 06:00 and again at 12:00 each day. The task touches no tunnel, env file or service. To run it by hand: `Start-ScheduledTask -TaskName YesterdaysNewsToday-Pull`, then read the end of `pull-log.txt`.
+`register_pull_task.ps1 -Apply`, run once on the T5500 from an administrator session, registers it as the hidden task `YesterdaysNewsToday-Pull` at 06:00 and again at 12:00 each day. The task touches no tunnel, env file or service. To run it by hand: `Start-ScheduledTask -TaskName YesterdaysNewsToday-Pull`, then read the end of `pull-log.txt`.
 
 The T5500's `studio` SSH host points at the studio's Wi-Fi address, which today is a lease the router hands out and can change. Before registering the pull task, reserve that address for the studio in the router (a free router setting, no account needed). If the lease changes, every pull logs "the studio did not answer" and copies nothing until the address is fixed.
 
@@ -42,9 +44,11 @@ The pictures are drawn by this code: moving type, shapes and a slow carbon-weave
 
 The audio is normalised to about -14 LUFS, with true peaks kept below -1 dBTP. After encoding, the finished file is checked: ffprobe for duration, frame size and codecs; a loudness measurement; a transcript of the finished audio compared word for word with the script; and stills pulled from every segment, each taken after its caption has faded in.
 
+Run any of the three setup or registration scripts without `-Apply` to check inputs and print its plan without changing the machine.
+
 ## Setting up the studio
 
-Run `setup_studio.ps1` once on STUDIO-4070TI. It builds a Python 3.12 venv (with the `py` launcher when it has 3.12, otherwise the per-user Python 3.12 under `%LOCALAPPDATA%\Programs\Python\Python312`) with the packages in `requirements.txt` (the exact set that made the first episode is in `requirements.lock.txt`), downloads the Kokoro model files (pinned by SHA-256), the faster-whisper small.en model and the two fonts. Everything is free and open source; no account or key is involved.
+Run `setup_studio.ps1 -Apply` once on STUDIO-4070TI. It builds a Python 3.12 venv (with the `py` launcher when it has 3.12, otherwise the per-user Python 3.12 under `%LOCALAPPDATA%\Programs\Python\Python312`) with the packages in `requirements.txt` (the exact set that made the first episode is in `requirements.lock.txt`), downloads the Kokoro model files (pinned by SHA-256), the faster-whisper small.en model and the two fonts. Everything is free and open source; no account or key is involved.
 
 ffmpeg and ffprobe are not installed by the setup. The pipeline finds them through `YNT_FFMPEG_DIR`, on `PATH`, or in the folder winget uses for the free `Gyan.FFmpeg` package (`winget install Gyan.FFmpeg`); the setup says plainly when it cannot find them.
 
@@ -57,7 +61,7 @@ Before anything else on the studio, move its copy of the repo to main. The copy 
     git -C "%USERPROFILE%\studio\yesterdays-news-today\repo" fetch origin main
     git -C "%USERPROFILE%\studio\yesterdays-news-today\repo" checkout --detach origin/main
 
-Then run `register_task.ps1 -TestRun` from that copy, as described below.
+Then run `register_task.ps1 -TestRun -Apply` from that copy, as described below.
 
 The daily command, for a scheduled task or by hand:
 
@@ -65,9 +69,9 @@ The daily command, for a scheduled task or by hand:
 
 It first moves the studio's copy of the repo to origin/main once main carries this pipeline, then makes today's episode from yesterday's stories at below-normal priority, with no window. If today's episode is already marked ready it does nothing. Useful options: `--date` and `--story-day` to make a different day, `--script` for a hand-checked script, `--force` to make a ready day again (the old folder is kept under `work\`), and `--out-dir` for a test run that leaves the real folder alone.
 
-`register_task.ps1` registers that command as a hidden daily task (05:00 by default) that runs whether or not anyone is signed in. Every run writes a log to `%USERPROFILE%\studio\yesterdays-news-today\logs\`.
+`register_task.ps1 -Apply` registers that command as a hidden daily task (05:00 by default) that runs whether or not anyone is signed in. Every run writes a log to `%USERPROFILE%\studio\yesterdays-news-today\logs\`.
 
-Before calling the daily task live, prove the scheduled path once: `register_task.ps1 -TestRun`, from an administrator session, runs the same command through the scheduler with the same account and settings, into a fresh folder under `test-runs\`, then removes that one-off task and reports whether the feeds were fetched, which voice read the episode (it should be `Kokoro-82M (af_heart), local`) and whether the day ended in `READY.txt` or `FAILED.txt`. While NASA is the only cleared source, a test run whose story day is a weekend or a holiday can end in `FAILED.txt` for the reason above. The report still shows that the scheduler started the run, which feed was fetched, and the one-line reason.
+Before calling the daily task live, prove the scheduled path once: `register_task.ps1 -TestRun -Apply`, from an administrator session, runs the same command through the scheduler with the same account and settings, into a fresh folder under `test-runs\`, then removes that one-off task and reports whether the feeds were fetched, which voice read the episode (it should be `Kokoro-82M (af_heart), local`) and whether the day ended in `READY.txt` or `FAILED.txt`. While NASA is the only cleared source, a test run whose story day is a weekend or a holiday can end in `FAILED.txt` for the reason above. The report still shows that the scheduler started the run, which feed was fetched, and the one-line reason.
 
 ## Tests
 
