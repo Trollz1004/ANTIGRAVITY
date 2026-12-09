@@ -7,8 +7,10 @@ from unittest.mock import AsyncMock, patch
 from sqlalchemy import select
 
 from app.auth import create_access_token
+from app.config import get_settings
 from app.models import User, VerificationEvent
 from app.payment_truth import build_checkout_reference
+from app.square_checkout import SquareLinkResult
 from tests.conftest import generate_square_signature, make_square_payment_event
 
 
@@ -16,7 +18,13 @@ def _auth_headers(user_id: uuid.UUID) -> dict[str, str]:
     return {"Authorization": f"Bearer {create_access_token(str(user_id))}"}
 
 
-def test_billing_checkout_link_returns_bound_square_url(client, db_session_factory):
+def test_billing_checkout_link_returns_bound_square_url(
+    client, db_session_factory, monkeypatch
+):
+    settings = get_settings()
+    monkeypatch.setattr(settings, "square_access_token", "fake-square-token")
+    monkeypatch.setattr(settings, "square_location_id", "FAKELOCATION1")
+
     async def seed_user() -> uuid.UUID:
         user_id = uuid.uuid4()
         async with db_session_factory() as session:
@@ -35,9 +43,22 @@ def test_billing_checkout_link_returns_bound_square_url(client, db_session_facto
 
     user_id = asyncio.run(seed_user())
 
-    with patch(
-        "app.routers.billing.create_square_payment_link",
-        AsyncMock(return_value="https://square.link/u/bound-founder"),
+    with (
+        patch(
+            "app.checkout_sessions.create_square_payment_link_details",
+            AsyncMock(
+                return_value=SquareLinkResult(
+                    url="https://square.link/u/bound-founder",
+                    payment_link_id="FAKELINK1",
+                    order_id="FAKEORDER1",
+                )
+            ),
+        ),
+        # Nothing reaches the real Square: the paid-check lookup finds nothing.
+        patch(
+            "app.checkout_sessions.list_square_payments",
+            AsyncMock(return_value=[]),
+        ),
     ):
         response = client.post(
             "/api/v1/billing/checkout-link",

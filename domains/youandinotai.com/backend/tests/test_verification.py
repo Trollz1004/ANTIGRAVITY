@@ -114,37 +114,38 @@ class TestSquarePaymentLinkGeneration:
             "https://youandinotai.com/app/verify?status=success"
         )
 
-    def test_build_square_checkout_url_returns_payment_link(self):
-        from app.routers.verify import _build_square_checkout_url
+    def test_bot_shield_checkout_body_carries_the_stored_session_key(self):
+        """Every retry of one checkout sends Square the same key and body."""
+        from app.checkout_sessions import _build_request_body
+        from app.payment_truth import BOT_SHIELD_CENTS
 
         user = MagicMock()
         user.id = uuid.uuid4()
-        user.email = "josh@example.com"
-
-        event = MagicMock()
-        event.id = uuid.uuid4()
+        user.email = "fake.buyer@youandinotai-test.com"
 
         settings = MagicMock(
             jwt_secret="test-secret-that-is-at-least-32-characters-long-for-security",
-            square_access_token="sq0atp-test",
             square_location_id="LY5GN09F5AN83",
-            square_api_base_url="https://connect.squareup.com",
-            square_api_version="2026-01-22",
             app_url="https://youandinotai.com",
         )
 
-        import asyncio
-        from unittest.mock import patch
+        body = _build_request_body(
+            user=user,
+            flow="bot_shield",
+            event_id=uuid.uuid4(),
+            idempotency_key="yai-fixed-session-key",
+            settings=settings,
+        )
 
-        with patch(
-            "app.routers.verify.create_square_payment_link",
-            AsyncMock(return_value="https://square.link/u/mock-bot-shield"),
-        ):
-            checkout_url = asyncio.run(
-                _build_square_checkout_url(user=user, event=event, settings=settings)
-            )
-
-        assert checkout_url == "https://square.link/u/mock-bot-shield"
+        assert body["idempotency_key"] == "yai-fixed-session-key"
+        assert "agref:" in body["payment_note"]
+        assert (
+            body["order"]["line_items"][0]["base_price_money"]["amount"]
+            == BOT_SHIELD_CENTS
+        )
+        assert body["checkout_options"]["redirect_url"].startswith(
+            "https://youandinotai.com/app/verify?status=success"
+        )
 
     def test_no_stripe_references_in_verify(self):
         """verify.py must not contain any Stripe imports or references."""

@@ -6,7 +6,12 @@ Flow:
 1. POST /verify/challenge — generates a liveness challenge (math + timing)
 2. POST /verify/submit — validates the challenge response, calculates trust score
 3. GET /verify/status — returns current verification status + trust score
-4. POST /verify/confirm — requires BOTH passed liveness AND completed payment (Square webhook)
+4. POST /verify/confirm — requires BOTH passed liveness AND completed payment
+
+A payment counts once the Square webhook recorded it, or once the API asked
+Square and Square confirmed it (``app.checkout_sessions``). Every pass of the
+timed question reuses the member's one open Square link, so a second click or
+a reload never makes a second payment link.
 
 Trust Score (0-100):
 - Email verified: 20 pts (auto — they registered with email)
@@ -22,24 +27,30 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user
+from app.checkout_sessions import (
+    BOT_SHIELD_FLOW,
+    CheckoutAlreadyPaid,
+    CheckoutUnavailable,
+    ReturnHints,
+    confirm_paid_checkout,
+    get_or_create_checkout_link,
+)
 from app.config import get_settings
 from app.database import get_db
 from app.email_service import send_welcome_email
 from app.models import Match, Message, Post, User, VerificationEvent
 from app.payment_truth import (
     BOT_SHIELD_CENTS,
-    build_bot_shield_checkout_request,
-    build_checkout_reference,
     email_supported_for_square_checkout,
 )
 from app.rate_limit_redis import enforce_route_rate_limit
 from app.revenue_allocation import mark_revenue_allocation_refunded
-from app.square_checkout import create_square_payment_link, refund_square_payment
+from app.square_checkout import refund_square_payment
 from app.subscriptions import normalize_datetime, user_has_active_subscription
 from app.verification_service import (
     has_completed_payment,
@@ -68,6 +79,15 @@ class ChallengeResponse(BaseModel):
 class ChallengeSubmitRequest(BaseModel):
     challenge_id: str
     answer: str
+    # One key per browser tab, reused on every click and reload of this checkout.
+    checkout_key: str | None = Field(default=None, max_length=128)
+
+
+class ConfirmRequest(BaseModel):
+    """Ids Square adds to the return address. The API checks them with Square."""
+
+    order_id: str | None = Field(default=None, max_length=128)
+    transaction_id: str | None = Field(default=None, max_length=128)
 
 
 class ChallengeResult(BaseModel):
@@ -133,42 +153,6 @@ async def _has_completed_payment(db: AsyncSession, user_id) -> bool:
     and status='completed' exists for this user.
     """
     return await has_completed_payment(db, user_id)
-
-
-async def _build_square_checkout_url(
-    *,
-    user: User,
-    event: VerificationEvent,
-    settings,
-) -> str | None:
-    checkout_ref = build_checkout_reference(
-        user_id=user.id,
-        event_id=event.id,
-        tier="bot_shield",
-        secret=settings.jwt_secret,
-    )
-
-    request_body = build_bot_shield_checkout_request(
-        app_url=str(
-            getattr(settings, "app_url", "https://youandinotai.com")
-            or "https://youandinotai.com"
-        ),
-        location_id=str(getattr(settings, "square_location_id", "") or "").strip(),
-        buyer_email=user.email,
-        checkout_ref=checkout_ref,
-    )
-    checkout_url = await create_square_payment_link(
-        request_body=request_body,
-        settings=settings,
-    )
-    if checkout_url:
-        return checkout_url
-    logger.error(
-        "Secure Bot-Shield checkout unavailable: signed Square CreatePaymentLink could not be created for user=%s event=%s",
-        user.id,
-        event.id,
-    )
-    return None
 
 
 def _hash_answer(answer: str, token: str) -> str:
@@ -354,9 +338,29 @@ async def submit_challenge(
 
     settings = get_settings()
 
+    square_ready_email = email_supported_for_square_checkout(user.email)
+    already_paid = await has_completed_payment(db, user.id)
+    checkout_url = None
+    if not already_paid and square_ready_email:
+        try:
+            checkout = await get_or_create_checkout_link(
+                db,
+                user=user,
+                flow=BOT_SHIELD_FLOW,
+                client_key=req.checkout_key,
+                settings=settings,
+                bound_event=event,
+            )
+            checkout_url = checkout.checkout_url
+        except CheckoutAlreadyPaid:
+            # Square confirmed a payment the webhook never delivered.
+            already_paid = True
+        except CheckoutUnavailable:
+            checkout_url = None
+
     # If the user has already completed payment (e.g. payment arrived before or during liveness),
     # promote verification immediately!
-    if await has_completed_payment(db, user.id):
+    if already_paid:
         was_verified = user.bot_shield_verified
         promoted = await promote_user_verification_if_ready(db, user)
         if promoted:
@@ -375,15 +379,6 @@ async def submit_challenge(
             trust_score=await _calculate_trust_score(user, db),
             message="Liveness verified! Your $1 Bot-Shield verification is complete.",
             checkout_url=None,
-        )
-
-    square_ready_email = email_supported_for_square_checkout(user.email)
-    checkout_url = None
-    if square_ready_email:
-        checkout_url = await _build_square_checkout_url(
-            user=user,
-            event=event,
-            settings=settings,
         )
 
     return ChallengeResult(
@@ -407,10 +402,19 @@ async def verification_status(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> VerificationStatus:
-    """Get current verification status and trust score."""
+    """Get current verification status and trust score.
 
-    trust = await _calculate_trust_score(user, db)
+    A member who passed the timed question but has no recorded payment gets a
+    check with Square, so a payment the webhook never delivered still counts.
+    """
+
     bot_shield_paid = await has_completed_payment(db, user.id)
+    if not bot_shield_paid and await has_passed_liveness(db, user.id):
+        found = await confirm_paid_checkout(
+            db, user=user, flow=BOT_SHIELD_FLOW, settings=get_settings()
+        )
+        bot_shield_paid = found.paid
+    trust = await _calculate_trust_score(user, db)
     checks = (
         await db.scalar(
             select(func.count(VerificationEvent.id))
@@ -442,6 +446,7 @@ async def verification_status(
 @router.post("/confirm")
 async def confirm_verification(
     request: Request,
+    hints: ConfirmRequest | None = None,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
@@ -453,7 +458,24 @@ async def confirm_verification(
 
     Without both conditions met, verification is denied.
     This prevents free verification bypass (Iron Wall enforcement).
+
+    When no payment is recorded yet, the API asks Square first: the member's
+    own checkout orders, then the order or payment id the browser brought back
+    from Square's redirect. A payment counts only when Square says it is
+    completed for $1 and its signed reference names this member.
     """
+
+    if not await has_completed_payment(db, user.id):
+        await confirm_paid_checkout(
+            db,
+            user=user,
+            flow=BOT_SHIELD_FLOW,
+            settings=get_settings(),
+            hints=ReturnHints(
+                order_id=hints.order_id if hints else None,
+                transaction_id=hints.transaction_id if hints else None,
+            ),
+        )
 
     try:
         # Re-read and lock the user row so concurrent confirm requests cannot

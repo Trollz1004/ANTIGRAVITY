@@ -14,6 +14,7 @@ from sqlalchemy import select
 from app.auth import create_access_token
 from app.models import User, VerificationEvent
 from app.routers.billing import _assert_not_stripe
+from app.square_checkout import SquareLinkResult
 
 JWT_SECRET = "test-secret-that-is-at-least-32-characters-long-for-security"
 
@@ -197,8 +198,13 @@ def test_checkout_link_marks_event_failed_when_square_unavailable(
     with (
         _patch_settings(),
         patch(
-            "app.routers.billing.create_square_payment_link",
-            AsyncMock(return_value=None),
+            "app.checkout_sessions.create_square_payment_link_details",
+            AsyncMock(return_value=SquareLinkResult(error="transient")),
+        ),
+        # Nothing reaches the real Square: the paid-check lookup finds nothing.
+        patch(
+            "app.checkout_sessions.list_square_payments",
+            AsyncMock(return_value=[]),
         ),
     ):
         response = client.post(
@@ -368,8 +374,19 @@ def test_cashapp_falls_back_to_square_link(client, billing_user):
     with (
         _patch_settings(),
         patch(
-            "app.routers.billing.create_square_payment_link",
-            AsyncMock(return_value="https://square.link/u/cashapp"),
+            "app.checkout_sessions.create_square_payment_link_details",
+            AsyncMock(
+                return_value=SquareLinkResult(
+                    url="https://square.link/u/cashapp",
+                    payment_link_id="FAKELINK2",
+                    order_id="FAKEORDER2",
+                )
+            ),
+        ),
+        # Nothing reaches the real Square: the paid-check lookup finds nothing.
+        patch(
+            "app.checkout_sessions.list_square_payments",
+            AsyncMock(return_value=[]),
         ),
     ):
         response = client.post(
@@ -389,8 +406,13 @@ def test_cashapp_falls_back_to_cashtag_deep_link(
     with (
         _patch_settings(cashapp_cashtag="$YouAndINotAI"),
         patch(
-            "app.routers.billing.create_square_payment_link",
-            AsyncMock(return_value=None),
+            "app.checkout_sessions.create_square_payment_link_details",
+            AsyncMock(return_value=SquareLinkResult(error="transient")),
+        ),
+        # Nothing reaches the real Square: the paid-check lookup finds nothing.
+        patch(
+            "app.checkout_sessions.list_square_payments",
+            AsyncMock(return_value=[]),
         ),
     ):
         response = client.post(
@@ -401,8 +423,13 @@ def test_cashapp_falls_back_to_cashtag_deep_link(
 
     assert response.status_code == 200, response.text
     assert response.json()["checkout_url"] == "https://cash.app/$YouAndINotAI/14.99"
-    events = _events_for(db_session_factory, user_id)
-    assert events[0].challenge_token.startswith("cashapp-tag:YouAndINotAI:")
+    cashapp_events = [
+        event
+        for event in _events_for(db_session_factory, user_id)
+        if event.challenge_type == "payment_cashapp"
+    ]
+    assert len(cashapp_events) == 1
+    assert cashapp_events[0].challenge_token.startswith("cashapp-tag:YouAndINotAI:")
 
 
 def test_cashapp_unconfigured_marks_event_failed(
@@ -412,8 +439,8 @@ def test_cashapp_unconfigured_marks_event_failed(
     with (
         _patch_settings(square_access_token=""),
         patch(
-            "app.routers.billing.create_square_payment_link",
-            AsyncMock(return_value=None),
+            "app.checkout_sessions.create_square_payment_link_details",
+            AsyncMock(return_value=SquareLinkResult(error="unconfigured")),
         ),
     ):
         response = client.post(
