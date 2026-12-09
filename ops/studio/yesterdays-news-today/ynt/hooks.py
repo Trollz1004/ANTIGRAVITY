@@ -3,7 +3,8 @@
 Only sources whose terms are cleared are read at all (see FEEDS). A story is used only after its own
 page was opened and it passed every check: the page answers, stays on the same site, carries the same
 headline, states the story day as its own date, shows no paywall, and contains the lead sentence the
-feed gave.
+feed gave. The page is a check only: its own paragraphs never become source text. A story's text is
+its headline, the page's description, and what the publisher's own feed gives (summary and full text).
 """
 from __future__ import annotations
 
@@ -23,18 +24,23 @@ USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) YesterdaysNewsToday/1.0"
 class Feed(NamedTuple):
     name: str
     url: str
-    cleared: bool = False      # its terms were read and quoted on the pull request, and Josh cleared it
+    cleared: bool = False      # its terms were read, quoted on the pull request, and allow this use
     feed_only: bool = False    # its terms allow only the feed's own headline and summary, with a link
 
 
 # Free to read, no sign-in. Order is priority: the first story of each feed comes before any second one.
-# A source is used only after its terms were read and quoted on the pull request, covering its feed, the
-# automatic fetch of each story page and use on a channel that may earn money, and Josh cleared it. That
-# is the head chef's hold on PR #834 (2026-12-05), which covers every source here but NASA. Until then
-# cleared stays False: the source's feed is not fetched and its stories are never used.
-# ScienceDaily's terms (https://www.sciencedaily.com/terms.htm) allow only the headlines and summaries its
-# feed gives, unedited and with a link, so it is feed_only: if it is ever cleared, nothing from its pages
-# goes into a script and no model rewrites its text.
+# A source is used only after its terms were read and quoted on the pull request and they allow its feed,
+# the automatic fetch of each story page and use on a channel that may earn money. Until then cleared stays
+# False: the source's feed is not fetched and its stories are never used.
+# NASA is cleared because its media guidelines (https://www.nasa.gov/nasa-brand-center/images-and-media/)
+# say NASA content used in a factual manner that does not imply endorsement may be used without explicit
+# permission, with NASA acknowledged as the source, and its robots.txt (https://www.nasa.gov/robots.txt)
+# allows all agents. The show reads NASA's text and uses no NASA images or logos; every description credits
+# NASA and links the story's own page.
+# The other four stay off under the head chef's hold on PR #834 (2026-12-05) until their terms are read
+# and cleared. ScienceDaily's terms (https://www.sciencedaily.com/terms.htm) allow only the headlines and
+# summaries its feed gives, unedited and with a link, so it is feed_only: if it is ever cleared, nothing
+# from its pages goes into a script and no model rewrites its text.
 FEEDS = [
     Feed("Reasons to be Cheerful", "https://reasonstobecheerful.world/feed/"),
     Feed("The Optimist Daily", "https://www.optimistdaily.com/feed/"),
@@ -158,10 +164,19 @@ def same_day(dt: datetime, target: date, tz=None) -> bool:
     return dt.date() == target and local_date(dt, tz) == target
 
 
+_END_MARK_RE = re.compile(r"^-+\s*end\s*-+$", re.I)
+
+
 def paragraphs(fragment: str | None, min_len: int = 40) -> list[str]:
+    """The text of each <p> element of a feed item's full text, up to an '-end-' line. Only <p> itself:
+    an svg <path> or a <pre> is not a paragraph (NASA's feed markup puts <path> elements before its
+    navigation links). NASA ends a release with '-end-' and then its media contacts, names, phone
+    numbers and emails, which are never news."""
     out = []
-    for p in re.findall(r"<p[^>]*>(.*?)</p>", fragment or "", re.S | re.I):
+    for p in re.findall(r"<p\b[^>]*>(.*?)</p>", fragment or "", re.S | re.I):
         t = clean_html(p)
+        if _END_MARK_RE.match(t):
+            break
         if len(t) >= min_len and "appeared first on" not in t:
             out.append(t)
     return out
@@ -260,7 +275,8 @@ def _meta(page: str, prop: str) -> list[str]:
 
 
 def page_facts(page: str) -> dict:
-    """What a story page says about itself. Pure."""
+    """What a story page says about itself, for the checks. Pure. Its paragraphs are not kept: the page's
+    own text is used only to look for the feed's lead sentence, never as source text."""
     title = (_meta(page, "og:title") or [""])[0]
     if not title:
         m = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
@@ -285,7 +301,6 @@ def page_facts(page: str) -> dict:
         "description": desc,
         "dates": [d for d in dict.fromkeys(dates) if d],
         "text": clean_html(body),
-        "paragraphs": paragraphs(body),
         "paywall": bool(PAYWALL_RE.search(page)),
     }
 
@@ -316,8 +331,10 @@ def fetch(url: str, timeout: int = 25, max_bytes: int = 6_000_000) -> tuple[int,
 def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
     """Open the story's own page and record every check. 'checked' is true only if all pass.
 
-    For a feed-only source (FEED_ONLY_SOURCES) the page is opened only to check the story: its source
-    text is the feed's own headline and summary, and nothing from the page is kept for the script."""
+    The page is a check only. A story's source text is its headline, the page's description, the feed's
+    summary and the feed's full text (content:encoded, kept on the record as 'content' for the plain
+    template); the page's own paragraphs are never kept. For a feed-only source (FEED_ONLY_SOURCES) the
+    source text is the feed's own headline and summary alone, and nothing else is kept for the script."""
     rec = {k: item.get(k) for k in ("source", "title", "url", "summary")}
     rec["published"] = item["published"].isoformat() if item.get("published") else None
     rec["feed_only"] = feed_only = item.get("source") in FEED_ONLY_SOURCES
@@ -350,12 +367,12 @@ def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
     lead = (sentences_of(item.get("summary", "")) or [""])[0]
     checks["lead_on_page"] = lead_overlap(lead, facts["text"]) >= 0.6
     if feed_only:
-        description = ""
+        description, content = "", ""
         source_text = "\n".join(x for x in (item["title"], item.get("summary", "")) if x)
     else:
         description = facts["description"]
-        body = item.get("content") or "\n".join(facts["paragraphs"][:40])
-        source_text = "\n".join(x for x in (item["title"], description, item.get("summary", ""), body) if x)[:20000]
+        content = item.get("content") or ""
+        source_text = "\n".join(x for x in (item["title"], description, item.get("summary", ""), content) if x)[:20000]
     rec.update(
         checked=all(checks.values()),
         checks=checks,
@@ -364,6 +381,7 @@ def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
         page_title=facts["title"],
         page_dates=facts["dates"][:4],
         description=description,
+        content=content,
         source_text=source_text,
     )
     return rec

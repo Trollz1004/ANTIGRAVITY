@@ -2,9 +2,9 @@
 and the title and description that go with it.
 
 A script is a list of sentences, each tied to a story (0 is the show's own opening and closing
-lines), plus one short on-screen label per story. Every number and name in a story sentence
-must appear in that story's checked source text. A line drafted by a model must also rest on one
-exact sentence of that source, quoted with it.
+lines), plus one on-screen label per story: the story's own headline. Every number and name in a story
+sentence must appear in that story's checked source text. A line drafted by a model must also rest on
+one exact sentence of that source, quoted with it.
 """
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ from datetime import date
 from itertools import combinations
 from pathlib import Path
 
+from .hooks import CLEARED_SOURCES, FEED_ONLY_SOURCES
 from .tools import NO_WINDOW
 from .text import (NUMBER_NAMES, grounding_problems, guard_hits, house_hits, hype_hits, script_numbers,
                    sentences_of, strip_double_quotes, title_similarity, untraceable, word_count)
@@ -137,36 +138,119 @@ def headline_label(title: str) -> str:
 
 # ---------- drafting ----------
 
-# A byline or picture credit is not news.
+# A byline, a picture credit or a section label run into the text ('Description', 'Summary') is not news.
 _NOT_NARRATION_RE = re.compile(
     r"^(?:(?:written|posted|reported|edited|compiled|photographed|illustrated) by\b|by\s+[A-Z]|"
-    r"(?:photo|image|credit|source|via|editor'?s note|update|description)\b)", re.I)
+    r"(?:photo|image|credit|source|via|editor'?s note|update|description|summary)\b)", re.I)
 # A publisher speaking as 'we' or to 'you' would put words in the show's mouth that are not true of it.
 _PERSON_RE = re.compile(r"\b(?:I|we|We|our|Our|ours|us|my|My|me|Me|you|You|your|Your|yours)\b")
-# A sentence that leans on the one before it cannot open a story's lines.
+# So would the publisher telling its own reader what to do: 'Explore this collection', 'Zoom in'.
+_IMPERATIVE_RE = re.compile(
+    r"^(?:Explore|Discover|Learn|Visit|Watch|Read|See|Find|Join|Follow|Check|Download|Sign|Subscribe|Share|"
+    r"Submit|Tell|Zoom|Look|Enjoy|Click|Get|Try|Take|Meet|Listen|Stay|Keep|Imagine|Register|Apply|Email|"
+    r"Contact|Call|Send|Tune|Save|Grab|Bring|Start|Guess|Identify|Remember|Consider|Note|Please|"
+    r"Don['’]t|Let['’]s)\b")
+# The show airs the day after its stories, so a publisher's 'today' or 'tomorrow' would be a day off.
+_RELATIVE_DAY_RE = re.compile(r"\b(?:today|tonight|tomorrow|yesterday|this\s+(?:morning|afternoon|evening|week))\b",
+                              re.I)
+# A media contact (a phone number or an email address) closes a release; nothing after it is news.
+_CONTACT_RE = re.compile(r"\S+@\S+\.[A-Za-z]{2,}|\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b")
+# A sentence that leans on the one before it cannot open a story's lines, or a paragraph's.
 _LEANS_BACK_RE = re.compile(r"^(?:This|These|That|Those|It|Its|They|Their|Them|He|She|His|Her|But|And|"
-                            r"Also|However|Instead|Meanwhile|Still|Yet|So|Then)\b")
+                            r"Also|However|Instead|Meanwhile|Still|Yet|So|Then|Such|Until then|Since then|"
+                            r"By then|After that|Before that|At the time|Even so|Otherwise|Therefore|Thus|"
+                            r"Likewise|Similarly|In addition|Additionally|Furthermore|Moreover|As a result|"
+                            r"For example|For instance|In turn|Later|Previously|Fittingly)\b")
+# A line that points at a picture, which this show never shows, or says who stands where in one: 'captured
+# this mosaic', 'The image was taken by', 'shown above', 'Isaacman, left, and'.
+_PICTURE_RE = re.compile(
+    r"\b(?:this|these)\s+(?:[A-Za-z][A-Za-z\-]*\s+){0,2}?(?:images?|photos?|photographs?|pictures?|mosaics?|"
+    r"panoramas?|composites?|close-ups?|views?|videos?|animations?|illustrations?|graphics?|maps?|"
+    r"visuali[sz]ations?|renderings?|figures?|snapshots?|selfies?)\b"
+    r"|\bthe\s+(?:image|photo|photograph|picture|mosaic|panorama|composite|close-up|illustration|animation)\b"
+    r"|\b(?:shown|seen|pictured)\s+(?:here|above|below|at\s+(?:left|right))\b|\bpictured\b"
+    r"|\b(?:appears?|is|are)\s+(?:above|below)\b|\bartist['’]?s\s+(?:concept|illustration|rendering|impression)\b"
+    r"|\b(?:enhanced|natural|false)-colou?r\b|(?-i:\bFigure\s+[A-Z0-9]\b)"
+    r"|,\s*(?:far\s+|second\s+from\s+)?(?:left|right|center|centre)\s*[,;)]"
+    r"|\((?:far\s+)?(?:left|right|center|centre|top|bottom)\)|\bleft\s+to\s+right\b|\b(?:at|far)\s+(?:left|right)\b",
+    re.I)
+# An image id (PIA26835, iss073e0123456) or a reading-time line ('2 Min Read') is not news either.
+_IMAGE_ID_RE = re.compile(r"\bPIA\d{4,6}\b|\b(?:iss|jsc|ksc|afrc|grc|arc|msfc|lrc|gsfc|jpl|hq)\d{2,4}e\d{4,7}\b", re.I)
+_MIN_READ_RE = re.compile(r"^\s*\d+\s*min(?:ute)?s?\.?\s+read\b", re.I)
+# A picture credit: 'Credit: NASA', 'Credits: NASA/JPL-Caltech/ASU/MSSS/L. Mehall', or such a list alone.
+_CREDIT_LINE_RE = re.compile(
+    r"^(?:(?:image|photo|video|illustration|animation|graphic)\s+)?credits?\b"
+    r"|(?-i:^[A-Z][\w.\-’']*(?:\s[A-Z][\w.\-’']*)*(?:\s*/\s*[A-Z][\w.\-’']*(?:\s[A-Z][\w.\-’']*)*)+\.?$)", re.I)
 
 
 def _speakable(sentence: str, story: dict, guard_re, min_words: int = 8) -> bool:
     """A sentence the plain draft may read as it stands: a whole sentence of news, with nothing the
-    gates would refuse."""
+    gates would refuse and nothing that points at a picture."""
     s = sentence.strip()
     return (min_words <= word_count(s) <= 32 and s.endswith(".") and not s.endswith("..")
-            and "…" not in s and "[" not in s
-            and not _NOT_NARRATION_RE.search(s) and not _PERSON_RE.search(s)
+            and "…" not in s and "[" not in s and "@" not in s
+            and not _NOT_NARRATION_RE.search(s) and not _PERSON_RE.search(s) and not _IMPERATIVE_RE.search(s)
+            and not _PICTURE_RE.search(s) and not _IMAGE_ID_RE.search(s) and not _RELATIVE_DAY_RE.search(s)
+            and not _CONTACT_RE.search(s)
             and not re.search(r"[\"“”!?]", s) and not re.search(r"https?://|www\.|<[a-zA-Z/]", s)
             and not hype_hits(s) and not guard_hits(guard_re, s) and not house_hits(s)
             and not untraceable(s, story.get("source_text", "")))
 
 
+def _not_news(paragraph: str) -> bool:
+    """A paragraph of the kind that comes before the news in a feed's full text: navigation, a byline, a
+    reading-time line, an image id, a picture credit or caption, or a heading. Pure."""
+    p = paragraph.strip()
+    first = (sentences_of(p) or [""])[0]
+    # A caption opens on the picture; a news paragraph may mention photos later on, and the sentence
+    # rules then stop the reading there.
+    if (not p or _MIN_READ_RE.search(p) or _IMAGE_ID_RE.search(p) or _CREDIT_LINE_RE.search(p)
+            or _NOT_NARRATION_RE.search(p) or _PICTURE_RE.search(first)):
+        return True
+    if not re.search(r"[.!?][\"”’)]*$", p):          # a heading, a label or a run of links: no sentence end
+        return True
+    names = re.findall(r"[A-Za-z][A-Za-z’'\-]*", p)
+    capitals = sum(1 for w in names if w[0].isupper())
+    return len(names) >= 8 and capitals > 0.6 * len(names)     # navigation: link names, nearly all capitals
+
+
+def news_paragraphs(content) -> list[str]:
+    """The paragraphs of a feed's full text (one per line, or a list) from the first news paragraph on.
+    Navigation, bylines, reading-time lines, image ids, picture credits and captions before it are
+    passed over. Pure."""
+    paras = content.split("\n") if isinstance(content, str) else list(content)
+    paras = [p.strip() for p in paras if p and p.strip()]
+    for i, p in enumerate(paras):
+        if not _not_news(p):
+            return paras[i:]
+    return []
+
+
+def _may_read_feed_text(story: dict) -> bool:
+    """The release's full text from the publisher's own feed is read only for a source that is cleared
+    and not feed only (hooks.FEEDS); today that is NASA."""
+    source = story.get("source")
+    return source in CLEARED_SOURCES and source not in FEED_ONLY_SOURCES and not story.get("feed_only")
+
+
 def _lead_sentences(story: dict, guard_re) -> list[str]:
-    """Sentences a plain draft may read for a story, in their own order: the page's description, then
-    the feed's summary. Both are the publisher's own summary of this story, never the page around it.
-    Each is read from its start and stops at its first sentence that may not be read, so a later
-    sentence never loses the one it leans on. A line that repeats one already kept is passed over."""
+    """Sentences a plain draft may read for a story, in their own order: the page's description, then the
+    feed's summary, then, for a cleared source that is not feed only, the paragraphs of the release's full
+    text as the publisher's own feed gives it (story['content']), from its first news paragraph on. The
+    page's own paragraphs are never read.
+
+    Each block (the description, the summary, each paragraph) is read from its start and stops at its
+    first sentence that may not be read, so a later sentence never loses the one it leans on; a block
+    whose first sentence leans on an earlier one is passed over. A line that repeats one already kept is
+    passed over. Reading stops at a media contact (a phone number or an email address)."""
+    blocks = [story.get("description") or "", story.get("summary") or ""]
+    if _may_read_feed_text(story):
+        for p in news_paragraphs(story.get("content") or ""):
+            if _CONTACT_RE.search(p):
+                break
+            blocks.append(p)
     pool: list[str] = []
-    for block in (story.get("description") or "", story.get("summary") or ""):
+    for block in blocks:
         for i, s in enumerate(sentences_of(block)):
             s = s.strip()
             if not _speakable(s, story, guard_re) or (i == 0 and _LEANS_BACK_RE.search(s)):
@@ -202,7 +286,9 @@ def draft_template(stories: list[dict], story_day: date, guard_re=None) -> dict 
             headline = None      # the summary says the same thing in full
         if leads or headline:
             picked.append({"story": st, "label": label, "headline": headline, "leads": leads})
-    picked.sort(key=lambda p: 0 if p["leads"] else 1)     # stories with more than a headline first
+    # Stories with more to say come first (three lines is plenty), then the feed's own order, so a thin
+    # item such as a monthly puzzle never pushes out a release.
+    picked.sort(key=lambda p: -min(len(p["leads"]), 3))
     for count in (3, 2):
         for combo in list(combinations(range(len(picked)), count))[:20]:
             use = [picked[i] for i in combo]
@@ -291,7 +377,7 @@ Rules:
 - The first sentence is story 0 and reads exactly: {intro}
 - The last sentence is story 0 and reads exactly: {outro}
 - 120 to 140 words in total.
-- Give each story a short on-screen label of 4 to 8 words that is true to its source.
+- In "labels", give each story you cover its headline exactly as given, one per story, in order.
 - Never write about children, young people, students, schools, hospitals, giving, volunteering or good causes.
 
 Reply with JSON only, in this shape:
@@ -379,7 +465,11 @@ def claude_command(exe: str) -> list[str]:
 def parse_claude_reply(text: str, stories: list[dict], story_day: date) -> dict | None:
     """The draft in a model reply, each story line with the source sentence it rests on. Pure.
 
-    The draft covers one story per label, so every gate sees the same stories the draft speaks about."""
+    The draft covers one story per label the model gave, so every gate sees the same stories the draft
+    speaks about. The model's own label words are never used: each label is the story's headline
+    (headline_label), as in the plain template, so the on-screen labels, the thumbnail and the title say
+    only what the publisher's headline says. Nothing else in the reply (a title or thumbnail text of its
+    own) is kept."""
     data = extract_json(text)
     if not data or not isinstance(data.get("sentences"), list) or not isinstance(data.get("labels"), list):
         return None
@@ -392,9 +482,10 @@ def parse_claude_reply(text: str, stories: list[dict], story_day: date) -> dict 
             sents.append(line)
     except (KeyError, TypeError, ValueError, AttributeError):
         return None
-    labels = [str(x).strip() for x in data["labels"]][:len(stories)]
-    if not labels:
+    count = min(len(data["labels"]), len(stories))
+    if not count:
         return None
+    labels = [headline_label(st.get("title") or "") for st in stories[:count]]
     return {
         "story_day": story_day.isoformat(),
         "drafted_by": "claude-cli",
@@ -406,8 +497,28 @@ def parse_claude_reply(text: str, stories: list[dict], story_day: date) -> dict 
 
 def stories_for_model(stories: list[dict], count: int = 3) -> list[dict]:
     """The first stories a model may rewrite. A story from a feed-only source (hooks.FEED_ONLY_SOURCES)
-    is read word for word by the plain template and is never sent to a model."""
-    return [st for st in stories if not st.get("feed_only")][:count]
+    is read word for word by the plain template and is never sent to a model. Neither is a story whose
+    headline is longer than LABEL_MAX, because a model draft's labels are always the headlines."""
+    out = []
+    for st in stories:
+        label = headline_label(st.get("title") or "")
+        if st.get("feed_only") or not label or len(label) > LABEL_MAX:
+            continue
+        out.append(st)
+    return out[:count]
+
+
+# Anything in a CLI message that looks like a key is masked before it reaches the log.
+_KEY_RE = re.compile(r"\bsk-[A-Za-z0-9_\-]{6,}|\b(?:bearer|token)\s+[A-Za-z0-9._\-]{8,}", re.I)
+
+
+def _first_line(text: str | None) -> str:
+    """The first line of a CLI message that has words in it, with anything key-like masked, for the log."""
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if line:
+            return _KEY_RE.sub("XXXX", line)[:300]
+    return ""
 
 
 def draft_claude(stories: list[dict], story_day: date, workdir: Path, log=print) -> dict | None:
@@ -429,9 +540,22 @@ def draft_claude(stories: list[dict], story_day: date, workdir: Path, log=print)
     except (OSError, subprocess.TimeoutExpired) as exc:
         log(f"drafter: claude CLI did not answer ({exc}); using the plain template")
         return None
+    # Why a drafter failed goes in the log: the first line of its error output, and its answer when that
+    # is an API error. Nothing else the model wrote is logged.
+    said = _first_line(proc.stdout)
+    said = said if said.startswith("API Error") else ""
+    if proc.returncode != 0:
+        err = _first_line(proc.stderr)
+        log(f"drafter: claude CLI stopped with exit {proc.returncode}"
+            + (f"; it said: {err}" if err else "; its error output was empty")
+            + (f"; its answer: {said}" if said else "") + "; using the plain template")
+        return None
+    if said:
+        log(f"drafter: claude CLI answered with an error ({said}); using the plain template")
+        return None
     draft = parse_claude_reply(proc.stdout, stories, story_day)
     if not draft:
-        log(f"drafter: claude CLI reply was not usable (exit {proc.returncode}); using the plain template")
+        log("drafter: claude CLI reply was not usable (exit 0); using the plain template")
     return draft
 
 
@@ -462,7 +586,8 @@ def gate_script(script: dict, stories: list[dict], story_day: date, guard_re) ->
     """Every reason this script may not be voiced. Empty means it passes.
 
     A draft from the model (drafted_by claude-cli) must also show, for every story line, the exact
-    source sentence it rests on, and the line must agree with it (text.grounding_problems)."""
+    source sentence it rests on, and the line must agree with it (text.grounding_problems). Its labels
+    must be the stories' own headlines, and it may not bring a title or thumbnail text of its own."""
     problems: list[str] = []
     sents = script.get("sentences") or []
     labels = script.get("labels") or []
@@ -520,6 +645,10 @@ def gate_script(script: dict, stories: list[dict], story_day: date, guard_re) ->
                     problems.append(f"story {k}: {p}: {t}")
     for k, lab in enumerate(labels[:n], 1):
         problems += _label_problems(f"label {k}", lab, stories[k - 1].get("source_text", ""), guard_re)
+        if model and lab != headline_label(stories[k - 1].get("title") or ""):
+            problems.append(f"label {k} of a model draft is not its story's own headline: {lab}")
+    if model and (script.get("title") or script.get("thumb_text")):
+        problems.append("a model draft may not bring a title or thumbnail text of its own")
     if script.get("thumb_text") and stories:
         problems += _label_problems("the thumbnail text", script["thumb_text"],
                                     stories[0].get("source_text", ""), guard_re)

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -775,11 +776,21 @@ class SourceTermsTests(unittest.TestCase):
         self.assertEqual(rec["source_text"], item["title"] + "\n" + item["summary"])
         self.assertEqual(rec["description"], "")
         self.assertNotIn("Example Institute", rec["source_text"])
-        # A source whose pages may be read keeps the page's own paragraphs.
+        self.assertEqual(rec["content"], "")
+        # A source that is not feed only keeps the page's description and its own feed's full text, but
+        # never the page's paragraphs: the page is a check only (judge review of PR #834, 2026-12-09).
+        feed_text = "Divers from the Example Institute planted the meadow off the coast of Elmford."
         nasa = dict(item, source="NASA", url="https://www.nasa.gov/sea-grass/")
         rec = hooks.check_story(nasa, DAY, fetcher=lambda url: (200, url, self.SD_PAGE))
         self.assertFalse(rec["feed_only"])
-        self.assertIn("Example Institute", rec["source_text"])
+        self.assertTrue(rec["checked"], rec)
+        self.assertNotIn("Example Institute", rec["source_text"])
+        self.assertNotIn("off the coast of Elmford, where", rec["source_text"])
+        self.assertIn("Divers counted 1,000 new shoots in a quiet bay this autumn.", rec["source_text"])
+        rec = hooks.check_story(dict(nasa, content=feed_text), DAY, fetcher=lambda url: (200, url, self.SD_PAGE))
+        self.assertEqual(rec["content"], feed_text)
+        self.assertIn(feed_text, rec["source_text"])
+        self.assertNotIn("off the coast of Elmford, where", rec["source_text"])
 
     def test_the_model_never_gets_a_feed_only_story(self):
         stories = [dict(s, feed_only=(k == 0)) for k, s in enumerate(_stories())]
@@ -864,6 +875,329 @@ class HandOffTests(unittest.TestCase):
             ok = run_daily.run_episode([sys.executable, "-c", "pass"], Path(tmp) / "out2", date(2026, 12, 8), log_path, limit=30)
             self.assertEqual(ok, 0)
             self.assertFalse((Path(tmp) / "out2" / "FAILED.txt").exists())
+
+
+# ---------- NASA's own release text from its feed (judge review of PR #834, 2026-12-09) ----------
+#
+# tests/fixtures holds a trimmed copy of NASA's news release feed as it stood at 05:53 UTC on 2026-12-09:
+# eight items from story day 2026-12-08, each with its feed summary and the <p> and <figcaption> elements
+# of its content:encoded, media contacts left out. Nothing here fetches anything.
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+NASA_FEED = FIXTURES / "nasa-news-release-feed-2026-12-09T0553Z-trimmed.xml"
+DEC8 = date(2026, 12, 8)
+EASTERN = timezone(timedelta(hours=-5))
+GUARD_FILE = Path(__file__).resolve().parents[4] / ".githooks" / "pre-commit-canonical"
+
+
+def _guard():
+    return text.load_guard_regex(GUARD_FILE) if GUARD_FILE.exists() else None
+
+
+def _nasa_items():
+    return hooks.parse_feed(NASA_FEED.read_bytes(), "NASA")
+
+
+def _nasa_item(words):
+    return next(it for it in _nasa_items() if words in it["title"])
+
+
+def _feed_page(item):
+    """A stand-in for a story page that holds only what the feed itself says: the headline, the time and
+    the summary. No description and no paragraphs of its own, so a replay reads nothing but the feed."""
+    import html as _html
+    return ('<html><head><meta property="og:title" content="' + _html.escape(item["title"]) + '">'
+            '<meta property="article:published_time" content="' + item["published"].isoformat() + '"></head>'
+            '<body><p>' + _html.escape(item["summary"]) + '</p></body></html>')
+
+
+def _nasa_record(words):
+    item = _nasa_item(words)
+    return hooks.check_story(item, DEC8, fetcher=lambda url: (200, url, _feed_page(item)), tz=EASTERN)
+
+
+def _flat(t):
+    return " ".join((t or "").split())
+
+
+def _sentence(rec, start):
+    """The sentence of a record's feed text that begins with these words."""
+    return next(s for p in rec["content"].split("\n") for s in text.sentences_of(p) if s.startswith(start))
+
+
+def _replay(day, items, guard, need=5):
+    """The hooks step as the pipeline runs it, with each page standing in from the feed alone."""
+    cands = hooks.select_candidates(items, day, banned_re=guard, tz=EASTERN)
+    checked = []
+    for it in cands:
+        rec = hooks.check_story(it, day, fetcher=lambda url, it=it: (200, url, _feed_page(it)), tz=EASTERN)
+        if rec["checked"]:
+            checked.append(rec)
+            if len(checked) >= need:
+                break
+    return cands, checked
+
+
+JUNK_WORDS = ("Min Read", "PIA2", "Credit", "this mosaic", "this close-up", "The panorama", "The image", "left,",
+              "Written by", "Mission Overview", "Photojournal", "please enable JavaScript", "Figure A")
+
+
+class NasaFeedTextTests(unittest.TestCase):
+    def test_feed_paragraphs_are_real_paragraphs_not_svg_paths(self):
+        # The feed's markup has svg <path> elements before its navigation links. The old pattern read
+        # '<path' as a paragraph and kept the links as text.
+        blog = _nasa_item("Hoofbeats")
+        self.assertNotIn("Mission Overview", blog["content"])
+        self.assertNotIn("Ingenuity Mars Helicopter", blog["content"])
+        self.assertTrue(blog["content"].startswith("Written by Hayley"), blog["content"][:80])
+        sw = _nasa_item("Space Weather")
+        self.assertTrue(sw["content"].startswith("The first vendors to work with NASA"), sw["content"][:80])
+        self.assertNotIn("Credit: NASA", sw["content"])      # a figcaption, not a paragraph
+
+    def test_the_story_record_carries_the_feed_text_the_template_needs(self):
+        item = _nasa_item("Space Weather")
+        rec = _nasa_record("Space Weather")
+        self.assertTrue(rec["checked"], rec)
+        self.assertEqual(rec["content"], item["content"])
+        self.assertIn("GDC Sword, will fly one spacecraft", rec["source_text"])
+        self.assertGreater(len(rec["content"]), 1900)
+
+    def test_the_template_reads_nasas_release_text_after_the_summary(self):
+        rec = _nasa_record("Space Weather")
+        leads = script._lead_sentences(rec, _guard())
+        self.assertIn("The first phase of the mission to launch, GDC Sword, will fly one spacecraft on an "
+                      "accelerated timeline to gather initial data for the mission.", leads)
+        # Every line it may read is one whole sentence of NASA's own feed text, in NASA's order.
+        feed = _flat(rec["summary"] + " " + rec["content"])
+        positions = []
+        for s in leads:
+            self.assertIn(_flat(s), feed, s)
+            positions.append(_flat(rec["content"]).find(_flat(s)))
+        later = [p for p in positions if p >= 0]
+        self.assertEqual(later, sorted(later))
+        self.assertGreaterEqual(sum(script.word_count(s) for s in leads), 60)
+        # The summary's sentence that stops mid-way is never read; its whole form in the release is.
+        self.assertFalse(any(s.endswith("harmful") for s in leads))
+        for s in leads:
+            for junk in JUNK_WORDS:
+                self.assertNotIn(junk, s)
+
+    def test_italian_space_agency_and_imap_releases_give_whole_sentences(self):
+        italian, imap = _nasa_record("Italian Space Agency"), _nasa_record("IMAP")
+        lead_it = script._lead_sentences(italian, _guard())
+        self.assertIn("NASA and ASI share a long-standing partnership in human spaceflight, science, and "
+                      "exploration.", lead_it)
+        lead_imap = script._lead_sentences(imap, _guard())
+        self.assertTrue(any(s.startswith("Launched in 2025, IMAP charts the heliosphere") for s in lead_imap), lead_imap)
+        for leads in (lead_it, lead_imap):
+            self.assertTrue(leads)
+            for s in leads:
+                self.assertTrue(s.endswith("."), s)
+                self.assertNotRegex(s, r"[\"“”!?]")
+                for junk in JUNK_WORDS:
+                    self.assertNotIn(junk, s)
+
+    def test_what_comes_before_the_news_is_skipped(self):
+        # As NASA's feed text runs before the news: reading time, the headline again, the image id, the
+        # picture credit and the photojournal's navigation, then two lines that describe the picture.
+        canyon = _nasa_record("Singing Canyon")
+        before = ["2 Min Read", "NASA’s Perseverance Views Layered Slopes of ‘Singing Canyon’", "PIA26835",
+                  "Credits: NASA/JPL-Caltech/ASU/MSSS/L. Mehall", "NASA/JPL-Caltech/ASU/MSSS/L. Mehall",
+                  "Photojournal Navigation Science Photojournal NASA’s Perseverance Views… Photojournal Home "
+                  "Photojournal Search Latest Content Galleries Feedback RSS About Downloads"]
+        news = script.news_paragraphs(before + canyon["content"].split("\n"))
+        self.assertTrue(news[0].startswith("Located south of the rover"), news[:2])
+        self.assertEqual(script.news_paragraphs(canyon["content"])[0], news[0])
+        # The photo caption of the Italian Space Agency release names who stands left in the picture.
+        italian = _nasa_record("Italian Space Agency")
+        caption = ("NASA Administrator Jared Isaacman, left, and Italian Space Agency (ASI) Special Commissioner and "
+                   "Ambassador Mario Cospito, shake hands after signing an agreement for the Multi-Purpose "
+                   "Habitation module, while Artemis III NASA astronauts Randy Bresnik, commander; and Andre "
+                   "Douglas, mission specialist; Italian Ambassador to the United States, Marco Peronacci; "
+                   "Artemis III ESA (European Space Agency) astronaut Luca Parmitano, pilot; and Artemis III NASA "
+                   "astronaut Frank Rubio, mission specialist look on, Tuesday, Dec. 8, 2026 at the Embassy of "
+                   "Italy in Washington.")
+        news = script.news_paragraphs([caption, "Credit: NASA/Aubrey Gemignani"] + italian["content"].split("\n"))
+        self.assertTrue(news[0].startswith("Marking the first major partnership agreement"), news[:1])
+        sw = _nasa_record("Space Weather")
+        news = script.news_paragraphs(["Credit: NASA"] + sw["content"].split("\n"))
+        self.assertTrue(news[0].startswith("The first vendors to work with NASA"), news[:1])
+        # A blog post: the byline goes, the news stays; and so does the navigation the old pattern kept.
+        blog = _nasa_item("Hoofbeats")
+        nav = ("Mission Overview Rover Components Mars Rock Samples Where is Perseverance? Ingenuity Mars "
+               "Helicopter")
+        news = script.news_paragraphs([nav] + blog["content"].split("\n"))
+        self.assertTrue(news[0].startswith("In March of this year, Perseverance discovered stripes"), news[:1])
+        imap = _nasa_record("IMAP")
+        self.assertEqual(script.news_paragraphs(imap["content"]), imap["content"].split("\n"))
+
+    def test_lines_that_point_at_a_picture_are_never_read(self):
+        canyon, breccia = _nasa_record("Singing Canyon"), _nasa_record("Mafotini")
+        for rec in (canyon, breccia):
+            for s in script._lead_sentences(rec, _guard()):
+                for junk in JUNK_WORDS:
+                    self.assertNotIn(junk, s)
+        self.assertIn("Located south of the rover’s current position outside the western rim of Jezero Crater, "
+                      "Singing Canyon is one of Perseverance’s upcoming science stops.",
+                      script._lead_sentences(canyon, _guard()))
+
+    def test_feed_text_is_read_only_for_a_cleared_source_that_is_not_feed_only(self):
+        rec = _nasa_record("Space Weather")
+        own = _flat(rec["description"] + " " + rec["summary"])
+        for source, feed_only in (("ScienceDaily", True), ("Reasons to be Cheerful", False), ("NASA", True),
+                                  ("Example One", False)):
+            other = dict(rec, source=source, feed_only=feed_only)
+            for s in script._lead_sentences(other, _guard()):
+                self.assertIn(_flat(s), own, (source, s))
+
+    def test_nothing_after_the_end_mark_or_in_a_contact_line_is_read(self):
+        # NASA releases end with '-end-' and then media contacts: names, phones and emails. The saved feed's
+        # contacts are left out of the fixture; this one is a stand-in with the same shape.
+        contact = "Jane Roe Goddard Space Flight Center, Greenbelt, Md. 555-555-0100 jane.roe@example.org"
+        sw = _nasa_item("Space Weather")
+        paras = "".join(f"<p>{p}</p>" for p in sw["content"].split("\n")[:3])
+        rss = ('<?xml version="1.0"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">'
+               '<channel><item><title>NASA Selects First Vendors for Space Weather Constellation</title>'
+               '<link>https://www.nasa.gov/x/</link><pubDate>Tue, 08 Dec 2026 21:00:31 +0000</pubDate>'
+               '<description>x</description><content:encoded><![CDATA[' + paras + '<p>For more information, visit:</p>'
+               '<p>-end-</p><p>' + contact + '</p>]]></content:encoded></item></channel></rss>').encode("utf-8")
+        item = hooks.parse_feed(rss, "NASA")[0]
+        self.assertIn("GDC Sword", item["content"])
+        self.assertNotIn("Jane Roe", item["content"])
+        # Without the end mark the template still never reads a contact line.
+        rec = dict(_nasa_record("Space Weather"))
+        rec["content"] += "\n" + contact
+        rec["source_text"] += "\n" + contact
+        for s in script._lead_sentences(rec, _guard()):
+            self.assertNotIn("Jane Roe", s)
+            self.assertNotIn("Greenbelt, Md.", s)
+
+    def test_a_next_day_show_never_says_today_or_tomorrow_for_the_story_day(self):
+        leads = script._lead_sentences(_nasa_record("Italian Space Agency"), _guard())
+        self.assertFalse([s for s in leads if s.startswith("Today, 78 nations")], leads)
+        self.assertTrue(any(s.startswith("The United States and Italy were among") for s in leads), leads)
+
+    def test_lines_that_lean_back_or_tell_the_viewer_what_to_do_are_not_read(self):
+        puzzler = _nasa_record("Satellite Puzzler")
+        leads = script._lead_sentences(puzzler, _guard())
+        self.assertFalse([s for s in leads if "zoom in" in s], leads)
+        # The link cards at the end of a NASA blog post in the saved feed.
+        blog = dict(_nasa_record("Hoofbeats"), source_text="Mars images, videos, resources, PDFs, toolkits")
+        blog["content"] = ("In March of this year, Perseverance discovered stripes on several tiny grains.\n"
+                           "Explore this collection of Mars images, videos, resources, PDFs, and toolkits.")
+        blog["summary"] = blog["description"] = ""
+        self.assertEqual(script._lead_sentences(dict(blog, content=blog["content"].split("\n")[1]), None), [])
+
+    def test_stories_with_more_to_say_come_before_thin_ones(self):
+        guard = _guard()
+        _cands, checked = _replay(DEC8, _nasa_items(), guard)
+        draft = script.draft_template(checked, DEC8, guard)
+        self.assertNotIn("Satellite Puzzler", " ".join(draft["labels"]))
+        self.assertIn("NASA Selects First Vendors for Space Weather Constellation", draft["labels"])
+
+    def test_replay_of_story_day_december_8_from_nasas_feed_alone(self):
+        guard = _guard()
+        cands, checked = _replay(DEC8, _nasa_items(), guard)
+        self.assertTrue(all(c["source"] == "NASA" for c in cands))
+        self.assertGreaterEqual(len(checked), 3)
+        draft = script.draft_template(checked, DEC8, guard)
+        self.assertIsNotNone(draft)
+        used = _in_draft_order(draft, checked)
+        self.assertEqual(script.gate_script(draft, used, DEC8, guard), [])
+        self.assertEqual(draft["drafted_by"], "template")
+        self.assertGreaterEqual(script.total_words(draft["sentences"]), script.MIN_WORDS)
+        self.assertLessEqual(script.estimate_seconds(draft["sentences"]), script.PLAN_SECONDS)
+        for s in draft["sentences"][1:-1]:
+            st = used[s["story"] - 1]
+            headline = script.headline_label(st["title"]).rstrip(" .:;,-") + "."
+            self.assertTrue(s["text"] == headline or _flat(s["text"]) in _flat(st["summary"] + " " + st["content"]),
+                            s["text"])
+            for junk in JUNK_WORDS:
+                self.assertNotIn(junk, s["text"])
+        self.assertEqual(draft["labels"], [script.headline_label(st["title"]) for st in used])
+
+
+class ModelLabelTests(unittest.TestCase):
+    """Judge review of PR #834, 2026-12-09: a model draft's labels were checked only for names and numbers,
+    so labels that reverse the stories passed every gate and became the episode's title."""
+
+    FALSE = ("NASA drops Rocket Lab from Space Weather Constellation", "Italian Space Agency quits NASA Moon Base")
+
+    def _stories(self):
+        return [_nasa_record("Space Weather"), _nasa_record("Italian Space Agency")]
+
+    def _reply(self, stories, labels):
+        sw, it = stories
+        lines = [_sentence(sw, "The first vendors to work with"), _sentence(sw, "The first phase of the mission"),
+                 _sentence(it, "NASA Administrator Jared Isaacman and ASI"),
+                 _sentence(it, "Through the agreement for the Multi-Purpose")]
+        sents = [{"story": 0, "text": script.intro_line(2, DEC8)}]
+        sents += [{"story": k, "text": line, "source": line} for k, line in zip((1, 1, 2, 2), lines)]
+        sents += [{"story": 0, "text": script.OUTRO_LINE}]
+        return json.dumps({"sentences": sents, "labels": list(labels), "title": self.FALSE[0],
+                           "thumb_text": self.FALSE[1]})
+
+    def test_reversed_labels_never_reach_the_screen_or_the_title(self):
+        stories = self._stories()
+        draft = script.parse_claude_reply(self._reply(stories, self.FALSE), stories, DEC8)
+        self.assertEqual(draft["labels"], [script.headline_label(st["title"]) for st in stories])
+        self.assertEqual(script.gate_script(draft, stories, DEC8, _guard()), [])
+        title = script.build_title(draft, DEC8)
+        description = script.build_description(draft, stories, DEC8, "Kokoro-82M (af_heart), local")
+        thumb = draft.get("thumb_text") or draft["labels"][0]
+        self.assertTrue(title.startswith("NASA Selects First Vendors for Space Weather Constellation"), title)
+        for false in self.FALSE:
+            self.assertNotIn(false, draft["labels"])
+            self.assertNotIn(false, title)
+            self.assertNotIn(false, description)
+            self.assertNotEqual(thumb, false)
+
+    def test_the_gate_refuses_a_model_draft_whose_labels_are_not_the_headlines(self):
+        stories = self._stories()
+        draft = script.parse_claude_reply(self._reply(stories, self.FALSE), stories, DEC8)
+        forged = dict(draft, labels=list(self.FALSE))
+        problems = script.gate_script(forged, stories, DEC8, _guard())
+        self.assertEqual(len([p for p in problems if "headline" in p]), 2, problems)
+
+    def test_a_story_whose_headline_is_over_the_label_cap_never_goes_to_the_model(self):
+        sw, it = self._stories()
+        long = dict(sw, title="NASA " + " ".join(["very"] * 18) + " long headline about space weather",
+                    url="https://www.nasa.gov/news-release/long/")
+        self.assertGreater(len(script.headline_label(long["title"])), script.LABEL_MAX)
+        self.assertEqual([s["url"] for s in script.stories_for_model([long, sw, it])], [sw["url"], it["url"]])
+
+
+class DrafterLogTests(unittest.TestCase):
+    """Judge review of PR #834, 2026-12-09: a drafter that failed left no reason in the log."""
+
+    def _run(self, returncode, stdout, stderr):
+        logs = []
+        done = subprocess.CompletedProcess(args=["claude.exe"], returncode=returncode, stdout=stdout, stderr=stderr)
+        stories = [_nasa_record("Space Weather"), _nasa_record("Italian Space Agency")]
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(script, "claude_cli", return_value="claude.exe"), \
+                mock.patch.object(script.subprocess, "run", return_value=done):
+            draft = script.draft_claude(stories, DEC8, Path(tmp), log=logs.append)
+        return draft, "\n".join(logs)
+
+    def test_a_cli_that_exits_non_zero_logs_its_first_error_line(self):
+        draft, logged = self._run(1, "API Error: 401 authentication failed\nsecond line\n",
+                                  "\n   \nInvalid API key · Please run /login\nmore detail\n")
+        self.assertIsNone(draft)
+        self.assertIn("Invalid API key · Please run /login", logged)
+        self.assertIn("API Error: 401 authentication failed", logged)
+        self.assertNotIn("more detail", logged)
+        self.assertNotIn("second line", logged)
+        self.assertIn("exit 1", logged)
+
+    def test_other_output_of_a_failed_cli_is_not_logged_and_keys_are_masked(self):
+        # A short stand-in shaped like a key, too short for the repo's secret scanner to mistake for one.
+        draft, logged = self._run(2, '{"sentences": [], "labels": ["model words"]}',
+                                  "error: key sk-test12345678 was refused\n")
+        self.assertIsNone(draft)
+        self.assertNotIn("model words", logged)
+        self.assertNotIn("test12345678", logged)
+        self.assertIn("error: key XXXX was refused", logged)
 
 
 if __name__ == "__main__":
