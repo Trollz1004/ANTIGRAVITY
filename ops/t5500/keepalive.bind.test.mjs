@@ -49,7 +49,7 @@ test('keepalive.ps1 Mission Control placement: every cut-over branch passes keep
   const m = out.match(/PESTER passed=(\d+) failed=(\d+)/);
   assert.ok(m, `Pester did not report a summary:\n${out}`);
   assert.equal(Number(m[2]), 0, out);
-  assert.ok(Number(m[1]) >= 30, `expected at least 30 placement tests, got ${m[1]}`);
+  assert.ok(Number(m[1]) >= 46, `expected at least 46 placement tests, got ${m[1]}`);
 });
 
 test('keepalive.ps1 mission-control and social-command-center stages follow the fleet map placement', () => {

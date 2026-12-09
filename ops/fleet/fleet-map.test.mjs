@@ -18,16 +18,16 @@ const PY_MODULE = path.join(HERE, 'fleet_map.py');
 const LOOPBACK_IP = ['127', '0', '0', '1'].join('.');
 // SHA-256 of the reviewed ops/fleet/fleet-map.json bytes (LF line endings). Any change to the
 // map must update this hash in the same pull request, so a silent edit fails here.
-const CANONICAL_SHA256 = '9680f2c3e8e89c6ba43b7c481881be86e598bba8bede5ac5d7528be5d2c48fcd';
+const CANONICAL_SHA256 = '0bc8483d30fb038255ff688f15c4bebe328e74694097c3f07cb436f5ce499170';
 const STUDIO_IP = '192.168.0.74';
 
-// STUDIO-4070TI carries only its name, CPU, RAM and LAN address (plus id and a short role).
+// Josh's order of 2026-12-04: fleet docs carry only a node's name, CPU, RAM and LAN address. The id
+// repeats the map key, and host repeats the LAN address because map readers look for either one.
 const EXPECTED_STUDIO_NODE = {
   id: 'studio-4070ti',
   name: 'STUDIO-4070TI',
   host: STUDIO_IP,
   ip: STUDIO_IP,
-  role: 'mission-control',
   cpu: 'Intel Core i9-11900K',
   ram: '64 GB',
 };

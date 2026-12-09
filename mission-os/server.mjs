@@ -11,7 +11,15 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile, spawn } from 'node:child_process';
-import { allowedHostNames, guardRequest, isLoopbackAddress, readOps, openBrowser, envelope } from './ops-backend.mjs';
+import {
+  allowedHostNames,
+  guardRequest,
+  isLoopbackAddress,
+  readMissionOsToken,
+  readOps,
+  openBrowser,
+  envelope,
+} from './ops-backend.mjs';
 import {
   getBindHost,
   getNode,
@@ -115,6 +123,33 @@ export function resolveMissionOsBind({ env = process.env, port = PORT, warn = co
 }
 
 export const HOST = resolveMissionOsBind({ env: process.env, port: PORT });
+
+/**
+ * True only when callers on the LAN can use this copy: it listens beyond loopback (the any-address
+ * or its own node address), a token is configured for LAN callers, and its Host guard accepts its
+ * own node address. /health reports this as lanReady next to fleetNode, and the T5500 keepalive
+ * stops its own copy only for a copy on the placed node that says both (ops/t5500/keepalive.ps1).
+ */
+export function missionOsLanReady({
+  bindHost = HOST,
+  env = process.env,
+  localNode = LOCAL_NODE,
+  allowedHosts = null,
+} = {}) {
+  const ip = String(localNode?.ip || '')
+    .trim()
+    .toLowerCase();
+  if (!ip) return false;
+  const bind = String(bindHost || '')
+    .trim()
+    .toLowerCase();
+  const listensOnLan = bind === '0.0.0.0' || bind === '::' || bind === ip;
+  if (!listensOnLan || !readMissionOsToken({ env })) return false;
+  // allowedHostNames() is the Host guard's own list: loopback plus the fleet map node addresses.
+  const hosts = Array.isArray(allowedHosts) ? allowedHosts : allowedHostNames();
+  return hosts.includes(ip);
+}
+
 const BOARD = `${ROOT}/oldmissioncontrol.html`;
 const STATUS = `${ROOT}/ops/t5500/status.json`;
 const CLIENT_JS = `${ROOT}/mission-os/jarvis-bridge-client.js`;
@@ -1359,6 +1394,8 @@ export function createMissionHandler({
   shellApi = null,
   getState = state,
   getSettingsTab = getLiveSettingsTab,
+  bindHost = HOST,
+  localNode = LOCAL_NODE,
 } = {}) {
   const activeShellApi =
     shellApi ||
@@ -1387,6 +1424,10 @@ export function createMissionHandler({
                 identity: 'mission-agent-os',
                 port: effectivePort,
                 ...envLight,
+                // The node this copy runs on and whether LAN callers can use it. The T5500 keepalive
+                // needs both to match before it stops its own copy.
+                fleetNode: localNode?.id || null,
+                lanReady: missionOsLanReady({ bindHost, env, localNode }),
               }),
         );
       }

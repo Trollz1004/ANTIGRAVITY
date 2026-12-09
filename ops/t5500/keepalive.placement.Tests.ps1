@@ -55,6 +55,41 @@ function Reset-PlacementState {
 $missionOsNode = [pscustomobject]@{ ProcessId = 4242; Name = 'node.exe'; CommandLine = '"C:\Program Files\nodejs\node.exe" mission-os\server.mjs' }
 $squatter = [pscustomobject]@{ ProcessId = 5151; Name = 'python.exe'; CommandLine = 'python -m http.server 3130' }
 
+# The real /health answer the STUDIO-4070TI copy gave on 2026-12-08. It runs code from before this
+# change: it says mission-os but names no fleet node and no lanReady, and it answers 403 to every page
+# asked for with its own LAN address. The cut-over must never accept it.
+$studioTonightBody = '{"ok":true,"status":"ok","service":"mission-os","identity":"mission-agent-os","port":3130,"missingEnvCount":1,"driftedCount":0,"agentDrift":{"present":false,"driftedCount":0},"nodeLight":"amber"}'
+# What merged code answers on STUDIO-4070TI once it has the fleet token and listens on 0.0.0.0.
+$studioReadyBody = '{"ok":true,"status":"ok","service":"mission-os","identity":"mission-agent-os","port":3130,"missingEnvCount":0,"driftedCount":0,"nodeLight":"green","fleetNode":"studio-4070ti","lanReady":true}'
+# Merged code on STUDIO-4070TI without the token: it binds 127.0.0.1 and refuses LAN callers.
+$studioNotLanBody = '{"ok":true,"status":"ok","service":"mission-os","identity":"mission-agent-os","port":3130,"fleetNode":"studio-4070ti","lanReady":false}'
+# The T5500's own copy, as a fleet map that pointed back at the T5500 would reach it.
+$t5500Body = '{"ok":true,"status":"ok","service":"mission-os","identity":"mission-agent-os","port":3130,"fleetNode":"t5500","lanReady":true}'
+
+function New-TestFleetMap([string]$Node, [string]$HostIp) {
+    $mapPath = Join-Path $tmpRepo ('fleet-map-' + [guid]::NewGuid().ToString('N') + '.json')
+    $map = @{
+        nodes    = @{ t5500 = @{ id = 't5500'; ip = '192.168.0.15' }; 'studio-4070ti' = @{ id = 'studio-4070ti'; ip = '192.168.0.74' } }
+        services = @(@{ id = 'mission-os'; node = $Node; host = $HostIp; port = 3130; protocol = 'http'; scope = 'lan-guarded'; bind = '0.0.0.0' })
+    }
+    ($map | ConvertTo-Json -Depth 5) | Set-Content -LiteralPath $mapPath -Encoding UTF8
+    return $mapPath
+}
+
+# Read-only fact sources for Get-MissionControlFacts: a canned /health answer, a task state and a port owner.
+function New-FactReads([string]$Body, [string]$TaskState, [object]$PortOwner) {
+    $asked = New-Object System.Collections.Generic.List[string]
+    $answer = $Body
+    $state = $TaskState
+    $owner = $PortOwner
+    $reads = @{
+        Fetch        = { param($u) $asked.Add($u); [pscustomobject]@{ StatusCode = 200; Content = $answer } }.GetNewClosure()
+        GetTaskState = { param($n) $state }.GetNewClosure()
+        GetPortOwner = { param($p) $owner }.GetNewClosure()
+    }
+    return @{ Reads = $reads; Asked = $asked }
+}
+
 try {
     Describe 'Resolve-MissionControlPlacement: the fleet map places Mission OS on the T5500' {
         It 'keeps Mission OS local and heals it as today' {
@@ -113,7 +148,14 @@ try {
             $plan.Mode | Should Be 'fallback-local'
             $plan.HealLocally | Should Be $true
             (@($plan.Actions) -join ',') | Should Be ''
-            $plan.Line | Should Match 'does not answer as mission-os, so the T5500 keeps its own copy running'
+            $plan.Line | Should Match 'so the T5500 keeps its own copy running and healed'
+        }
+        It 'says in the log line why the remote copy was not accepted' {
+            $plan = New-PlacementPlan @{ RemoteAnswers = $false; RemoteReason = 'did not answer'; RemoteFailStreak = 1; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
+            $plan.Line | Should Match 'http://192\.168\.0\.74:3130/health did not answer, so the T5500 keeps its own copy running and healed'
+            $grace = New-PlacementPlan @{ RemoteAnswers = $false; RemoteReason = 'did not answer'; RemoteFailStreak = 1; TaskState = 'Disabled' }
+            $grace.Mode | Should Be 'remote-grace'
+            $grace.Line | Should Match 'http://192\.168\.0\.74:3130/health did not answer'
         }
         It 'falls back at once when the task is missing but a local copy still listens' {
             (New-PlacementPlan @{ RemoteAnswers = $false; RemoteFailStreak = 1; TaskState = 'Missing'; PortListening = $true }).Mode | Should Be 'fallback-local'
@@ -167,12 +209,120 @@ try {
         }
     }
 
-    Describe 'Test-MissionOsHealthBody' {
-        It 'accepts the Mission OS /health identity and nothing else' {
-            Test-MissionOsHealthBody '{"ok":true,"status":"ok","service":"mission-os","identity":"mission-agent-os","port":3130}' | Should Be $true
-            Test-MissionOsHealthBody '{"ok":true,"service":"domains-server"}' | Should Be $false
-            Test-MissionOsHealthBody '<html>mission-os</html>' | Should Be $false
-            Test-MissionOsHealthBody '' | Should Be $false
+    Describe 'Test-MissionOsHealthBody: the cut-over gate' {
+        It 'refuses the real STUDIO-4070TI answer from 2026-12-08: mission-os, but no fleetNode and no lanReady' {
+            Test-MissionOsHealthBody $studioTonightBody 'studio-4070ti' | Should Be $false
+            (Get-MissionOsHealthVerdict $studioTonightBody 'studio-4070ti').Reason | Should Match 'without naming its fleet node'
+        }
+        It 'refuses a copy that names another node, such as the T5500 itself' {
+            Test-MissionOsHealthBody $t5500Body 'studio-4070ti' | Should Be $false
+            (Get-MissionOsHealthVerdict $t5500Body 'studio-4070ti').Reason | Should Match 'on t5500, not studio-4070ti'
+        }
+        It 'refuses a copy that is not ready for LAN callers' {
+            Test-MissionOsHealthBody $studioNotLanBody 'studio-4070ti' | Should Be $false
+            Test-MissionOsHealthBody ($studioReadyBody -replace '"lanReady":true', '"lanReady":"true"') 'studio-4070ti' | Should Be $false
+            Test-MissionOsHealthBody ($studioReadyBody -replace ',"lanReady":true', '') 'studio-4070ti' | Should Be $false
+            (Get-MissionOsHealthVerdict $studioNotLanBody 'studio-4070ti').Reason | Should Match 'not ready for LAN callers'
+        }
+        It 'accepts mission-os on the placed node when it is ready for LAN callers' {
+            Test-MissionOsHealthBody $studioReadyBody 'studio-4070ti' | Should Be $true
+            Test-MissionOsHealthBody $studioReadyBody ' STUDIO-4070TI ' | Should Be $true
+        }
+        It 'refuses anything that is not Mission OS, and any answer when no node is placed' {
+            Test-MissionOsHealthBody '{"ok":true,"service":"domains-server","fleetNode":"studio-4070ti","lanReady":true}' 'studio-4070ti' | Should Be $false
+            Test-MissionOsHealthBody '<html>mission-os</html>' 'studio-4070ti' | Should Be $false
+            Test-MissionOsHealthBody '' 'studio-4070ti' | Should Be $false
+            Test-MissionOsHealthBody $studioReadyBody '' | Should Be $false
+        }
+    }
+
+    Describe 'Get-RemoteMissionOsVerdict' {
+        It 'asks the placed copy for /health and refuses the real STUDIO-4070TI answer from 2026-12-08' {
+            $f = New-FactReads $studioTonightBody 'Ready' $null
+            $v = Get-RemoteMissionOsVerdict -BaseUrl 'http://192.168.0.74:3130/' -ExpectedNode 'studio-4070ti' -Fetch $f.Reads.Fetch
+            ($f.Asked -join '|') | Should Be 'http://192.168.0.74:3130/health'
+            $v.Ok | Should Be $false
+            $v.Reason | Should Match 'without naming its fleet node'
+        }
+        It 'says plainly when the copy does not answer' {
+            $v = Get-RemoteMissionOsVerdict -BaseUrl 'http://192.168.0.74:3130' -ExpectedNode 'studio-4070ti' -Fetch { param($u) throw 'timed out' }
+            $v.Ok | Should Be $false
+            $v.Reason | Should Be 'did not answer'
+        }
+        It 'refuses an answer other than 200' {
+            $v = Get-RemoteMissionOsVerdict -BaseUrl 'http://192.168.0.74:3130' -ExpectedNode 'studio-4070ti' -Fetch { param($u) [pscustomobject]@{ StatusCode = 204; Content = '' } }
+            $v.Ok | Should Be $false
+            $v.Reason | Should Match 'HTTP 204'
+        }
+        It 'refuses when the fleet map gives no address' {
+            (Get-RemoteMissionOsVerdict -BaseUrl '' -ExpectedNode 'studio-4070ti' -Fetch { param($u) throw 'must not be asked' }).Ok | Should Be $false
+        }
+        It 'accepts a copy on the placed node that is ready for LAN callers' {
+            $f = New-FactReads $studioReadyBody 'Ready' $null
+            (Get-RemoteMissionOsVerdict -BaseUrl 'http://192.168.0.74:3130' -ExpectedNode 'studio-4070ti' -Fetch $f.Reads.Fetch).Ok | Should Be $true
+        }
+    }
+
+    Describe 'Get-MissionControlFacts and the plan built from them' {
+        It 'never plans a cut-over to the real STUDIO-4070TI copy from 2026-12-08' {
+            Reset-PlacementState
+            $f = New-FactReads $studioTonightBody 'Running' $missionOsNode
+            $facts = Get-MissionControlFacts -MapPath (New-TestFleetMap 'studio-4070ti' '192.168.0.74') -Ops $f.Reads
+            ($f.Asked -join '|') | Should Be 'http://192.168.0.74:3130/health'
+            $facts.PlacedNode | Should Be 'studio-4070ti'
+            $facts.RemoteAnswers | Should Be $false
+            $facts.RemoteReason | Should Match 'without naming its fleet node'
+            $facts.TaskState | Should Be 'Running'
+            $facts.PortOwnerIsMissionOs | Should Be $true
+            $rec = New-RecordingOps $missionOsNode
+            $plan = Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops
+            $plan.Mode | Should Be 'fallback-local'
+            $plan.HealLocally | Should Be $true
+            $rec.Calls.Count | Should Be 0
+            @(Get-TestLogLines | Where-Object { $_ -match 'without naming its fleet node.*so the T5500 keeps its own copy running' }).Count | Should Be 1
+        }
+        It 'never stops the T5500 copy when the fleet map points back at the T5500' {
+            Reset-PlacementState
+            $f = New-FactReads $t5500Body 'Running' $missionOsNode
+            $facts = Get-MissionControlFacts -MapPath (New-TestFleetMap 'studio-4070ti' '192.168.0.15') -Ops $f.Reads
+            ($f.Asked -join '|') | Should Be 'http://192.168.0.15:3130/health'
+            $facts.RemoteAnswers | Should Be $false
+            $rec = New-RecordingOps $missionOsNode
+            (Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops).Mode | Should Be 'fallback-local'
+            $rec.Calls.Count | Should Be 0
+        }
+        It 'keeps the T5500 copy while the STUDIO copy is not ready for LAN callers' {
+            Reset-PlacementState
+            $f = New-FactReads $studioNotLanBody 'Running' $missionOsNode
+            $facts = Get-MissionControlFacts -MapPath (New-TestFleetMap 'studio-4070ti' '192.168.0.74') -Ops $f.Reads
+            $facts.RemoteAnswers | Should Be $false
+            $rec = New-RecordingOps $missionOsNode
+            (Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops).Mode | Should Be 'fallback-local'
+            $rec.Calls.Count | Should Be 0
+        }
+        It 'cuts over once the placed copy is mission-os on that node and ready for LAN callers' {
+            Reset-PlacementState
+            $f = New-FactReads $studioReadyBody 'Running' $missionOsNode
+            $facts = Get-MissionControlFacts -MapPath (New-TestFleetMap 'studio-4070ti' '192.168.0.74') -Ops $f.Reads
+            $facts.RemoteAnswers | Should Be $true
+            $rec = New-RecordingOps $missionOsNode
+            $plan = Update-MissionControlPlacement -Facts $facts -Ops $rec.Ops
+            $plan.Mode | Should Be 'remote'
+            ($rec.Calls -join '|') | Should Be 'DisableTask:ANTIGRAVITY Mission Control|StopTask:ANTIGRAVITY Mission Control|GetPortOwner:3130|StopProcess:4242'
+        }
+        It 'asks no other node when the fleet map places Mission OS on the T5500' {
+            Reset-PlacementState
+            $f = New-FactReads $studioReadyBody 'Ready' $missionOsNode
+            $facts = Get-MissionControlFacts -MapPath (New-TestFleetMap 't5500' '192.168.0.15') -Ops $f.Reads
+            $f.Asked.Count | Should Be 0
+            $facts.RemoteAnswers | Should Be $false
+            (Update-MissionControlPlacement -Facts $facts -Ops (New-RecordingOps $null).Ops).Mode | Should Be 'local'
+        }
+        It 'holds when the fleet map cannot be read' {
+            $f = New-FactReads $studioReadyBody 'Ready' $null
+            $facts = Get-MissionControlFacts -MapPath (Join-Path $tmpRepo 'missing.json') -Ops $f.Reads
+            $facts.MapReadable | Should Be $false
+            $f.Asked.Count | Should Be 0
         }
     }
 
@@ -203,7 +353,7 @@ try {
             ($rec.Calls -join '|') | Should Be 'EnableTask:ANTIGRAVITY Mission Control|StartTask:ANTIGRAVITY Mission Control'
         }
         It 'never references the tunnel or its config' {
-            foreach ($fn in 'Resolve-MissionControlPlacement', 'Invoke-MissionControlPlacementActions', 'Update-MissionControlPlacement', 'Invoke-RemoteStage') {
+            foreach ($fn in 'Resolve-MissionControlPlacement', 'Invoke-MissionControlPlacementActions', 'Update-MissionControlPlacement', 'Invoke-RemoteStage', 'Get-MissionControlFacts', 'Get-RemoteMissionOsVerdict', 'Get-MissionOsHealthVerdict') {
                 $cmd = Get-Command $fn -CommandType Function -ErrorAction Stop
                 $cmd.Definition | Should Not BeNullOrEmpty
                 $cmd.Definition | Should Not Match '(?i)cloudflared|config\.yml|CfConfig'
@@ -230,12 +380,12 @@ try {
             Reset-PlacementState
             $rec = New-RecordingOps $missionOsNode
             $down = @{ MapReadable = $true; PlacedNode = 'studio-4070ti'; RemoteUrl = 'http://192.168.0.74:3130'; RemoteAnswers = $false; TaskState = 'Running'; PortListening = $true; PortOwnerIsMissionOs = $true }
-            $p1 = Update-MissionControlPlacement -Facts $down -Ops $rec.Ops
+            $null = Update-MissionControlPlacement -Facts $down -Ops $rec.Ops
             $p2 = Update-MissionControlPlacement -Facts $down -Ops $rec.Ops
             $p2.Mode | Should Be 'fallback-local'
             $script:McRemoteFailStreak | Should Be 2
             $rec.Calls.Count | Should Be 0
-            @(Get-TestLogLines | Where-Object { $_ -match 'does not answer as mission-os' }).Count | Should Be 1
+            @(Get-TestLogLines | Where-Object { $_ -match 'so the T5500 keeps its own copy running and healed' }).Count | Should Be 1
 
             $up = $down.Clone(); $up.RemoteAnswers = $true
             $null = Update-MissionControlPlacement -Facts $up -Ops $rec.Ops

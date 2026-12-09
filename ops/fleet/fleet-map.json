@@ -53,7 +53,6 @@
       "name": "STUDIO-4070TI",
       "host": "192.168.0.74",
       "ip": "192.168.0.74",
-      "role": "mission-control",
       "cpu": "Intel Core i9-11900K",
       "ram": "64 GB"
     }

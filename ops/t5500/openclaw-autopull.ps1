@@ -15,7 +15,8 @@ Follows ops/runbook/T5500-NODE-RUNBOOK.md section 3:
   * ops/t5500/keepalive.ps1 -> restart of scheduled task "ANTIGRAVITY T5500 Keepalive"
   * A mapped scheduled task that is disabled on this node is skipped: it is not restarted or
     waited on, and it never pauses the autopull. The keepalive disables "ANTIGRAVITY Mission
-    Control" once ops/fleet/fleet-map.json places Mission OS on another node and that copy answers.
+    Control" once ops/fleet/fleet-map.json places Mission OS on another node and that copy's
+    /health names that node and says it is ready for LAN callers.
   * domains/youandinotai.com/frontend -> no restart action (keepalive rebuilds port 3200; public check + picture: youandinotai.com)
 - Without -Apply: prints what it would do.
 - With -Apply:
@@ -52,7 +53,10 @@ param(
     [string]$ShootPageScript = '',
     [switch]$SkipFetch,
     [switch]$SkipProcessStop,
-    [switch]$SimulateStopAccessDenied
+    [switch]$SimulateStopAccessDenied,
+    # Tests only: treat every mapped scheduled task as being in this state (for example Disabled).
+    # The scheduled task never passes it, so real runs always read each task's own state.
+    [string]$TestTaskState = ''
 )
 
 Set-StrictMode -Version Latest
@@ -254,9 +258,8 @@ function Get-AutopullDomainsHealthRequiredFields([string]$RepoRoot, [string[]]$E
 }
 
 function Get-AutopullTaskState([string]$TaskName) {
-    $simulated = [Environment]::GetEnvironmentVariable('AUTOPULL_SIMULATE_TASK_STATE')
-    if ($simulated -and $simulated.Trim()) {
-        return $simulated.Trim()
+    if ($TestTaskState -and $TestTaskState.Trim()) {
+        return $TestTaskState.Trim()
     }
     try {
         return [string](Get-ScheduledTask -TaskName $TaskName -ErrorAction Stop).State

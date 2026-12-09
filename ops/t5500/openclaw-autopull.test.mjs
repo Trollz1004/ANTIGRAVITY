@@ -218,7 +218,8 @@ test(
     const fxDry = createGitFixture();
     const deadPort = await getFreePort();
     const taskName = 'ANTIGRAVITY Test Mission Control';
-    const disabled = { AUTOPULL_SIMULATE_TASK_STATE: 'Disabled' };
+    // -TestTaskState exists for tests only; the scheduled task never passes it.
+    const disabled = ['-TestTaskState', 'Disabled'];
     try {
       const newHead = pushUpstreamCommit(fx.seedDir, { 'mission-os/server.mjs': 'export const mos = 2;\n' });
       pushUpstreamCommit(fxDry.seedDir, { 'mission-os/server.mjs': 'export const mos = 2;\n' });
@@ -241,8 +242,8 @@ test(
           '4',
           '-PollIntervalMs',
           '200',
+          ...disabled,
         ],
-        disabled,
       );
       assert.equal(res.status, 0, `apply failed: ${res.stderr}\n${res.stdout}`);
       assert.match(res.stdout, new RegExp(`Skipped task '${taskName}' because it is disabled on this node`));
@@ -261,13 +262,37 @@ test(
       assert.match(mos.note, /disabled on this node/);
       assert.equal(mos.portAnswered, undefined, 'a skipped task is never waited on');
 
-      const dry = await runAutopullAsync(fxDry.cloneDir, ['-MissionControlTask', taskName], disabled);
+      const dry = await runAutopullAsync(fxDry.cloneDir, ['-MissionControlTask', taskName, ...disabled]);
       assert.equal(dry.status, 0, `dry-run failed: ${dry.stderr}\n${dry.stdout}`);
       assert.match(dry.stdout, new RegExp(`Would skip scheduled task '${taskName}' because it is disabled on this node`));
       assert.doesNotMatch(dry.stdout, new RegExp(`Would restart scheduled task '${taskName}'`));
     } finally {
       fs.rmSync(fx.root, { recursive: true, force: true });
       fs.rmSync(fxDry.root, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  'openclaw-autopull.ps1 reads each task state from the task itself: no environment variable can make it skip a restart',
+  { concurrency: true },
+  async () => {
+    const fx = createGitFixture();
+    const taskName = 'ANTIGRAVITY Test Unregistered Mission Control';
+    try {
+      pushUpstreamCommit(fx.seedDir, { 'mission-os/server.mjs': 'export const mos = 3;\n' });
+      const dry = await runAutopullAsync(fx.cloneDir, ['-MissionControlTask', taskName], {
+        AUTOPULL_SIMULATE_TASK_STATE: 'Disabled',
+      });
+      assert.equal(dry.status, 0, `dry-run failed: ${dry.stderr}\n${dry.stdout}`);
+      assert.match(dry.stdout, new RegExp(`Would restart scheduled task '${taskName}'`));
+      assert.doesNotMatch(dry.stdout, /Would skip scheduled task/);
+
+      const src = fs.readFileSync(SCRIPT_PATH, 'utf8');
+      assert.doesNotMatch(src, /AUTOPULL_SIMULATE_TASK_STATE/);
+      assert.match(src, /\[string\]\$TestTaskState\s*=\s*''/, 'the test hook is a script parameter that defaults to off');
+    } finally {
+      fs.rmSync(fx.root, { recursive: true, force: true });
     }
   },
 );
