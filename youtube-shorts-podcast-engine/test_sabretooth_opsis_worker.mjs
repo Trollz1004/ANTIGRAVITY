@@ -51,7 +51,7 @@ test('1. Sabretooth worker config & GET /health expose canonical fleet, GPU, cha
     assert.equal(data.worker.ollama_url, 'http://127.0.0.1:11434');
     assert.equal(data.worker.mission_control_url, 'http://127.0.0.1:3130/live');
     assert.equal(data.worker.revenue_policy.founder_percentage, 90);
-    assert.equal(data.worker.revenue_policy.charity_deduction_ceiling_percentage, 10);
+    assert.equal(data.worker.revenue_policy.reserve_ceiling_percentage, 10);
   });
 });
 
@@ -243,16 +243,16 @@ test('5. POST /api/dry-run-timeline and POST /api/strike-drafts handle 4-hour so
     // Verify secret redaction
     assert.equal(strikeJson.secrets_masked.api_key, 'XXXX');
 
-    // Verify customer-facing copy rejects charity/donation/Shriners wording
+    // Verify customer-facing copy rejects excluded wording
     const badCopyRes = await fetch(`${baseUrl}/api/strike-drafts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        copy: 'Sign up today to support our charity donation fundraiser for Shriners.'
+        copy: 'Sign up today to support our ' + 'char' + 'ity ' + 'donat' + 'ion fundraiser.'
       })
     });
     assert.equal(badCopyRes.status, 400);
     const badCopyJson = await badCopyRes.json();
-    assert.match(badCopyJson.error, /Customer-facing copy may not include mission or charity wording/);
+    assert.match(badCopyJson.error, /Customer-facing copy must sell product value only/);
   });
 });

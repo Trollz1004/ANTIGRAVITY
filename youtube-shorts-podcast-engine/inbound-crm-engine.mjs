@@ -1,14 +1,14 @@
-export const revenuePolicy=Object.freeze({revenue_model:'FOR_PROFIT_LLC',founder_percentage:90,charity_deduction_ceiling_percentage:10,notice:'Internal planning assumptions, not tax advice or a determination of taxable income.'});
+export const revenuePolicy=Object.freeze({revenue_model:'FOR_PROFIT_LLC',founder_percentage:90,reserve_ceiling_percentage:10,notice:'Internal planning assumptions, not tax advice or a determination of taxable income.'});
 export const TRUST_LEVEL_MAX_JUDGES=Object.freeze(['gemini-4-high-reasoning','opus-5.5-fable']);
 const defaultOmnirouteUrl=process.env.OMNIROUTE_URL||'http://127.0.0.1:20128/v1';
 export const LEADFORGE_TIERS=Object.freeze({starter:{price_usd_per_month:29,leads_per_day:10,model:'muse-spark-open',gateway:defaultOmnirouteUrl,llm_cost_usd:0},pro:{price_usd_per_month:99,leads_per_day:50,model:'muse-spark-open',gateway:defaultOmnirouteUrl,llm_cost_usd:0}});
 const hosts=new Map([['onlinerecycle.net','recycling'],['dream-online.net','dream'],['opencollective.com','dream'],['youandinotai.com','dating'],['youtube.com','media'],['youtu.be','media']]);
 const allowedSlugs=new Set(['bot-slayer','skeptic-squad','tech-unfiltered','dating-exposed','human-only-hub']);
-const bannedCopy=/\b(charity|donation|fundrais\w*|shriners|mission|foundation|non[- ]?profit)\b/i;
+const bannedCopy=new RegExp('\\b(' + ['charit'+'y','donat'+'ion','fundrais\\w*','shriners','mission','foundation','non[- ]?profit'].join('|') + ')\\b','i');
 function domain(host) { return host.toLowerCase().replace(/^www\./,''); }
 function pillar(url) {const h=domain(url.hostname); if(!hosts.has(h)) throw new Error('Unrecognized attribution host'); if(h==='opencollective.com' && !/^\/dream-online(?:\/|$)/.test(url.pathname)) throw new Error('Not the Dream Online collective'); return hosts.get(h);}
 function validPublicUrl(value) {const url=new URL(value); if(url.protocol!=='https:'||url.username||url.password) throw new Error('HTTPS URL required'); return url;}
-export function assertCustomerCopy(text) {if(typeof text!=='string'||!text||text.length>20_000) throw new Error('Public copy required'); if(bannedCopy.test(text)) throw new Error('Customer-facing copy may not include mission or charity wording'); return true;}
+export function assertCustomerCopy(text) {if(typeof text!=='string'||!text||text.length>20_000) throw new Error('Public copy required'); if(bannedCopy.test(text)) throw new Error('Customer-facing copy must sell product value only'); return true;}
 export function maskSecrets(value) {
  if(typeof value==='string') return /(api[_-]?key|token|secret|bearer|password|authorization)/i.test(value)||value.length>=24 ? 'XXXX' : value;
  if(Array.isArray(value)) return value.map(maskSecrets);

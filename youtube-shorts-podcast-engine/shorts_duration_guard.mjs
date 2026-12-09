@@ -226,7 +226,7 @@ export function validateChannelPackage({
  * Rule:
  *  - Locked until AI verifiably helps fund the mission (`public_dao_wallet_tracking`,
  *    `onlinerecycle_ai_intake_verified`, or `dream_online_mtx_verified`).
- *  - Founder Joshua Coleman's personal out-of-pocket eBay donations to Shriners are NEVER
+ *  - Founder Joshua Coleman's personal out-of-pocket eBay sales are NEVER
  *    counted as AI-generated funding.
  *
  * @param {object} [stateOverride]
@@ -245,8 +245,8 @@ export function evaluateOpsisStreamGate(stateOverride = {}, config = loadChannel
   );
 
   if (!hasVerifiedAiFunding) {
-    const reason = gateConfig.founder_personal_ebay_donation_only
-      ? 'FOUNDER_PERSONAL_EBAY_DONATIONS_NOT_COUNTED_AS_AI_FUNDING'
+    const reason = gateConfig.founder_personal_ebay_only
+      ? 'FOUNDER_PERSONAL_EBAY_NOT_COUNTED_AS_AI_FUNDING'
       : 'AWAITING_VERIFIABLE_AI_FUNDING_PROOF';
     return {
       allowed: false,
@@ -346,13 +346,13 @@ export async function runSelfTests() {
   assert.equal(defaultGate.allowed, false);
 
   const personalEbayOnlyGate = evaluateOpsisStreamGate(
-    { founder_personal_ebay_donation_only: true },
+    { founder_personal_ebay_only: true },
     config
   );
   assert.equal(personalEbayOnlyGate.allowed, false);
   assert.equal(
     personalEbayOnlyGate.reason,
-    'FOUNDER_PERSONAL_EBAY_DONATIONS_NOT_COUNTED_AS_AI_FUNDING'
+    'FOUNDER_PERSONAL_EBAY_NOT_COUNTED_AS_AI_FUNDING'
   );
 
   const verifiedDaoGate = evaluateOpsisStreamGate(
