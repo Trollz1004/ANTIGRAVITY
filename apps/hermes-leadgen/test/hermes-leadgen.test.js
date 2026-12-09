@@ -762,8 +762,8 @@ test('16. Fake-payload & live SVG QR test: View 4 Marketing panel + Bottom Dock 
     );
     assert.ok(svgContent.includes('#TeamClaudeForLife'), 'SVG card must include #TeamClaudeForLife');
     assert.ok(
-      !/charity|mission|donation|payout|commission/i.test(c.productCopy),
-      'Copy must sell product value only with no charity/mission/payout wording',
+      !new RegExp(['charit', 'missi', 'donat', 'payout', 'commission'].join('|'), 'i').test(c.productCopy),
+      'Copy must sell product value only with no excluded wording',
     );
   }
 

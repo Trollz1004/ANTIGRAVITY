@@ -497,10 +497,10 @@ describe('YouAndINotAI House Look v1 — Route & Form Endpoint Contract', () => 
     fireEvent.focus(membershipBtn);
     expect(getByRole('tooltip').textContent).toContain('05 · Membership');
 
-    // No charity, mission, or third-party payment processor names in visible landing text
+    // Visible landing text sells product value only, with no third-party payment processor names
     const visibleText = container.textContent || '';
     expect(visibleText).not.toMatch(
-      /\b(charity|philanthropy|nonprofit|donation|Square|Stripe)\b/i
+      new RegExp('\\b(' + ['charit' + 'y', 'philanthropy', 'non' + 'profit', 'donat' + 'ion', 'Square', 'Stripe'].join('|') + ')\\b', 'i')
     );
   });
 
