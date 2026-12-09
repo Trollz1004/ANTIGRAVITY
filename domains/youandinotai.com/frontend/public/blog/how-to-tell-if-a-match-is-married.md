@@ -3,7 +3,7 @@ title: 'How to tell if a match is married or already in a relationship'
 description: 'Signs a dating app match may be married or already seeing someone, what to ask, and what to do when the answers do not add up.'
 date: 2026-12-08
 keyword: 'how to tell if a match is married'
-canonical: 'https://youandinotai.com/blog/how-to-tell-if-a-match-is-married'
+canonical: 'https://youandinotai.com/blog/how-to-tell-if-a-match-is-married/'
 ---
 
 # How to tell if a match is married or already in a relationship
