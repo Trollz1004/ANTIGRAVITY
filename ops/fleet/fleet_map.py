@@ -323,6 +323,8 @@ def get_service_url(
 
 def _tcp_accepts(host: str, port: int, timeout: float) -> bool:
     """True when host:port accepts a TCP connection within timeout seconds."""
+    if not host:
+        return False
     try:
         with socket.create_connection((host, int(port)), timeout=timeout):
             return True
@@ -331,11 +333,17 @@ def _tcp_accepts(host: str, port: int, timeout: float) -> bool:
 
 
 def _is_local_address(host: str) -> bool:
-    """True when this machine owns the IPv4 address: a socket can bind to it only here."""
+    """True when this machine owns the IPv4 address.
+
+    A UDP connect sends nothing; it only asks the system for a route. To an address this machine
+    owns, the route starts from that same address.
+    """
+    if not host:
+        return False
     try:
-        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
-            probe.bind((host, 0))
-        return True
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect((host, 9))
+            return probe.getsockname()[0] == host
     except OSError:
         return False
 

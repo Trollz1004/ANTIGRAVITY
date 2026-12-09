@@ -537,7 +537,7 @@ test('the watched nodes come from the fleet map, and services nobody probed are 
       hermesAvailable: false,
       nowMs: () => now,
       fetchImpl: async (url, init) => {
-        if (String(url).includes('api.telegram.org')) {
+        if (new URL(String(url)).hostname === 'api.telegram.org') {
           telegramCalls.push(JSON.parse(init.body));
           return { ok: true, status: 200 };
         }

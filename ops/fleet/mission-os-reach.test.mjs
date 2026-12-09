@@ -89,6 +89,20 @@ function reachedBases({ answering, local }) {
   return JSON.parse(raw.split(/\r?\n/).pop());
 }
 
+test('fleet_map.py tells this machine\'s own addresses apart without binding a socket or sending a packet', () => {
+  const script = [
+    'import json, sys',
+    `sys.path.insert(0, ${JSON.stringify(HERE)})`,
+    'import fleet_map',
+    `print(json.dumps([fleet_map._is_local_address(${JSON.stringify(LOOPBACK)}), fleet_map._is_local_address("192.0.2.1"), fleet_map._is_local_address(""), fleet_map._tcp_accepts("", 3130, 0.2)]))`,
+  ].join('\n');
+  const raw = execFileSync('python', ['-c', script], { encoding: 'utf8', timeout: 20000 }).trim();
+  // Loopback is always this machine's; 192.0.2.1 is a documentation address no machine owns.
+  assert.deepEqual(JSON.parse(raw.split(/\r?\n/).pop()), [true, false, false, false]);
+  const src = fs.readFileSync(path.join(HERE, 'fleet_map.py'), 'utf8');
+  assert.doesNotMatch(src, /\.bind\(/, 'fleet_map.py never binds a socket');
+});
+
 test('the Mission OS scripts use loopback on the node Mission OS runs on, and when its fleet address does not answer', () => {
   const placed = `${MISSION_OS_HOST}:3130`;
   const loop = `${LOOPBACK}:3130`;
