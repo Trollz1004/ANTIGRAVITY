@@ -38,7 +38,7 @@ Most people will say thank you and go home. A few will not.
 
 1. If they argue, repeat the sentence once and then leave. A no is not the start of a negotiation.
 2. If they follow you, insult you, or keep messaging after you have answered, stop replying. Block them and report the profile.
-3. Get yourself home on your own. You drove or rode there yourself, so you can leave the same way. Do not accept a ride from someone you just turned down.
+3. Get yourself home on your own. Do not accept a ride from someone you just turned down.
 
 If the person you met asks you for money, gift cards, or a loan, that is no longer a bad date. Stop replying and report the profile. You can report the scam at ReportFraud.ftc.gov.
 
