@@ -1095,6 +1095,81 @@ class NasaFeedTextTests(unittest.TestCase):
         blog["summary"] = blog["description"] = ""
         self.assertEqual(script._lead_sentences(dict(blog, content=blog["content"].split("\n")[1]), None), [])
 
+    def test_more_lines_from_nasas_feed_that_point_at_a_picture(self):
+        # From NASA's feed between 2026-11-24 and 2026-12-07, replayed for the README.
+        for line in ("NASA’s James Webb Space Telescope reveals the hot dust that makes up Cassiopeia A (Cas A) in this "
+                     "high-resolution, mid-infrared image released on Nov. 23, 2026.",
+                     "An expanse of stars gleams in a rainbow of colors in these NASA Hubble Space Telescope images of "
+                     "the Milky Way.",
+                     "A brilliant galaxy with a distinct galactic bar called NGC 4394 takes center stage in this NASA/ESA "
+                     "Hubble Space Telescope image released Nov. 24, 2026.",
+                     "NASA administrator Jared Isaacman presents one of the first images from NASA’s Nancy Grace Roman "
+                     "Space Telescope to the American Geophysical Union (AGU) audience in this Dec. 7, 2026, photo.",
+                     "The visualization shows the evolution of several Kelvin waves between April and November starting "
+                     "in the eastern Pacific Ocean.",
+                     "Astronaut photograph ISS075-E-267074 was acquired on November 13, 2026, with an iPhone 17 Pro Max "
+                     "back triple camera."):
+            self.assertFalse(script._speakable(line, {"source": "NASA", "source_text": line}, None), line)
+        for line in ("Roman launched Aug. 30, beginning a journey to explore the mysteries of dark energy, dark matter, "
+                     "and other worlds at massive scale and speed.",
+                     "The new ENA maps revealed a never-before-seen wispy structure in the heliosphere called the filament."):
+            self.assertTrue(script._speakable(line, {"source": "NASA", "source_text": line}, None), line)
+
+    def test_a_heading_glued_onto_the_summary_is_read_as_the_release_writes_it(self):
+        # NASA's feed summary of 2026-12-01 runs the page's heading into its first sentence; the release's
+        # own paragraph has the sentence alone.
+        rec = {"source": "NASA", "feed_only": False, "description": "",
+               "title": "What’s Up: December 2026 Skywatching Tips from NASA",
+               "summary": "A Spacecraft Visit, a Meteor Shower, and a Supermoon Europa Clipper swings past Earth, the "
+                          "Geminids meteor shower peaks under dark skies, and a supermoon closes out the year. "
+                          "Skywatching Highlights Transcript A spacecraft bound for Jupiter swings by Earth, one of the "
+                          "year’s best meteor showers lights up the night, and a supermoon closes",
+               "content": "Europa Clipper swings past Earth, the Geminids meteor shower peaks under dark skies, and a "
+                          "supermoon closes out the year.\nA spacecraft bound for Jupiter swings by Earth, one of the "
+                          "year’s best meteor showers lights up the night, and a supermoon closes out the year."}
+        rec["source_text"] = "\n".join((rec["title"], rec["summary"], rec["content"]))
+        leads = script._lead_sentences(rec, None)
+        self.assertEqual(leads[0], "Europa Clipper swings past Earth, the Geminids meteor shower peaks under dark "
+                                   "skies, and a supermoon closes out the year.")
+        self.assertFalse([s for s in leads if s.startswith("A Spacecraft Visit")], leads)
+
+    def test_listings_and_captions_written_as_sentences_are_not_read(self):
+        for line in ("American Geophysical Union (AGU) 2026 Join NASA in the Exhibit Hall (Booth #525) for Hyperwall "
+                     "Storytelling by NASA experts.",
+                     "The Dark Sky Wheel, showing the constellation Orion at six different limiting magnitudes."):
+            self.assertFalse(script._speakable(line, {"source": "NASA", "source_text": line}, None), line)
+
+    def test_a_time_of_day_does_not_end_a_sentence(self):
+        line = ("The spacecraft is scheduled to be captured at approximately 2:35 a.m. Tuesday, Dec. 1, using the "
+                "station’s Canadarm2 robotic arm. NASA astronauts Jessica Watkins and Luke Delaney will operate the "
+                "arm from aboard the station.")
+        self.assertEqual(text.sentences_of(line)[0], "The spacecraft is scheduled to be captured at approximately "
+                         "2:35 a.m. Tuesday, Dec. 1, using the station’s Canadarm2 robotic arm.")
+        self.assertEqual(len(text.sentences_of("It launched at 10:47 a.m. EST Sunday. It flew at 5:03 p.m. Nepal "
+                                               "Standard Time.")), 2)
+
+    def test_an_astronomy_picture_of_the_day_is_not_a_story(self):
+        apod = {"source": "NASA", "title": "APOD: 2026 November 26 – Eye in the Sky: The Milky Way over Lençóis",
+                "url": "https://science.nasa.gov/image-article/apod-2026-november-26-eye-in-the-sky-the-milky-way-over-lencois/",
+                "description": "", "summary": "", "feed_only": False,
+                "content": "Explanation: Beauty is in the eye of the beholder. And there is much to behold in today’s "
+                           "featured image . The Milky Way shines bright in the sky of Brazil , over the white sand "
+                           "dunes and dark lagoons of Lençóis Maranhenses National Park . We can see different parts of "
+                           "the Milky Way as it apparently rotates in the sky every night and throughout the year."}
+        apod["source_text"] = apod["title"] + "\n" + apod["content"]
+        self.assertEqual(script._lead_sentences(apod, None), [])
+        draft = script.draft_template([apod] + _stories(), DAY)
+        self.assertNotIn(apod["url"], draft["story_urls"])
+        self.assertNotIn(apod["url"], [s["url"] for s in script.stories_for_model([apod] + _stories())])
+
+    def test_topics_the_show_leaves_alone_are_checked_line_by_line(self):
+        # The headline and summary of a release can be clear while a line deep in its text is not.
+        rec = dict(_nasa_record("Space Weather"))
+        line = "The research could lead to new cancer treatments for astronauts and for people on Earth."
+        rec["content"] = line + "\n" + rec["content"]
+        rec["source_text"] += "\n" + line
+        self.assertNotIn(line, script._lead_sentences(rec, _guard()))
+
     def test_stories_with_more_to_say_come_before_thin_ones(self):
         guard = _guard()
         _cands, checked = _replay(DEC8, _nasa_items(), guard)

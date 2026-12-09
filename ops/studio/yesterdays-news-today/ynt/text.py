@@ -51,6 +51,7 @@ _ABBREVIATIONS = {
     "mr", "mrs", "ms", "dr", "st", "jr", "sr", "no", "vs", "inc", "ltd", "co", "corp", "prof",
     "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "sept", "oct", "nov", "dec",
     "u.s", "u.k", "e.g", "i.e", "etc", "approx", "dept", "gov", "gen", "sen", "rep",
+    "a.m", "p.m",      # '10:47 a.m. EST Sunday' is one sentence
 }
 
 # Filler and hype that never goes in a script, title or description (the stop-slop list).

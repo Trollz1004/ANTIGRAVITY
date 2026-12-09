@@ -17,7 +17,7 @@ from datetime import date
 from itertools import combinations
 from pathlib import Path
 
-from .hooks import CLEARED_SOURCES, FEED_ONLY_SOURCES
+from .hooks import AVOID_RE, CLEARED_SOURCES, FEED_ONLY_SOURCES
 from .tools import NO_WINDOW
 from .text import (NUMBER_NAMES, grounding_problems, guard_hits, house_hits, hype_hits, script_numbers,
                    sentences_of, strip_double_quotes, title_similarity, untraceable, word_count)
@@ -138,10 +138,13 @@ def headline_label(title: str) -> str:
 
 # ---------- drafting ----------
 
-# A byline, a picture credit or a section label run into the text ('Description', 'Summary') is not news.
+# A byline, a picture credit or a section label run into the text ('Description', 'Summary', APOD's
+# 'Explanation') is not news.
 _NOT_NARRATION_RE = re.compile(
     r"^(?:(?:written|posted|reported|edited|compiled|photographed|illustrated) by\b|by\s+[A-Z]|"
-    r"(?:photo|image|credit|source|via|editor'?s note|update|description|summary)\b)", re.I)
+    r"(?:photo|image|credit|source|via|editor'?s note|update|description|summary|explanation)\b)", re.I)
+# A picture of the day is about the picture, and this show shows no pictures: such an item is not a story.
+_PICTURE_FEATURE_RE = re.compile(r"^(?:APOD|Astronomy Picture of the Day|Image of the Day|Photo of the Day)\b", re.I)
 # A publisher speaking as 'we' or to 'you' would put words in the show's mouth that are not true of it.
 _PERSON_RE = re.compile(r"\b(?:I|we|We|our|Our|ours|us|my|My|me|Me|you|You|your|Your|yours)\b")
 # So would the publisher telling its own reader what to do: 'Explore this collection', 'Zoom in'.
@@ -162,20 +165,24 @@ _LEANS_BACK_RE = re.compile(r"^(?:This|These|That|Those|It|Its|They|Their|Them|H
                             r"Likewise|Similarly|In addition|Additionally|Furthermore|Moreover|As a result|"
                             r"For example|For instance|In turn|Later|Previously|Fittingly)\b")
 # A line that points at a picture, which this show never shows, or says who stands where in one: 'captured
-# this mosaic', 'The image was taken by', 'shown above', 'Isaacman, left, and'.
+# this mosaic', 'in this NASA/ESA Hubble Space Telescope image', 'in this Dec. 7, 2026, photo', 'The image
+# was taken by', 'shown above', 'Isaacman, left, and'.
 _PICTURE_RE = re.compile(
-    r"\b(?:this|these)\s+(?:[A-Za-z][A-Za-z\-]*\s+){0,2}?(?:images?|photos?|photographs?|pictures?|mosaics?|"
+    r"\b(?:this|these)\s+(?:[\w./\-’']+,?\s+){0,4}?(?:images?|photos?|photographs?|pictures?|mosaics?|"
     r"panoramas?|composites?|close-ups?|views?|videos?|animations?|illustrations?|graphics?|maps?|"
     r"visuali[sz]ations?|renderings?|figures?|snapshots?|selfies?)\b"
-    r"|\bthe\s+(?:image|photo|photograph|picture|mosaic|panorama|composite|close-up|illustration|animation)\b"
+    r"|\bthe\s+(?:image|photo|photograph|picture|mosaic|panorama|composite|close-up|illustration|animation|"
+    r"visuali[sz]ation|graphic)\b|\bthe\s+(?:map|chart|graph)\s+(?:shows?|above|below)\b|\bastronaut\s+photograph\b"
     r"|\b(?:shown|seen|pictured)\s+(?:here|above|below|at\s+(?:left|right))\b|\bpictured\b"
+    r"|^[^,]{3,80},\s+(?:showing|seen|captured|taken|photographed)\b"
     r"|\b(?:appears?|is|are)\s+(?:above|below)\b|\bartist['’]?s\s+(?:concept|illustration|rendering|impression)\b"
     r"|\b(?:enhanced|natural|false)-colou?r\b|(?-i:\bFigure\s+[A-Z0-9]\b)"
     r"|,\s*(?:far\s+|second\s+from\s+)?(?:left|right|center|centre)\s*[,;)]"
     r"|\((?:far\s+)?(?:left|right|center|centre|top|bottom)\)|\bleft\s+to\s+right\b|\b(?:at|far)\s+(?:left|right)\b",
     re.I)
-# An image id (PIA26835, iss073e0123456) or a reading-time line ('2 Min Read') is not news either.
-_IMAGE_ID_RE = re.compile(r"\bPIA\d{4,6}\b|\b(?:iss|jsc|ksc|afrc|grc|arc|msfc|lrc|gsfc|jpl|hq)\d{2,4}e\d{4,7}\b", re.I)
+# An image id (PIA26835, iss073e0123456, ISS075-E-267074) or a reading-time line ('2 Min Read') is not news.
+_IMAGE_ID_RE = re.compile(r"\bPIA\d{4,6}\b|\b(?:iss|jsc|ksc|afrc|grc|arc|msfc|lrc|gsfc|jpl|hq)\d{2,4}-?e-?\d{4,7}\b",
+                          re.I)
 _MIN_READ_RE = re.compile(r"^\s*\d+\s*min(?:ute)?s?\.?\s+read\b", re.I)
 # A picture credit: 'Credit: NASA', 'Credits: NASA/JPL-Caltech/ASU/MSSS/L. Mehall', or such a list alone.
 _CREDIT_LINE_RE = re.compile(
@@ -185,10 +192,11 @@ _CREDIT_LINE_RE = re.compile(
 
 def _speakable(sentence: str, story: dict, guard_re, min_words: int = 8) -> bool:
     """A sentence the plain draft may read as it stands: a whole sentence of news, with nothing the
-    gates would refuse and nothing that points at a picture."""
+    gates would refuse, nothing that points at a picture, and none of the topics the show leaves alone
+    (hooks.AVOID_RE, checked here line by line because the full text goes past the summary)."""
     s = sentence.strip()
     return (min_words <= word_count(s) <= 32 and s.endswith(".") and not s.endswith("..")
-            and "…" not in s and "[" not in s and "@" not in s
+            and "…" not in s and "[" not in s and "@" not in s and "#" not in s and not AVOID_RE.search(s)
             and not _NOT_NARRATION_RE.search(s) and not _PERSON_RE.search(s) and not _IMPERATIVE_RE.search(s)
             and not _PICTURE_RE.search(s) and not _IMAGE_ID_RE.search(s) and not _RELATIVE_DAY_RE.search(s)
             and not _CONTACT_RE.search(s)
@@ -226,6 +234,15 @@ def news_paragraphs(content) -> list[str]:
     return []
 
 
+def _as_written(sentence: str, full_text: list[str]) -> str:
+    """The release's own sentence when a summary sentence is that sentence with a heading run in before it;
+    otherwise the sentence as it is. Pure."""
+    flat = " ".join(sentence.split())
+    ends = [x for x in full_text
+            if word_count(x) >= 4 and len(x) < len(flat) and flat.endswith(" " + " ".join(x.split()))]
+    return max(ends, key=len) if ends else sentence
+
+
 def _may_read_feed_text(story: dict) -> bool:
     """The release's full text from the publisher's own feed is read only for a source that is cleared
     and not feed only (hooks.FEEDS); today that is NASA."""
@@ -242,17 +259,23 @@ def _lead_sentences(story: dict, guard_re) -> list[str]:
     Each block (the description, the summary, each paragraph) is read from its start and stops at its
     first sentence that may not be read, so a later sentence never loses the one it leans on; a block
     whose first sentence leans on an earlier one is passed over. A line that repeats one already kept is
-    passed over. Reading stops at a media contact (a phone number or an email address)."""
+    passed over. Reading stops at a media contact (a phone number or an email address).
+
+    A feed's summary is cut from the release's text and can run a heading into its first sentence ('A
+    Spacecraft Visit, a Meteor Shower, and a Supermoon Europa Clipper swings past Earth...'); when the
+    release's own paragraphs hold the sentence alone, that is the one read."""
     blocks = [story.get("description") or "", story.get("summary") or ""]
+    full_text: list[str] = []
     if _may_read_feed_text(story):
         for p in news_paragraphs(story.get("content") or ""):
             if _CONTACT_RE.search(p):
                 break
             blocks.append(p)
+            full_text += [x.strip() for x in sentences_of(p)]
     pool: list[str] = []
     for block in blocks:
         for i, s in enumerate(sentences_of(block)):
-            s = s.strip()
+            s = _as_written(s.strip(), full_text)
             if not _speakable(s, story, guard_re) or (i == 0 and _LEANS_BACK_RE.search(s)):
                 break
             if any(title_similarity(s, p) >= NEAR_REPEAT for p in pool):
@@ -267,18 +290,21 @@ def _headline_sentence(label: str, story: dict, guard_re) -> str | None:
 
 
 def draft_template(stories: list[dict], story_day: date, guard_re=None) -> dict | None:
-    """Plain fallback draft: each story's headline, then the publisher's own summary sentences.
+    """Plain fallback draft: each story's headline, then the publisher's own sentences (_lead_sentences:
+    the page's description, the feed's summary and, for a cleared source that is not feed only, the
+    release's full text from the publisher's own feed).
 
     Used when no signed-in drafter is available. Every line is the sources' own words, so nothing is
     invented. Headlines lose their double quotes; a story whose headline is longer than LABEL_MAX is
-    left out; a headline that says the same as a summary line is not read twice. The draft that comes
-    back has passed gate_script; when no set of stories gives one, the answer is None.
+    left out, and so is a picture of the day; a headline that says the same as a summary line is not
+    read twice. Stories with more lines to read come first. The draft that comes back has passed
+    gate_script; when no set of stories gives one, the answer is None.
     """
     picked = []
     for st in stories:
         label = headline_label(st.get("title") or "")
-        if (not label or len(label) > LABEL_MAX or hype_hits(label) or guard_hits(guard_re, label)
-                or house_hits(label) or untraceable(label, st.get("source_text", ""))):
+        if (not label or len(label) > LABEL_MAX or _PICTURE_FEATURE_RE.search(label) or hype_hits(label)
+                or guard_hits(guard_re, label) or house_hits(label) or untraceable(label, st.get("source_text", ""))):
             continue
         leads = _lead_sentences(st, guard_re)
         headline = _headline_sentence(label, st, guard_re)
@@ -498,11 +524,12 @@ def parse_claude_reply(text: str, stories: list[dict], story_day: date) -> dict 
 def stories_for_model(stories: list[dict], count: int = 3) -> list[dict]:
     """The first stories a model may rewrite. A story from a feed-only source (hooks.FEED_ONLY_SOURCES)
     is read word for word by the plain template and is never sent to a model. Neither is a story whose
-    headline is longer than LABEL_MAX, because a model draft's labels are always the headlines."""
+    headline is longer than LABEL_MAX, because a model draft's labels are always the headlines, nor a
+    picture of the day."""
     out = []
     for st in stories:
         label = headline_label(st.get("title") or "")
-        if st.get("feed_only") or not label or len(label) > LABEL_MAX:
+        if st.get("feed_only") or not label or len(label) > LABEL_MAX or _PICTURE_FEATURE_RE.search(label):
             continue
         out.append(st)
     return out[:count]
