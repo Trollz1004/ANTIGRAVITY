@@ -30,7 +30,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.database import get_db
 from app.email_service import send_welcome_email
-from app.models import User, VerificationEvent
+from app.models import CheckoutSession, RevenueAllocation, User, VerificationEvent
 from app.payment_truth import (
     extract_checkout_reference,
     extract_payment_proof_label,
@@ -359,11 +359,21 @@ async def _get_user_by_checkout_reference(
     checkout_ref: str | None,
     *,
     settings: Any,
+    max_age_seconds: int | None = None,
 ) -> tuple[User | None, VerificationEvent | None, dict[str, Any] | None]:
-    """Resolve the user and liveness event from a signed checkout reference."""
+    """Resolve the user and liveness event from a signed checkout reference.
+
+    ``max_age_seconds`` overrides the reference's age limit. A payment the API
+    found by asking Square passes 0: Square already confirmed it, so its age
+    does not matter.
+    """
+    age_limit: dict[str, int] = (
+        {} if max_age_seconds is None else {"max_age_seconds": max_age_seconds}
+    )
     checkout_data = parse_checkout_reference(
         checkout_ref,
         secret=settings.jwt_secret,
+        **age_limit,
     )
     if not checkout_data:
         return None, None, None
@@ -379,6 +389,60 @@ async def _get_user_by_checkout_reference(
 
     user = await db.scalar(select(User).where(User.id == checkout_data["user_id"]))
     return user, verification_event, checkout_data
+
+
+PLAN_TIERS = frozenset({"royalty", "founding_member", "3_month", "12_month"})
+
+
+async def _plan_already_applied(
+    db: AsyncSession,
+    *,
+    square_payment_id: str,
+    user: User | None,
+    tier: str | None,
+) -> bool:
+    """True when this Square payment already gave this member this plan.
+
+    Square can send more than one COMPLETED event for one payment, and the API
+    may have recorded the payment by asking Square before the webhook came.
+    The plan is applied once, so a later event cannot move its end date.
+    """
+    if user is None or tier not in PLAN_TIERS or not square_payment_id:
+        return False
+    existing = await db.scalar(
+        select(RevenueAllocation).where(
+            RevenueAllocation.square_payment_id == square_payment_id
+        )
+    )
+    return (
+        existing is not None
+        and existing.user_id == user.id
+        and existing.payment_tier == tier
+    )
+
+
+async def _mark_checkout_session_paid(
+    db: AsyncSession,
+    *,
+    order_id: str | None,
+    payment_id: str,
+    paid_at: datetime,
+) -> None:
+    """Close the checkout whose Square order was just paid."""
+    if not order_id:
+        return
+    rows = (
+        await db.scalars(
+            select(CheckoutSession).where(CheckoutSession.square_order_id == order_id)
+        )
+    ).all()
+    for session_row in rows:
+        if session_row.status == "paid":
+            continue
+        session_row.status = "paid"
+        session_row.open_slot = None
+        session_row.square_payment_id = payment_id
+        session_row.paid_at = paid_at
 
 
 def _bot_shield_binding_is_valid(
@@ -507,18 +571,26 @@ async def _process_square_payment_event(
     event_id: str,
     event_type: str,
     settings: Any,
+    order_obj: dict[str, Any] | None = None,
+    reference_max_age_seconds: int | None = None,
+    event_source: str = "square",
 ) -> None:
     """Apply a Square payment webhook payload to the database.
 
     Split from the HTTP handler so integrity races raised at any flush
     point resolve to a safe duplicate acknowledgement.
+
+    ``app.checkout_sessions`` also calls this for a payment it found by asking
+    Square, passing the order it already fetched, an age limit of 0 for the
+    signed reference, and ``event_source="square-lookup"``.
     """
     # Extract payment object from Square event structure
     data = payload_json.get("data") or {}
     obj = data.get("object") or {}
     payment_obj = obj.get("payment") or obj
     order_id = str(payment_obj.get("order_id") or "").strip() or None
-    order_obj = await _fetch_square_order(order_id, settings)
+    if order_obj is None:
+        order_obj = await _fetch_square_order(order_id, settings)
 
     # Log the webhook event
     await create_webhook_event(
@@ -527,7 +599,7 @@ async def _process_square_payment_event(
         event_type=event_type,
         payload=payload_json,
         processed=False,
-        event_source="square",
+        event_source=event_source,
     )
 
     # Resolve user from signed checkout ref first, then Square customer/email fallbacks.
@@ -540,6 +612,7 @@ async def _process_square_payment_event(
         db,
         checkout_ref,
         settings=settings,
+        max_age_seconds=reference_max_age_seconds,
     )
 
     customer_id = str(payment_obj.get("customer_id") or "").strip() or None
@@ -601,6 +674,12 @@ async def _process_square_payment_event(
             )
             proof_label = extract_payment_proof_label(payment_obj)
             observed_at = utc_now()
+            plan_already_applied = await _plan_already_applied(
+                db,
+                square_payment_id=payment_id,
+                user=user,
+                tier=tier,
+            )
 
             await reserve_revenue_allocation(
                 db,
@@ -611,8 +690,23 @@ async def _process_square_payment_event(
                 gross_amount_cents=payment_amount_cents,
             )
 
+            await _mark_checkout_session_paid(
+                db,
+                order_id=order_id,
+                payment_id=payment_id,
+                paid_at=observed_at,
+            )
+
             if user and tier:
-                if tier == "royalty":
+                if plan_already_applied:
+                    logger.info(
+                        "Square payment already applied: user=%s tier=%s payment_id=%s event_id=%s",
+                        user.id,
+                        tier,
+                        payment_id,
+                        event_id,
+                    )
+                elif tier == "royalty":
                     if (
                         bound_event
                         and checkout_data

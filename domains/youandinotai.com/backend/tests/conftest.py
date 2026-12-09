@@ -16,6 +16,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import MagicMock
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -39,6 +40,17 @@ os.environ.setdefault(
     "http://testserver/api/v1/webhooks/square-booking",
 )
 os.environ.setdefault("CORS_ORIGINS", "http://testserver")
+# No test may use a real Square account. A token or location from the shell or
+# a local .env file would point the payment tests at the live seller, so both
+# are blanked before the settings load. Tests that need Square set fake values
+# and talk to tests/fake_square.py; the _no_real_square guard below stops any
+# request that still heads for a Square host.
+os.environ["SQUARE_ACCESS_TOKEN"] = ""
+os.environ["SQUARE_LOCATION_ID"] = ""
+# Tests never reach a real Redis either. On the T5500 the default address is
+# the live Redis. A host under the reserved .invalid name never resolves, so
+# every Redis call fails at once, the same way CI runs with no Redis at all.
+os.environ["REDIS_URL"] = "redis://redis.invalid:6379/0"
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -48,6 +60,14 @@ from app.config import get_settings  # noqa: E402
 
 get_settings.cache_clear()
 
+from app import logging_config  # noqa: E402
+
+# Tests never write to the API's on-disk log. On the T5500 the default path is
+# the live API's own log in the live folder: every test client runs the app's
+# startup, which opened that file, appended test lines to it and took part in
+# its rotation. An empty default keeps disk logging off for the whole run.
+logging_config.DEFAULT_LOG_FILE = ""
+
 from app import database  # noqa: E402
 
 # Force the engine to use SQLite to prevent PG connection attempts during module-level init or lifespan
@@ -55,6 +75,54 @@ database.engine = create_async_engine("sqlite+aiosqlite:///:memory:")
 
 from app.database import Base, get_db  # noqa: E402
 from app.main import app  # noqa: E402
+
+# ── No real Square ──
+
+SQUARE_HOST_SUFFIXES = ("squareup.com", "squareupsandbox.com")
+
+
+class SquareNetworkBlocked(RuntimeError):
+    """A test tried to reach a real Square host."""
+
+
+def _is_square_host(host: str | None) -> bool:
+    cleaned = (host or "").lower().rstrip(".")
+    return any(
+        cleaned == suffix or cleaned.endswith("." + suffix)
+        for suffix in SQUARE_HOST_SUFFIXES
+    )
+
+
+@pytest.fixture(autouse=True)
+def _no_real_square(monkeypatch):
+    """Stop every request to a Square host and fail the test that made it.
+
+    The request raises ``SquareNetworkBlocked`` before anything is sent, and
+    the attempt is recorded, so a caller that swallows the error still fails
+    at teardown.
+    """
+    attempts: list[str] = []
+    real_async_send = httpx.AsyncClient.send
+    real_sync_send = httpx.Client.send
+
+    def _stop(request: httpx.Request) -> None:
+        if _is_square_host(request.url.host):
+            attempts.append(f"{request.method} {request.url.host}{request.url.path}")
+            raise SquareNetworkBlocked(f"test tried to reach {request.url.host}")
+
+    async def guarded_async_send(self, request, *args, **kwargs):
+        _stop(request)
+        return await real_async_send(self, request, *args, **kwargs)
+
+    def guarded_sync_send(self, request, *args, **kwargs):
+        _stop(request)
+        return real_sync_send(self, request, *args, **kwargs)
+
+    monkeypatch.setattr(httpx.AsyncClient, "send", guarded_async_send)
+    monkeypatch.setattr(httpx.Client, "send", guarded_sync_send)
+    yield attempts
+    assert not attempts, f"tests must not reach Square: {attempts}"
+
 
 # ── Mock User Factory ──
 
