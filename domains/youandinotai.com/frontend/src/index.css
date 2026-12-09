@@ -756,6 +756,39 @@ p {
   outline: 2px solid var(--ds-porcelain);
 }
 
+/* Checkout success screen: each line rises out of its own mask, 0.06s apart.
+   The resting state is visible, so text never stays hidden if animation is
+   off; reduced motion renders no masks at all (see CheckoutSuccess). */
+.km-rise-mask {
+  display: block;
+  overflow: hidden;
+  /* room for descenders so the mask never clips g, p and y */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.km-rise-line {
+  display: block;
+  animation: km-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--km-rise-i, 0) * 0.06s);
+}
+
+@keyframes km-rise {
+  from {
+    transform: translateY(150%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .km-rise-line {
+    animation: none;
+    transform: none;
+  }
+}
+
 @media (min-width: 768px) {
   .app-page {
     padding: 2.25rem 2.25rem 3.5rem;

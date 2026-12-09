@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   CheckCircle,
-  ExternalLink,
+  LoaderCircle,
   ShieldCheck,
   XCircle,
   Zap,
@@ -11,12 +11,34 @@ import {
 
 import { ApiError, api } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
+import {
+  checkoutKeyFor,
+  createPayLock,
+  forgetCheckoutKey,
+  goToCheckout,
+  readCheckoutReturn,
+} from '../../lib/checkoutSession';
+import type { CheckoutReturnHints } from '../../lib/checkoutSession';
+import { CheckoutSuccess } from '../components/CheckoutSuccess';
 import { TrustScoreRing, VerifiedBadge } from '../components/VerifiedBadge';
 
+const BOT_SHIELD_FLOW = 'bot_shield';
 const PAYMENT_WAITING_MESSAGE =
   'We are waiting for Square to confirm your payment.';
 const PAID_NEEDS_NEW_QUESTION_MESSAGE =
   'Your $1 payment is confirmed. Answer one new timed question to activate your badge with no new charge.';
+const ALREADY_PAID_HEADING = 'You already paid.';
+const VERIFIED_ALREADY_PAID_LINE =
+  'You already paid. Nothing more is due for your badge.';
+const OPENING_CHECKOUT_LABEL = 'Opening secure Square checkout…';
+// Only what the badge really opens: the API checks the Verified Human badge
+// on discovery, matches and messages, and on the topic boards, where the USA
+// group chat lives.
+const BOT_SHIELD_UNLOCKS = [
+  'Discover verified members, swipe and match',
+  'Messages with your matches',
+  'Topic boards and the USA group chat',
+];
 const PAYMENT_POLL_INTERVAL_MS = 3000;
 const PAYMENT_POLL_DURATION_MS = 60000;
 const PAYMENT_POLL_MAX_RETRIES = Math.floor(
@@ -43,6 +65,13 @@ function hasPaymentSuccessParam(routerSearch: string): boolean {
     windowParams.get('status') === 'success' ||
     routerParams.get('status') === 'success'
   );
+}
+
+/** The order and payment ids Square adds to the return address, as hints. */
+function readReturnHints(routerSearch: string): CheckoutReturnHints {
+  const fromWindow = readCheckoutReturn(window.location.search);
+  if (fromWindow.order_id || fromWindow.transaction_id) return fromWindow;
+  return readCheckoutReturn(routerSearch);
 }
 
 function formatRefundLastDay(
@@ -123,6 +152,14 @@ export function Verify() {
   const [confirmingRefund, setConfirmingRefund] = useState(false);
   const [refunding, setRefunding] = useState(false);
   const [refundMessage, setRefundMessage] = useState<string | null>(null);
+  // Set once the API confirms the $1 in this visit: the success screen shows.
+  const [paidNow, setPaidNow] = useState(false);
+  // True from the first click on the pay button until the page leaves.
+  const [leavingForSquare, setLeavingForSquare] = useState(false);
+  const [returnHints] = useState(() => readReturnHints(location.search));
+  // Taken on the first click, before React re-renders the button, so a double
+  // click can never start two checkouts.
+  const payLockRef = useRef(createPayLock());
   const refundBoxRef = useRef<HTMLDivElement | null>(null);
   const mountedRef = useRef(true);
   const pollTimerRef = useRef<number | null>(null);
@@ -197,8 +234,15 @@ export function Verify() {
 
   const clearPaymentReturnParams = () => {
     const params = new URLSearchParams(window.location.search);
-    params.delete('status');
-    params.delete('checkout_ref');
+    for (const name of [
+      'status',
+      'checkout_ref',
+      'checkoutId',
+      'orderId',
+      'transactionId',
+    ]) {
+      params.delete(name);
+    }
     const nextQuery = params.toString();
     const nextUrl = `${window.location.pathname}${
       nextQuery ? `?${nextQuery}` : ''
@@ -211,13 +255,21 @@ export function Verify() {
   > => {
     setSyncingPayment(true);
     try {
-      await api.post('/verify/confirm');
+      // Square's order and payment ids are only hints: the API checks them
+      // with Square before anything counts as paid.
+      if (returnHints.order_id || returnHints.transaction_id) {
+        await api.post('/verify/confirm', returnHints);
+      } else {
+        await api.post('/verify/confirm');
+      }
       const [updated] = await Promise.all([
         refreshVerificationStatus(),
         refreshSignedInUser(),
       ]);
       if (!mountedRef.current) return 'confirmed';
       stopPaymentPolling();
+      forgetCheckoutKey(BOT_SHIELD_FLOW);
+      setPaidNow(true);
       setAwaitingPayment(false);
       setResult({
         passed: true,
@@ -319,6 +371,25 @@ export function Verify() {
     };
   }, []);
 
+  // Coming back with the browser's Back button can restore this page from the
+  // back-forward cache with the pay button still locked; unlock it then.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        payLockRef.current.release();
+        setLeavingForSquare(false);
+      }
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
+  const startSquareCheckout = (checkoutUrl: string) => {
+    if (!payLockRef.current.tryAcquire()) return;
+    setLeavingForSquare(true);
+    goToCheckout(checkoutUrl);
+  };
+
   const startChallenge = async () => {
     clearChallengeTimers();
     setCanSubmitChallenge(false);
@@ -369,9 +440,12 @@ export function Verify() {
     setSubmitting(true);
     setChallengeError(null);
     try {
+      // One key per tab for the $1 checkout: every pass of the question gets
+      // the same Square link back, never a second one.
       const data = await api.post<ChallengeResult>('/verify/submit', {
         challenge_id: challenge.challenge_id,
         answer: answer.trim(),
+        checkout_key: checkoutKeyFor(BOT_SHIELD_FLOW),
       });
       if (!mountedRef.current) return;
       clearChallengeTimers();
@@ -472,6 +546,7 @@ export function Verify() {
       clearChallengeTimers();
       setCanSubmitChallenge(false);
       setAwaitingPayment(false);
+      setPaidNow(false);
       setResult(null);
       setSyncMessage(null);
       setChallenge(null);
@@ -518,7 +593,9 @@ export function Verify() {
     <div className="app-page pt-4 pb-36 md:pt-6 md:pb-14">
       <div className="app-page-inner max-w-5xl">
         <div className="mb-4 grid gap-3 md:mb-8 md:grid-cols-[1.1fr_0.9fr] md:items-end md:gap-4">
-          <div>
+          {/* Right after paying, a phone shows the success card first: this
+              heading stays for screen readers and the score card steps aside. */}
+          <div className={paidNow ? 'max-md:sr-only' : undefined}>
             <div className="app-kicker mb-2 md:mb-3">Bot-Shield</div>
             <h1 className="app-title">
               {status?.verified ? "You're verified." : "Prove you're human."}
@@ -529,7 +606,9 @@ export function Verify() {
                 : 'Answer a short timed question, finish the $1 Square payment tied to your account, and unlock discovery, messaging, topic boards, and the USA group chat.'}
             </p>
           </div>
-          <div className="glass rounded-xl p-4 md:p-5">
+          <div
+            className={`glass rounded-xl p-4 md:p-5${paidNow ? ' max-md:hidden' : ''}`}
+          >
             <div className="app-panel-title mb-2 md:mb-3">Current status</div>
             <div className="flex items-center justify-between">
               <div>
@@ -547,7 +626,22 @@ export function Verify() {
 
         <div className="grid gap-4 md:gap-6 xl:grid-cols-[0.95fr_1.05fr]">
           <section className="space-y-4 md:space-y-6 xl:order-2">
-            {status?.verified && (
+            {paidNow && (
+              <CheckoutSuccess
+                kicker="Verified"
+                title="Payment received."
+                paidLine="You paid $1 for the Bot-Shield human check."
+                lead="Payment confirmed. Your Verified Human badge is now active."
+                unlocks={BOT_SHIELD_UNLOCKS}
+                nextLine="Next, open Discover to meet other verified members."
+                actions={[
+                  { to: '/app', label: 'Go to Discover' },
+                  { to: '/app/profile', label: 'Edit my profile' },
+                ]}
+              />
+            )}
+
+            {status?.verified && !paidNow && (
               <div className="glass-strong rounded-xl p-5 md:p-8">
                 <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-xl border border-[#3A3F45] bg-[#1A1E25] text-[#FFD21E] md:mb-4 md:h-14 md:w-14">
                   <CheckCircle size={28} />
@@ -561,6 +655,11 @@ export function Verify() {
                     : 'Verified Human'}{' '}
                   badge is live on the account.
                 </p>
+                {status.bot_shield_paid && (
+                  <p className="mt-3 text-base font-medium text-[#F4F1EA]">
+                    {VERIFIED_ALREADY_PAID_LINE}
+                  </p>
+                )}
               </div>
             )}
 
@@ -667,7 +766,7 @@ export function Verify() {
               </div>
             )}
 
-            {result && (
+            {result && !paidNow && (
               <div className="glass-strong rounded-xl p-6 md:p-8">
                 <div className="mb-4 flex items-center gap-3">
                   {result.passed ? (
@@ -688,14 +787,31 @@ export function Verify() {
                   (result.checkout_url || awaitingPayment) && (
                     <div className="mt-6 space-y-3">
                       {result.checkout_url && (
-                        <a
-                          href={result.checkout_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="app-button-accent w-full px-6 py-4 no-underline"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            startSquareCheckout(result.checkout_url as string)
+                          }
+                          disabled={leavingForSquare}
+                          aria-busy={leavingForSquare}
+                          className="app-button-accent w-full px-6 py-4 disabled:cursor-wait disabled:opacity-80"
                         >
-                          Pay $1 Bot-Shield <ExternalLink size={16} />
-                        </a>
+                          {leavingForSquare ? (
+                            <>
+                              <LoaderCircle
+                                size={16}
+                                aria-hidden="true"
+                                className="motion-safe:animate-spin"
+                              />
+                              {OPENING_CHECKOUT_LABEL}
+                            </>
+                          ) : (
+                            <>
+                              Pay $1 Bot-Shield{' '}
+                              <ArrowRight size={16} aria-hidden="true" />
+                            </>
+                          )}
+                        </button>
                       )}
                       <button
                         onClick={() => void checkVerificationAfterPayment()}
@@ -789,8 +905,14 @@ export function Verify() {
               !challengeError &&
               !awaitingPayment && (
                 <div className="glass-strong rounded-xl p-5 md:p-8">
-                  <div className="app-kicker mb-2 md:mb-3">Start</div>
-                  <h2 className="app-title">Ready for badge activation?</h2>
+                  <div className="app-kicker mb-2 md:mb-3">
+                    {status?.bot_shield_paid ? 'Paid' : 'Start'}
+                  </div>
+                  <h2 className="app-title">
+                    {status?.bot_shield_paid
+                      ? ALREADY_PAID_HEADING
+                      : 'Ready for badge activation?'}
+                  </h2>
                   <p className="app-subtitle mt-2 md:mt-4">
                     {status?.bot_shield_paid
                       ? PAID_NEEDS_NEW_QUESTION_MESSAGE
