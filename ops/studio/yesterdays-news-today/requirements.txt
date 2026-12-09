@@ -1,0 +1,7 @@
+# Yesterday's News Today studio. Python 3.12 on Windows (STUDIO-4070TI).
+# Free, open-source packages from PyPI only. No account, no key, nothing paid.
+# requirements.lock.txt holds the exact set that rendered the first episode.
+kokoro-onnx==0.6.1      # Kokoro-82M text to speech on ONNX Runtime, runs locally (Apache-2.0 model)
+faster-whisper==1.2.1   # local transcriber: caption timing and the transcript check (MIT)
+pillow==13.0.0          # draws the frames, thumbnail and cover
+numpy>=2.0
