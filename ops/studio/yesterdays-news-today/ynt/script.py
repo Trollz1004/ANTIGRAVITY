@@ -373,7 +373,16 @@ def parse_claude_reply(text: str, stories: list[dict], story_day: date) -> dict 
     }
 
 
+def stories_for_model(stories: list[dict], count: int = 3) -> list[dict]:
+    """The first stories a model may rewrite. A story from a feed-only source (hooks.FEED_ONLY_SOURCES)
+    is read word for word by the plain template and is never sent to a model."""
+    return [st for st in stories if not st.get("feed_only")][:count]
+
+
 def draft_claude(stories: list[dict], story_day: date, workdir: Path, log=print) -> dict | None:
+    if any(st.get("feed_only") for st in stories):
+        log("drafter: a story from a feed-only source is never sent to the model; using the plain template")
+        return None
     exe = claude_cli()
     if not exe:
         log("drafter: claude CLI is not signed in on this node; using the plain template")

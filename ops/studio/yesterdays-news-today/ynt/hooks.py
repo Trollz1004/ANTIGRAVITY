@@ -1,14 +1,16 @@
 """Story hooks: pull yesterday's items from public feeds, then check each one against its own page.
 
-A story is used only after its own page was opened and it passed every check: the page answers,
-stays on the same site, carries the same headline, states the story day as its own date, shows
-no paywall, and contains the lead sentence the feed gave.
+Only sources whose terms are cleared are read at all (see FEEDS). A story is used only after its own
+page was opened and it passed every check: the page answers, stays on the same site, carries the same
+headline, states the story day as its own date, shows no paywall, and contains the lead sentence the
+feed gave.
 """
 from __future__ import annotations
 
 import re
 from datetime import date, datetime, timezone
 from email.utils import parsedate_to_datetime
+from typing import NamedTuple
 from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
@@ -17,14 +19,31 @@ from .text import clean_html, clean_summary, guard_hits, house_hits, sentences_o
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) YesterdaysNewsToday/1.0"
 
+
+class Feed(NamedTuple):
+    name: str
+    url: str
+    cleared: bool = False      # its terms were read and quoted on the pull request, and Josh cleared it
+    feed_only: bool = False    # its terms allow only the feed's own headline and summary, with a link
+
+
 # Free to read, no sign-in. Order is priority: the first story of each feed comes before any second one.
+# A source is used only after its terms were read and quoted on the pull request, covering its feed, the
+# automatic fetch of each story page and use on a channel that may earn money, and Josh cleared it. That
+# is the head chef's hold on PR #834 (2026-12-05), which covers every source here but NASA. Until then
+# cleared stays False: the source's feed is not fetched and its stories are never used.
+# ScienceDaily's terms (https://www.sciencedaily.com/terms.htm) allow only the headlines and summaries its
+# feed gives, unedited and with a link, so it is feed_only: if it is ever cleared, nothing from its pages
+# goes into a script and no model rewrites its text.
 FEEDS = [
-    ("Reasons to be Cheerful", "https://reasonstobecheerful.world/feed/"),
-    ("The Optimist Daily", "https://www.optimistdaily.com/feed/"),
-    ("Good News Network", "https://www.goodnewsnetwork.org/feed/"),
-    ("NASA", "https://www.nasa.gov/news-release/feed/"),
-    ("ScienceDaily", "https://www.sciencedaily.com/rss/top/science.xml"),
+    Feed("Reasons to be Cheerful", "https://reasonstobecheerful.world/feed/"),
+    Feed("The Optimist Daily", "https://www.optimistdaily.com/feed/"),
+    Feed("Good News Network", "https://www.goodnewsnetwork.org/feed/"),
+    Feed("NASA", "https://www.nasa.gov/news-release/feed/", cleared=True),
+    Feed("ScienceDaily", "https://www.sciencedaily.com/rss/top/science.xml", feed_only=True),
 ]
+CLEARED_SOURCES = frozenset(f.name for f in FEEDS if f.cleared)
+FEED_ONLY_SOURCES = frozenset(f.name for f in FEEDS if f.feed_only)
 
 PAYWALLED_HOSTS = (
     "wsj.com", "ft.com", "nytimes.com", "bloomberg.com", "economist.com",
@@ -190,9 +209,9 @@ def _site(url: str) -> str:
 
 
 def select_candidates(items: list[dict], target: date, banned_re=None, avoid_re=AVOID_RE,
-                      limit: int = 12, tz=None) -> list[dict]:
-    """Items from the story day, cleaned of paywalls, house-banned wording, the house rule's words
-    and avoided topics.
+                      limit: int = 12, tz=None, cleared=CLEARED_SOURCES) -> list[dict]:
+    """Items from the story day and from cleared sources, cleaned of paywalls, house-banned wording,
+    the house rule's words and avoided topics.
 
     Pure. Returns them interleaved by source so one feed cannot fill the episode.
     """
@@ -200,6 +219,8 @@ def select_candidates(items: list[dict], target: date, banned_re=None, avoid_re=
     seen_urls: set[str] = set()
     seen_titles: list[str] = []
     for it in items:
+        if it.get("source") not in cleared:
+            continue
         if not it.get("title") or not it.get("url") or not it.get("published"):
             continue
         if not on_story_day(it["published"], target, tz):
@@ -293,9 +314,13 @@ def fetch(url: str, timeout: int = 25, max_bytes: int = 6_000_000) -> tuple[int,
 
 
 def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
-    """Open the story's own page and record every check. 'checked' is true only if all pass."""
+    """Open the story's own page and record every check. 'checked' is true only if all pass.
+
+    For a feed-only source (FEED_ONLY_SOURCES) the page is opened only to check the story: its source
+    text is the feed's own headline and summary, and nothing from the page is kept for the script."""
     rec = {k: item.get(k) for k in ("source", "title", "url", "summary")}
     rec["published"] = item["published"].isoformat() if item.get("published") else None
+    rec["feed_only"] = feed_only = item.get("source") in FEED_ONLY_SOURCES
     checks: dict[str, bool] = {}
     notes: list[str] = []
     try:
@@ -324,7 +349,13 @@ def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
             house_hits(f"{facts['title']} {facts['description']}")))
     lead = (sentences_of(item.get("summary", "")) or [""])[0]
     checks["lead_on_page"] = lead_overlap(lead, facts["text"]) >= 0.6
-    body = item.get("content") or "\n".join(facts["paragraphs"][:40])
+    if feed_only:
+        description = ""
+        source_text = "\n".join(x for x in (item["title"], item.get("summary", "")) if x)
+    else:
+        description = facts["description"]
+        body = item.get("content") or "\n".join(facts["paragraphs"][:40])
+        source_text = "\n".join(x for x in (item["title"], description, item.get("summary", ""), body) if x)[:20000]
     rec.update(
         checked=all(checks.values()),
         checks=checks,
@@ -332,31 +363,45 @@ def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
         final_url=final,
         page_title=facts["title"],
         page_dates=facts["dates"][:4],
-        description=facts["description"],
-        source_text="\n".join(x for x in (item["title"], facts["description"], item.get("summary", ""), body) if x)[:20000],
+        description=description,
+        source_text=source_text,
     )
     return rec
 
 
 def load_feeds(feeds=FEEDS, log=print, feed_fetcher=fetch_bytes) -> list[dict]:
+    """Items from every cleared feed. A feed whose source is not cleared is never fetched."""
     items: list[dict] = []
-    for name, url in feeds:
+    for feed in feeds:
+        if not feed.cleared:
+            log(f"feed {feed.name}: not fetched; its terms are not cleared for this show")
+            continue
         try:
-            status, _final, raw, _charset = feed_fetcher(url)
-            got = parse_feed(raw, name)
-            log(f"feed {name}: HTTP {status}, {len(got)} items")
+            status, _final, raw, _charset = feed_fetcher(feed.url)
+            got = parse_feed(raw, feed.name)
+            log(f"feed {feed.name}: HTTP {status}, {len(got)} items")
             items += got
         except Exception as exc:
-            log(f"feed {name}: skipped ({type(exc).__name__}: {exc})")
+            log(f"feed {feed.name}: skipped ({type(exc).__name__}: {exc})")
     return items
+
+
+def feed_for(url: str, feeds=FEEDS) -> Feed | None:
+    """The feed whose site a story page is on, if any."""
+    return next((f for f in feeds if _site(f.url) == _site(url)), None)
 
 
 def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, fetcher=fetch,
            feed_fetcher=fetch_bytes, wanted_urls: list[str] | None = None, tz=None) -> tuple[list[dict], list[dict]]:
     """Checked hooks for the story day, and the ones that failed with the reason.
 
-    With wanted_urls (a hand-picked script), exactly those stories are checked, in that order.
+    With wanted_urls (a hand-picked script), exactly those stories are checked, in that order. A
+    hand-picked story from a source that is not cleared stops the run before anything is fetched.
     """
+    for u in wanted_urls or []:
+        feed = feed_for(u, feeds)
+        if feed is not None and not feed.cleared:
+            raise RuntimeError(f"story {u} is from {feed.name}, whose terms are not cleared for this show")
     items = load_feeds(feeds, log=log, feed_fetcher=feed_fetcher)
     if wanted_urls:
         by_url = {it["url"].split("?")[0].rstrip("/"): it for it in items}
@@ -367,7 +412,8 @@ def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, 
                 raise RuntimeError(f"story {u} is not in today's feeds, so it cannot be checked")
             cands.append(it)
     else:
-        cands = select_candidates(items, target, banned_re=banned_re, tz=tz)
+        cands = select_candidates(items, target, banned_re=banned_re, tz=tz,
+                                  cleared=frozenset(f.name for f in feeds if f.cleared))
         log(f"{len(cands)} candidate stories dated {target.isoformat()}")
     checked, rejected = [], []
     for it in cands:

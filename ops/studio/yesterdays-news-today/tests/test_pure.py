@@ -66,7 +66,7 @@ class FeedTests(unittest.TestCase):
             {"source": "C", "title": "Bridge reopens after repairs", "url": "https://c.example/6", "published": at_noon(DAY), "summary": base},
             {"source": "C", "title": "Too thin", "url": "https://c.example/7", "published": at_noon(DAY), "summary": "Short."},
         ]
-        picked = hooks.select_candidates(items, DAY)
+        picked = hooks.select_candidates(items, DAY, cleared={"A", "B", "C"})
         self.assertEqual([p["title"] for p in picked], ["Bridge reopens after repairs", "Library adds evening hours", "Park gains two hundred trees"])
 
     def test_house_wording_list_is_read_from_the_guard_file(self):
@@ -465,7 +465,8 @@ class HouseRuleTests(unittest.TestCase):
              "summary": base + " The hospital says it will open in May."},
             {"source": "B", "title": "Library adds evening hours", "url": "https://b.example/3", "published": at_noon(DAY), "summary": base},
         ]
-        self.assertEqual([p["title"] for p in hooks.select_candidates(items, DAY)], ["Library adds evening hours"])
+        self.assertEqual([p["title"] for p in hooks.select_candidates(items, DAY, cleared={"A", "B"})],
+                         ["Library adds evening hours"])
 
     def test_the_script_gate_catches_house_words(self):
         stories = _stories()
@@ -642,7 +643,7 @@ class DateTests(unittest.TestCase):
         nasa = {"source": "NASA", "title": "Perseverance views layered slopes", "url": "https://science.nasa.gov/x/",
                 "summary": base, "published": hooks.parse_date("Wed, 09 Dec 2026 02:03:37 +0000")}
         dec8, eastern = date(2026, 12, 8), timezone(timedelta(hours=-5))
-        picked = hooks.select_candidates([optimist, nasa], dec8, tz=eastern)
+        picked = hooks.select_candidates([optimist, nasa], dec8, tz=eastern, cleared={"The Optimist Daily", "NASA"})
         self.assertEqual({p["source"] for p in picked}, {"The Optimist Daily", "NASA"})
         page = ('<html><head><meta property="og:title" content="Largest wildlife crossing opens over a freeway">'
                 '<meta property="article:published_time" content="2026-12-08T00:00:55-08:00"></head>'
@@ -657,6 +658,86 @@ class DateTests(unittest.TestCase):
                "<a href='https://x.example'>Example: Making News</a>.</p>")
         self.assertEqual(text.clean_summary(raw),
                          "For most of its 75 years, the pageant had a strict idea of who could compete. A winner had to stay unmarried")
+
+
+class SourceTermsTests(unittest.TestCase):
+    """The head chef's hold on PR #834 (2026-12-05): a source is used only after its terms were read and
+    quoted on the pull request and Josh cleared it. Until then its feed is not fetched and its stories
+    are never used. NASA is the only source the hold does not cover."""
+
+    BASE = "A long enough summary sentence about something calm and useful that happened in a town."
+    NOT_CLEARED = ("Reasons to be Cheerful", "The Optimist Daily", "Good News Network", "ScienceDaily")
+    SD_URL = "https://www.sciencedaily.com/releases/2026/12/261203000000.htm"
+    SD_PAGE = ('<html><head><meta property="og:title" content="Sea grass meadow returns to a quiet bay">'
+               '<meta property="og:description" content="Divers counted 1,000 new shoots in a quiet bay this autumn.">'
+               '</head><body><dl><dt>Date:</dt><dd id="date_posted">December 3, 2026</dd></dl>'
+               '<p>Divers counted 1,000 new shoots in a quiet bay this autumn, the researchers report.</p>'
+               '<p>The meadow lies off the coast of Elmford, where divers from the Example Institute planted it.</p>'
+               '</body></html>')
+
+    def test_only_nasa_is_cleared_until_josh_clears_another_source(self):
+        self.assertEqual(hooks.CLEARED_SOURCES, frozenset({"NASA"}))
+        self.assertEqual({f.name for f in hooks.FEEDS}, set(self.NOT_CLEARED) | {"NASA"})
+        self.assertFalse(any(f.cleared for f in hooks.FEEDS if f.name in self.NOT_CLEARED))
+        # ScienceDaily's terms allow only its feed's headline and summary, so it is marked feed only.
+        self.assertEqual(hooks.FEED_ONLY_SOURCES, frozenset({"ScienceDaily"}))
+
+    def test_candidates_from_sources_not_cleared_are_skipped(self):
+        titles = ("Sea grass meadow returns to a quiet bay", "Town library opens a workshop for old radios",
+                  "Rangers count more cranes on the marsh", "Solar ferry finishes its first winter season",
+                  "Small satellite maps water use on farms")
+        items = [{"source": s, "title": t, "url": f"https://s{i}.example/x", "published": at_noon(DAY), "summary": self.BASE}
+                 for i, (s, t) in enumerate(zip(self.NOT_CLEARED + ("NASA",), titles))]
+        self.assertEqual([p["source"] for p in hooks.select_candidates(items, DAY)], ["NASA"])
+        picked = hooks.select_candidates(items, DAY, cleared={"NASA", "ScienceDaily"})
+        self.assertEqual(sorted(p["source"] for p in picked), ["NASA", "ScienceDaily"])
+
+    def test_feeds_not_cleared_are_never_fetched(self):
+        fetched, logs = [], []
+
+        def feed_fetcher(url):
+            fetched.append(url)
+            return 200, url, RSS, "utf-8"
+
+        items = hooks.load_feeds(log=logs.append, feed_fetcher=feed_fetcher)
+        self.assertEqual(fetched, ["https://www.nasa.gov/news-release/feed/"])
+        self.assertTrue(items)
+        self.assertEqual({it["source"] for it in items}, {"NASA"})
+        for name in self.NOT_CLEARED:
+            self.assertTrue(any(name in line and "not fetched" in line for line in logs), (name, logs))
+
+    def test_a_hand_picked_story_from_a_source_not_cleared_is_refused(self):
+        def no_page(url):
+            raise AssertionError(f"a page was fetched: {url}")
+
+        with self.assertRaisesRegex(RuntimeError, "ScienceDaily.*not cleared"):
+            hooks.gather(DAY, wanted_urls=[self.SD_URL], log=lambda *_: None,
+                         feed_fetcher=lambda url: (200, url, RSS, "utf-8"), fetcher=no_page)
+
+    def test_a_feed_only_source_gives_only_its_feed_headline_and_summary(self):
+        item = {"source": "ScienceDaily", "title": "Sea grass meadow returns to a quiet bay", "url": self.SD_URL,
+                "summary": "Divers counted 1,000 new shoots in a quiet bay this autumn.",
+                "published": hooks.parse_date("Thu, 03 Dec 2026 10:00:00 -0500"), "content": ""}
+        rec = hooks.check_story(item, DAY, fetcher=lambda url: (200, url, self.SD_PAGE))
+        self.assertTrue(rec["checked"], rec)
+        self.assertTrue(rec["feed_only"])
+        self.assertEqual(rec["source_text"], item["title"] + "\n" + item["summary"])
+        self.assertEqual(rec["description"], "")
+        self.assertNotIn("Example Institute", rec["source_text"])
+        # A source whose pages may be read keeps the page's own paragraphs.
+        nasa = dict(item, source="NASA", url="https://www.nasa.gov/sea-grass/")
+        rec = hooks.check_story(nasa, DAY, fetcher=lambda url: (200, url, self.SD_PAGE))
+        self.assertFalse(rec["feed_only"])
+        self.assertIn("Example Institute", rec["source_text"])
+
+    def test_the_model_never_gets_a_feed_only_story(self):
+        stories = [dict(s, feed_only=(k == 0)) for k, s in enumerate(_stories())]
+        self.assertEqual([s["url"] for s in script.stories_for_model(stories)],
+                         [stories[1]["url"], stories[2]["url"]])
+        logs = []
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertIsNone(script.draft_claude(stories, DAY, Path(tmp), log=logs.append))
+        self.assertTrue(any("feed" in line for line in logs), logs)
 
 
 class HandOffTests(unittest.TestCase):

@@ -18,7 +18,7 @@ from . import __version__
 from . import hooks as hk
 from .script import (MAX_SECONDS, build_description, build_title, draft_claude, draft_template,
                      fixed_seconds, gate_public_text, gate_script, load_script, next_speed, segments_of,
-                     total_words)
+                     stories_for_model, total_words)
 from .text import load_guard_regex
 
 SHOW_FILE = "yesterdays-news-today"
@@ -171,8 +171,9 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
         if hand:
             script = hand
         else:
-            first = stories[:3]
-            script = draft_claude(first, story_day, work, log=log.info)
+            # A feed-only source's stories never reach the model; the template reads them word for word.
+            first = stories_for_model(stories)
+            script = draft_claude(first, story_day, work, log=log.info) if len(first) >= 2 else None
             if script:
                 # The draft covers one story per label; every line must rest on its own source sentence.
                 problems = gate_script(script, first[:len(script["labels"])], story_day, guard)
