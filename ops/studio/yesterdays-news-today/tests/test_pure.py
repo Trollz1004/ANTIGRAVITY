@@ -127,7 +127,7 @@ class FeedTests(unittest.TestCase):
 class TextTests(unittest.TestCase):
     def test_word_count(self):
         self.assertEqual(text.word_count("A NASA model predicts 6.23 percent less fuel."), 8)
-        self.assertEqual(text.word_count("a long-snouted seahorse in Italy's gulf"), 6)
+        self.assertEqual(text.word_count("a spacecraft-monitoring payload aboard NASA's craft"), 6)
 
     def test_sentences_keep_decimals_and_titles(self):
         got = text.sentences_of("Dr. Ada Lane said the engine burns 6.23% less fuel. The test ends in May.")
@@ -261,9 +261,14 @@ class ScriptTests(unittest.TestCase):
         self.assertTrue(any("not checked" in p for p in script.gate_public_text(title, stray, stories, None)))
 
 
+# The caption sentences below are NASA's own (its news releases of 2026-12-08 and its hybrid jet engine story).
+ITALY = ("NASA Administrator Jared Isaacman and ASI Special Commissioner and Ambassador Mario Cospito signed the "
+         "agreement during Italian Space Day hosted by the Embassy of Italy in Washington.")
+
+
 class CaptionTests(unittest.TestCase):
     def test_chunks_cover_every_word_in_order(self):
-        toks = "Researchers in Italy's Gulf of Naples spotted a long-snouted seahorse in replanted Neptune grass.".split()
+        toks = ITALY.split()
         chunks = captions.chunk_words(toks)
         self.assertEqual([i for a, b in chunks for i in range(a, b)], list(range(len(toks))))
         for a, b in chunks:
@@ -272,20 +277,22 @@ class CaptionTests(unittest.TestCase):
                 self.assertNotIn(toks[b - 1].lower(), {"the", "of", "a", "in"})
 
     def test_comma_breaks_a_phrase(self):
-        toks = "In Italy, researchers spotted a seahorse.".split()
+        toks = ("Rocket Lab, selected by NASA for this orbital flight task, will host four NASA-provided science "
+                "instruments and a spacecraft-monitoring payload aboard its Photon spacecraft.").split()
         self.assertEqual(captions.chunk_words(toks)[0], (0, 2))
 
     def test_phrases_keep_names_and_numbers_whole_and_leave_no_word_alone(self):
         def phrases(sentence):
             toks = sentence.split()
             return [" ".join(toks[a:b]) for a, b in captions.chunk_words(toks)]
-        seahorse = phrases("Last July, researchers in the Gulf of Naples, Italy, found a seahorse in seagrass they are helping to regrow.")
-        self.assertTrue(any("Gulf of Naples" in p for p in seahorse), seahorse)
+        italy = phrases(ITALY)
+        self.assertTrue(any("Embassy of Italy" in p for p in italy), italy)
         engine = phrases("A NASA model predicts an engine with the new technologies would burn 6.23 percent less fuel than current systems.")
         self.assertTrue(any("6.23 percent" in p for p in engine), engine)
-        gorillas = phrases("At the Ramat Gan Safari, two gorilla half-sisters were filmed forming a living ladder.")
-        self.assertTrue(any("Ramat Gan Safari," in p for p in gorillas), gorillas)
-        for ps in (seahorse, engine, gorillas):
+        canyon = phrases("Located south of the rover’s current position outside the western rim of Jezero Crater, "
+                         "Singing Canyon is one of Perseverance’s upcoming science stops.")
+        self.assertTrue(any("Jezero Crater," in p for p in canyon), canyon)
+        for ps in (italy, engine, canyon):
             self.assertTrue(all(len(p.split()) > 1 for p in ps), ps)
             self.assertTrue(all(len(p) <= 32 for p in ps), ps)
 
@@ -452,8 +459,8 @@ class TemplateOnRealHeadlinesTests(unittest.TestCase):
         self.assertLessEqual(len(title), 100)
         self.assertTrue(title.startswith(draft["labels"][0]))
         self.assertNotIn("…", title)
-        short = script.build_title({"labels": ["A seahorse returns to the Gulf of Naples"]}, DAY)
-        self.assertEqual(short, "A seahorse returns to the Gulf of Naples | Yesterday's News Today, Dec 3, 2026")
+        short = script.build_title({"labels": ["NASA Selects First Vendors for Space Weather Constellation"]}, DAY)
+        self.assertEqual(short, "NASA Selects First Vendors for Space Weather Constellation | Yesterday's News Today, Dec 3, 2026")
 
 
 class HouseRuleTests(unittest.TestCase):

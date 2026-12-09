@@ -56,7 +56,7 @@ def _phrase_cost(tokens: list[str], i: int, j: int, max_words: int, max_chars: i
             cost += 45.0                           # keep '6.23 percent' and '15 feet' together
         if _is_name(tokens, j - 1) and (_is_name(tokens, j) or
                                         (_bare(nxt) == "of" and j + 1 < n and _is_name(tokens, j + 1))):
-            cost += 35.0                           # keep names whole: 'Gulf of Naples', 'Ramat Gan Safari'
+            cost += 35.0                           # keep names whole: 'Embassy of Italy', 'Jezero Crater'
     return cost
 
 
