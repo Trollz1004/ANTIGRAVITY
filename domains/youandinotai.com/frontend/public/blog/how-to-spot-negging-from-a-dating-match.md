@@ -46,7 +46,7 @@ A neg on its own is bad manners. It becomes a scam when the put-down is there to
 
 1. They knock your judgment, then tell you a smarter person would move the chat to another app right now.
 2. They call you naive for asking questions, then ask for money, a gift card, or a wire.
-3. They say someone like you should be generous, and a donation or a loan is how you prove it.
+3. They say someone like you should be generous, and a gift or a loan is how you prove it.
 
 If money or a move off the app shows up next to the insult, stop replying and report the profile. You can report the scam at ReportFraud.ftc.gov.
 
