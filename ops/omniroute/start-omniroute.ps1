@@ -6,6 +6,9 @@ $ErrorActionPreference = 'Continue'
 $env:PORT = "$Port"
 $env:HOSTNAME = '192.168.0.15'
 $env:OMNIROUTE_SERVER_HOST = '192.168.0.15'
+# OmniRoute's own MCP tools call its web API at OMNIROUTE_BASE_URL, else at its own machine-only address.
+# The server listens on the fleet address only, so give the tools that address too.
+$env:OMNIROUTE_BASE_URL = "http://192.168.0.15:$Port"
 $log = 'C:\ANTIGRAVITY\logs\omniroute.log'
 New-Item -ItemType Directory -Force -Path (Split-Path $log) | Out-Null
 
