@@ -24,12 +24,20 @@ Every request to any host but those three is aborted and counted.
      button on /app/pay, reload the Square page, go back, open the plan's
      checkout page (which asks the API for a link again), pay once, come back,
      reload, then open the plan's checkout page once more.
+  3. The same member, who paid only for the plan, opens /app/verify. The page
+     must ask for the $1 (not say "You already paid."), and after the timed
+     question it must show the $1 pay button, with no badge.
+  4. The plan page after the browser's Back button, as a third made-up
+     member: the trip to Square is cancelled so the page stays on its
+     spinner, then the page gets the event the browser fires when Back
+     restores it from the back-forward cache (a persisted pageshow). It must
+     offer "Try Again", and the retry must get the same Square link.
 
 It counts the payment links the fake Square created, the payments it took and
 the payments the API recorded, and exits 1 unless each is exactly one per
-member. Square never sends a webhook here, so every payment is found by the
-API asking the fake Square, the same way production now works when the
-webhook does not arrive.
+member and flow paid. Square never sends a webhook here, so every payment is
+found by the API asking the fake Square, the same way production now works
+when the webhook does not arrive.
 
 Usage, from the repo root, with a Python that has the backend requirements
 and the playwright package (Edge is used, so no browser download is needed):
@@ -533,6 +541,82 @@ def run_browser(shots: Path, counts: Counts) -> dict:
         page.wait_for_timeout(1600)
         shot(page, "11-plan-success-phone-430x932")
         context.close()
+
+        # ── 3. A plan-only buyer is still asked for the $1 ──────────────
+        step("plan-only buyer: opening the Verify page")
+        square_before = fake_stats()
+        context, _ = new_context(tokens_b, width=1280, height=900, reduced=False)
+        page = context.new_page()
+        page.goto(f"{WEB}/app/verify")
+        # Either card can show; the proof records which one did.
+        start_card = page.get_by_role(
+            "heading",
+            name=re.compile(r"^(Ready for badge activation\?|You already paid\.)$"),
+        )
+        start_card.wait_for()
+        verify_heading = start_card.inner_text().strip()
+        paid_row = page.get_by_text("Bot-Shield paid", exact=True).locator("..")
+        paid_row_text = " ".join(paid_row.inner_text().split())
+        shot(page, "12-plan-only-buyer-verify-start-desktop-1280x900")
+        answer_question(page)
+        dollar_pay = page.get_by_role("button", name="Pay $1 Bot-Shield", exact=True)
+        badge_on = page.get_by_role("heading", name="Badge active.")
+        dollar_pay.or_(badge_on).first.wait_for()
+        page.wait_for_timeout(600)
+        shot(page, "13-plan-only-buyer-after-the-question-desktop-1280x900")
+        report["plan_only_buyer"] = {
+            "verify_heading": verify_heading,
+            "says_you_already_paid": verify_heading == "You already paid.",
+            "bot_shield_paid_row": paid_row_text,
+            "dollar_pay_button_after_question": dollar_pay.count() > 0,
+            "badge_after_question": badge_on.count() > 0,
+            "square": delta(fake_stats(), square_before),
+            "api_records": counts.member(email_b),
+        }
+        context.close()
+
+        # ── 4. Back from Square on the plan page ────────────────────────
+        email_c = "fake.buyer.back@youandinotai-test.com"
+        tokens_c = register(email_c)
+        square_before = fake_stats()
+        context, state = new_context(tokens_c, width=1280, height=900, reduced=False)
+        page = context.new_page()
+        step("plan page: leaving for Square, then the Back button")
+        state["stop_next"] = True
+        page.goto(f"{WEB}/app/checkout/12_month")
+        for _ in range(300):
+            if state["stopped"]:
+                break
+            page.wait_for_timeout(100)
+        else:
+            raise SystemExit("the plan page never asked for the Square page")
+        state["stop_next"] = False
+        page.get_by_text("Opening secure Square checkout…", exact=False).wait_for()
+        # The event the browser fires when Back restores the page from the
+        # back-forward cache, with the page just as it was left.
+        page.evaluate(
+            "window.dispatchEvent(new PageTransitionEvent('pageshow',"
+            " {persisted: true}))"
+        )
+        retry = page.get_by_role("button", name=re.compile("Try Again"))
+        retry.wait_for()
+        spinner_left = page.get_by_text(
+            "Opening secure Square checkout…", exact=False
+        ).count()
+        page.wait_for_timeout(400)
+        shot(page, "14-plan-page-after-back-desktop-1280x900")
+        first_back_link = state["stopped"][0]
+        state["stopped"].clear()
+        retry.click()
+        page.wait_for_url(f"{FAKE}/checkout/**")
+        report["plan_page_back"] = {
+            "spinner_lines_left": spinner_left,
+            "retry_offered": True,
+            "retry_same_link": page.url == first_back_link,
+            "square": delta(fake_stats(), square_before),
+            "api_records": counts.member(email_c),
+        }
+        context.close()
         browser.close()
 
     report["blocked_requests"] = sorted(set(blocked))
@@ -550,6 +634,7 @@ def is_live_site_host(url: str) -> bool:
 
 def proof_holds(report: dict) -> bool:
     a, b = report["bot_shield"], report["founding_member"]
+    c, d = report["plan_only_buyer"], report["plan_page_back"]
     return (
         a["same_link_after_reload"]
         and a["square"]["payment_links_created"] == 1
@@ -569,6 +654,19 @@ def proof_holds(report: dict) -> bool:
         and report["plan_locked_button"]["aria_busy"] == "true"
         and report["plan_locked_button"]["trips_to_square_started"] == 1
         and report["reduced_motion_attribute"] == "reduced"
+        and c["verify_heading"] == "Ready for badge activation?"
+        and not c["says_you_already_paid"]
+        and c["bot_shield_paid_row"] == "Bot-Shield paid No"
+        and c["dollar_pay_button_after_question"]
+        and not c["badge_after_question"]
+        and c["square"]["payments_created"] == 0
+        and c["api_records"]["verified"] == 0
+        and c["api_records"]["payments_recorded_bot_shield"] == 0
+        and c["api_records"]["plan_active"] == 1
+        and d["spinner_lines_left"] == 0
+        and d["retry_same_link"]
+        and d["square"]["payment_links_created"] == 1
+        and d["square"]["payments_created"] == 0
         and report["blocked_youandinotai_requests"] == 0
     )
 
@@ -712,6 +810,7 @@ def main() -> int:
     )
     print(json.dumps(report, indent=2))
     a, b = report["bot_shield"], report["founding_member"]
+    c, d = report["plan_only_buyer"], report["plan_page_back"]
     print(
         "PROOF mode=local-fake-square"
         f" bot_shield: clicks={a['pay_clicks']} reloads={a['reloads']}"
@@ -722,6 +821,12 @@ def main() -> int:
         f" links_created={b['square']['payment_links_created']}"
         f" payments_taken={b['square']['payments_created']}"
         f" payments_recorded={b['api_records']['payments_recorded_total']}"
+        f" | plan_only_buyer: asked_for_the_dollar="
+        f"{'yes' if c['dollar_pay_button_after_question'] else 'no'}"
+        f" badge_from_question_alone={'yes' if c['api_records']['verified'] else 'no'}"
+        f" | plan_page_back: retry_offered="
+        f"{'yes' if d['retry_offered'] else 'no'}"
+        f" same_link={'yes' if d['retry_same_link'] else 'no'}"
         f" | result={'PASS' if report['holds'] else 'FAIL'}"
     )
     return 0 if report["holds"] else 1
