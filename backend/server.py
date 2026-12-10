@@ -410,7 +410,7 @@ async def harness_routing(request: Request):
         "skills_dir": str(Path(ROOT_DIR).parent / ".agents" / "skills"),
         "mcp_endpoint": "http://localhost:39300/model_context_protocol/2025-03-26/mcp",
         "workflow": "OpenCode task → OmniRoute (192.168.0.15, token auth) → model catalog → Result to Paperclip :3120",
-        "laptop_access": "Laptop at 192.168.0.15 reaches all T5500 services via LAN with token auth",
+        "laptop_access": "A laptop on the LAN reaches the T5500 services at 192.168.0.15 with token auth",
         "api_keys_location": "C:\\Users\\joshl\\.env (master vault, NEVER committed)",
         "key_rotation": "Update C:\\Users\\joshl\\.env only, restart OmniRoute service",
         "cli_wrappers": {

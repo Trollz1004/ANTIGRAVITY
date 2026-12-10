@@ -13,16 +13,13 @@ nothing replaces it here.
 """
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import hmac
 import os
 import secrets
-import shlex
-import socket
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from dotenv import load_dotenv
 from fastapi import APIRouter, Cookie, HTTPException, Request, Response

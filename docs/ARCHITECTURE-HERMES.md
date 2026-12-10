@@ -22,6 +22,13 @@
 - **Services:** Hermes agent execution, API endpoints, WhatsApp/Telegram bridge
 - **Status:** ACTIVE — primary authority
 
+### T5500 Node (Infrastructure)
+
+- **IP:** `192.168.0.15`
+- **Purpose:** Cloudflare workers, wranglers, edge deployments
+- **Services:** DNS, tunnel management, static assets
+- **Status:** ACTIVE — optional
+
 ### 9020 Node (Pending Wipe)
 
 - **IP:** `192.168.0.5`

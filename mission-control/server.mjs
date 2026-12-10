@@ -124,7 +124,7 @@ const VAULT_CFG = resolveVault({ env: process.env, readEnv: () => ({}), envFile:
 const VAULT = VAULT_CFG.path;
 const VAULT_NAME = VAULT_CFG.name;
 const VAULT_ID = VAULT_CFG.id; // stable Obsidian vault id for obsidian:// deep links
-// Fable's Sentry was a separate wall service on T5500 :9140 until 2026-09-18,
+// Fable's Sentry was a separate wall service on port 9140 until 2026-09-18,
 // when it was folded into JARVIS itself (lib/sentry.mjs, called in-process — no
 // HTTP hop to a separate port anymore). CFG.sentry / FABLES_SENTRY_URL are retired.
 // Node-local endpoints from config (env > .env > live-verified defaults). The Obsidian

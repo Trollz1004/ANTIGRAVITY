@@ -1,5 +1,7 @@
 # Emergent Dashboard → JARVIS Tie-In Scope & Architecture Plan
 
+> **Note, 2026-12-10:** the 192.168.0.8 host this plan points at is retired. `ops/fleet/fleet-map.json` lists the live addresses; the plan below is kept as written.
+
 **Purpose:** Feed the CRACO React app (`C:\ANTIGRAVITY\frontend`) metrics into Joshua's JARVIS-style dashboard on the Alienware node.
 
 ---

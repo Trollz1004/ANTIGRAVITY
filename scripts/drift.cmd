@@ -19,14 +19,14 @@ rem                     (npm run fable -- audit, against JARVIS's /api/sentry)
 rem                     and print the table; no Claude
 rem    drift health     run the 30-min deterministic health probe now and print
 rem                     the table (ops/heartbeat/t5500-health.ps1 -Verbose)
-rem    drift wall       open JARVIS's God's Eye (http://192.168.0.15:9150/, JARVIS
+rem    drift wall       open JARVIS's God's Eye (http://192.168.0.40:9150/, JARVIS
 rem                     tab) — FABLE'S SENTRY is the probe engine behind it now,
 rem                     not a separate :9140 page (folded in 2026-09-18)
 rem    drift ledger     last 30 lines of the cross-node ledger (ops/buzz)
 rem    drift dns        current nameservers for the 14 project domains
-rem    drift mc         open JARVIS / Mission Control (http://192.168.0.15:9150/)
+rem    drift mc         open JARVIS / Mission Control (http://192.168.0.40:9150/)
 rem    drift jarvis     same as drift mc
-rem    drift avatar     open JARVIS (http://192.168.0.15:9150/): agents, vault
+rem    drift avatar     open JARVIS (http://192.168.0.40:9150/): agents, vault
 rem                     graph, avatar, OmniRoute widgets, Mission Control embedded, Claude CLI
 rem    drift fable      talk to Joshua's house model joshlcoleman/Fable on the
 rem                     local Ollama (the mandatory Date App voice model,
@@ -142,7 +142,8 @@ exit /b %ERRORLEVEL%
 :wall
 rem FABLE'S SENTRY moved inside JARVIS 2026-09-18 — the wall is now the JARVIS
 rem tab (God's Eye) on the one dashboard, not a separate :9140 page.
-start "" http://192.168.0.15:9150/
+rem Port 9150 is listed on the Alienware only (ops/fleet/fleet-map.json).
+start "" http://192.168.0.40:9150/
 exit /b 0
 
 :ledger
@@ -154,11 +155,11 @@ call npm run -s fable -- dns
 exit /b %ERRORLEVEL%
 
 :mc
-start "" http://192.168.0.15:9150/
+start "" http://192.168.0.40:9150/
 exit /b 0
 
 :avatar
-start "" http://192.168.0.15:9150/
+start "" http://192.168.0.40:9150/
 exit /b 0
 
 :fable

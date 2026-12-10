@@ -14,7 +14,8 @@ describe('service table', () => {
     // JARVIS itself, lib/sentry.mjs). This row now reads JARVIS's own /api/sentry.
     const sentry = nodes.SERVICES.find((s) => s.id === 'sentry')
     expect(sentry.port).toBe(9150)
-    expect(sentry.url).toBe('http://192.168.0.15:9150/api/sentry')
+    // Port 9150 is listed on the Alienware only (ops/fleet/fleet-map.json); nothing listens on it on the T5500.
+    expect(sentry.url).toBe('http://192.168.0.40:9150/api/sentry')
     // The Obsidian Local REST plugin on this node serves HTTPS on 27124 only
     // (insecure server disabled). The probe URL must be the https one.
     expect(nodes.SERVICES.find((s) => s.id === 'obsidian').url).toBe('https://127.0.0.1:27124/')
@@ -30,8 +31,9 @@ describe('service table', () => {
       if (s.node === 'alienware') expect(s.url).toMatch(/^https?:\/\/192\.168\.0\.40:/)
       if (s.node === 't5500' && s.id !== 'obsidian') expect(s.url).toMatch(/^https?:\/\/192\.168\.0\.15:/)
     }
-    for (const id of ['live-npc-lab', 'dreamops', 'aw-ollama', 'crosslisting']) expect(nodes.SERVICES.find((s) => s.id === id).node).toBe('alienware')
-    for (const id of ['jarvis', 'sentry', 'hermes', 'omniroute', 'domains-server', 'date-app']) expect(nodes.SERVICES.find((s) => s.id === id).node).toBe('t5500')
+    for (const id of ['jarvis', 'sentry', 'live-npc-lab', 'dreamops', 'aw-ollama', 'crosslisting']) expect(nodes.SERVICES.find((s) => s.id === id).node).toBe('alienware')
+    for (const id of ['hermes', 'omniroute', 'domains-server', 'date-app']) expect(nodes.SERVICES.find((s) => s.id === id).node).toBe('t5500')
+    expect(nodes.NODES.find((n) => n.id === 't5500').role).not.toMatch(/9150|JARVIS/)
     expect(nodes.NODES_OFF.map((n) => n.id)).toEqual(['optiplex-9020', 'i7k', 'chromebook', 'mini-asus'])
   })
   it('knows both LAN nodes and the public web node with its domains', () => {

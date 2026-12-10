@@ -100,13 +100,13 @@ globalThis.fetch = vi.fn(async (url, options = {}) => {
   ], yes: 4, no: 1, abstain: 1, cast: 5, tie: false, outcome: 'PASSED', tieBreak: null, at: '2026-09-16T00:00:00Z' })
   if (url.endsWith('/api/claude/status')) return json({ installed: true, access: { ok: true }, permissionMode: 'plan' })
   if (url.endsWith('/api/nodes')) return json({ nodes: [
-    { name: 'Alienware', ip: '192.168.0.40', role: 'JARVIS host', up: 2, total: 2, services: [
+    { name: 'Alienware', ip: '192.168.0.40', role: 'JARVIS host', up: 2, total: 3, services: [
       { id: 'crosslisting', label: 'Crosslisting OS', port: 3000, up: true, state: 'UP', detail: 'identity ok', latencyMs: 5 },
       { id: 'hermes', label: 'Hermes dashboard', port: 9119, up: true, state: 'UP', detail: 'identity ok', latencyMs: 4 },
-    ] },
-    { name: 'T5500', ip: '192.168.0.15', role: 'OmniRoute router', up: 1, total: 2, services: [
-      { id: 'omniroute', label: 'OmniRoute', port: 20128, up: true, state: 'UP', detail: 'identity ok', latencyMs: 9 },
       { id: 'sentry', label: "Fable's Sentry", port: 9150, up: false, state: 'DOWN', detail: 'timeout' },
+    ] },
+    { name: 'T5500', ip: '192.168.0.15', role: 'OmniRoute router', up: 1, total: 1, services: [
+      { id: 'omniroute', label: 'OmniRoute', port: 20128, up: true, state: 'UP', detail: 'identity ok', latencyMs: 9 },
     ] },
     { name: 'Public web', ip: 'internet', role: 'Landing pages · DNS should be Cloudflare', up: 2, total: 2, services: [
       { id: 'dream-online-net', label: 'dream-online.net', port: 443, up: true, state: 'UP', detail: 'HTTP 200', ns: 'ionos' },

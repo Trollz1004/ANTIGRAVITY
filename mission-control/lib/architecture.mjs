@@ -125,8 +125,9 @@ export function buildArchitectureJson({ stageText, health }) {
       pos: POS[p.id] || [40, 800], size: SIZE, node: 't5500',
     });
   }
-  // Crosslisting: a real local app JARVIS proxies, but not a House stage.
-  components.push({ id: 'crosslisting', type: 'backend', label: 'Crosslisting OS', sublabel: ':3000', tag: 'proxied by JARVIS', pos: POS.crosslisting, size: SIZE, node: 't5500' });
+  // Crosslisting: a real app JARVIS proxies, but not a House stage. The fleet
+  // map (ops/fleet/fleet-map.json) lists Crosslisting OS (:3000) on the Alienware.
+  components.push({ id: 'crosslisting', type: 'backend', label: 'Crosslisting OS', sublabel: ':3000', tag: 'proxied by JARVIS', pos: POS.crosslisting, size: SIZE, node: 'alienware' });
   primaryIds.crosslisting = 'crosslisting';
   // Health probe: the 30-minute heartbeat that watches every stage above.
   components.push({ id: 'health-probe', type: 'external', label: 'Health probe', sublabel: '30-min heartbeat', tag: 'watches every stage on this page', pos: POS['health-probe'], size: SIZE, node: 't5500' });

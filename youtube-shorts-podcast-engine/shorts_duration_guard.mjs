@@ -5,7 +5,8 @@
  * Hard Algorithm Gate (`<= 59.0s`, target `45.0s-58.5s`), Multi-Channel Metadata Validator,
  * and 24/7 OPSis/Jarvis Live Stream Honesty Gate.
  *
- * Governed by Google Gemini (GM #1 — Marketing Lead) & Executed by Hermes (OPSis) on the studio PC.
+ * Governed by Google Gemini (GM #1 — Marketing Lead) & Executed by Hermes (OPSis) on the media-worker node
+ * (ops/fleet/fleet-map.json lists where the media worker runs).
  */
 
 import fs from 'node:fs';

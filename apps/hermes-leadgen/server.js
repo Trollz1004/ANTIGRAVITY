@@ -318,7 +318,7 @@ const DEFAULT_HOOK_LOOP = {
     {
       step: 1,
       id: 'work-intake',
-      name: '1. Task / File Change Hook (Studio Node)',
+      name: '1. Task / File Change Hook (Desk Node)',
       status: 'ACTIVE',
       detail: 'fs.watch + Kanban trigger detects edits or new tasks immediately',
     },
@@ -370,7 +370,7 @@ const DEFAULT_HOOK_LOOP = {
       prNumber: null,
       judgeStatus: 'AWAITING_GITHUB_JUDGES_MERGE (Gemini / Jules / Claude / Codex)',
       summary:
-        'Initialized circular Task -> Node OPSis Orchestrator -> GitHub PR -> Cloud Judge Merge loop on Studio.',
+        'Initialized circular Task -> Node OPSis Orchestrator -> GitHub PR -> Cloud Judge Merge loop on this desk.',
     },
   ],
 };
@@ -431,7 +431,7 @@ function recordHookEvent(summary, source = 'studio-orchestrator', repo = 'Trollz
 function executeNodeAutoPrPush({
   agent = 'gemini',
   profile = 'default',
-  message = 'chore(studio): sync apps/hermes-leadgen for Cloud Judges',
+  message = 'chore(leadgen): sync apps/hermes-leadgen for Cloud Judges',
 } = {}) {
   return new Promise((resolve) => {
     if (!isValidIdentifier(agent) || !isValidIdentifier(profile)) {
@@ -525,7 +525,7 @@ function setupNodeRuntimeWatchers() {
 setupNodeRuntimeWatchers();
 
 // ============================================================================
-// AGENT PROFILES & SOULS REGISTRY (All 7 Studio Profiles)
+// AGENT PROFILES & SOULS REGISTRY (All 7 Desk Profiles)
 // ============================================================================
 const PROFILE_DEFINITIONS = [
   {
@@ -629,7 +629,7 @@ const PROFILE_DEFINITIONS = [
     hermesUrl: `http://${T5500_HOST}:9119/chat?profile=editor`,
     proxyUrl: '/proxy/hermes/chat?profile=editor',
     cli: 'agy --dangerously-skip-permissions + rea-agents mcp',
-    auth: 'agy auth + Studio GPU :8391',
+    auth: 'agy auth + media worker :8391',
     soulFile: 'editor-agent.md',
     mandatorySkills: [
       'rooflo-opsis-cut-and-reach',
@@ -708,7 +708,7 @@ function buildMediaPreviews() {
             : f.replace(/[-_]/g, ' '),
           type: isVideo ? 'video' : isAudio ? 'audio' : 'image',
           url: '/media-previews/' + encodeURIComponent(f),
-          channel: isRemaster ? 'YouTube Studio (UCJnFUOdEfSOJiXLnx6lXSzg)' : 'Studio Validation & Media Studio',
+          channel: isRemaster ? 'YouTube Studio (UCJnFUOdEfSOJiXLnx6lXSzg)' : 'Validation & Media Studio',
           duration: isVideo || isAudio ? '54.2s (<= 59.0s Gate PASS)' : 'High-Contrast Preview',
           voice: 'Aoede / en-US-AvaMultilingualNeural (100% Natural Female Voice — Zero Robotic TTS)',
           madeWithAiTos: {
@@ -730,7 +730,7 @@ function buildMediaPreviews() {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
         <rect width="800" height="450" fill="#0d1117"/>
         <rect x="16" y="16" width="768" height="418" rx="18" fill="#161b22" stroke="#10b981" stroke-width="4"/>
-        <text x="48" y="85" fill="#10b981" font-family="Segoe UI, sans-serif" font-size="28" font-weight="bold">STUDIO MEDIA &amp; THUMBNAIL PREVIEW</text>
+        <text x="48" y="85" fill="#10b981" font-family="Segoe UI, sans-serif" font-size="28" font-weight="bold">OPSIS MEDIA &amp; THUMBNAIL PREVIEW</text>
         <text x="48" y="145" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="34" font-weight="bold">SAMPLE — DREAM ONLINE MMORPG 54.5s Short</text>
         <text x="48" y="205" fill="#58a6ff" font-family="Segoe UI, sans-serif" font-size="24">Voice: Aoede / af_heart (100% Natural Female Voice)</text>
         <text x="48" y="255" fill="#f0f6fc" font-family="Segoe UI, sans-serif" font-size="22">CLI: agy --dangerously-skip-permissions | Gate: &lt;= 59.0s PASS</text>
@@ -861,21 +861,21 @@ async function getStudioNodeStatus(options = {}) {
     },
     {
       id: 'worker-8390',
-      name: 'Studio Podcast & Shorts Queue (:8390)',
+      name: 'OPSis Podcast & Shorts Queue (:8390)',
       host: '127.0.0.1',
       port: 8390,
       url: `http://${NODE_LAN_HOST}:8390/health`,
     },
     {
       id: 'gpu-8391',
-      name: 'Studio GPU AMF Media & TTS Worker (:8391)',
+      name: 'Media & TTS Worker, AMD AMF (:8391)',
       host: '127.0.0.1',
       port: 8391,
       url: `http://${NODE_LAN_HOST}:8391/health`,
     },
     {
       id: 'gui-8392',
-      name: 'Studio OPSis Desk v1 (:8392)',
+      name: 'OPSis Lead-Gen Desk v1 (:8392)',
       host: '127.0.0.1',
       port: 8392,
       url: `http://${NODE_LAN_HOST}:8392/`,
@@ -1024,7 +1024,7 @@ async function getStudioNodeStatus(options = {}) {
     },
     {
       id: 'cron-amf-shorts-render',
-      name: 'Studio AMF Shorts & Podcast Render Check',
+      name: 'AMF Shorts & Podcast Render Check',
       schedule: '15 */4 * * *',
       lastRun: 'Awaiting trigger',
       lastResult: 'Standing schedule · AMF encoder ready',
@@ -1040,7 +1040,7 @@ async function getStudioNodeStatus(options = {}) {
     },
     {
       id: 'cron-obsidian-vault-mirror',
-      name: 'Studio Obsidian Vault & T5500 Memory Mirror',
+      name: 'Desk Obsidian Vault & T5500 Memory Mirror',
       schedule: '45 * * * *',
       lastRun: 'Awaiting trigger',
       lastResult: 'Standing schedule · Vault mirror ready',
@@ -1051,12 +1051,12 @@ async function getStudioNodeStatus(options = {}) {
   const jobQueue = [];
 
   return {
-    node: 'Studio',
+    node: 'Lead-Gen Desk',
     ip: NODE_LAN_HOST,
     bindHost: resolveBindHost(env, { warn: () => {} }),
-    role: 'OPSis Studio Desk v1 (:8392) · House Shell · 4 Views (Overview, YouTube & Podcast, Clay Lead Gen, Marketing QR)',
+    role: 'OPSis Lead-Gen Desk v1 (:8392) · House Shell · 4 Views (Overview, YouTube & Podcast, Clay Lead Gen, Marketing QR)',
     isolationRule:
-      'Studio (:8392) is strictly node-specific. T5500 (:3130 Mission OS) and Alienware remain strictly separate.',
+      'The Lead-Gen Desk (:8392) is strictly node-specific; it stays separate from Mission OS (:3130 on the T5500).',
     cliCommand: 'agy --dangerously-skip-permissions',
     nodeLight,
     agentDrift,
@@ -1098,7 +1098,7 @@ function loadDualGraphy() {
           })),
           {
             id: 'studio-gui-8392',
-            label: 'Studio Command Studio (:8392)',
+            label: 'Lead-Gen Command Studio (:8392)',
             type: 'node-gui',
             port: 8392,
             cli: 'node server.js',
@@ -1178,7 +1178,7 @@ function loadDualGraphy() {
 function syncObsidianAndMemory({
   agent = 'gemini',
   profile = 'default',
-  useCase = 'Studio :8392 Studio Session Sync',
+  useCase = 'Lead-Gen Desk :8392 Session Sync',
   summary = '',
   proof = '',
 } = {}) {
@@ -1203,8 +1203,8 @@ function syncObsidianAndMemory({
 
   const block = [
     '',
-    `## ${stamp} | node: Studio | agent: ${agent} | use case: ${useCase}`,
-    `- **Summary**: ${summary || 'Synchronized Studio :8392 GUI, OPSis Default Orchestrator (:9119), Free Claude Code (:8082/admin), Dual Graphies, and Harvey 3-Type Lead Gen.'}`,
+    `## ${stamp} | node: Lead-Gen Desk | agent: ${agent} | use case: ${useCase}`,
+    `- **Summary**: ${summary || 'Synchronized Lead-Gen Desk :8392 GUI, OPSis Default Orchestrator (:9119), Free Claude Code (:8082/admin), Dual Graphies, and Harvey 3-Type Lead Gen.'}`,
     `- **Proof / Validation**: ${proof || `http://${NODE_LAN_HOST}:8392/`}`,
     `- **CLI Enforced**: \`agy --dangerously-skip-permissions\` (never \`gemini\` CLI)`,
     `- **Memory Fallbacks Synced**: Obsidian Vault (\`Studio/*-to-*.md\`) -> T5500 \`ai-memory\` (\`http://${T5500_HOST}:49374\`) -> Graphy -> OpenViking -> Supabase -> Supermemory`,
@@ -1313,7 +1313,7 @@ function recordStartupLogs(host = resolveBindHost(process.env), port = PORT) {
       profile: 'default',
       cmd: `listen ${host}:${port}`,
       status: 'ok',
-      output: `Studio OPSis Desk v1 listening on http://${host}:${port}/ (Bind: ${host})`,
+      output: `OPSis Lead-Gen Desk v1 listening on http://${host}:${port}/ (Bind: ${host})`,
     },
     {
       id: 'boot-2',
@@ -1679,8 +1679,8 @@ const server = http.createServer(async (req, res) => {
       }
       appendTerminalLog(
         'default',
-        'POST /api/node/heal (Studio Self-Heal)',
-        down.length === 0 ? 'All local Studio ports are GREEN.' : `Triggered self-heal for: ${healed.join(', ')}`,
+        'POST /api/node/heal (Desk Self-Heal)',
+        down.length === 0 ? 'All local desk ports are GREEN.' : `Triggered self-heal for: ${healed.join(', ')}`,
       );
       const after = await getStudioNodeStatus();
       return sendJson(res, 200, { ok: true, healed, status: after });
@@ -2041,7 +2041,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const rawText = String(
         body.text ||
-          'Welcome back Joshua. Studio Studio is online with one hundred percent natural female voice narration.',
+          'Welcome back Joshua. The Lead-Gen Desk is online with one hundred percent natural female voice narration.',
       ).trim();
       const requestedVoice = String(body.voice || 'Aoede').trim();
       if (/sapi|pyttsx3|espeak|david|zira|robotic|speechsynthesis/i.test(requestedVoice)) {
@@ -2110,7 +2110,7 @@ const server = http.createServer(async (req, res) => {
           lane: 'Shorts + Podcast',
           status: 'COMPLETE',
           dot: 'green',
-          detail: 'Product-value script & chapter markers authored on Studio',
+          detail: 'Product-value script & chapter markers authored on this desk',
         },
         {
           step: 2,
@@ -2124,8 +2124,8 @@ const server = http.createServer(async (req, res) => {
         {
           step: 3,
           id: 'stage-amf-render',
-          name: '3. GPU Hardware Encode (AMF today)',
-          lane: 'Studio GPU',
+          name: '3. AMD AMF Hardware Encode',
+          lane: 'Media worker GPU',
           status: 'COMPLETE',
           dot: 'green',
           detail: 'ffmpeg h264_amf / hevc_amf · <= 59.0s gate verified',
@@ -2469,7 +2469,7 @@ const server = http.createServer(async (req, res) => {
           policy: 'PR only against main · never merge · never push main · no --no-verify · no --force',
         },
         browser: [
-          { label: 'OPSis Studio Desk v1', url: `http://${NODE_LAN_HOST}:8392/`, state: 'LOOPBACK_READY' },
+          { label: 'OPSis Lead-Gen Desk v1', url: `http://${NODE_LAN_HOST}:8392/`, state: 'LOOPBACK_READY' },
           { label: 'YouAndINotAI Live Production', url: 'https://youandinotai.com', state: 'HTTP_200_VERIFIED' },
           {
             label: 'YouAndINotAI FastAPI Health',

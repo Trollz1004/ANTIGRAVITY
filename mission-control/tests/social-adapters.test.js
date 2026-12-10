@@ -75,6 +75,19 @@ describe('lib/social-adapters.mjs — checkBusinessOnly (date-app governance/sal
     expect(checkBusinessOnly('Straight from Mission Control.').pass).toBe(false)
   })
 
+  it('rejects copy naming an internal node, retired or current', () => {
+    // The retired node's name stays banned next to the current ones.
+    const old = checkBusinessOnly('Built on our Sabretooth rig')
+    expect(old.pass).toBe(false)
+    expect(old.reason).toMatch(/sabretooth/i)
+    expect(checkBusinessOnly('Built on our Sabertooth rig').pass).toBe(false)
+    expect(checkBusinessOnly('Served from the T5500 in our office.').pass).toBe(false)
+    expect(checkBusinessOnly('Rendered on STUDIO-4070TI overnight.').pass).toBe(false)
+    expect(checkBusinessOnly('Rendered on the studio 4070 Ti overnight.').pass).toBe(false)
+    // A plain studio mention is ordinary copy, not a node name.
+    expect(checkBusinessOnly('Filmed in our studio for youandinotai, 18+.').pass).toBe(true)
+  })
+
   it('rejects copy that mentions the sale or the listing', () => {
     expect(checkBusinessOnly('This app is for sale, act fast!').pass).toBe(false)
     expect(checkBusinessOnly('The listing is live, come see it.').pass).toBe(false)

@@ -144,7 +144,7 @@ export function validateStudioVoice({
       throw new Error(`UNAPPROVED_LOCAL_VOICE: "${voice}" is not an approved natural female voice.`);
     }
     return {
-      provider: 'studio-local-gpu',
+      provider: 'local-gpu',
       model: 'lfm3-omni-2b',
       voiceName: 'LFM3-Omni-2B',
       sampleRateHz: 24000,
@@ -345,7 +345,7 @@ export function renderOpsisStudioHtml() {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OPSis Cut & Reach Studio — Studio</title>
+  <title>OPSis Cut & Reach Studio</title>
   <style>
     :root {
       --bg: #121316;
@@ -449,8 +449,8 @@ export function renderOpsisStudioHtml() {
   </style>
 </head>
 <body>
-  <h1>OPSis Cut &amp; Reach Studio — Studio</h1>
-  <p>NVIDIA RTX 4070 Ti • Hard Shorts Gate &lt;= 59.0s (45.0s–58.5s Target) • Natural Female Voices Only • 100% Official YouTube Data API v3</p>
+  <h1>OPSis Cut &amp; Reach Studio</h1>
+  <p>Hard Shorts Gate &lt;= 59.0s (45.0s–58.5s Target) • Natural Female Voices Only • 100% Official YouTube Data API v3</p>
   <div>
     <span class="badge">Voices: Aoede • Kore • af_heart • af_bella • LFM3-Omni-2B (24 kHz)</span>
     <span class="badge">90% Taxable / 10% Deduction Ceiling</span>

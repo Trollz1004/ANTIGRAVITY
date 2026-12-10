@@ -1,5 +1,7 @@
 # OmniRouter Migration: Sabretooth → T5500 (ANTIGRAVITY Local Stack)
 
+> **Note, 2026-12-10:** this migration plan is a record. The Sabretooth host it starts from is retired; `ops/fleet/fleet-map.json` lists where OmniRoute runs now. The plan below is kept as written.
+
 ## Current State
 
 - **Sabretooth:** OmniRouter running at `C:\paperclip\omniroute` (ports 20128, 20129)

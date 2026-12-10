@@ -1,5 +1,7 @@
 # Sabretooth-owned Ollama registry snapshot
 
+> **Note, 2026-12-10:** the Sabretooth host named below is retired. This snapshot is kept as a record of where it came from; `ops/fleet/fleet-map.json` lists the Ollama hosts now.
+
 This directory holds an Ollama model-registry pull cache used by the
 SABRETOOTH node's local Ollama daemon at `http://127.0.0.1:11434`.
 

@@ -85,7 +85,7 @@ describe('resolveConfig (originals)', () => {
     expect(cfg.resolveConfig({ here, env: {}, readEnv: () => ({ OMNIROUTE_LAN_BASE_URL: 'http://192.168.0.15:20128/v1/' }) }).omni).toBe('http://192.168.0.15:20128/v1')
     expect(cfg.resolveConfig({ here, env: { OPENAI_COMPAT_BASE_URL: 'http://x:1/v1' }, readEnv: () => ({}) }).omni).toBe('http://x:1/v1')
   })
-  it('has no T5500 mission-control dependency, and no separate Sentry endpoint (folded into lib/sentry.mjs 2026-09-18)', () => {
+  it('has no separate mission-control dependency, and no separate Sentry endpoint (folded into lib/sentry.mjs 2026-09-18)', () => {
     const d = cfg.resolveConfig({ here, env: {}, readEnv: () => ({}) })
     expect(d.missionControl).toBe('') // this dashboard IS mission control
     expect(d.sentry).toBeUndefined()

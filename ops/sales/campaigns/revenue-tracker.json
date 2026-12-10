@@ -121,7 +121,7 @@
     "gist": "https://gist.github.com/Trollz1004/5b471b3a62bbac134977b0f534a8b1d5"
   },
   "blockers": [
-    "Social publish sessions not available on T5500 (X=9020; Meta cookie-sync)",
+    "Social publish sessions not available on Sabretooth (X=9020; Meta cookie-sync)",
     "No outbound email stack (AgentMail/Himalaya) on this node",
     "Zero verified Square paid orders yet (FUNDING_NOT_VERIFIED)"
   ],

@@ -156,8 +156,8 @@ export default function GeminiClassicOS() {
   const [t5500Status, setT5500Status] = useState({
     role: 'Primary Rig & Cloudflare Gateway',
     cpu: 18,
-    ram: '14.2 / 32.0 GB',
-    vram: '2.8 / 12.0 GB',
+    ram: '72 GB',
+    vram: 'not on record',
     status: 'ONLINE',
     tunnel: 'ACTIVE (mcp, openclaw)',
     workerCount: '4/10',
@@ -793,7 +793,7 @@ export default function GeminiClassicOS() {
           </div>
           <div className="flex items-center gap-1.5" title="T5500 Status">
             <span className="w-2 h-2 rounded-full bg-blue-600" />
-            <span className="text-[10px] font-bold">SABRE</span>
+            <span className="text-[10px] font-bold">T5500</span>
           </div>
           <button onClick={() => setSoundEnabled(!soundEnabled)} className="hover:text-blue-800">
             {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5 text-neutral-500" />}

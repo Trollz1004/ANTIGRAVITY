@@ -2,7 +2,7 @@
   "name": "hermes-leadgen",
   "version": "1.0.0",
   "private": true,
-  "description": "HermesLeadGen - YouTube shorts and marketing lead-gen Command Studio for Studio",
+  "description": "HermesLeadGen - YouTube shorts and marketing lead-gen Command Studio",
   "main": "main.js",
   "scripts": {
     "start": "node server.js",

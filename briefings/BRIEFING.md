@@ -1,5 +1,7 @@
 # BRIEFING.md — UNIVERSAL AI ONBOARDING (READ THIS FIRST, EVERY TIME)
 
+> **Note, 2026-12-10:** the Sabretooth host (192.168.0.8) this page calls active is retired. The current node and port list is `ops/fleet/fleet-map.json`; the text below is kept as written, as a record.
+
 > **CURRENT (2026-08-25):** Paperclip `:3100` is **Mission Control**, by Joshua's
 > designation. Active runtime on Sabretooth — `paperclipai@2026.824.0`,
 > `local_trusted`, company `ANTIGRAVITY Marketing Co` (`ANT`), 13 agents

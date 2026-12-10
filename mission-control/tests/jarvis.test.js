@@ -221,7 +221,7 @@ describe('JARVIS wiring regressions (judge findings)', () => {
     expect(html).toContain('id="jarvis-conv-stop"')
     expect(html).toContain('id="jarvis-shortcuts"')
     expect(html).toContain('id="claude-bridge-status"')
-    expect(html).not.toMatch(/drift bare|ssh <user>@/)
+    expect(html).not.toMatch(/SABRETOOTH|drift bare|ssh <user>@/)
   })
 
   it('contains the live interim transcript and imports the globe voice controller', () => {

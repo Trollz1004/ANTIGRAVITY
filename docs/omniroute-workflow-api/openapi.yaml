@@ -1,3 +1,5 @@
+# Note, 2026-12-10: the Sabretooth host (192.168.0.8) in this 2026-09-03 record is retired.
+# ops/fleet/fleet-map.json lists where OmniRoute runs now. The record below is kept as written.
 openapi: 3.1.0
 info:
   title: OmniRoute Gateway API
@@ -8,9 +10,9 @@ info:
     (version confirmed in package.json). See README.md for VERIFIED /
     UNVERIFIED provenance of each field.
 servers:
-  - url: http://192.168.0.15:20128/v1
-    description: T5500, local (VERIFIED reachable 2026-09-03)
-  - url: http://192.168.0.15:20128/v1
+  - url: http://192.168.0.8:20128/v1
+    description: Sabretooth, local (VERIFIED reachable 2026-09-03)
+  - url: http://192.168.0.8:20128/v1
     description: LAN — VERIFIED currently timing out 2026-09-03, see README Known State
 security:
   - bearerAuth: []

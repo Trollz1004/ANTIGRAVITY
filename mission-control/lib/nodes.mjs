@@ -4,8 +4,8 @@
  * the caller injects fetch, so tests never touch the network.
  */
 export const NODES = [
-  { id: 'alienware', name: 'Alienware', ip: '192.168.0.40', role: 'WORKSHOP node · DREAM Online build and test · Hermes game skills · Crosslisting OS · Ollama (RX 6800)' },
-  { id: 't5500', name: 'T5500', ip: '192.168.0.15', role: 'PRODUCTION node · JARVIS :9150 · OmniRoute · date app · domains :9160 · Mission OS · Postgres and Redis (this machine only)' },
+  { id: 'alienware', name: 'Alienware', ip: '192.168.0.40', role: 'WORKSHOP node · JARVIS :9150 (listed here only, ops/fleet/fleet-map.json) · DREAM Online build and test · Hermes game skills · Crosslisting OS · Ollama (RX 6800)' },
+  { id: 't5500', name: 'T5500', ip: '192.168.0.15', role: 'PRODUCTION node · Mission OS :3130 · OmniRoute · date app · domains :9160 · Postgres and Redis (this machine only)' },
   { id: 'public-web', name: 'Public web', ip: 'internet', role: 'Landing pages · DNS should be Cloudflare' },
 ];
 
@@ -57,7 +57,9 @@ export function insecureTransport(url, { signal } = {}) {
 }
 
 export const SERVICES = [
-  { id: 'jarvis', label: 'JARVIS Mission Control', node: 't5500', port: 9150, url: `http://${S}:9150/health`, identity: ({ json }) => obj(json) && json.service === 'jarvis-dashboard' },
+  // JARVIS (and Fable's Sentry inside it, below) answer on port 9150, which
+  // ops/fleet/fleet-map.json lists on the Alienware only; nothing listens on 9150 on the T5500.
+  { id: 'jarvis', label: 'JARVIS Mission Control', node: 'alienware', port: 9150, url: `http://${A}:9150/health`, identity: ({ json }) => obj(json) && json.service === 'jarvis-dashboard' },
   { id: 'hermes', label: 'Hermes dashboard', node: 't5500', port: 9119, url: `http://${S}:9119/api/health`, identity: ({ json }) => obj(json) && json.ok === true && 'version' in json },
   { id: 'ollama', label: 'Ollama (fail-safe)', node: 't5500', port: 11434, url: `http://${S}:11434/api/tags`, identity: ({ json }) => obj(json) && Array.isArray(json.models) },
   { id: 'live-npc-lab', label: 'Dream Live NPC Lab', node: 'alienware', port: 9127, url: `http://${A}:9127/health`, identity: ({ status, json }) => status === 200 && obj(json) && (json.ok === true || json.status === 'ok' || /npc/i.test(String(json.service || json.name || ''))) },
@@ -70,7 +72,7 @@ export const SERVICES = [
   // Fable's Sentry stopped being a separate :9140 service 2026-09-18 (folded into
   // JARVIS, lib/sentry.mjs). This row now reads the SAME dashboard's own /api/sentry
   // route rather than an external port — port kept at 9150 (JARVIS itself) on purpose.
-  { id: 'sentry', label: "Fable's Sentry", node: 't5500', port: 9150, url: `http://${S}:9150/api/sentry`, identity: ({ status, json }) => status === 200 && obj(json) && Array.isArray(json.groups) },
+  { id: 'sentry', label: "Fable's Sentry", node: 'alienware', port: 9150, url: `http://${A}:9150/api/sentry`, identity: ({ status, json }) => status === 200 && obj(json) && Array.isArray(json.groups) },
   // Revenue stack on T5500 (Sentry watches these; the ports are HTTP so they probe honestly).
   // For third-party APIs we don't own, "an HTTP server answered with a non-5xx" is the honest identity —
   // guessing deeper health paths would render real services as WRONG SERVICE (seen live: Date App 404s /api/health).

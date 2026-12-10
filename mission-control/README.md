@@ -12,7 +12,9 @@ Joshua's direction, then folded from `ops/dashboard-jarvis` into this folder,
 This is the one canonical home; the hermes repo copy is left in place, not
 deleted, with a pointer README at `hermes/dashboard/jarvis/README.md`.
 
-Serves at `http://192.168.0.15:9150/`. `crosslisting-os/` lives alongside this
+Serves on port 9150, which `ops/fleet/fleet-map.json` lists on the Alienware
+only: `http://192.168.0.40:9150/`. The T5500's dashboard is Mission OS on port
+3130, not this one. `crosslisting-os/` lives alongside this
 dashboard in this same folder — it is a separate app (the LLC crosslisting
 frontend), not a JARVIS panel.
 
@@ -103,8 +105,8 @@ Dispatch: `ops/handoffs/JARVIS-CONSOLIDATION-DISPATCH-2026-09-17.md` and
   Agents/AIRI skills tree.
 - **JARVIS MCP endpoint** (unit 4) — a minimal, read-only Model Context
   Protocol server over Streamable HTTP at `POST /mcp` on this same `:9150`
-  port (`@modelcontextprotocol/sdk`), so a remote Claude Code session (e.g.
-  on the Alienware node) can read this node's real state over the LAN.
+  port (`@modelcontextprotocol/sdk`), so a Claude Code session on another
+  node can read this node's real state over the LAN.
   Bearer-gated on `JARVIS_MCP_TOKEN` (`503` when unset, `401` when wrong).
   Nine read-only tools, no write tools: `node_health`, `triggers`,
   `proposals`, `bridges`, `runbook`, `state_record`, and since spec 011
@@ -112,7 +114,7 @@ Dispatch: `ops/handoffs/JARVIS-CONSOLIDATION-DISPATCH-2026-09-17.md` and
   Claude Code session with:
 
   ```
-  claude mcp add --transport http jarvis http://192.168.0.15:9150/mcp --header "Authorization: Bearer <JARVIS_MCP_TOKEN>"
+  claude mcp add --transport http jarvis http://192.168.0.40:9150/mcp --header "Authorization: Bearer <JARVIS_MCP_TOKEN>"
   ```
 
 ## Board Room (specs/011-ultracode-house)

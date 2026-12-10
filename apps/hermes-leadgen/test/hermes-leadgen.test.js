@@ -154,7 +154,7 @@ test('1. Multi-harness entry files (AGENTS.md, CLAUDE.md, GEMINI.md) exist and c
     const content = fs.readFileSync(file, 'utf8');
     assert.ok(
       !content.includes('NO SUCH NODE — retired, OFF BY RULING'),
-      `Stale Studio retired claim found in ${file}`,
+      `Stale retired-node claim ('NO SUCH NODE') found in ${file}`,
     );
   }
 });
@@ -194,7 +194,7 @@ test('2. Agent souls and profiles include OPSis default research orchestrator, h
 test('3. Server API provides Node Status (Red/Green Light), Dual Graphies, Leads per Source & 3 Specific Types, Terminal/Media Previews, FCC :8082, and Obsidian Memory Sync', async () => {
   const statusRes = await httpGetJson('http://127.0.0.1:8392/api/node/status');
   assert.equal(statusRes.status, 200);
-  assert.ok(statusRes.data.node.startsWith('Studio'));
+  assert.ok(statusRes.data.node.startsWith('Lead-Gen Desk'));
   assert.ok(Array.isArray(statusRes.data.services));
   const ports = statusRes.data.services.map((s) => s.port);
   for (const p of [8392, 9119, 8082, 8391, 11434, 27123, 49374]) {
@@ -239,7 +239,7 @@ test('3. Server API provides Node Status (Red/Green Light), Dual Graphies, Leads
     agent: 'gemini',
     useCase: 'TDD Automated Memory Verification',
     summary:
-      'Verified Studio :8392 GUI, :9119 Hermes OPSis session, :8082 Free Claude Code, Dual Graphies, and Harvey 3-type Lead Gen.',
+      'Verified Lead-Gen Desk :8392 GUI, :9119 Hermes OPSis session, :8082 Free Claude Code, Dual Graphies, and Harvey 3-type Lead Gen.',
   });
   assert.equal(memRes.status, 200);
   assert.equal(memRes.data.ok, true);
