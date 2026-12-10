@@ -6,8 +6,10 @@ Flow:
 1. POST /verify/challenge — generates a liveness challenge (math + timing)
 2. POST /verify/submit — validates the challenge response, calculates trust score
 3. GET /verify/status — returns current verification status + trust score
-4. POST /verify/confirm — requires BOTH passed liveness AND completed payment
+4. POST /verify/confirm — requires BOTH passed liveness AND the $1 payment
 
+Only the $1 Bot-Shield payment counts toward the badge; a founder plan payment
+does not replace it (``app.verification_service.bot_shield_payment_clause``).
 A payment counts once the Square webhook recorded it, or once the API asked
 Square and Square confirmed it (``app.checkout_sessions``). Every pass of the
 timed question reuses the member's one open Square link, so a second click or
@@ -146,11 +148,11 @@ def _generate_math_challenge() -> tuple[str, str]:
 
 
 async def _has_completed_payment(db: AsyncSession, user_id) -> bool:
-    """Check if a user has a completed payment event.
+    """Check if a user's $1 Bot-Shield payment is on record.
 
     Iron Wall enforcement: No free verifications.
-    Returns True only if a VerificationEvent with challenge_type='payment'
-    and status='completed' exists for this user.
+    Returns True only for a completed $1 Bot-Shield payment row; a founder
+    plan payment does not count.
     """
     return await has_completed_payment(db, user_id)
 
@@ -404,12 +406,18 @@ async def verification_status(
 ) -> VerificationStatus:
     """Get current verification status and trust score.
 
-    A member who passed the timed question but has no recorded payment gets a
-    check with Square, so a payment the webhook never delivered still counts.
+    A member who passed the timed question but has no recorded $1 payment and
+    no badge yet gets a check with Square, so a payment the webhook never
+    delivered still counts. ``bot_shield_paid`` is about the $1 only: a
+    founder plan payment does not make it true.
     """
 
     bot_shield_paid = await has_completed_payment(db, user.id)
-    if not bot_shield_paid and await has_passed_liveness(db, user.id):
+    if (
+        not bot_shield_paid
+        and not user.bot_shield_verified
+        and await has_passed_liveness(db, user.id)
+    ):
         found = await confirm_paid_checkout(
             db, user=user, flow=BOT_SHIELD_FLOW, settings=get_settings()
         )
@@ -454,7 +462,7 @@ async def confirm_verification(
 
     SECURITY: This endpoint requires BOTH:
       1. A passed liveness challenge
-      2. A completed payment event (challenge_type == 'payment', status == 'completed')
+      2. A completed $1 Bot-Shield payment (a founder plan payment does not count)
 
     Without both conditions met, verification is denied.
     This prevents free verification bypass (Iron Wall enforcement).
@@ -462,8 +470,19 @@ async def confirm_verification(
     When no payment is recorded yet, the API asks Square first: the member's
     own checkout orders, then the order or payment id the browser brought back
     from Square's redirect. A payment counts only when Square says it is
-    completed for $1 and its signed reference names this member.
+    completed for $1 and it is this member's: its signed reference names them,
+    or its order is one their own $1 checkout made.
+
+    A member who already holds the badge keeps it: the answer is verified,
+    with no check and no call to Square.
     """
+
+    if user.bot_shield_verified:
+        return {
+            "verified": True,
+            "trust_score": await _calculate_trust_score(user, db),
+            "tier": "platinum" if user_has_active_subscription(user) else "gold",
+        }
 
     if not await has_completed_payment(db, user.id):
         await confirm_paid_checkout(

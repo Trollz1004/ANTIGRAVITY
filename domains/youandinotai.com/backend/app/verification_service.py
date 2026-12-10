@@ -5,12 +5,57 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Profile, User, VerificationEvent
+from app.payment_truth import BOT_SHIELD_CENTS
 
 LIVENESS_MAX_AGE_SECONDS = 172_800  # 48 hours
+# The completed payment row a beta access code writes in place of the $1.
+BETA_ACCESS_TOKEN = "beta_access"
+
+
+def bot_shield_payment_clause():
+    """The completed payment rows that count as the member's $1 Bot-Shield.
+
+    Only the $1 counts toward the badge and toward ``bot_shield_paid``. A
+    founder plan payment never does: the product says a plan does not replace
+    the $1 check. Two older kinds of row still count, as they did before:
+
+    * A row with no amount. Every version of the Square webhook copied
+      Square's own amount onto the payment rows it wrote, and the first one
+      wrote 100 when Square sent none, so a plan payment was never written
+      without its amount. A row without one is a record made by hand, and the
+      refund path already treats it as the $1.
+    * The beta access row (amount 0, token ``beta_access``). A beta code
+      waives the $1, not the timed question. Beta access is off by default.
+    """
+    return or_(
+        VerificationEvent.amount_cents == BOT_SHIELD_CENTS,
+        VerificationEvent.amount_cents.is_(None),
+        and_(
+            VerificationEvent.amount_cents == 0,
+            VerificationEvent.challenge_token == BETA_ACCESS_TOKEN,
+        ),
+    )
+
+
+def _latest_bot_shield_payment_stmt(user_id: uuid.UUID):
+    return (
+        select(VerificationEvent)
+        .where(VerificationEvent.user_id == user_id)
+        .where(VerificationEvent.status == "completed")
+        .where(VerificationEvent.challenge_type == "payment")
+        .where(bot_shield_payment_clause())
+        .order_by(
+            func.coalesce(
+                VerificationEvent.completed_at,
+                VerificationEvent.created_at,
+            ).desc(),
+            VerificationEvent.created_at.desc(),
+        )
+    )
 
 
 def _extract_event_timestamp(event: object) -> datetime | None:
@@ -87,19 +132,11 @@ async def has_passed_liveness(db: AsyncSession, user_id: uuid.UUID) -> bool:
 
 
 async def has_completed_payment(db: AsyncSession, user_id: uuid.UUID) -> bool:
-    event = await db.scalar(
-        select(VerificationEvent)
-        .where(VerificationEvent.user_id == user_id)
-        .where(VerificationEvent.status == "completed")
-        .where(VerificationEvent.challenge_type == "payment")
-        .order_by(
-            func.coalesce(
-                VerificationEvent.completed_at,
-                VerificationEvent.created_at,
-            ).desc(),
-            VerificationEvent.created_at.desc(),
-        )
-    )
+    """True when the member's $1 Bot-Shield payment is on record.
+
+    A founder plan payment does not count; see ``bot_shield_payment_clause``.
+    """
+    event = await db.scalar(_latest_bot_shield_payment_stmt(user_id))
     return event is not None
 
 
@@ -124,19 +161,7 @@ async def promote_user_verification_if_ready(
     )
     if liveness_event is None:
         return False
-    payment_event = await db.scalar(
-        select(VerificationEvent)
-        .where(VerificationEvent.user_id == user.id)
-        .where(VerificationEvent.status == "completed")
-        .where(VerificationEvent.challenge_type == "payment")
-        .order_by(
-            func.coalesce(
-                VerificationEvent.completed_at,
-                VerificationEvent.created_at,
-            ).desc(),
-            VerificationEvent.created_at.desc(),
-        )
-    )
+    payment_event = await db.scalar(_latest_bot_shield_payment_stmt(user.id))
     if payment_event is None:
         return False
     if not _is_liveness_event_fresh(liveness_event, payment_event=payment_event):
@@ -173,7 +198,12 @@ async def revoke_user_verification_for_refund(
         )
     if payment_event is None or payment_event.challenge_type != "payment":
         return False
-    if payment_event.amount_cents is not None and payment_event.amount_cents != 100:
+    # Only a refund of the $1 (or of a row with no amount, see
+    # bot_shield_payment_clause) turns the badge off; a plan refund does not.
+    if (
+        payment_event.amount_cents is not None
+        and payment_event.amount_cents != BOT_SHIELD_CENTS
+    ):
         return False
 
     cleaned_refund_id = str(square_refund_id or "").strip() or None
@@ -189,7 +219,7 @@ async def revoke_user_verification_for_refund(
                 .where(VerificationEvent.challenge_type == "payment")
                 .where(VerificationEvent.status == "completed")
                 .where(
-                    (VerificationEvent.amount_cents == 100)
+                    (VerificationEvent.amount_cents == BOT_SHIELD_CENTS)
                     | (VerificationEvent.amount_cents.is_(None))
                 )
             )

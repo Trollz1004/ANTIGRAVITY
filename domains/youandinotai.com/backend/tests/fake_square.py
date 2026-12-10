@@ -10,6 +10,17 @@ It follows Square's documented rules that matter for double charges:
 * After payment the order carries a tender whose id is the payment id, and
   the hosted page sends the buyer to the link's ``redirect_url`` with
   ``checkoutId``, ``orderId`` and ``transactionId`` added to the query.
+* DeletePaymentLink deletes the link. An unpaid order behind it becomes
+  ``CANCELED`` and the answer names it in ``cancelled_order_id``; a paid
+  order stays ``OPEN`` with its payment. Nobody can pay a deleted link, even
+  from a checkout page that was already open. Square no longer knows a
+  deleted link, so a second delete answers 404.
+
+Switches for tests: ``fail_next_creates``, ``fail_next_deletes`` and
+``fail_next_order_reads`` make the next calls fail with
+``create_failure_status``, ``delete_failure_status`` or 503 (400 is Square
+refusing outright, 503 is Square not answering), and ``before_delete`` runs
+just before a link is deleted, so a test can pay it at that moment.
 
 Nothing here talks to Square. The pytest suite mounts it in process through
 ``httpx.ASGITransport``; the end-to-end proof runs it under uvicorn on a
@@ -21,6 +32,7 @@ from __future__ import annotations
 import asyncio
 import json
 import secrets
+from collections.abc import Callable
 from datetime import datetime, timezone
 from html import escape
 from typing import Any
@@ -40,6 +52,19 @@ def _square_error(status_code: int, code: str, detail: str) -> JSONResponse:
         status_code=status_code,
         content={"errors": [{"category": category, "code": code, "detail": detail}]},
     )
+
+
+def _failure(status_code: int) -> JSONResponse:
+    """400 is Square refusing the request outright; 5xx is Square not answering."""
+    if status_code < 500:
+        return _square_error(status_code, "BAD_REQUEST", "Square refused the request.")
+    return _square_error(status_code, "SERVICE_UNAVAILABLE", "Try again in a moment.")
+
+
+_DELETED_LINK_PAGE = (
+    "<!doctype html><html><body><h1 id='state'>This payment link was deleted</h1>"
+    "<p>It cannot be paid. No charge was made.</p></body></html>"
+)
 
 
 def _with_query(url: str, extra: dict[str, str]) -> str:
@@ -63,6 +88,11 @@ class FakeSquare:
         self.create_delay_seconds = create_delay_seconds
         self.append_return_params = append_return_params
         self.fail_next_creates = 0
+        self.create_failure_status = 503
+        self.fail_next_deletes = 0
+        self.delete_failure_status = 503
+        self.fail_next_order_reads = 0
+        self.before_delete: Callable[[str], None] | None = None
         self.reset()
         self.app = self._build_app()
 
@@ -86,6 +116,9 @@ class FakeSquare:
             "retrieve_order_calls": 0,
             "get_payment_calls": 0,
             "list_payments_calls": 0,
+            "delete_link_calls": 0,
+            "payment_links_deleted": 0,
+            "payment_on_deleted_link_refused": 0,
         }
 
     def stats_snapshot(self) -> dict[str, int]:
@@ -101,6 +134,9 @@ class FakeSquare:
         """Pay the order behind a link once. Returns the payment, or None if refused."""
         link = self.links.get(link_id)
         if link is None:
+            return None
+        if link.get("deleted"):
+            self.stats["payment_on_deleted_link_refused"] += 1
             return None
         order = self.orders[link["order_id"]]
         if order["tenders"]:
@@ -211,9 +247,7 @@ class FakeSquare:
                     await asyncio.sleep(fake.create_delay_seconds)
                 if fake.fail_next_creates > 0:
                     fake.fail_next_creates -= 1
-                    return _square_error(
-                        503, "SERVICE_UNAVAILABLE", "Try again in a moment."
-                    )
+                    return _failure(fake.create_failure_status)
                 link_id = fake._create_link(body)
                 fake.idempotency[key] = (fingerprint, link_id)
                 return JSONResponse(fake._link_response(link_id))
@@ -221,12 +255,41 @@ class FakeSquare:
                 fake.in_flight.pop(key, None)
                 done.set()
 
+        @app.delete("/v2/online-checkout/payment-links/{link_id}")
+        async def delete_payment_link(link_id: str, request: Request):
+            fake.calls.append(
+                ("DELETE", f"/v2/online-checkout/payment-links/{link_id}")
+            )
+            fake.stats["delete_link_calls"] += 1
+            if not authorized(request):
+                return _square_error(401, "UNAUTHORIZED", "Missing bearer token.")
+            if fake.fail_next_deletes > 0:
+                fake.fail_next_deletes -= 1
+                return _failure(fake.delete_failure_status)
+            link = fake.links.get(link_id)
+            if link is None or link.get("deleted"):
+                return _square_error(404, "NOT_FOUND", "Payment link not found.")
+            if fake.before_delete is not None:
+                fake.before_delete(link_id)
+            link["deleted"] = True
+            fake.stats["payment_links_deleted"] += 1
+            order = fake.orders[link["order_id"]]
+            answer: dict[str, Any] = {"id": link_id}
+            if not order["tenders"]:
+                order["state"] = "CANCELED"
+                order["updated_at"] = _now_iso()
+                answer["cancelled_order_id"] = order["id"]
+            return JSONResponse(answer)
+
         @app.get("/v2/orders/{order_id}")
         async def retrieve_order(order_id: str, request: Request):
             fake.calls.append(("GET", f"/v2/orders/{order_id}"))
             fake.stats["retrieve_order_calls"] += 1
             if not authorized(request):
                 return _square_error(401, "UNAUTHORIZED", "Missing bearer token.")
+            if fake.fail_next_order_reads > 0:
+                fake.fail_next_order_reads -= 1
+                return _failure(503)
             order = fake.orders.get(order_id)
             if order is None:
                 return _square_error(404, "NOT_FOUND", "Order not found.")
@@ -272,6 +335,8 @@ class FakeSquare:
             link = fake.links.get(link_id)
             if link is None:
                 return HTMLResponse("<h1>Link not found</h1>", status_code=404)
+            if link.get("deleted"):
+                return HTMLResponse(_DELETED_LINK_PAGE, status_code=410)
             order = fake.orders[link["order_id"]]
             cents = int(order["total_money"]["amount"])
             amount = f"${cents / 100:,.2f}"
@@ -304,6 +369,10 @@ class FakeSquare:
             link = fake.links.get(link_id)
             if link is None:
                 return HTMLResponse("<h1>Link not found</h1>", status_code=404)
+            if link.get("deleted"):
+                # A page opened before the delete still cannot take the money.
+                fake.pay_link(link_id)
+                return HTMLResponse(_DELETED_LINK_PAGE, status_code=410)
             payment = fake.pay_link(link_id)
             if payment is None:
                 return HTMLResponse(

@@ -15,6 +15,12 @@ Opening a checkout:
   processes meet at the database's unique constraint. Every retry sends Square
   the stored idempotency key and request body, so Square answers with the same
   link and order.
+* A member never holds two payable links for one flow. A link is handed out
+  for a day. After that the API deletes it at Square (DeletePaymentLink),
+  reads its order once more, and only then makes a new one. If Square will
+  not delete it, the old link is handed back while the webhook can still tie
+  a payment on it to the member (the signed reference's 48 hours); after
+  that the member is asked to try again shortly, and no new link is made.
 
 Finding a payment:
 
@@ -24,8 +30,13 @@ Finding a payment:
   payment id the browser brought back from Square's redirect, then the recent
   payments at the location for links made before sessions existed
   (ListPayments). A payment counts only when Square says it is COMPLETED, the
-  amount is the flow's price, nothing was refunded, and its signed checkout
-  reference names this member and flow. A query string alone never counts.
+  amount is the flow's price, nothing was refunded, and either its signed
+  checkout reference names this member and flow or its Square order is one a
+  checkout of this member's for this flow made. A query string alone never
+  counts.
+* The pages poll. Square is asked at most once every few seconds per member
+  and flow; in between, the last "not paid yet" stands, and a payment already
+  on record is answered at once.
 * A payment found this way is recorded through the same code the Square
   webhook uses, under the event id ``square-lookup-<payment id>``, so a webhook
   that arrives later is recognised and nothing is counted twice.
@@ -50,6 +61,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import CheckoutSession, User, VerificationEvent
 from app.payment_truth import (
     BOT_SHIELD_CENTS,
+    CHECKOUT_REF_MAX_AGE_SECONDS,
     FOUNDING_MEMBER_CENTS,
     ROYALTY_CARD_CENTS,
     THREE_MONTH_FOUNDER_CENTS,
@@ -62,6 +74,7 @@ from app.payment_truth import (
 )
 from app.square_checkout import (
     create_square_payment_link_details,
+    delete_square_payment_link,
     get_square_payment,
     list_square_payments,
     retrieve_square_order,
@@ -86,10 +99,32 @@ PLAN_LABELS: dict[str, str] = {
     "12_month": "12-Month Founder",
     "royalty": "Royalty Card",
 }
+# Why a link is handed out for one day: the Square webhook accepts the signed
+# checkout reference in a link's note for 48 hours (CHECKOUT_REF_MAX_AGE_SECONDS),
+# so a link at most a day old leaves the buyer at least a day to pay while the
+# webhook can still read who paid.
 OPEN_SESSION_MAX_AGE = timedelta(hours=24)
+# A day-old link Square would not delete is handed back only while the webhook
+# can still read its reference. Past that the member is asked to try again.
+HAND_BACK_MAX_AGE = timedelta(seconds=CHECKOUT_REF_MAX_AGE_SECONDS)
 SESSIONS_CHECKED_PER_LOOKUP = 5
 LIST_LOOKUP_WINDOW = timedelta(days=30)
 LIST_LOOKUP_MIN_INTERVAL_SECONDS = 60.0
+# How often the polled routes (/verify/status, /verify/confirm and
+# /billing/checkout/confirm) may ask Square about one member's payment for one
+# flow. The pages poll every 3 seconds once the buyer is back from Square; with
+# 5 seconds a polling page still hears from Square at least every other poll,
+# within about 6 seconds of the payment, while extra tabs, reloads or a script
+# polling hard still make one Square round per member and flow. Between rounds
+# the last "not paid yet" stands; a payment already on record is answered at
+# once. ListPayments keeps its own, longer limit above.
+#
+# Per process: these times live in this process's memory. The live API runs
+# one uvicorn process, so every poll from one member meets the same record; a
+# second process would keep its own and could ask Square once more per window.
+SQUARE_ROUND_MIN_INTERVAL_SECONDS = 5.0
+# Payment states after which an unpaid order will not become paid.
+_SETTLED_PAYMENT_STATES = frozenset({"COMPLETED", "FAILED", "CANCELED"})
 LOOKUP_EVENT_PREFIX = "square-lookup-"
 LOOKUP_EVENT_SOURCE = "square-lookup"
 
@@ -97,6 +132,7 @@ _FLOW_LOCKS: weakref.WeakValueDictionary[tuple[str, str], asyncio.Lock] = (
     weakref.WeakValueDictionary()
 )
 _LAST_LIST_LOOKUP: dict[tuple[str, str], float] = {}
+_LAST_SQUARE_ROUND: dict[tuple[str, str], float] = {}
 
 
 class CheckoutAlreadyPaid(Exception):
@@ -215,6 +251,43 @@ def _reference_names(
     return bool(data) and data["user_id"] == user_id and data["tier"] == flow
 
 
+def _payment_belongs_to(
+    payment: dict,
+    order: dict | None,
+    *,
+    member_orders: set[str],
+    user_id: uuid.UUID,
+    flow: str,
+    settings: Any,
+) -> bool:
+    """True when the payment is this member's, for this flow.
+
+    Its signed checkout reference names them, or its Square order is one a
+    checkout of theirs for this flow made. The reference can be missing or too
+    old for the webhook; the order id comes from Square's own answer, never
+    from the browser.
+    """
+    if _reference_names(payment, order, user_id=user_id, flow=flow, settings=settings):
+        return True
+    order_id = str(payment.get("order_id") or (order or {}).get("id") or "").strip()
+    return bool(order_id) and order_id in member_orders
+
+
+async def checkout_session_for_order(
+    db: AsyncSession, order_id: str | None
+) -> CheckoutSession | None:
+    """The checkout whose Square payment link made ``order_id``."""
+    cleaned = str(order_id or "").strip()
+    if not cleaned:
+        return None
+    return await db.scalar(
+        select(CheckoutSession)
+        .where(CheckoutSession.square_order_id == cleaned)
+        .order_by(CheckoutSession.created_at.desc())
+        .limit(1)
+    )
+
+
 async def _paid_in_records(db: AsyncSession, user: User, flow: str) -> bool:
     if flow == BOT_SHIELD_FLOW:
         return await has_completed_payment(db, user.id)
@@ -223,23 +296,33 @@ async def _paid_in_records(db: AsyncSession, user: User, flow: str) -> bool:
     )
 
 
-async def _completed_payment_in_order(
+async def _payment_on_order(
     order_id: str | None,
     *,
     settings: Any,
     expected_cents: int,
-) -> tuple[dict | None, dict | None]:
+) -> tuple[dict | None, dict | None, bool]:
+    """The payment on a checkout's Square order that pays the flow, if any.
+
+    The third value says whether Square showed the whole order. It is False
+    when the order or one of its payments could not be read, or a payment is
+    still in progress: then nobody can tell yet whether the order was paid.
+    """
     order = await retrieve_square_order(order_id, settings=settings)
     if order is None:
-        return None, None
+        return None, None, False
+    settled = True
     for tender in order.get("tenders") or []:
         if not isinstance(tender, dict):
             continue
         payment_id = tender.get("payment_id") or tender.get("id")
         payment = await get_square_payment(payment_id, settings=settings)
         if _payment_counts(payment, expected_cents=expected_cents):
-            return payment, order
-    return None, order
+            return payment, order, True
+        state = str((payment or {}).get("status") or "").upper()
+        if state not in _SETTLED_PAYMENT_STATES:
+            settled = False
+    return None, order, settled
 
 
 async def _record_square_payment(
@@ -287,18 +370,37 @@ async def _record_square_payment(
     )
 
 
-def _list_lookup_due(user_id: uuid.UUID, flow: str) -> bool:
-    now = time.monotonic()
-    key = (str(user_id), flow)
-    last = _LAST_LIST_LOOKUP.get(key)
-    if last is not None and now - last < LIST_LOOKUP_MIN_INTERVAL_SECONDS:
+def _clock() -> float:
+    return time.monotonic()
+
+
+def _due(
+    last_asked: dict[tuple[str, str], float], key: tuple[str, str], interval: float
+) -> bool:
+    """True, and the time noted, when ``interval`` seconds passed since the last."""
+    now = _clock()
+    last = last_asked.get(key)
+    if last is not None and now - last < interval:
         return False
-    if len(_LAST_LIST_LOOKUP) > 1000:
-        cutoff = now - LIST_LOOKUP_MIN_INTERVAL_SECONDS
-        for stale in [k for k, v in _LAST_LIST_LOOKUP.items() if v < cutoff]:
-            _LAST_LIST_LOOKUP.pop(stale, None)
-    _LAST_LIST_LOOKUP[key] = now
+    if len(last_asked) > 1000:
+        cutoff = now - interval
+        for stale in [k for k, v in last_asked.items() if v < cutoff]:
+            last_asked.pop(stale, None)
+    last_asked[key] = now
     return True
+
+
+def _list_lookup_due(user_id: uuid.UUID, flow: str) -> bool:
+    return _due(
+        _LAST_LIST_LOOKUP, (str(user_id), flow), LIST_LOOKUP_MIN_INTERVAL_SECONDS
+    )
+
+
+def _square_round_due(user_id: uuid.UUID, flow: str) -> bool:
+    """One Square round per member and flow per window (per process)."""
+    return _due(
+        _LAST_SQUARE_ROUND, (str(user_id), flow), SQUARE_ROUND_MIN_INTERVAL_SECONDS
+    )
 
 
 async def find_paid_checkout(
@@ -308,30 +410,40 @@ async def find_paid_checkout(
     flow: str,
     settings: Any,
     hints: ReturnHints | None = None,
+    limit_rounds: bool = False,
 ) -> PaidCheckout:
-    """Decide whether the member paid for ``flow``: records first, then Square."""
+    """Decide whether the member paid for ``flow``: records first, then Square.
+
+    With ``limit_rounds`` (the polled routes) Square is asked at most once per
+    ``SQUARE_ROUND_MIN_INTERVAL_SECONDS`` for this member and flow, and in
+    between the last "not paid yet" stands. The records are read on every
+    call, so a payment already on record is never answered as unpaid.
+    """
     if await _paid_in_records(db, user, flow):
         return PaidCheckout(paid=True, source="records")
     if not str(getattr(settings, "square_access_token", "") or "").strip():
         return PaidCheckout(paid=False)
 
     user_id = user.id
+    if limit_rounds and not _square_round_due(user_id, flow):
+        return PaidCheckout(paid=False)
+
     expected_cents = FLOW_AMOUNT_CENTS[flow]
     candidates: list[tuple[dict, dict | None]] = []
 
-    sessions = (
+    member_sessions = (
         await db.scalars(
             select(CheckoutSession)
             .where(CheckoutSession.user_id == user_id)
             .where(CheckoutSession.flow == flow)
-            .where(CheckoutSession.status != "paid")
             .where(CheckoutSession.square_order_id.is_not(None))
             .order_by(CheckoutSession.created_at.desc())
-            .limit(SESSIONS_CHECKED_PER_LOOKUP)
         )
     ).all()
-    for session_row in sessions:
-        payment, order = await _completed_payment_in_order(
+    member_orders = {row.square_order_id for row in member_sessions}
+    unpaid_sessions = [row for row in member_sessions if row.status != "paid"]
+    for session_row in unpaid_sessions[:SESSIONS_CHECKED_PER_LOOKUP]:
+        payment, order, _settled = await _payment_on_order(
             session_row.square_order_id,
             settings=settings,
             expected_cents=expected_cents,
@@ -344,7 +456,7 @@ async def find_paid_checkout(
         for order_id in (hints.order_id, hints.transaction_id):
             if not order_id:
                 continue
-            payment, order = await _completed_payment_in_order(
+            payment, order, _settled = await _payment_on_order(
                 order_id, settings=settings, expected_cents=expected_cents
             )
             if payment is not None:
@@ -367,8 +479,13 @@ async def find_paid_checkout(
                 candidates.append((payment, None))
 
     for payment, order in candidates:
-        if not _reference_names(
-            payment, order, user_id=user_id, flow=flow, settings=settings
+        if not _payment_belongs_to(
+            payment,
+            order,
+            member_orders=member_orders,
+            user_id=user_id,
+            flow=flow,
+            settings=settings,
         ):
             continue
         await _record_square_payment(
@@ -391,16 +508,23 @@ async def confirm_paid_checkout(
     settings: Any,
     hints: ReturnHints | None = None,
 ) -> PaidCheckout:
-    """``find_paid_checkout`` under the member's checkout lock.
+    """``find_paid_checkout`` for the polled routes, under the checkout lock.
 
     The status and confirm routes poll; the lock keeps two polls from asking
-    Square and recording the same payment at once.
+    Square and recording the same payment at once, and Square is asked at
+    most once per ``SQUARE_ROUND_MIN_INTERVAL_SECONDS`` for this member and
+    flow.
     """
     if flow not in FLOW_AMOUNT_CENTS:
         raise ValueError(f"Unsupported checkout flow: {flow}")
     async with _flow_lock(user.id, flow):
         return await find_paid_checkout(
-            db, user=user, flow=flow, settings=settings, hints=hints
+            db,
+            user=user,
+            flow=flow,
+            settings=settings,
+            hints=hints,
+            limit_rounds=True,
         )
 
 
@@ -483,6 +607,9 @@ async def _create_session(
             user_id=user_id,
             challenge_type="payment",
             status="pending",
+            # The plan's price from the start, so this row can never pass for
+            # the $1 Bot-Shield (see bot_shield_payment_clause).
+            amount_cents=FLOW_AMOUNT_CENTS[flow],
         )
         db.add(bound_event)
         await db.flush()
@@ -529,6 +656,107 @@ async def _close_session(db: AsyncSession, session_row: CheckoutSession) -> None
     session_row.status = "closed"
     session_row.open_slot = None
     await db.commit()
+
+
+def _session_age(session_row: CheckoutSession) -> timedelta | None:
+    created_at = _as_utc(session_row.created_at)
+    if created_at is None:
+        return None
+    return datetime.now(timezone.utc) - created_at
+
+
+async def _retire_stale_session(
+    db: AsyncSession,
+    *,
+    session_row: CheckoutSession,
+    user: User,
+    flow: str,
+    settings: Any,
+) -> CheckoutLink | None:
+    """Stop handing out a day-old unpaid link without leaving it payable.
+
+    Returns None once the old checkout is closed and a new link may be made,
+    or the old link when Square kept it and it is still safe to hand back.
+    Raises ``CheckoutAlreadyPaid`` when the old link turns out to be paid and
+    ``CheckoutUnavailable`` when neither a new link nor the old one is safe.
+    """
+    # Read now: recording a payment below may roll back and expire the rows.
+    user_id, session_id = user.id, session_row.id
+    link_id = session_row.square_payment_link_id
+    order_id = session_row.square_order_id
+    if not session_row.checkout_url and not link_id:
+        # Square never gave this checkout a link, so nothing can be paid on it.
+        await _close_session(db, session_row)
+        return None
+
+    if link_id:
+        deletion = await delete_square_payment_link(link_id, settings=settings)
+        deleted, reason = deletion.deleted, deletion.error
+    else:
+        deleted, reason = False, "no link id stored"
+
+    # A payment can land on the old link up to the moment Square deletes it.
+    payment, order, settled = await _payment_on_order(
+        order_id,
+        settings=settings,
+        expected_cents=FLOW_AMOUNT_CENTS[flow],
+    )
+    if payment is not None:
+        await _record_square_payment(
+            db, user=user, payment=payment, order=order, settings=settings
+        )
+        if not await _paid_in_records(db, user, flow):
+            logger.error(
+                "Paid day-old checkout not in records after recording: "
+                "user=%s flow=%s session=%s payment_id=%s",
+                user_id,
+                flow,
+                session_id,
+                payment.get("id"),
+            )
+        raise CheckoutAlreadyPaid(flow)
+
+    if deleted:
+        if settled or not order_id:
+            await _close_session(db, session_row)
+            return None
+        # The link is gone, but Square has not shown whether its order was
+        # paid. Hand out nothing until it does; the next request asks again.
+        session_row.checkout_url = None
+        await db.commit()
+        logger.warning(
+            "Deleted day-old checkout link; its order could not be read yet: "
+            "user=%s flow=%s session=%s",
+            user_id,
+            flow,
+            session_id,
+        )
+        raise CheckoutUnavailable("transient")
+
+    age = _session_age(session_row)
+    if session_row.checkout_url and age is not None and age < HAND_BACK_MAX_AGE:
+        logger.warning(
+            "Square kept a day-old checkout link; handing it back: "
+            "user=%s flow=%s session=%s reason=%s",
+            user_id,
+            flow,
+            session_id,
+            reason,
+        )
+        return CheckoutLink(
+            checkout_url=session_row.checkout_url,
+            session_id=session_id,
+            reused=True,
+        )
+    logger.error(
+        "Square kept a checkout link too old to hand back; no new link made: "
+        "user=%s flow=%s session=%s reason=%s",
+        user_id,
+        flow,
+        session_id,
+        reason,
+    )
+    raise CheckoutUnavailable("transient")
 
 
 async def _request_link(
@@ -585,6 +813,9 @@ async def get_or_create_checkout_link(
 ) -> CheckoutLink:
     """Return the member's one open Square link for ``flow``, making it once.
 
+    A link older than ``OPEN_SESSION_MAX_AGE`` is deleted at Square before a
+    new one is made, so the member never holds two payable links for a flow.
+
     Raises ``CheckoutAlreadyPaid`` when the member already paid and
     ``CheckoutUnavailable`` when Square cannot give a link right now.
     ``bound_event`` is the passed liveness event for the $1 Bot-Shield; founder
@@ -606,12 +837,17 @@ async def get_or_create_checkout_link(
         for _attempt in range(3):
             session_row = await _open_session(db, user.id, flow)
             if session_row is not None:
-                created_at = _as_utc(session_row.created_at)
-                if (
-                    created_at is not None
-                    and datetime.now(timezone.utc) - created_at > OPEN_SESSION_MAX_AGE
-                ):
-                    await _close_session(db, session_row)
+                age = _session_age(session_row)
+                if age is not None and age > OPEN_SESSION_MAX_AGE:
+                    old_link = await _retire_stale_session(
+                        db,
+                        session_row=session_row,
+                        user=user,
+                        flow=flow,
+                        settings=settings,
+                    )
+                    if old_link is not None:
+                        return old_link
                     continue
                 if session_row.checkout_url:
                     return CheckoutLink(
