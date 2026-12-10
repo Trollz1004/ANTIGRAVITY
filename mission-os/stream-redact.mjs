@@ -2,6 +2,7 @@
 // Scrubs live secrets, env setting names, customer PII, private repository names,
 // and canonical banned / mission-surface wording from text, JSON, HTML, and HTTP responses.
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -259,12 +260,17 @@ function maskAllStrings(value, placeholder, active) {
  * Redacts all 5 Addendum A1 categories inside plain text.
  * Preserves normal operational telemetry (e.g. T5500, 192.168.0.15:3130, 2026-11-16).
  */
-export function redactStreamText(text, { env = process.env } = {}) {
+export function redactStreamText(text, options = {}) {
   if (typeof text !== 'string' || !text) return text;
+  const { env = process.env } = options;
   let out = text;
 
-  // 1. Live secret values from env (longest-first)
-  const envSecretRe = buildEnvSecretRegex(env);
+  // 1. Live secret values from env (longest-first). A caller that redacts many strings in one
+  // pass (redactStreamJson) builds the regex once and hands it in; building it per string
+  // made a 250 KB JSON answer take about seven seconds on a machine with many secrets set.
+  const envSecretRe = Object.prototype.hasOwnProperty.call(options, 'envSecretRe')
+    ? options.envSecretRe
+    : buildEnvSecretRegex(env);
   if (envSecretRe) {
     out = out.replace(envSecretRe, REDACT_SECRET);
   }
@@ -315,23 +321,23 @@ export function redactStreamText(text, { env = process.env } = {}) {
   return out;
 }
 
-function redactJsonWalk(value, env, active) {
+function redactJsonWalk(value, ctx, active) {
   if (value == null) return value;
-  if (typeof value === 'string') return redactStreamText(value, { env });
+  if (typeof value === 'string') return redactStreamText(value, ctx);
   if (typeof value !== 'object' || value instanceof Date) return value;
 
   if (active.has(value)) return value;
   active.add(value);
 
   if (Array.isArray(value)) {
-    const out = value.map((item) => redactJsonWalk(item, env, active));
+    const out = value.map((item) => redactJsonWalk(item, ctx, active));
     active.delete(value);
     return out;
   }
 
   const out = {};
   for (const [k, v] of Object.entries(value)) {
-    const safeKey = redactStreamText(k, { env });
+    const safeKey = redactStreamText(k, ctx);
     if (SETTING_KEY_RE.test(k)) {
       if (typeof v === 'string' && v.trim() && v.trim() !== 'LOCAL_SERVICE') {
         out[safeKey] = REDACT_SETTING;
@@ -348,7 +354,7 @@ function redactJsonWalk(value, env, active) {
       out[safeKey] = maskAllStrings(v, REDACT_SECRET, active);
       continue;
     }
-    out[safeKey] = redactJsonWalk(v, env, active);
+    out[safeKey] = redactJsonWalk(v, ctx, active);
   }
   active.delete(value);
   return out;
@@ -358,7 +364,30 @@ function redactJsonWalk(value, env, active) {
  * Deep-redacts any JSON-shaped value across all 5 Addendum A1 categories.
  */
 export function redactStreamJson(value, { env = process.env } = {}) {
-  return redactJsonWalk(value, env, new Set());
+  return redactJsonWalk(value, { env, envSecretRe: buildEnvSecretRegex(env) }, new Set());
+}
+
+/**
+ * Redacts a JSON response body (text in, text out) exactly the way the response wrapper does:
+ * parse, deep-redact, compact stringify; text redaction when the body is not valid JSON.
+ */
+export function redactJsonBody(rawBody, { env = process.env } = {}) {
+  if (!rawBody) return rawBody;
+  try {
+    return JSON.stringify(redactStreamJson(JSON.parse(rawBody), { env }));
+  } catch {
+    return redactStreamText(rawBody, { env });
+  }
+}
+
+/**
+ * A short hash of the live secret values in env. It changes when a secret is added, rotated or
+ * removed, so a cache of redacted output can tell its redaction is out of date. The values
+ * themselves are never kept or returned.
+ */
+export function envSecretSignature(env = process.env) {
+  const re = buildEnvSecretRegex(env);
+  return re ? crypto.createHash('sha256').update(re.source).digest('hex') : 'none';
 }
 
 /**
@@ -588,12 +617,7 @@ export function wrapStreamSafeResponse(res, { env = process.env } = {}) {
   function redactBufferedBody(kind, rawBody) {
     if (!rawBody) return rawBody;
     if (kind === 'json') {
-      try {
-        const parsed = JSON.parse(rawBody);
-        return JSON.stringify(redactStreamJson(parsed, { env }));
-      } catch {
-        return redactStreamText(rawBody, { env });
-      }
+      return redactJsonBody(rawBody, { env });
     }
     if (kind === 'html') {
       return redactStreamHtml(rawBody, { env });
@@ -691,6 +715,16 @@ export function wrapStreamSafeResponse(res, { env = process.env } = {}) {
         return forwardOrigEnd(undefined, cb);
       }
       return forwardOrigEnd(redactStreamingChunk(chunk, encoding), cb);
+    };
+  }
+
+  // For a body that already went through redactJsonBody with this same env (a cached answer):
+  // send it as-is instead of parsing and redacting it all again.
+  if (origEnd) {
+    res.endRedacted = function endRedacted(payload, cb) {
+      if (ended) return origEnd();
+      ended = true;
+      return forwardOrigEnd(payload, cb);
     };
   }
 

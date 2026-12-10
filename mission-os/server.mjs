@@ -68,7 +68,8 @@ import { getBridgeRegistry, verifyLane, verifyAllLanes } from './bridge-registry
 import { getMissionOsEnvDriftLight, warnMissionOsMissingEnv } from './env-drift-light.mjs';
 import { createNodeWatchdog, defaultIncidentsPath } from './node-watchdog.mjs';
 import { createShellApi, isHeavyBuildRequest } from './shell-api.mjs';
-import { wrapStreamSafeResponse } from './stream-redact.mjs';
+import { envSecretSignature, redactJsonBody, wrapStreamSafeResponse } from './stream-redact.mjs';
+import { createMarketingPlansCache } from './marketing-plans-cache.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT =
@@ -1438,14 +1439,28 @@ export function createMissionHandler({
   getSettingsTab = getLiveSettingsTab,
   bindHost = HOST,
   localNode = LOCAL_NODE,
+  marketingPlans = {},
 } = {}) {
+  // GET /api/marketing/plans is answered from memory (stale-while-revalidate). The cached body is
+  // already redacted with this env, exactly as the response wrapper would have done it.
+  const marketingPlansCache = createMarketingPlansCache({
+    build:
+      marketingPlans.build ||
+      (() => redactJsonBody(JSON.stringify(getFullMarketingDashboardState(), null, 2), { env })),
+    keyOf: marketingPlans.keyOf || (() => envSecretSignature(env)),
+    ttlMs: marketingPlans.ttlMs,
+    now: marketingPlans.now,
+    onError: marketingPlans.onError,
+    schedule: marketingPlans.schedule,
+  });
+
   const activeShellApi =
     shellApi ||
     (watchdog === defaultWatchdog && env === process.env
       ? defaultShellApi
       : createShellApi({ env, repoRoot: ROOT, watchdog }));
 
-  return async (req, res) => {
+  const handler = async (req, res) => {
     const sec = { 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
     let safeRes = res;
     try {
@@ -1523,6 +1538,15 @@ export function createMissionHandler({
       const denied = guardRequest(req, effectivePort, { env, repoRoot: ROOT });
       if (denied) {
         return writeGuardDenial(safeRes, sec, denied, u.pathname);
+      }
+
+      // A write to anything the marketing plans are built from makes the cached answer out of date.
+      if (req.method !== 'GET' && /^\/api\/(?:marketing|scc|social|inbox)\//.test(u.pathname)) {
+        const endWrite = safeRes.end.bind(safeRes);
+        safeRes.end = (...args) => {
+          marketingPlansCache.invalidate();
+          return endWrite(...args);
+        };
       }
 
       if (u.pathname === '/api/v1' || u.pathname.startsWith('/api/v1/')) {
@@ -1674,9 +1698,9 @@ export function createMissionHandler({
         return safeRes.end(JSON.stringify(result, null, 2));
       }
       if (u.pathname === '/api/marketing/plans' && req.method === 'GET') {
-        const plansPayload = getFullMarketingDashboardState();
+        const plans = await marketingPlansCache.get();
         safeRes.writeHead(200, { ...sec, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
-        return safeRes.end(JSON.stringify(plansPayload, null, 2));
+        return typeof safeRes.endRedacted === 'function' ? safeRes.endRedacted(plans.body) : safeRes.end(plans.body);
       }
       if (u.pathname === '/api/marketing/status' && req.method === 'POST') {
         const body = await readJsonBody(req);
@@ -2051,14 +2075,18 @@ export function createMissionHandler({
       errRes.end(JSON.stringify({ ok: false, error: safeError }));
     }
   };
+  // Builds the marketing plans answer once at startup so the first real caller is not the one that waits.
+  handler.warmMarketingPlans = () => marketingPlansCache.get().then(() => undefined, () => undefined);
+  return handler;
 }
 
 export const handleMissionRequest = createMissionHandler();
 if (IS_MAIN_MODULE) {
   warnMissionOsMissingEnv({ manifestDir: HERE });
-  http
-    .createServer(handleMissionRequest)
-    .listen(PORT, HOST, () => console.log(missionOsStartupLine({ host: HOST, port: PORT, localNode: LOCAL_NODE })));
+  http.createServer(handleMissionRequest).listen(PORT, HOST, () => {
+    console.log(missionOsStartupLine({ host: HOST, port: PORT, localNode: LOCAL_NODE }));
+    setImmediate(() => handleMissionRequest.warmMarketingPlans());
+  });
 }
 
 function getOptionalServiceUrl(serviceId, pathSuffix = '', fallbackUrl = '') {
