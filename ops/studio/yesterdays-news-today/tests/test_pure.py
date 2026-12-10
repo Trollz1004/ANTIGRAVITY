@@ -1537,5 +1537,187 @@ class ShowLinesAndDescriptionTests(unittest.TestCase):
         self.assertNotIn('"', desc.split("Source:")[0])
 
 
+# ---------- round 7: blocks that point at other pages (judge review of PR #938, 2026-12-10) ----------
+
+LINKS_FIXTURE = FIXTURES / "nasa-news-release-feed-saved-pages-related-links.xml"
+DEC7 = date(2026, 12, 7)
+NOV23 = date(2026, 11, 23)
+
+
+def _links_item(words):
+    return next(it for it in hooks.parse_feed(LINKS_FIXTURE.read_bytes(), "NASA") if words in it["title"])
+
+
+def _links_record(words, day):
+    item = _links_item(words)
+    return hooks.check_story(item, day, fetcher=lambda url: (200, url, _feed_page(item)), tz=EASTERN)
+
+
+def _paragraphs_after_the_story(words):
+    """Every <p> and card heading in the fixture's raw markup from the first link block on: what NASA's
+    markup puts after the story and what points at other pages."""
+    import re as _re
+    import xml.etree.ElementTree as ET
+    for it in ET.fromstring(LINKS_FIXTURE.read_bytes()).iter("item"):
+        if words in it.findtext("title"):
+            raw = it.findtext("{http://purl.org/rss/1.0/modules/content/}encoded")
+            start = _re.search(r"hds-featured-link-list", raw).start()
+            return [text.clean_html(x) for x in _re.findall(r"<p\b[^>]*>(.*?)</p>", raw[start:], _re.S | _re.I)
+                    if len(text.clean_html(x)) > 30]
+    raise AssertionError(words)
+
+
+class LinkBlocksAreNotTheStorysTextTests(unittest.TestCase):
+    def test_the_fixture_really_has_text_that_points_at_other_pages(self):
+        for words, at_least in (("Skywatching", 2), ("Orion Nebula", 5), ("Supernova Dust", 4)):
+            self.assertGreaterEqual(len(_paragraphs_after_the_story(words)), at_least, words)
+
+    def test_the_december_1_skywatching_item_has_no_night_sky_network_or_card_text(self):
+        item = _links_item("Skywatching")
+        for gone in ("Night Sky Network", "Expert skywatching tips", "nationwide coalition", "Learn More"):
+            self.assertNotIn(gone, item["content"], gone)
+        for other in _paragraphs_after_the_story("Skywatching"):
+            self.assertNotIn(other, item["content"], other)
+        self.assertIn("Geminids peak overnight between December 13th and 14th", item["content"])
+        self.assertIn("Europa Clipper is scheduled to arrive at Jupiter in 2030", item["content"])
+
+    def test_the_december_1_model_brief_holds_none_of_it(self):
+        rec = _links_record("Skywatching", DEC1)
+        self.assertTrue(rec["checked"], rec)
+        brief = script.claude_brief([rec], DEC1)
+        for gone in ("Night Sky Network", "Expert skywatching tips", "nationwide coalition"):
+            self.assertNotIn(gone, rec["source_text"], gone)
+            self.assertNotIn(gone, brief, gone)
+        for other in _paragraphs_after_the_story("Skywatching"):
+            self.assertNotIn(other, brief, other)
+
+    def test_a_december_7_roman_item_has_no_related_multimedia_blurbs(self):
+        item = _links_item("Orion Nebula")
+        for other in _paragraphs_after_the_story("Orion Nebula"):
+            self.assertNotIn(other, item["content"], other)
+        for gone in ("previously uncatalogued spiral galaxy", "Herbig-Haro jets emanating", "Dive into Roman",
+                     "HOPS 99", "Who is Nancy Grace Roman"):
+            self.assertNotIn(gone, item["content"], gone)
+        self.assertIn("Imaging the Orion Nebula", item["content"])
+        rec = _links_record("Orion Nebula", DEC7)
+        self.assertTrue(rec["checked"], rec)
+        for s in script._lead_sentences(rec, _guard()):
+            self.assertNotIn("uncatalogued", s)
+            self.assertNotIn("Herbig-Haro", s)
+        self.assertNotIn("uncatalogued", script.claude_brief([rec], DEC7))
+
+    def test_the_november_23_webb_item_has_no_premier_observatory_card_or_read_more_links(self):
+        item = _links_item("Supernova Dust")
+        for gone in ("Webb is the premier observatory", "Read more:", "Explore more:", "More Webb:", "Related Links"):
+            self.assertNotIn(gone, item["content"], gone)
+        self.assertIn("Webb data supports a scenario", item["content"])
+        rec = _links_record("Supernova Dust", NOV23)
+        self.assertTrue(rec["checked"], rec)
+        self.assertNotIn("premier observatory", rec["source_text"])
+        self.assertNotIn("Read more", script.claude_brief([rec], NOV23))
+
+    def test_every_other_block_nasa_uses_to_point_at_other_pages_ends_the_text(self):
+        story = "<p>The first paragraph of the release says something whole and true.</p>"
+        other = "<p>An excerpt of another page that is long enough to be a paragraph.</p>"
+        blocks = {
+            "featured link list": '<div id="" class="hds-featured-link-list bg-spacesuit-white hds-module wp-block-nasa-blocks-featured-link-list">' + other + "</div>",
+            "featured link list by block class": '<div class="wp-block-nasa-blocks-featured-link-list">' + other + "</div>",
+            "topic cards": '<div class="hds-topic-cards nasa-gb-align-full wp-block-nasa-blocks-topic-cards">' + other + "</div>",
+            "topic cards by block class": '<div class="wp-block-nasa-blocks-topic-cards">' + other + "</div>",
+            "related links heading": '<h2 id="h-related-information" class="wp-block-heading">Related Links</h2>' + other,
+            "related multimedia heading": '<h2 class="heading-22">\n\t\t\t\tRelated Multimedia\t\t\t</h2>' + other,
+            "related topics heading": "<h2>Related Topics</h2>" + other,
+            "related links and documents": '<h2 class="heading-14">Related Links and Documents</h2>' + other,
+            "learn more and get involved": '<h2 class="heading-22">\n\t\t\t\tLearn More and Get Involved\t\t\t</h2>' + other,
+            "discover more topics": "<h2>Discover More Topics From NASA</h2>" + other,
+            "discover more from": "<h2>Discover More from NASA Earth Science</h2>" + other,
+            "details footer": '<h2 class="heading-14">Details</h2>' + other,
+        }
+        for name, block in blocks.items():
+            got = hooks.paragraphs(story + "\n" + block + "\n" + story.replace("first", "second"))
+            self.assertEqual(got, ["The first paragraph of the release says something whole and true."], name)
+        # A word of the kind inside the story's own paragraph is not a block.
+        plain = story + "<p>Learn more about the related links and discover more topics in the mission archive.</p>"
+        self.assertEqual(len(hooks.paragraphs(plain)), 2)
+
+
+class PictureLinesRoundSevenTests(unittest.TestCase):
+    POINTS_AT_A_PICTURE = (
+        "NASA's Perseverance Mars rover captured this movie showing the landscape where it set the record.",
+        "The rover recorded a short clip of the dust devil crossing the plain near the crater rim.",
+        "Footage from the camera shows the first stage falling away from the rocket over the ocean.",
+        "Warm spots appear across the burned area (blue dots below) after the fires moved through.",
+        "The hottest fires burned along the ridge (red dots above) on the night of the pass.",
+    )
+    CREDIT_LINES = (
+        "NASA Earth Observatory images by Lauren Dauphin, using Landsat data from the U.S. Geological Survey.",
+        "NASA Earth Observatory image by Wanmei Liang, using data from the Landsat Surface Reflectance product.",
+    )
+    COMMANDS = (
+        "Use the interactive map to see where the fires burned across the Amazon basin this season.",
+        "View deeply embedded stars with jets emanating from the dust of the nebula in this release.",
+    )
+
+    def test_a_movie_a_clip_or_footage_is_a_picture(self):
+        for line in self.POINTS_AT_A_PICTURE[:3]:
+            self.assertTrue(script._PICTURE_RE.search(line), line)
+            self.assertFalse(script._speakable(line, {"source_text": line}, None), line)
+
+    def test_a_parenthesis_that_ends_in_above_or_below_is_a_picture(self):
+        for line in self.POINTS_AT_A_PICTURE[3:]:
+            self.assertTrue(script._PICTURE_RE.search(line), line)
+            self.assertFalse(script._speakable(line, {"source_text": line}, None), line)
+
+    def test_images_by_a_name_is_a_credit_line(self):
+        for line in self.CREDIT_LINES:
+            self.assertTrue(script._CREDIT_LINE_RE.search(line), line)
+            self.assertTrue(script._not_news(line), line)
+            self.assertFalse(script._speakable(line, {"source_text": line}, None), line)
+
+    def test_use_and_view_are_commands_to_the_reader(self):
+        for line in self.COMMANDS:
+            self.assertTrue(script._IMPERATIVE_RE.search(line), line)
+            self.assertFalse(script._speakable(line, {"source_text": line}, None), line)
+
+    def test_news_that_uses_those_words_in_a_sentence_is_still_spoken(self):
+        for line in ("The agency will use the new sensor to measure the height of sea ice across the pole.",
+                     "Researchers studied the video game industry and found that satellite images of fields helped farmers.",
+                     "Engineers viewed the test with satellites that circle the planet every ninety minutes."):
+            self.assertFalse(script._IMPERATIVE_RE.search(line), line)
+
+
+class SpokenFormTests(unittest.TestCase):
+    def test_a_roman_numeral_after_a_name_is_read_as_its_number(self):
+        for written, spoken in (("NASA's Artemis III crew inspects Orion.", "NASA's Artemis three crew inspects Orion."),
+                                ("Artemis II flew around the Moon.", "Artemis two flew around the Moon."),
+                                ("The Artemis IV mission follows.", "The Artemis four mission follows."),
+                                ("Apollo XI landed in 1969.", "Apollo eleven landed in 1969."),
+                                ("Space Shuttle Mission STS-9 ended.", "Space Shuttle Mission STS-9 ended.")):
+            self.assertEqual(text.spoken_form(written), spoken)
+
+    def test_ordinary_words_and_numerals_alone_are_left_as_written(self):
+        for line in ("Roman astronomers watched the sky.", "I think it is a mix of dust and gas.",
+                     "The telescope is named for Nancy Grace Roman.", "Category V storms are rare.",
+                     "Mix it with a III-V compound."):
+            self.assertEqual(text.spoken_form(line), line)
+
+    def test_the_voice_reads_the_spoken_form_while_the_script_keeps_nasas_words(self):
+        calls = []
+
+        class Fake:
+            def say(self, t, speed=1.0):
+                calls.append(t)
+                return __import__("numpy").zeros(4800, dtype="float32")
+
+        try:
+            from ynt import voice
+        except ImportError:
+            self.skipTest("numpy is not installed")
+        sentences = [{"story": 0, "text": "Artemis III Crew Inspects Orion."}]
+        voice.narrate(Fake(), sentences, 1.0)
+        self.assertEqual(calls, ["Artemis three Crew Inspects Orion."])
+        self.assertEqual(sentences[0]["text"], "Artemis III Crew Inspects Orion.")
+
+
 if __name__ == "__main__":
     unittest.main()

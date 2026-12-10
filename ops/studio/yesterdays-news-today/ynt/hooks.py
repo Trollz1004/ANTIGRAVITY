@@ -167,17 +167,22 @@ def same_day(dt: datetime, target: date, tz=None) -> bool:
 
 
 _END_MARK_RE = re.compile(r"^-+\s*end\s*-+$", re.I)
-# Where a NASA release's own text stops and other articles begin. Every Earth Observatory item in the news
-# release feed ends with a 'You may also be interested in:' list (a div of class hds-content-lists) whose
-# entries are <p> excerpts of OTHER articles; other pages end with an 'Explore More' block (a section of
-# class hds-related-articles). Nothing after the first such block is the story's own text. Matched by the
+# Where a NASA release's own text stops and text about other pages begins. Every Earth Observatory item in
+# the news release feed ends with a 'You may also be interested in:' list (a div of class hds-content-lists)
+# whose entries are <p> excerpts of OTHER articles; other pages end with an 'Explore More' block (a section
+# of class hds-related-articles). The release pages also carry link lists (class hds-featured-link-list,
+# headed 'Related Multimedia' or 'Learn More and Get Involved'), 'Related Links' lists, 'Discover More
+# Topics From NASA' cards (class hds-topic-cards) and a 'Details' footer: each blurb in them describes
+# another page or picture. Nothing after the first such block is the story's own text. Matched by the
 # block's class or by its heading, whichever comes first.
 _RELATED_BLOCK_RE = re.compile(
     r"<(?:div|section|aside|nav|ul|ol)\b[^>]*\bclass=[\"'][^\"']*\b(?:hds-content-lists|hds-related-articles|"
     r"hds-related-\w+|related-(?:articles?|posts?|stories|content|reading)|more-(?:stories|articles|news)|"
-    r"read-more-posts)\b"
+    r"read-more-posts|hds-featured-link-list|hds-topic-cards|"
+    r"wp-block-nasa-blocks-(?:featured-link-list|topic-cards))\b"
     r"|<h[1-6]\b[^>]*>\s*(?:You\s+may\s+also\s+(?:be\s+)?(?:interested|like)\b[^<]*|Explore\s+More|"
-    r"More\s+(?:stories|news|articles)\b[^<]*|Related\s+(?:articles?|stories|content|posts|reading)|"
+    r"More\s+(?:stories|news|articles)\b[^<]*|Related\s+[A-Za-z][A-Za-z ]{1,40}|Discover\s+More\b[^<]*|"
+    r"Learn\s+More\s+and\s+Get\s+Involved|Details|"
     r"(?:Latest|Recent|Trending)\s+(?:news|stories|articles|posts))\s*:?\s*</h[1-6]\s*>",
     re.I)
 _HEADING_RE = re.compile(r"<h([1-6])\b[^>]*>.*?</h\1\s*>", re.S | re.I)

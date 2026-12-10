@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from .script import LEAD_IN, TAIL, gap_after
+from .text import spoken_form
 from .tools import NO_WINDOW
 
 SR = 24000
@@ -116,7 +117,7 @@ class WindowsVoice:
 
 
 def narrate(voice, sentences: list[dict], speed: float) -> list[np.ndarray]:
-    return [fade(trim(voice.say(s["text"], speed=speed))) for s in sentences]
+    return [fade(trim(voice.say(spoken_form(s["text"]), speed=speed))) for s in sentences]
 
 
 def assemble(clips: list[np.ndarray], sentences: list[dict]) -> tuple[np.ndarray, list[tuple[float, float]]]:

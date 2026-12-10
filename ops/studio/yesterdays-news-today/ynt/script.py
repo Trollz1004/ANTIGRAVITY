@@ -150,7 +150,7 @@ _PICTURE_FEATURE_RE = re.compile(r"^(?:APOD|Astronomy Picture of the Day|Image o
 _PERSON_RE = re.compile(r"\b(?:I|we|We|our|Our|ours|us|my|My|me|Me|you|You|your|Your|yours)\b")
 # So would the publisher telling its own reader what to do: 'Explore this collection', 'Zoom in'.
 _IMPERATIVE_RE = re.compile(
-    r"^(?:Explore|Discover|Learn|Visit|Watch|Read|See|Find|Join|Follow|Check|Download|Sign|Subscribe|Share|"
+    r"^(?:Use|View|Dive|Explore|Discover|Learn|Visit|Watch|Read|See|Find|Join|Follow|Check|Download|Sign|Subscribe|Share|"
     r"Submit|Tell|Zoom|Look|Enjoy|Click|Get|Try|Take|Meet|Listen|Stay|Keep|Imagine|Register|Apply|Email|"
     r"Contact|Call|Send|Tune|Save|Grab|Bring|Start|Guess|Identify|Remember|Consider|Note|Please|"
     r"Don['’]t|Let['’]s)\b")
@@ -172,7 +172,8 @@ _LEANS_BACK_RE = re.compile(r"^(?:This|These|That|Those|It|Its|They|Their|Them|H
 _PICTURE_RE = re.compile(
     r"\b(?:this|these)\s+(?:[\w./\-’']+,?\s+){0,4}?(?:images?|photos?|photographs?|pictures?|mosaics?|"
     r"panoramas?|composites?|close-ups?|views?|videos?|animations?|illustrations?|graphics?|maps?|"
-    r"visuali[sz]ations?|renderings?|figures?|snapshots?|selfies?)\b"
+    r"visuali[sz]ations?|renderings?|figures?|snapshots?|selfies?|movies?|clips?|footage)\b"
+    r"|\b(?:footage|movies?|clips?)\b|\([^()]{1,60}\b(?:above|below)\s*\)"
     r"|\bthe\s+(?:image|photo|photograph|picture|mosaic|panorama|composite|close-up|illustration|animation|"
     r"visuali[sz]ation|graphic)\b|\bthe\s+(?:map|chart|graph)\s+(?:shows?|above|below)\b|\bastronaut\s+photograph\b"
     r"|\b(?:shown|seen|pictured)\s+(?:here|above|below|at\s+(?:left|right))\b|\bpictured\b"
@@ -192,6 +193,7 @@ _MIN_READ_RE = re.compile(r"^\s*\d+\s*min(?:ute)?s?\.?\s+read\b", re.I)
 # A picture credit: 'Credit: NASA', 'Credits: NASA/JPL-Caltech/ASU/MSSS/L. Mehall', or such a list alone.
 _CREDIT_LINE_RE = re.compile(
     r"^(?:(?:image|photo|video|illustration|animation|graphic)\s+)?credits?\b"
+    r"|^(?:[A-Za-z.’'\-]+\s+){0,6}?(?:images?|photos?|photographs?|illustrations?|animations?|videos?|graphics?|maps?)\s+by\s+(?-i:[A-Z])"
     r"|(?-i:^[A-Z][\w.\-’']*(?:\s[A-Z][\w.\-’']*)*(?:\s*/\s*[A-Z][\w.\-’']*(?:\s[A-Z][\w.\-’']*)*)+\.?$)", re.I)
 
 
@@ -203,6 +205,7 @@ def _speakable(sentence: str, story: dict, guard_re, min_words: int = 8) -> bool
     return (min_words <= word_count(s) <= 32 and s.endswith(".") and not s.endswith("..")
             and "…" not in s and "[" not in s and "@" not in s and "#" not in s and not AVOID_RE.search(s)
             and not _NOT_NARRATION_RE.search(s) and not _PERSON_RE.search(s) and not _IMPERATIVE_RE.search(s)
+            and not _CREDIT_LINE_RE.search(s)
             and not _PICTURE_RE.search(s) and not _IMAGE_ID_RE.search(s) and not _RELATIVE_DAY_RE.search(s)
             and not _CONTACT_RE.search(s)
             and not re.search(r"[\"“”!?]", s) and not re.search(r"https?://|www\.|<[a-zA-Z/]", s)
