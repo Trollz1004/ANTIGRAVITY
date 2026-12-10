@@ -79,9 +79,9 @@ describe('lib/architecture.mjs — buildArchitectureJson (pure)', () => {
     expect(Array.isArray(json.boundaries)).toBe(true);
   })
 
-  it('nodes = Sabertooth and Alienware, each with at least one member', () => {
+  it('nodes = T5500 and Alienware, each with at least one member', () => {
     const labels = json.boundaries.map((b) => b.label).sort();
-    expect(labels).toEqual(['Alienware', 'Sabertooth']);
+    expect(labels).toEqual(['Alienware', 'T5500']);
     for (const b of json.boundaries) expect(b.wraps.length).toBeGreaterThan(0);
   })
 
@@ -135,7 +135,7 @@ describe('lib/architecture.mjs — fallbackHtml', () => {
     const json = buildArchitectureJson({ stageText: FIXTURE_PS1, health: FIXTURE_HEALTH });
     const html = fallbackHtml(json);
     expect(html).toContain('<html');
-    expect(html).toContain('Sabertooth');
+    expect(html).toContain('T5500');
     expect(html).toContain('PostgreSQL');
   })
   it('renders something sane even for an empty graph', () => {

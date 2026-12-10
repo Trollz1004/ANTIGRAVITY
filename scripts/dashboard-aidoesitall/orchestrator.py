@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Sabretooth Orchestrator - Multi-Node Task Dispatcher
+Node Orchestrator - Multi-Node Task Dispatcher
 NO Telegram on worker nodes. NO OpenClaw on worker nodes.
 Only SSH + script execution.
 Authority: Josh Coleman
@@ -27,7 +27,7 @@ NODES = {
         "capabilities": ["crossfire", "content_gen", "social_posting"]
     },
     "t5500": {
-        "host": "192.168.0.8",
+        "host": "192.168.0.15",
         "role": "build",
         "ssh_alias": "t5500",
         "work_dir": "E:/ANTIGRAVITY",

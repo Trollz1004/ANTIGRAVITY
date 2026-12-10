@@ -44,7 +44,7 @@ export default function MissionControlPipeline() {
               Plan, write code, run tests, fix findings, prepare review packet. <br/>
               <span className="text-rose-400 font-bold">NO push rights. NO merge rights. NO branch deletion. NO judging.</span><br/>
               Must use OmniRoute endpoints (Cloud Models). 
-              <span className="text-rose-400 font-bold ml-1">Local Models are STRICTLY FORBIDDEN on Sabretooth.</span>
+              <span className="text-rose-400 font-bold ml-1">Local Models are STRICTLY FORBIDDEN on T5500.</span>
             </div>
           </div>
 
@@ -66,7 +66,7 @@ export default function MissionControlPipeline() {
               <div className="flex-1 text-sm text-slate-300">
                 <span className="text-cyan-400/80 font-bold block mb-1">Local Model Constraints:</span>
                 Local Ollama inference is <strong className="text-emerald-400">PERMITTED</strong> exclusively on auxiliary or sandbox nodes (e.g., 9020 Node, T5500). <br/><br/>
-                They act in a support/recovery capacity only. They have <strong className="text-rose-400">ZERO</strong> authority to act as Judges, and <strong className="text-rose-400">CANNOT</strong> be deployed on the Sabretooth primary command post.
+                They act in a support/recovery capacity only. They have <strong className="text-rose-400">ZERO</strong> authority to act as Judges, and <strong className="text-rose-400">CANNOT</strong> be deployed on the T5500 primary command post.
               </div>
             </div>
           </div>
@@ -156,7 +156,7 @@ export default function MissionControlPipeline() {
                 <div className="text-slate-400 mb-1">Local Server (Running)</div>
                 <div className="bg-slate-900 p-2 rounded border border-slate-700 text-emerald-300 flex flex-col gap-1">
                   <span>http://localhost:20129/v1</span>
-                  <span>192.168.0.8:20129/v1</span>
+                  <span>192.168.0.15:20129/v1</span>
                   <span>172.30.32.1:20129/v1</span>
                 </div>
               </div>

@@ -41,9 +41,9 @@ describe('bridgeAccess: own LAN IP is local, tokens compare in constant time', (
     const gate = b.bridgeAccess({ token: 'abcdefghijklmnopqrstuvwx', lanIp: '192.168.0.40' })
     expect(gate({ remoteAddress: '192.168.0.40', headers: {} })).toMatchObject({ ok: true, local: true })
     expect(gate({ remoteAddress: '::ffff:192.168.0.40', headers: {} })).toMatchObject({ ok: true, local: true })
-    expect(gate({ remoteAddress: '192.168.0.8', headers: {} })).toMatchObject({ ok: false })
-    expect(gate({ remoteAddress: '192.168.0.8', headers: { 'x-bridge-token': 'short' } })).toMatchObject({ ok: false })
-    expect(gate({ remoteAddress: '192.168.0.8', headers: { 'x-bridge-token': 'abcdefghijklmnopqrstuvwx' } })).toMatchObject({ ok: true, local: false })
+    expect(gate({ remoteAddress: '192.168.0.15', headers: {} })).toMatchObject({ ok: false })
+    expect(gate({ remoteAddress: '192.168.0.15', headers: { 'x-bridge-token': 'short' } })).toMatchObject({ ok: false })
+    expect(gate({ remoteAddress: '192.168.0.15', headers: { 'x-bridge-token': 'abcdefghijklmnopqrstuvwx' } })).toMatchObject({ ok: true, local: false })
   })
 })
 

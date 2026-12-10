@@ -1,3 +1,6 @@
+> SUPERSEDED 2026-12-10. This page is a dated snapshot of a retired machine. The current node and port
+> list is ops/fleet/fleet-map.json. Kept as written below for the record.
+
 # Node and port map — Sabretooth
 
 **Verified live 2026-08-26.** Every row below was read from `netstat` plus the

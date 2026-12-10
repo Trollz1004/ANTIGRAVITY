@@ -15,7 +15,7 @@ in one of these homes. Everything archived is in `archive/` with dated folders.
 - `omniroute/` — model gateway (:20128) · `brain-mcp/`, `services/` — MCP servers
 - `mission-control-v5/` — the board (:3151, kanban/agents/knowledge graph)
 - `mission-control-v6/` — Stack Health monitor (:8787)
-- `scripts/` — operational scripts (incl. `sabretooth-stack-up.cmd` logon keepalive)
+- `scripts/` — operational scripts (incl. `t5500-stack-up.cmd` logon keepalive)
 - `config/`, `infra/`, `ops/`, `tools/`, `manifests/`, `assets/`, `logs/`
 - `ClawX/` — source for the multi-AI governance/deliberation dashboard (hosted on Manus)
 

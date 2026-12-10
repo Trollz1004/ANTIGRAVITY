@@ -100,7 +100,7 @@ export function checkAdultVenue(text) {
 }
 
 // Internal governance / doctrine language that must never reach customer copy.
-const GOVERNANCE_TERMS = /\b(judge\s+lane|paperclip|doctrine|mission\s+control|jarvis|founder\s+token|omniroute|s1\s+lift|hermes\s+lane|sabretooth)\b/i;
+const GOVERNANCE_TERMS = /\b(judge\s+lane|paperclip|doctrine|mission\s+control|jarvis|founder\s+token|omniroute|s1\s+lift|hermes\s+lane|t5500)\b/i;
 
 // The sale/listing must never be mentioned in customer-facing copy either.
 const SALE_TERMS = /\b(for\s+sale|for-sale|sale\s+listing|listed\s+for\s+sale|listing\s+is\s+live|acquire\s+(?:this|the)\s+(?:app|brand|domain)|buy\s+(?:this|the)\s+(?:app|brand|domain)|frozen\s+for\s+(?:features|feature))\b/i;

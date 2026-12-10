@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OPSis · Sabretooth Desk v1 (:8392) — House Shell · Four Views</title>
+    <title>OPSis · Studio Desk v1 (:8392) — House Shell · Four Views</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -13,7 +13,7 @@
       <!-- =================================================================== -->
       <header class="house-topbar" role="banner">
         <div class="topbar-brand">
-          <span class="brand-mark">OPSIS · SABRETOOTH</span>
+          <span class="brand-mark">OPSIS · STUDIO</span>
           <div>
             <div class="brand-title">OPSis Desk v1 · House Shell (<code>127.0.0.1:8392</code>)</div>
             <div class="brand-sub">
@@ -26,8 +26,8 @@
           <div class="control-group">
             <label for="top-model-switcher" class="control-label">Model Switcher</label>
             <select id="top-model-switcher" class="house-select" aria-label="Active Model Switcher">
-              <option value="gemini-4-argon-high">Gemini 4 Argon High · Sabretooth Desk</option>
-              <option value="qwen3-32b-ollama-11434">Qwen3-32B · Local AMD GPU (:11434)</option>
+              <option value="gemini-4-argon-high">Gemini 4 Argon High · Studio Desk</option>
+              <option value="qwen3-32b-ollama-11434">Qwen3-32B · Local GPU (:11434)</option>
               <option value="claude-opus-4-7-judge">Claude Opus 4.7 · Fable Judge Lane</option>
             </select>
           </div>
@@ -50,18 +50,18 @@
       </header>
 
       <!-- STAGE E3/E4 HIGH-CONTRAST AMBER / RED ATTENTION BANNER -->
-      <section id="node-status-banner" class="node-status-banner hidden" aria-live="polite" aria-label="Sabretooth Node Attention Banner"></section>
+      <section id="node-status-banner" class="node-status-banner hidden" aria-live="polite" aria-label="Studio Node Attention Banner"></section>
 
       <!-- =================================================================== -->
       <!-- 2. HEADER STAGE: SLOW DARK THREE.JS GLOBE / ORBITAL NET (MIT)       -->
       <!-- =================================================================== -->
-      <section class="header-stage" aria-label="Sabretooth Orbital Telemetry Stage">
+      <section class="header-stage" aria-label="Studio Orbital Telemetry Stage">
         <div class="stage-copy">
           <div class="stage-kicker">
             <span class="status-dot green"></span>
             <span>DREAM SPACE DARK STAGE · THREE.JS MIT IN-HOUSE ORBITAL NET</span>
           </div>
-          <h1 class="stage-headline">Sabretooth Production &amp; Attribution Command Desk</h1>
+          <h1 class="stage-headline">Studio Production &amp; Attribution Command Desk</h1>
           <p class="stage-summary">
             Every YouTube upload stays <code>privacyStatus=private</code> with
             <code>containsSyntheticMedia</code> disclosed truthfully so Josh publishes in Studio. Every lead comes from
@@ -86,7 +86,7 @@
           <div class="stage-telemetry-overlay">
             <div><span class="status-dot green"></span> <strong>THREE.JS ORBITAL NET</strong></div>
             <div class="muted-ink">Camera: 0.0018 rad/frame</div>
-            <div class="muted-ink">Encoder: AMD AMF RX 6700 XT</div>
+            <div class="muted-ink">Encoder: GPU (AMF today)</div>
           </div>
           <div class="stage-telemetry-overlay">
             <div><strong>STUDIO GATE: HUMAN ONLY</strong></div>
@@ -125,7 +125,7 @@
           </div>
 
           <div class="sidebar-card">
-            <div class="sidebar-section-title">Sabretooth Ports (5)</div>
+            <div class="sidebar-section-title">Studio Ports (5)</div>
             <div id="sidebar-ports-list" class="port-mini-list">
               <div class="port-mini-row">
                 <span>:8082 FCC Admin</span><span><span class="status-dot green"></span> UP</span>
@@ -203,13 +203,13 @@
           <section id="view-overview" class="desk-view active" data-view-panel="overview" aria-label="View 1 Overview">
             <div class="view-header-bar">
               <div>
-                <h2 class="view-title">View 1 · Sabretooth Node Overview &amp; Runtime Telemetry</h2>
+                <h2 class="view-title">View 1 · Studio Node Overview &amp; Runtime Telemetry</h2>
                 <p class="view-subtitle">
                   Cron schedules and last result, live health on ports 8082 / 8390 / 8391 / 8392 / 11434, active job
                   queue, and the last 10 lines of the OPSis log.
                 </p>
               </div>
-              <button id="btn-overview-probe" class="btn-primary" type="button">Probe Sabretooth Ports</button>
+              <button id="btn-overview-probe" class="btn-primary" type="button">Probe Studio Ports</button>
             </div>
 
             <div class="editorial-split-overview">
@@ -217,11 +217,11 @@
               <div class="editorial-column">
                 <div class="panel-box" id="panel-node-health">
                   <div class="panel-box-header">
-                    <h3 class="panel-box-title">Sabretooth Node Health (Ports 8082, 8390, 8391, 8392, 11434)</h3>
+                    <h3 class="panel-box-title">Studio Node Health (Ports 8082, 8390, 8391, 8392, 11434)</h3>
                     <span class="panel-box-meta">Source: /api/node/status TCP probe</span>
                   </div>
                   <div class="data-table-wrap">
-                    <table class="data-table" aria-label="Sabretooth Port Health">
+                    <table class="data-table" aria-label="Studio Port Health">
                       <thead>
                         <tr>
                           <th>Port</th>
@@ -302,7 +302,7 @@
               <div>
                 <h2 class="view-title">View 2 · YouTube Studio &amp; Podcast Production Desk</h2>
                 <p class="view-subtitle">
-                  Shorts and podcast pipeline stages on Sabretooth AMD AMF (<code>h264_amf</code> /
+                  Shorts and podcast pipeline stages on the studio GPU encoder (AMF today; <code>h264_amf</code> /
                   <code>hevc_amf</code>). Every upload is locked to <code>privacyStatus: private</code> with
                   <code>containsSyntheticMedia</code> shown truthfully and a
                   <strong>&ldquo;Josh publishes in Studio&rdquo;</strong> note on every item. Never a publish button.
@@ -320,7 +320,7 @@
 
             <div class="panel-box" id="panel-youtube-pipeline">
               <div class="panel-box-header">
-                <h3 class="panel-box-title">Shorts &amp; Podcast Pipeline Stages (Sabretooth AMD GPU AMF)</h3>
+                <h3 class="panel-box-title">Shorts &amp; Podcast Pipeline Stages (Studio GPU)</h3>
                 <span class="panel-box-meta">YouTube Data API v3 videos.insert · Private Only</span>
               </div>
               <div id="youtube-pipeline-rail" class="pipeline-rail"></div>
@@ -537,7 +537,7 @@
           <!-- LEGACY COMPATIBILITY DRAWER (Preserves existing test selectors) -->
           <!-- =============================================================== -->
           <details class="legacy-compat-drawer">
-            <summary>Sabretooth Legacy Compatibility Endpoints &amp; Profile Hooks (:9119 / :8082 / Graphy)</summary>
+            <summary>Studio Legacy Compatibility Endpoints &amp; Profile Hooks (:9119 / :8082 / Graphy)</summary>
             <div class="main-tabs" role="tablist" style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px">
               <button class="tab-btn active" data-tab="orchestrator" type="button">1. Orchestrator</button>
               <button class="tab-btn" data-tab="terminal" type="button">2. Terminal</button>

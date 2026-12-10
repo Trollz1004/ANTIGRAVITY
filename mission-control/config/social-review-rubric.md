@@ -7,7 +7,7 @@ failed and why in `reasons`.
 
 1. **Business-only.** No internal governance, owner decisions, doctrine,
    tooling names, or non-product framing (no mention of judge lanes,
-   Paperclip, Mission Control, JARVIS, OmniRoute, Sabretooth, or any founder
+   Paperclip, Mission Control, JARVIS, OmniRoute, T5500, or any founder
    token or internal system).
 2. **Honest.** No fabricated statistics, no invented user/customer counts,
    no guaranteed outcomes ("you will find love", "guaranteed matches"), no

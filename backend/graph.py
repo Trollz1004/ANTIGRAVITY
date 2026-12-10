@@ -11,7 +11,7 @@ Doctrine — exposes the current binding rules so the UI can render them
 verbatim without reintroducing forbidden vocabulary.
 
 Node Identity — surfaces this container's role in the 3-node topology
-(SABRETOOTH .8 / T5500 .15 / 9020 .5). This cloud preview is NONE of those —
+(T5500 .15 / 9020 .5). This cloud preview is NONE of those —
 it's the Emergent build host. Agents must read this before assuming auth.
 """
 from __future__ import annotations
@@ -206,8 +206,7 @@ async def doctrine():
 
 # ── Node identity ──────────────────────────────────────────────────────── #
 NODE_TOPOLOGY = [
-    {"name": "SABRETOOTH", "ip": "192.168.0.8",  "role": "Live command post · authoritative coding root · ONLY node allowed to push to origin/main"},
-    {"name": "T5500",      "ip": "192.168.0.8", "role": "Sandbox / Utility — cold-start via SSH"},
+    {"name": "T5500",      "ip": "192.168.0.15", "role": "Production node: date app, domains, OmniRoute, Mission OS"},
     {"name": "9020",       "ip": "192.168.0.5",  "role": "Read-only mirror — cold-start via SSH"},
 ]
 
@@ -224,10 +223,10 @@ async def node_identity():
         ip_list = socket.gethostbyname_ex(host)[2]
     except Exception:
         ip_list = []
-    # Cloud-preview awareness — we are NOT Sabretooth / T5500 / 9020.
+    # Cloud-preview awareness — we are NOT T5500 / 9020.
     this_role = (
         "Emergent cloud preview / build host — NOT on the 192.168.0.* LAN. "
-        "This node is not authoritative. Joshua may copy drop-ins to SABRETOOTH "
+        "This node is not authoritative. Joshua may copy drop-ins to T5500 "
         "for canonical push to Trollz1004/ANTIGRAVITY."
     )
     return {

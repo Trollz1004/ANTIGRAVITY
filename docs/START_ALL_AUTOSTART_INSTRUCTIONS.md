@@ -14,7 +14,7 @@ Now every Windows login runs:
 
 ## 1b. CLI Trio - interactive Claude tabs (added 2026-06-24)
 
-On login, after the background services come up, Sabretooth auto-opens 3 Windows
+On login, after the background services come up, T5500 auto-opens 3 Windows
 Terminal tabs - one per Claude lane - so the Opus cofounder is resumed and the
 two OPUSnot workers are warm for Paperclip orchestration.
 

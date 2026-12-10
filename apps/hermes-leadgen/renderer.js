@@ -1,7 +1,7 @@
 'use strict';
 
 // ============================================================================
-// OPSIS · SABRETOOTH DESK v1 (:8392) — RENDERER & PURE PANEL RENDER FUNCTIONS
+// OPSIS · STUDIO DESK v1 (:8392) — RENDERER & PURE PANEL RENDER FUNCTIONS
 // Built on DREAM Space tokens with WCAG AAA (>= 7:1) contrast verification,
 // runtime bearer header injection, Three.js MIT dark orbital stage, 4 views,
 // and 5-tab workspace bottom dock.

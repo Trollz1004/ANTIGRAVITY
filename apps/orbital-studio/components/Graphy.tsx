@@ -847,7 +847,7 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
         ctx.fillStyle = '#4ade80';
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillText('● T5500 (192.168.0.15): COMMAND POST · ONLINE', trX + 18, 68);
-        ctx.fillText('● SABRETOOTH (MASTER): ROUTING · ACTIVE', trX + 18, 84);
+        ctx.fillText('● T5500 (MASTER): ROUTING · ACTIVE', trX + 18, 84);
         ctx.fillText('● 9020 (SANDBOX): OLLAMA WORKER · READY', trX + 18, 100);
 
         // 3. Bottom Left: Live Quantum Pulse / Waveform Visualizer

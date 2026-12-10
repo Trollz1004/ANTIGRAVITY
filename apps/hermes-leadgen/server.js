@@ -134,7 +134,8 @@ const REPO_ROOT_FALLBACK = fs.existsSync(path.join(ROOT, '..', 'AGENTS.md'))
   ? path.resolve(ROOT, '..')
   : path.resolve(ROOT, '..', '..');
 const ANTIGRAVITY_ROOT =
-  process.env.SABRETOOTH_VAULT_ROOT ||
+  process.env.STUDIO_VAULT_ROOT ||
+  process.env.SABRETOOTH_VAULT_ROOT || // old name, kept as a fallback so a running service keeps its setting
   (fs.existsSync('C:\\Ai-Dream-Team\\Antigravity') ? 'C:\\Ai-Dream-Team\\Antigravity' : REPO_ROOT_FALLBACK);
 const HERMES_PY = path.join(
   USER_HOME,
@@ -303,7 +304,7 @@ function saveLeads(leads) {
 
 const DEFAULT_HOOK_LOOP = {
   architecture:
-    'Task -> Node Orchestrator (:8392/:9119) -> Local File/Task Watcher Hook -> Node PR Branch (sabretooth/*) -> GitHub Webhook -> Cloud Judges (Gemini / Jules / Claude / Codex in GitHub) Validate & Merge -> Obsidian + Dashboard Sync',
+    'Task -> Node Orchestrator (:8392/:9119) -> Local File/Task Watcher Hook -> Node PR Branch (studio/*) -> GitHub Webhook -> Cloud Judges (Gemini / Jules / Claude / Codex in GitHub) Validate & Merge -> Obsidian + Dashboard Sync',
   mergeAuthority: ['Gemini (GitHub Judge)', 'Jules (GitHub Judge)', 'Claude (GitHub Judge)', 'Codex (GitHub Judge)'],
   nodeCanSelfMergeToMain: false,
   watcherActive: true,
@@ -311,13 +312,13 @@ const DEFAULT_HOOK_LOOP = {
     path.join(__dirname, 'souls'),
     path.join(__dirname, 'skills.json'),
     path.join(ANTIGRAVITY_ROOT, 'api.workflow.json'),
-    path.join(ANTIGRAVITY_ROOT, 'Sabretooth'),
+    path.join(ANTIGRAVITY_ROOT, 'Studio'),
   ],
   stages: [
     {
       step: 1,
       id: 'work-intake',
-      name: '1. Task / File Change Hook (Sabretooth Node)',
+      name: '1. Task / File Change Hook (Studio Node)',
       status: 'ACTIVE',
       detail: 'fs.watch + Kanban trigger detects edits or new tasks immediately',
     },
@@ -354,22 +355,22 @@ const DEFAULT_HOOK_LOOP = {
       id: 'memory-graphy-sync',
       name: '6. Obsidian + T5500 ai-memory (:49374) + Graphy Sync',
       status: 'SYNCED',
-      detail: 'Appends timestamped node entry to Sabretooth/gemini-to-gemini.md & hermes-to-hermes.md',
+      detail: 'Appends timestamped node entry to Studio/gemini-to-gemini.md & hermes-to-hermes.md',
     },
   ],
   events: [
     {
       id: 'hook-init-1',
       ts: new Date().toISOString(),
-      source: 'sabretooth-runtime-watcher',
+      source: 'studio-runtime-watcher',
       repo: 'Trollz1004/ANTIGRAVITY',
-      branch: 'sabretooth/hermes-leadgen',
+      branch: 'studio/hermes-leadgen',
       testsPassed: true,
       pushSuccess: false,
       prNumber: null,
       judgeStatus: 'AWAITING_GITHUB_JUDGES_MERGE (Gemini / Jules / Claude / Codex)',
       summary:
-        'Initialized circular Task -> Node OPSis Orchestrator -> GitHub PR -> Cloud Judge Merge loop on Sabretooth.',
+        'Initialized circular Task -> Node OPSis Orchestrator -> GitHub PR -> Cloud Judge Merge loop on Studio.',
     },
   ],
 };
@@ -388,7 +389,7 @@ function saveHookLoop(state) {
   fs.writeFileSync(HOOKS_FILE, JSON.stringify(state, null, 2), 'utf8');
 }
 
-function recordHookEvent(summary, source = 'sabretooth-orchestrator', repo = 'Trollz1004/ANTIGRAVITY', extra = {}) {
+function recordHookEvent(summary, source = 'studio-orchestrator', repo = 'Trollz1004/ANTIGRAVITY', extra = {}) {
   const loop = loadHookLoop();
   const confirmedPush = Boolean(extra.pushSuccess);
   const prNumber = extra.prNumber || null;
@@ -403,7 +404,7 @@ function recordHookEvent(summary, source = 'sabretooth-orchestrator', repo = 'Tr
     ts: new Date().toISOString(),
     source,
     repo,
-    branch: extra.branch || 'sabretooth/hermes-leadgen',
+    branch: extra.branch || 'studio/hermes-leadgen',
     commitSha: extra.commitSha || null,
     pushSuccess: confirmedPush,
     prNumber,
@@ -430,7 +431,7 @@ function recordHookEvent(summary, source = 'sabretooth-orchestrator', repo = 'Tr
 function executeNodeAutoPrPush({
   agent = 'gemini',
   profile = 'default',
-  message = 'chore(sabretooth): sync apps/hermes-leadgen for Cloud Judges',
+  message = 'chore(studio): sync apps/hermes-leadgen for Cloud Judges',
 } = {}) {
   return new Promise((resolve) => {
     if (!isValidIdentifier(agent) || !isValidIdentifier(profile)) {
@@ -475,7 +476,7 @@ function executeNodeAutoPrPush({
         }
         const extra = parsed || {
           ok: false,
-          branch: 'sabretooth/hermes-leadgen',
+          branch: 'studio/hermes-leadgen',
           commitSha: null,
           pushSuccess: false,
           prNumber: null,
@@ -504,7 +505,7 @@ function executeNodeAutoPrPush({
 // ============================================================================
 let watchDebounce = null;
 function setupNodeRuntimeWatchers() {
-  const dirsToWatch = [SOULS_DIR, path.join(ANTIGRAVITY_ROOT, 'Sabretooth')];
+  const dirsToWatch = [SOULS_DIR, path.join(ANTIGRAVITY_ROOT, 'Studio')];
   for (const dir of dirsToWatch) {
     if (!fs.existsSync(dir)) continue;
     try {
@@ -524,7 +525,7 @@ function setupNodeRuntimeWatchers() {
 setupNodeRuntimeWatchers();
 
 // ============================================================================
-// AGENT PROFILES & SOULS REGISTRY (All 7 Sabretooth Profiles)
+// AGENT PROFILES & SOULS REGISTRY (All 7 Studio Profiles)
 // ============================================================================
 const PROFILE_DEFINITIONS = [
   {
@@ -628,7 +629,7 @@ const PROFILE_DEFINITIONS = [
     hermesUrl: `http://${T5500_HOST}:9119/chat?profile=editor`,
     proxyUrl: '/proxy/hermes/chat?profile=editor',
     cli: 'agy --dangerously-skip-permissions + rea-agents mcp',
-    auth: 'agy auth + Sabretooth GPU :8391',
+    auth: 'agy auth + Studio GPU :8391',
     soulFile: 'editor-agent.md',
     mandatorySkills: [
       'rooflo-opsis-cut-and-reach',
@@ -687,7 +688,7 @@ function getProfilesWithSouls() {
 // ============================================================================
 // MEDIA PREVIEW PANE REGISTRY (Thumbnails, Screenshots, MP4s, Audio)
 // ============================================================================
-const approvedMediaIds = new Set(['media-sabretooth-short-preview-thumb.svg']);
+const approvedMediaIds = new Set(['media-studio-short-preview-thumb.svg']);
 
 function buildMediaPreviews() {
   const items = [];
@@ -707,7 +708,7 @@ function buildMediaPreviews() {
             : f.replace(/[-_]/g, ' '),
           type: isVideo ? 'video' : isAudio ? 'audio' : 'image',
           url: '/media-previews/' + encodeURIComponent(f),
-          channel: isRemaster ? 'YouTube Studio (UCJnFUOdEfSOJiXLnx6lXSzg)' : 'Sabretooth Validation & Media Studio',
+          channel: isRemaster ? 'YouTube Studio (UCJnFUOdEfSOJiXLnx6lXSzg)' : 'Studio Validation & Media Studio',
           duration: isVideo || isAudio ? '54.2s (<= 59.0s Gate PASS)' : 'High-Contrast Preview',
           voice: 'Aoede / en-US-AvaMultilingualNeural (100% Natural Female Voice — Zero Robotic TTS)',
           madeWithAiTos: {
@@ -724,12 +725,12 @@ function buildMediaPreviews() {
 
   // Ensure there is always a high-contrast SVG thumbnail preview generated if media-previews is empty
   if (items.length === 0) {
-    const sampleSvgPath = path.join(MEDIA_DIR, 'sabretooth-short-preview-thumb.svg');
+    const sampleSvgPath = path.join(MEDIA_DIR, 'studio-short-preview-thumb.svg');
     if (!fs.existsSync(sampleSvgPath)) {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
         <rect width="800" height="450" fill="#0d1117"/>
         <rect x="16" y="16" width="768" height="418" rx="18" fill="#161b22" stroke="#10b981" stroke-width="4"/>
-        <text x="48" y="85" fill="#10b981" font-family="Segoe UI, sans-serif" font-size="28" font-weight="bold">SABRETOOTH (.8) MEDIA &amp; THUMBNAIL PREVIEW</text>
+        <text x="48" y="85" fill="#10b981" font-family="Segoe UI, sans-serif" font-size="28" font-weight="bold">STUDIO MEDIA &amp; THUMBNAIL PREVIEW</text>
         <text x="48" y="145" fill="#ffffff" font-family="Segoe UI, sans-serif" font-size="34" font-weight="bold">SAMPLE — DREAM ONLINE MMORPG 54.5s Short</text>
         <text x="48" y="205" fill="#58a6ff" font-family="Segoe UI, sans-serif" font-size="24">Voice: Aoede / af_heart (100% Natural Female Voice)</text>
         <text x="48" y="255" fill="#f0f6fc" font-family="Segoe UI, sans-serif" font-size="22">CLI: agy --dangerously-skip-permissions | Gate: &lt;= 59.0s PASS</text>
@@ -739,10 +740,10 @@ function buildMediaPreviews() {
       fs.writeFileSync(sampleSvgPath, svg, 'utf8');
     }
     items.push({
-      id: 'media-sabretooth-short-preview-thumb.svg',
+      id: 'media-studio-short-preview-thumb.svg',
       title: 'SAMPLE — DREAM Online 54.5s Short Thumbnail & QA Card',
       type: 'image',
-      url: '/media-previews/sabretooth-short-preview-thumb.svg',
+      url: '/media-previews/studio-short-preview-thumb.svg',
       channel: 'dream-online-mmorpg',
       duration: '54.5s (<= 59.0s Gate PASS)',
       voice: 'Aoede / af_heart (Natural Female Voice)',
@@ -848,7 +849,7 @@ function collectLeadgenServiceMissingEnv(options = {}, env = process.env, probed
   return Array.from(new Set(collected));
 }
 
-async function getSabretoothNodeStatus(options = {}) {
+async function getStudioNodeStatus(options = {}) {
   const env = options.env || process.env;
   let definitions = [
     {
@@ -860,28 +861,28 @@ async function getSabretoothNodeStatus(options = {}) {
     },
     {
       id: 'worker-8390',
-      name: 'Sabretooth Podcast & Shorts Queue (:8390)',
+      name: 'Studio Podcast & Shorts Queue (:8390)',
       host: '127.0.0.1',
       port: 8390,
       url: `http://${NODE_LAN_HOST}:8390/health`,
     },
     {
       id: 'gpu-8391',
-      name: 'Sabretooth GPU AMF Media & TTS Worker (:8391)',
+      name: 'Studio GPU AMF Media & TTS Worker (:8391)',
       host: '127.0.0.1',
       port: 8391,
       url: `http://${NODE_LAN_HOST}:8391/health`,
     },
     {
       id: 'gui-8392',
-      name: 'Sabretooth OPSis Desk v1 (:8392)',
+      name: 'Studio OPSis Desk v1 (:8392)',
       host: '127.0.0.1',
       port: 8392,
       url: `http://${NODE_LAN_HOST}:8392/`,
     },
     {
       id: 'ollama-11434',
-      name: 'Ollama 16GB AMD GPU Offload (:11434)',
+      name: 'Ollama GPU Offload (:11434)',
       host: '127.0.0.1',
       port: 11434,
       url: `http://${NODE_LAN_HOST}:11434/api/tags`,
@@ -1023,7 +1024,7 @@ async function getSabretoothNodeStatus(options = {}) {
     },
     {
       id: 'cron-amf-shorts-render',
-      name: 'Sabretooth AMF Shorts & Podcast Render Check',
+      name: 'Studio AMF Shorts & Podcast Render Check',
       schedule: '15 */4 * * *',
       lastRun: 'Awaiting trigger',
       lastResult: 'Standing schedule · AMF encoder ready',
@@ -1039,7 +1040,7 @@ async function getSabretoothNodeStatus(options = {}) {
     },
     {
       id: 'cron-obsidian-vault-mirror',
-      name: 'Sabretooth Obsidian Vault & T5500 Memory Mirror',
+      name: 'Studio Obsidian Vault & T5500 Memory Mirror',
       schedule: '45 * * * *',
       lastRun: 'Awaiting trigger',
       lastResult: 'Standing schedule · Vault mirror ready',
@@ -1050,12 +1051,12 @@ async function getSabretoothNodeStatus(options = {}) {
   const jobQueue = [];
 
   return {
-    node: 'Sabretooth',
+    node: 'Studio',
     ip: NODE_LAN_HOST,
     bindHost: resolveBindHost(env, { warn: () => {} }),
-    role: 'OPSis Sabretooth Desk v1 (:8392) · House Shell · 4 Views (Overview, YouTube & Podcast, Clay Lead Gen, Marketing QR)',
+    role: 'OPSis Studio Desk v1 (:8392) · House Shell · 4 Views (Overview, YouTube & Podcast, Clay Lead Gen, Marketing QR)',
     isolationRule:
-      'Sabretooth (:8392) is strictly node-specific. T5500 (:3130 Mission OS) and Alienware remain strictly separate.',
+      'Studio (:8392) is strictly node-specific. T5500 (:3130 Mission OS) and Alienware remain strictly separate.',
     cliCommand: 'agy --dangerously-skip-permissions',
     nodeLight,
     agentDrift,
@@ -1090,14 +1091,14 @@ function loadDualGraphy() {
           ...PROFILE_DEFINITIONS.map((p) => ({
             id: p.id,
             label: p.name,
-            type: 'sabretooth-profile',
+            type: 'studio-profile',
             port: p.id === 'fcc' ? 8082 : 9119,
             cli: p.cli,
             role: `${p.role} | Skills: ${p.mandatorySkills.slice(0, 5).join(', ')}`,
           })),
           {
-            id: 'sabretooth-gui-8392',
-            label: 'Sabretooth Command Studio (:8392)',
+            id: 'studio-gui-8392',
+            label: 'Studio Command Studio (:8392)',
             type: 'node-gui',
             port: 8392,
             cli: 'node server.js',
@@ -1177,7 +1178,7 @@ function loadDualGraphy() {
 function syncObsidianAndMemory({
   agent = 'gemini',
   profile = 'default',
-  useCase = 'Sabretooth :8392 Studio Session Sync',
+  useCase = 'Studio :8392 Studio Session Sync',
   summary = '',
   proof = '',
 } = {}) {
@@ -1188,25 +1189,25 @@ function syncObsidianAndMemory({
   }
   const now = new Date();
   const stamp = now.toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
-  const vaultRoot = process.env.SABRETOOTH_VAULT_ROOT || ANTIGRAVITY_ROOT;
-  const sabretoothDir = path.join(vaultRoot, 'Sabretooth');
-  if (!fs.existsSync(sabretoothDir)) fs.mkdirSync(sabretoothDir, { recursive: true });
+  const vaultRoot = process.env.STUDIO_VAULT_ROOT || process.env.SABRETOOTH_VAULT_ROOT || ANTIGRAVITY_ROOT;
+  const studioDir = path.join(vaultRoot, 'Studio');
+  if (!fs.existsSync(studioDir)) fs.mkdirSync(studioDir, { recursive: true });
 
   const targetFiles = [
-    path.join(sabretoothDir, 'gemini-to-gemini.md'),
-    path.join(sabretoothDir, 'hermes-to-hermes.md'),
+    path.join(studioDir, 'gemini-to-gemini.md'),
+    path.join(studioDir, 'hermes-to-hermes.md'),
   ];
   if (agent === 'claude' || agent === 'fcc') {
-    targetFiles.push(path.join(sabretoothDir, 'claude-to-claude.md'));
+    targetFiles.push(path.join(studioDir, 'claude-to-claude.md'));
   }
 
   const block = [
     '',
-    `## ${stamp} | node: Sabretooth | agent: ${agent} | use case: ${useCase}`,
-    `- **Summary**: ${summary || 'Synchronized Sabretooth :8392 GUI, OPSis Default Orchestrator (:9119), Free Claude Code (:8082/admin), Dual Graphies, and Harvey 3-Type Lead Gen.'}`,
+    `## ${stamp} | node: Studio | agent: ${agent} | use case: ${useCase}`,
+    `- **Summary**: ${summary || 'Synchronized Studio :8392 GUI, OPSis Default Orchestrator (:9119), Free Claude Code (:8082/admin), Dual Graphies, and Harvey 3-Type Lead Gen.'}`,
     `- **Proof / Validation**: ${proof || `http://${NODE_LAN_HOST}:8392/`}`,
     `- **CLI Enforced**: \`agy --dangerously-skip-permissions\` (never \`gemini\` CLI)`,
-    `- **Memory Fallbacks Synced**: Obsidian Vault (\`Sabretooth/*-to-*.md\`) -> T5500 \`ai-memory\` (\`http://${T5500_HOST}:49374\`) -> Graphy -> OpenViking -> Supabase -> Supermemory`,
+    `- **Memory Fallbacks Synced**: Obsidian Vault (\`Studio/*-to-*.md\`) -> T5500 \`ai-memory\` (\`http://${T5500_HOST}:49374\`) -> Graphy -> OpenViking -> Supabase -> Supermemory`,
     '',
   ].join('\n');
 
@@ -1218,7 +1219,7 @@ function syncObsidianAndMemory({
 
   appendTerminalLog(
     'notes',
-    'Obsidian Session Sync -> Sabretooth/*-to-*.md + T5500 :49374',
+    'Obsidian Session Sync -> Studio/*-to-*.md + T5500 :49374',
     `Appended timestamped entry (${stamp}) to ${written.map((f) => path.basename(f)).join(', ')}`,
   );
   return { ok: true, timestamp: stamp, writtenFiles: written };
@@ -1312,7 +1313,7 @@ function recordStartupLogs(host = resolveBindHost(process.env), port = PORT) {
       profile: 'default',
       cmd: `listen ${host}:${port}`,
       status: 'ok',
-      output: `Sabretooth OPSis Desk v1 listening on http://${host}:${port}/ (Bind: ${host})`,
+      output: `Studio OPSis Desk v1 listening on http://${host}:${port}/ (Bind: ${host})`,
     },
     {
       id: 'boot-2',
@@ -1651,12 +1652,12 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/node/status' && req.method === 'GET') {
-      const status = await getSabretoothNodeStatus();
+      const status = await getStudioNodeStatus();
       return sendJson(res, 200, status);
     }
 
     if (pathname === '/api/overview' && req.method === 'GET') {
-      const status = await getSabretoothNodeStatus();
+      const status = await getStudioNodeStatus();
       return sendJson(res, 200, {
         ...status,
         requiredPorts: status.nodeHealthPorts,
@@ -1664,7 +1665,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/node/heal' && req.method === 'POST') {
-      const before = await getSabretoothNodeStatus();
+      const before = await getStudioNodeStatus();
       const down = before.services.filter((s) => !s.up && s.host === '127.0.0.1');
       const healed = [];
       for (const svc of down) {
@@ -1678,10 +1679,10 @@ const server = http.createServer(async (req, res) => {
       }
       appendTerminalLog(
         'default',
-        'POST /api/node/heal (Sabretooth Self-Heal)',
-        down.length === 0 ? 'All local Sabretooth ports are GREEN.' : `Triggered self-heal for: ${healed.join(', ')}`,
+        'POST /api/node/heal (Studio Self-Heal)',
+        down.length === 0 ? 'All local Studio ports are GREEN.' : `Triggered self-heal for: ${healed.join(', ')}`,
       );
-      const after = await getSabretoothNodeStatus();
+      const after = await getStudioNodeStatus();
       return sendJson(res, 200, { ok: true, healed, status: after });
     }
 
@@ -1802,8 +1803,8 @@ const server = http.createServer(async (req, res) => {
           `**Outcome**: OPSis Default Orchestrator (\`http://${T5500_HOST}:9119/chat?profile=default&resume=local-profile\`) dispatched your task to **${profileMeta.name}** using \`${cliInvoked}\`.`,
           `- **Active Skills**: ${profileMeta.mandatorySkills.join(', ')}`,
           `- **Terminal Preview**: Live command output streamed to the Terminal Preview Pane.`,
-          `- **Circular Judge Loop**: Run \`/api/hooks/push-pr\` to push \`sabretooth/hermes-leadgen\` and open a verified GitHub PR for Cloud Judges (\`Gemini / Jules / Claude / Codex\`).`,
-          `- **Memory Sync**: Logged to \`Sabretooth/gemini-to-gemini.md\` and \`Sabretooth/hermes-to-hermes.md\`.`,
+          `- **Circular Judge Loop**: Run \`/api/hooks/push-pr\` to push \`studio/hermes-leadgen\` and open a verified GitHub PR for Cloud Judges (\`Gemini / Jules / Claude / Codex\`).`,
+          `- **Memory Sync**: Logged to \`Studio/gemini-to-gemini.md\` and \`Studio/hermes-to-hermes.md\`.`,
         ].join('\n');
       }
 
@@ -2040,7 +2041,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const rawText = String(
         body.text ||
-          'Welcome back Joshua. Sabretooth Studio is online with one hundred percent natural female voice narration.',
+          'Welcome back Joshua. Studio Studio is online with one hundred percent natural female voice narration.',
       ).trim();
       const requestedVoice = String(body.voice || 'Aoede').trim();
       if (/sapi|pyttsx3|espeak|david|zira|robotic|speechsynthesis/i.test(requestedVoice)) {
@@ -2109,7 +2110,7 @@ const server = http.createServer(async (req, res) => {
           lane: 'Shorts + Podcast',
           status: 'COMPLETE',
           dot: 'green',
-          detail: 'Product-value script & chapter markers authored on Sabretooth',
+          detail: 'Product-value script & chapter markers authored on Studio',
         },
         {
           step: 2,
@@ -2123,8 +2124,8 @@ const server = http.createServer(async (req, res) => {
         {
           step: 3,
           id: 'stage-amf-render',
-          name: '3. AMD AMF Hardware Encode',
-          lane: 'RX 6700 XT GPU',
+          name: '3. GPU Hardware Encode (AMF today)',
+          lane: 'Studio GPU',
           status: 'COMPLETE',
           dot: 'green',
           detail: 'ffmpeg h264_amf / hevc_amf · <= 59.0s gate verified',
@@ -2352,13 +2353,13 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (pathname === '/api/memory/ledger' && req.method === 'GET') {
-      const vaultRoot = process.env.SABRETOOTH_VAULT_ROOT || ANTIGRAVITY_ROOT;
-      const gemFile = path.join(vaultRoot, 'Sabretooth', 'gemini-to-gemini.md');
-      const hermFile = path.join(vaultRoot, 'Sabretooth', 'hermes-to-hermes.md');
+      const vaultRoot = process.env.STUDIO_VAULT_ROOT || process.env.SABRETOOTH_VAULT_ROOT || ANTIGRAVITY_ROOT;
+      const gemFile = path.join(vaultRoot, 'Studio', 'gemini-to-gemini.md');
+      const hermFile = path.join(vaultRoot, 'Studio', 'hermes-to-hermes.md');
       return sendJson(res, 200, {
         ok: true,
-        sabretoothGeminiLedger: fs.existsSync(gemFile) ? fs.readFileSync(gemFile, 'utf8').slice(-3500) : '',
-        sabretoothHermesLedger: fs.existsSync(hermFile) ? fs.readFileSync(hermFile, 'utf8').slice(-3500) : '',
+        studioGeminiLedger: fs.existsSync(gemFile) ? fs.readFileSync(gemFile, 'utf8').slice(-3500) : '',
+        studioHermesLedger: fs.existsSync(hermFile) ? fs.readFileSync(hermFile, 'utf8').slice(-3500) : '',
       });
     }
 
@@ -2379,7 +2380,7 @@ const server = http.createServer(async (req, res) => {
         `**Free Claude Code (\`:8082/admin\`) MCP Wrapper -> Bridged to Hermes Profile \`${bridgeProfile}\`**:`,
         `- **Port \`:8082\` Status**: ${fccStatus ? 'GREEN (http://${NODE_LAN_HOST}:8082/admin online)' : 'HEALING'}`,
         `- **CLI Harness**: \`fcc-claude\` + \`agy --dangerously-skip-permissions\``,
-        `- **Action Executed**: Processed "${message}" with clean-room verification and synced state to \`Sabretooth/claude-to-claude.md\` & \`Sabretooth/gemini-to-gemini.md\`.`,
+        `- **Action Executed**: Processed "${message}" with clean-room verification and synced state to \`Studio/claude-to-claude.md\` & \`Studio/gemini-to-gemini.md\`.`,
       ].join('\n');
 
       return sendJson(res, 200, { ok: true, profile: bridgeProfile, fccOnline: fccStatus, reply });
@@ -2468,7 +2469,7 @@ const server = http.createServer(async (req, res) => {
           policy: 'PR only against main · never merge · never push main · no --no-verify · no --force',
         },
         browser: [
-          { label: 'OPSis Sabretooth Desk v1', url: `http://${NODE_LAN_HOST}:8392/`, state: 'LOOPBACK_READY' },
+          { label: 'OPSis Studio Desk v1', url: `http://${NODE_LAN_HOST}:8392/`, state: 'LOOPBACK_READY' },
           { label: 'YouAndINotAI Live Production', url: 'https://youandinotai.com', state: 'HTTP_200_VERIFIED' },
           {
             label: 'YouAndINotAI FastAPI Health',
@@ -2586,7 +2587,7 @@ module.exports = {
   validateBindConfig,
   isValidIdentifier,
   proxyHttpRequest,
-  getSabretoothNodeStatus,
+  getStudioNodeStatus,
   loadDualGraphy,
   loadLeads,
   ensureMarketingQrCards,

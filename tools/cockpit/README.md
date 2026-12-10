@@ -7,7 +7,7 @@
 
 
 `index.html` is a local-only operator console for the two-node LAN fleet
-(Alienware = DEV node, Sabretooth = FINISHED-PRODUCT
+(Alienware = DEV node, T5500 = FINISHED-PRODUCT
 node; addresses in node env files). It polls each node's real endpoints every 5 seconds and shows real or
 zero — no fake greens, no invented counts.
 

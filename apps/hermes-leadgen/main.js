@@ -73,7 +73,7 @@ function createWindow() {
     minWidth: 1000,
     minHeight: 700,
     show: false,
-    title: 'HermesLeadGen — Sabretooth',
+    title: 'HermesLeadGen — Studio',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,

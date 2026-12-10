@@ -149,7 +149,7 @@ export default function App() {
             MISSION CONTROL v{health?.version ?? '5.0.0'} — {health?.edition ?? 'CO-FOUNDER GALAXY EDITION'}
           </span>
           <span>
-            TARGET NODES: SABRETOOTH (MASTER) & 9020 NODE (LOCAL OLLAMA) · REAL OUTPUT ONLY — NO SIMULATED DATA
+            TARGET NODES: T5500 (MASTER) & 9020 NODE (LOCAL OLLAMA) · REAL OUTPUT ONLY — NO SIMULATED DATA
           </span>
         </footer>
       </div>

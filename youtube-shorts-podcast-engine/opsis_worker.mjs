@@ -23,7 +23,7 @@ import { validateShortsDuration, validateChannelPackage } from './shorts_duratio
 export const MIN_TARGET_US = 45_000_000;
 export const HARD_CEILING_US = 59_000_000;
 
-export const SABRETOOTH_WORKER_CONFIG = Object.freeze({
+export const STUDIO_WORKER_CONFIG = Object.freeze({
   node: 'i9',
   gpu: 'NVIDIA GeForce RTX 4070 Ti',
   port: 8391,
@@ -113,7 +113,7 @@ const HANDLE_TO_CHANNEL_ID = new Map([
  * (`Aoede`, `Kore`, `af_heart`, `af_bella`, or `LFM3-Omni-2B` 24 kHz natural speech)
  * and never robotic TTS (`pyttsx3`, `espeak`, Windows `SAPI`, `sam`, `robotic-default`).
  */
-export function validateSabretoothVoice({
+export function validateStudioVoice({
   engine = 'gemini-2.5-flash-preview-tts',
   voice = 'Aoede',
   config = loadChannelsConfig(),
@@ -123,7 +123,7 @@ export function validateSabretoothVoice({
     .toLowerCase();
   const normalizedVoice = String(voice || '').trim();
 
-  for (const banned of SABRETOOTH_WORKER_CONFIG.banned_tts_engines) {
+  for (const banned of STUDIO_WORKER_CONFIG.banned_tts_engines) {
     if (
       normalizedEngine.includes(banned) ||
       normalizedVoice.toLowerCase().includes(banned) ||
@@ -140,11 +140,11 @@ export function validateSabretoothVoice({
     normalizedEngine === 'lfm3-omni-2b' ||
     normalizedEngine === 'liquid-lfm3-omni-2b'
   ) {
-    if (!SABRETOOTH_WORKER_CONFIG.allowed_female_voices.includes(normalizedVoice)) {
+    if (!STUDIO_WORKER_CONFIG.allowed_female_voices.includes(normalizedVoice)) {
       throw new Error(`UNAPPROVED_LOCAL_VOICE: "${voice}" is not an approved natural female voice.`);
     }
     return {
-      provider: 'sabretooth-local-amd-gpu',
+      provider: 'studio-local-gpu',
       model: 'lfm3-omni-2b',
       voiceName: 'LFM3-Omni-2B',
       sampleRateHz: 24000,
@@ -179,13 +179,13 @@ export async function validateAndPrepareShort(payload = {}) {
   const channelId = HANDLE_TO_CHANNEL_ID.get(channelKey);
   if (!channelId) {
     throw new Error(
-      `UNKNOWN_CHANNEL: "${channelKey}". Allowed channels: ${SABRETOOTH_WORKER_CONFIG.channels.join(', ')}`,
+      `UNKNOWN_CHANNEL: "${channelKey}". Allowed channels: ${STUDIO_WORKER_CONFIG.channels.join(', ')}`,
     );
   }
 
   const method = String(payload.method ?? 'youtube-data-api-v3').trim();
   const methodLower = method.toLowerCase();
-  for (const forbidden of SABRETOOTH_WORKER_CONFIG.forbidden_automation) {
+  for (const forbidden of STUDIO_WORKER_CONFIG.forbidden_automation) {
     if (methodLower.includes(forbidden) || JSON.stringify(payload).toLowerCase().includes(forbidden)) {
       throw new Error(
         `FORBIDDEN_UNOFFICIAL_AUTOMATION: "${forbidden}" is strictly banned. Use 100% Official Google YouTube Data API v3 (videos.insert OAuth2) with human approval only.`,
@@ -219,7 +219,7 @@ export async function validateAndPrepareShort(payload = {}) {
 
   const voiceName = payload.voice || payload.voiceName || 'Aoede';
   const voiceEngine = payload.voiceEngine || payload.engine || 'gemini-2.5-flash-preview-tts';
-  const voiceValidation = validateSabretoothVoice({
+  const voiceValidation = validateStudioVoice({
     engine: voiceEngine,
     voice: voiceName,
     config,
@@ -272,7 +272,7 @@ export async function validateAndPrepareShort(payload = {}) {
   return {
     ok: true,
     channelId,
-    channelHandle: SABRETOOTH_WORKER_CONFIG.channels.find((h) => HANDLE_TO_CHANNEL_ID.get(h) === channelId),
+    channelHandle: STUDIO_WORKER_CONFIG.channels.find((h) => HANDLE_TO_CHANNEL_ID.get(h) === channelId),
     duration_us: Math.round(durationUs),
     durationSeconds,
     withinTargetWindow: durationUs >= MIN_TARGET_US && durationUs <= MAX_SHORT_US && durationGuard.withinTargetWindow,
@@ -283,8 +283,8 @@ export async function validateAndPrepareShort(payload = {}) {
       operation: 'videos.insert',
       auth: 'OAuth2',
       privacyStatus: 'private',
-      studioChannelId: SABRETOOTH_WORKER_CONFIG.youtube_studio_channel_id,
-      studioUrl: SABRETOOTH_WORKER_CONFIG.youtube_studio_url,
+      studioChannelId: STUDIO_WORKER_CONFIG.youtube_studio_channel_id,
+      studioUrl: STUDIO_WORKER_CONFIG.youtube_studio_url,
       humanApprovalRequired: true,
       containsSyntheticMedia: true,
       selfDeclaredMadeForKids: false,
@@ -310,7 +310,7 @@ export function generateFourHourStrikeDrafts(body = {}) {
   const leadforge = scoreLeadForgeBatch(body.tier || 'starter', body.leads || []);
   const judge = judgeApproveAndDispatch({
     judge_lane: body.judge_lane || 'gemini-4-high-reasoning',
-    source_agent: 'sabretooth-hermes-opsis',
+    source_agent: 'studio-hermes-opsis',
     item_type: 'social_strike',
     cost_usd: 0,
     copy: social.drafts[0].body,
@@ -319,11 +319,11 @@ export function generateFourHourStrikeDrafts(body = {}) {
   return {
     ok: true,
     schedule: {
-      interval_hours: SABRETOOTH_WORKER_CONFIG.strike_interval_hours,
+      interval_hours: STUDIO_WORKER_CONFIG.strike_interval_hours,
       llm_cost_usd: 0,
       routing: {
-        omniroute_url: SABRETOOTH_WORKER_CONFIG.omniroute_url,
-        ollama_url: SABRETOOTH_WORKER_CONFIG.ollama_url,
+        omniroute_url: STUDIO_WORKER_CONFIG.omniroute_url,
+        ollama_url: STUDIO_WORKER_CONFIG.ollama_url,
         adult_18_plus_model: 'Fable',
         adult_surface_isolation: ['no_youtube', 'no_dream_online', 'no_onlinerecycle'],
       },
@@ -345,7 +345,7 @@ export function renderOpsisStudioHtml() {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OPSis Cut & Reach Studio — Sabretooth</title>
+  <title>OPSis Cut & Reach Studio — Studio</title>
   <style>
     :root {
       --bg: #121316;
@@ -449,8 +449,8 @@ export function renderOpsisStudioHtml() {
   </style>
 </head>
 <body>
-  <h1>OPSis Cut &amp; Reach Studio — Sabretooth</h1>
-  <p>16 GB AMD Radeon RX 6800 (DirectML/Vulkan) • Hard Shorts Gate &lt;= 59.0s (45.0s–58.5s Target) • Natural Female Voices Only • 100% Official YouTube Data API v3</p>
+  <h1>OPSis Cut &amp; Reach Studio — Studio</h1>
+  <p>NVIDIA RTX 4070 Ti • Hard Shorts Gate &lt;= 59.0s (45.0s–58.5s Target) • Natural Female Voices Only • 100% Official YouTube Data API v3</p>
   <div>
     <span class="badge">Voices: Aoede • Kore • af_heart • af_bella • LFM3-Omni-2B (24 kHz)</span>
     <span class="badge">90% Taxable / 10% Deduction Ceiling</span>
@@ -548,7 +548,7 @@ export function renderOpsisStudioHtml() {
 </html>`;
 }
 
-export function createSabretoothWorkerServer() {
+export function createStudioWorkerServer() {
   return http.createServer(async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (req.method === 'GET' && (req.url === '/' || req.url === '/studio')) {
@@ -558,7 +558,7 @@ export function createSabretoothWorkerServer() {
     }
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     if (req.method === 'GET' && req.url === '/health') {
-      res.writeHead(200).end(JSON.stringify({ status: 'ok', worker: SABRETOOTH_WORKER_CONFIG }));
+      res.writeHead(200).end(JSON.stringify({ status: 'ok', worker: STUDIO_WORKER_CONFIG }));
       return;
     }
     if (req.method !== 'POST') {
@@ -573,7 +573,7 @@ export function createSabretoothWorkerServer() {
       }
       const body = raw ? JSON.parse(raw) : {};
       if (req.url === '/api/dry-run-timeline') {
-        validateSabretoothVoice({
+        validateStudioVoice({
           engine: body.engine || 'gemini-2.5-flash-preview-tts',
           voice: body.voice || 'Aoede',
         });
@@ -612,13 +612,13 @@ export function createSabretoothWorkerServer() {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const port = Number(process.env.SABRETOOTH_WORKER_PORT || 8391);
+  const port = Number(process.env.STUDIO_WORKER_PORT || process.env.SABRETOOTH_WORKER_PORT || 8391);
   const studioPort = Number(process.env.OPSIS_STUDIO_PORT || 8390);
-  createSabretoothWorkerServer().listen(port, '127.0.0.1', () => {
-    console.log(`Sabretooth OPSis Worker listening on http://127.0.0.1:${port}`);
+  createStudioWorkerServer().listen(port, '127.0.0.1', () => {
+    console.log(`Studio OPSis Worker listening on http://127.0.0.1:${port}`);
   });
   if (studioPort !== port) {
-    createSabretoothWorkerServer().listen(studioPort, '127.0.0.1', () => {
+    createStudioWorkerServer().listen(studioPort, '127.0.0.1', () => {
       console.log(`OPSis Cut & Reach Studio GUI listening on http://127.0.0.1:${studioPort}`);
     });
   }

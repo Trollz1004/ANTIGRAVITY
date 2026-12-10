@@ -3,7 +3,7 @@
   "pipeline_name": "DREAM Online & Online Recycle Tech — Multi-Channel YouTube Shorts & Natural Female Voice Podcast Engine",
   "governance": {
     "marketing_lead": "Google Gemini (GM #1 — Primary Co-CEO & Marketing Director)",
-    "execution_agent": "Hermes (OPSis) on Sabretooth (address in the node env file)",
+    "execution_agent": "Hermes (OPSis) on Studio (address in the node env file)",
     "paperclip_enabled": false,
     "paperclip_policy": "NO_PAPERCLIP — All Paperclip references permanently removed. Hermes executes directly under Google Gemini (GM #1) marketing strategy and creative direction.",
     "engine_identity": "100% In-House DREAM-Engine (WebGPU/WebGL2) — Zero Unreal Engine, Zero Godot — 100% Built and Governed by AI (Built with Google Gemini)",
@@ -44,8 +44,8 @@
         }
       }
     },
-    "local_amd_gpu_engine": {
-      "node": "Sabretooth (address in the node env file — 16 GB AMD Radeon RX 6800, 32 GB RAM)",
+    "local_gpu_engine": {
+      "node": "Studio PC STUDIO-4070TI (address in the node env file; Intel Core i9-11900K, 64 GB RAM)",
       "primary_local_model": "kokoro-82m",
       "secondary_local_models": [
         "lfm3-omni-2b",
@@ -117,7 +117,7 @@
       "id": "ai-dream-team-studio",
       "name": "AI Dream Team Studio — Built with Google Gemini",
       "handle_slug": "@AIDreamTeamStudio",
-      "focus": "Behind-the-scenes multi-agent engineering across Alienware, T5500, and Sabretooth, zero-slop AI breakthroughs, female-hosted AI engineering podcast.",
+      "focus": "Behind-the-scenes multi-agent engineering across Alienware, T5500, and Studio, zero-slop AI breakthroughs, female-hosted AI engineering podcast.",
       "default_lead_voice": "Aoede",
       "default_cohost_voice": "Kore",
       "local_fallback_voice": "af_bella",
@@ -155,7 +155,7 @@
       "visual_brand_hub": "Google Gemini Small Business Hub (Nano Banana 2.1 + automated receipt/ledger charts)",
       "decisions_api": "OpenAI gpt-6-luna Decisions API ($0.10/1M input tokens, 10x faster structured JSON)",
       "cross_agent_skill_sync": "MuscleMemory (Codex <-> Claude Code <-> Gemini)",
-      "local_16gb_omni_voice_model": "Liquid AI LFM3-Omni-2B (2.17B GGUF/ONNX, 32K ctx, 16kHz audio/video/image in -> 24kHz natural speech out on Sabretooth)",
+      "local_16gb_omni_voice_model": "Liquid AI LFM3-Omni-2B (2.17B GGUF/ONNX, 32K ctx, 16kHz audio/video/image in -> 24kHz natural speech out on Studio)",
       "local_desktop_mcp_processor": "Hob (MIT open-source on-device Gemma 4 + MCP document/code processor)",
       "local_codebase_graph_memory": "Graph-MIND (local directed-graph entity & call-hierarchy memory with zero LLM calls on save)"
     },

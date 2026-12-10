@@ -5,7 +5,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 Describe 'Get-StackServices' {
   $services = Get-StackServices
-  It 'lists every service of the full stack on this node plus the Sabertooth probes' {
+  It 'lists every service of the full stack on this node plus the T5500 probes' {
     $names = $services | ForEach-Object { $_.Name }
     foreach ($n in 'jarvis', 'hermes-dashboard', 'ollama', 'live-npc-lab', 'dreamops', 'crosslisting', 'omniroute', 'sentry') {
       ($names -contains $n) | Should Be $true

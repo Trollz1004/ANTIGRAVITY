@@ -43,7 +43,7 @@ the same idea; once I get its name/repo I'll wire it in — but the gate does no
 
 ## GUI — approach B (fresh cross-node web dashboard)
 
-A web dashboard served locally on Sabretooth (host address in the node env file). Drives the existing
+A web dashboard served locally on the studio PC, STUDIO-4070TI (host address in the node env file). Drives the existing
 `youtube-shorts-podcast-engine` + `apps/hermes-leadgen` server; does not fork them.
 
 - **Research panel** — site capture + insight cards (with source screenshots).

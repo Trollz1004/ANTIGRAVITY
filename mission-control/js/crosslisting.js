@@ -22,7 +22,7 @@ async function wireEmbed() {
   const openLink = document.querySelector('#crosslisting-open');
   // Prefer the LAN base URL for the iframe. The same-origin proxy keeps tunnel
   // reachability, but Vite SPA asset paths break under a path prefix — on the
-  // Sabretooth LAN the direct base is the reliable 100% path.
+  // T5500 LAN the direct base is the reliable 100% path.
   let base = null;
   try {
     const r = await fetch('/api/config', { headers: { accept: 'application/json' } });

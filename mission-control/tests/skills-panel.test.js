@@ -8,15 +8,15 @@ import {
 describe('parseFrontmatter', () => {
   it('reads name, description, and a flat related_skills list', () => {
     const text = `---
-name: sabretooth-node
-description: "Fable's launch skill on the Sabretooth node."
+name: t5500-node
+description: "Fable's launch skill on the T5500 node."
 metadata:
-  node: sabretooth
+  node: t5500
   related_skills: [judge-house, fables-house, i-have-adhd]
 ---
 # body`;
     const fm = parseFrontmatter(text);
-    expect(fm.name).toBe('sabretooth-node');
+    expect(fm.name).toBe('t5500-node');
     expect(fm.description).toMatch(/launch skill/);
     expect(fm.relatedSkills).toEqual(['judge-house', 'fables-house', 'i-have-adhd']);
   });
@@ -118,10 +118,10 @@ describe('obsidianSecondBrainCommands', () => {
 });
 
 describe('launchPreloadSkillName + findSkillFile + loadOnRestart', () => {
-  const launchCmdText = ':claude\nclaude --continue --dangerously-skip-permissions "/sabretooth-node"\n';
+  const launchCmdText = ':claude\nclaude --continue --dangerously-skip-permissions "/t5500-node"\n';
 
   it('extracts the preloaded skill name from drift.cmd', () => {
-    expect(launchPreloadSkillName(launchCmdText)).toBe('sabretooth-node');
+    expect(launchPreloadSkillName(launchCmdText)).toBe('t5500-node');
   });
 
   it('returns null when drift.cmd has no claude preload line', () => {
@@ -130,23 +130,23 @@ describe('launchPreloadSkillName + findSkillFile + loadOnRestart', () => {
 
   it('finds the first matching root for a skill file', () => {
     const roots = ['a', 'b'];
-    const target = join('b', 'sabretooth-node', 'SKILL.md');
-    const f = findSkillFile('sabretooth-node', roots, { exists: (p) => p === target });
+    const target = join('b', 't5500-node', 'SKILL.md');
+    const f = findSkillFile('t5500-node', roots, { exists: (p) => p === target });
     expect(f).toBe(target);
   });
 
   it('loadOnRestart reports the skill and its related_skills', () => {
     const roots = [join('ops', 'skills')];
-    const target = join('ops', 'skills', 'sabretooth-node', 'SKILL.md');
-    const readFile = () => '---\nname: sabretooth-node\nmetadata:\n  related_skills: [judge-house, fables-house]\n---\n';
+    const target = join('ops', 'skills', 't5500-node', 'SKILL.md');
+    const readFile = () => '---\nname: t5500-node\nmetadata:\n  related_skills: [judge-house, fables-house]\n---\n';
     const r = loadOnRestart({ launchCmdText, roots, readFile, exists: (p) => p === target });
-    expect(r.skill).toBe('sabretooth-node');
+    expect(r.skill).toBe('t5500-node');
     expect(r.relatedSkills).toEqual(['judge-house', 'fables-house']);
   });
 
   it('loadOnRestart is honest when the skill file is not found anywhere', () => {
     const r = loadOnRestart({ launchCmdText, roots: ['nope'], exists: () => false });
-    expect(r.skill).toBe('sabretooth-node');
+    expect(r.skill).toBe('t5500-node');
     expect(r.relatedSkills).toEqual([]);
     expect(r.error).toMatch(/not found/);
   });
@@ -159,7 +159,7 @@ describe('buildSkillsPanel', () => {
       pluginListJson: [{ id: 'github@claude-plugins-official', version: '1.0.0', scope: 'user' }],
       mcpListText: 'claude.ai Claude Docs: https://x - \u2714 Connected',
       obsidianPluginInstallPath: '',
-      launchCmdText: 'claude --continue "/sabretooth-node"',
+      launchCmdText: 'claude --continue "/t5500-node"',
       homeDir: '/home', repoRoot: '/repo',
       fsImpl: { exists: () => false, readdir: () => [], readFile: () => { throw new Error('ENOENT'); } },
     });
@@ -168,6 +168,6 @@ describe('buildSkillsPanel', () => {
     expect(r.userSkills).toEqual([]);
     expect(r.projectSkills).toEqual([]);
     expect(r.counts).toEqual({ plugins: 1, mcpServers: 1, userSkills: 0, projectSkills: 0 });
-    expect(r.loadOnRestart.skill).toBe('sabretooth-node');
+    expect(r.loadOnRestart.skill).toBe('t5500-node');
   });
 });

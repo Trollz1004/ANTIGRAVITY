@@ -77,35 +77,35 @@ const repoRootDefault = path.resolve(packageRoot, '..');
 
 const DEFAULT_PLATFORMS: PlatformDefinition[] = [
   {
-    id: 'codex-sabretooth',
+    id: 'codex-t5500',
     displayName: 'OpenAI Codex',
-    nodeId: 'sabretooth',
+    nodeId: 't5500',
     tier: 'trusted_execution',
     participationMode: 'required',
     certificationAuthority: true,
-    allowedIps: ['127.0.0.1', '192.168.0.8'],
+    allowedIps: ['127.0.0.1', '192.168.0.15'],
     allowedPathPrefixes: ['C:\\ANTIGRAVITY'],
     blockedPathPrefixes: [],
   },
   {
-    id: 'claude-opus-sabretooth',
+    id: 'claude-opus-t5500',
     displayName: 'Claude Code Opus',
-    nodeId: 'sabretooth',
+    nodeId: 't5500',
     tier: 'trusted_execution',
     participationMode: 'required',
     certificationAuthority: true,
-    allowedIps: ['127.0.0.1', '192.168.0.8'],
+    allowedIps: ['127.0.0.1', '192.168.0.15'],
     allowedPathPrefixes: ['C:\\ANTIGRAVITY', 'E:\\claudes-claw', 'E:\\sandbox-repo'],
     blockedPathPrefixes: [],
   },
   {
-    id: 'gemini-cli-sabretooth',
+    id: 'gemini-cli-t5500',
     displayName: 'Gemini CLI',
-    nodeId: 'sabretooth',
+    nodeId: 't5500',
     tier: 'trusted_execution',
     participationMode: 'voluntary',
     certificationAuthority: true,
-    allowedIps: ['127.0.0.1', '192.168.0.8'],
+    allowedIps: ['127.0.0.1', '192.168.0.15'],
     allowedPathPrefixes: ['C:\\ANTIGRAVITY'],
     blockedPathPrefixes: [],
   },
@@ -116,7 +116,7 @@ const DEFAULT_PLATFORMS: PlatformDefinition[] = [
     tier: 'first_party_limited',
     participationMode: 'required',
     certificationAuthority: false,
-    allowedIps: ['192.168.0.8'],
+    allowedIps: ['192.168.0.15'],
     allowedPathPrefixes: ['E:\\ANTIGRAVITY-CLAWBOTS'],
     blockedPathPrefixes: ['C:\\ANTIGRAVITY'],
   },
@@ -132,25 +132,19 @@ const DEFAULT_PLATFORMS: PlatformDefinition[] = [
     blockedPathPrefixes: ['C:\\ANTIGRAVITY'],
   },
   {
-    id: 'anythingllm-sabretooth',
+    id: 'anythingllm-t5500',
     displayName: 'AnythingLLM Desktop',
-    nodeId: 'sabretooth',
+    nodeId: 't5500',
     tier: 'trusted_execution',
     participationMode: 'voluntary',
     certificationAuthority: false,
-    allowedIps: ['127.0.0.1', '192.168.0.8'],
+    allowedIps: ['127.0.0.1', '192.168.0.15'],
     allowedPathPrefixes: ['C:\\ANTIGRAVITY', 'E:\\sandbox-repo', 'E:\\ANYTHINGLLM'],
     blockedPathPrefixes: [],
   },
 ];
 
 const DEFAULT_NODES: NodeDefinition[] = [
-  {
-    id: 'sabretooth',
-    displayName: 'Sabretooth',
-    ip: '192.168.0.8',
-    roles: ['canonical live repo', 'LAN command post', 'Claude Dispatch lane on E:'],
-  },
   {
     id: '9020',
     displayName: '9020',
@@ -160,15 +154,15 @@ const DEFAULT_NODES: NodeDefinition[] = [
   {
     id: 't5500',
     displayName: 'T5500',
-    ip: '192.168.0.8',
-    roles: ['Manus media sandbox', 'Crossfire lane on E:'],
+    ip: '192.168.0.15',
+    roles: ['canonical live repo', 'LAN command post', 'Claude Dispatch lane on E:', 'Manus media sandbox', 'Crossfire lane on E:'],
   },
 ];
 
 const DEFAULT_SECRET_REFS: Record<string, SecretReference[]> = {
   CLOUDFLARE_API_TOKEN: [
     {
-      label: 'Sabretooth local env',
+      label: 'T5500 local env',
       path: 'C:\\ANTIGRAVITY\\.env',
       note: 'Rotated 2026-03-23',
     },

@@ -10,7 +10,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-# PAUSED on Sabretooth per AGENTS.md standing order — re-enable for multi-node only
+# PAUSED on T5500 per AGENTS.md standing order — re-enable for multi-node only
 exit 0
 
 if (-not $RepoRoot) {
@@ -143,7 +143,7 @@ function Find-MissionProcesses {
 
 function Find-DockerMissionState {
     param(
-        [string]$ContainerName = $(if ($env:CODEX_DOCKER_CONTAINER) { $env:CODEX_DOCKER_CONTAINER } else { "codex-sabretooth" })
+        [string]$ContainerName = $(if ($env:CODEX_DOCKER_CONTAINER) { $env:CODEX_DOCKER_CONTAINER } else { "codex-t5500" })
     )
 
     $state = [ordered]@{

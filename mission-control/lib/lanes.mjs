@@ -6,7 +6,7 @@
  * is. This is data plus one pure join; it probes nothing itself.
  *
  *   connects: 'official CLI' | 'gateway' | 'ACP' | 'API' | 'browser' | 'hosted link' | 'relay'
- *   node:     an array of 'sabretooth' | 'alienware' | 'pi' | 'cloud' | 'browser'
+ *   node:     an array of 't5500' | 'alienware' | 'pi' | 'cloud' | 'browser'
  *             (a lane can live on more than one)
  *
  * Rulings of 2026-09-29 in force here: Hermes is JARVIS, no extras; the
@@ -40,24 +40,24 @@ import { buildDriftBoard } from './drift.mjs';
 export const LANES = [
   {
     id: 'claude', name: 'Claude Code', role: 'judge lane', connects: 'official CLI',
-    node: ['sabretooth', 'alienware', 'cloud'], bridgeId: 'claude',
+    node: ['t5500', 'alienware', 'cloud'], bridgeId: 'claude',
     journal: '.agents/journals/claude-judge/STATE.md',
     note: 'Official signed-in Claude CLI. Branches, tests, merges and pushes; never routed through OmniRoute.',
   },
   {
     id: 'codex', name: 'Codex', role: 'judge lane', connects: 'official CLI',
-    node: ['sabretooth'], bridgeId: 'codex',
+    node: ['t5500'], bridgeId: 'codex',
     note: 'Official Codex CLI. The second judge lane beside Claude Code.',
   },
   {
     id: 'hermes', name: 'Hermes', role: 'is JARVIS: the brain behind Driftus', connects: 'gateway',
-    node: ['sabretooth'], bridgeId: 'hermes', fleetId: 'hermes',
+    node: ['t5500'], bridgeId: 'hermes', fleetId: 'hermes',
     journal: '.agents/journals/hermes/STATE.md',
-    note: 'Gateway :9119 on Sabretooth. Runs the official Claude and Codex CLIs; no extras.',
+    note: 'Gateway :9119 on T5500. Runs the official Claude and Codex CLIs; no extras.',
   },
   {
     id: 'opencode', name: 'OpenCode', role: 'ACP lane', connects: 'ACP',
-    node: ['sabretooth'], fleetId: 'opencode',
+    node: ['t5500'], fleetId: 'opencode',
     journal: '.agents/journals/opencode/STATE.md',
     note: 'No probe port is named anywhere in this repo, so its fleet row stays NOT CONFIGURED until one is.',
   },
@@ -70,7 +70,7 @@ export const LANES = [
   {
     id: 'gemini', name: 'Gemini', role: 'browser lane', connects: 'browser',
     node: ['browser'], bridgeId: 'gemini',
-    note: 'Gemini in Chrome, in Joshua\'s own signed-in browser. The Pi API lane is his by his word. No API key is held on Sabretooth or Alienware.',
+    note: 'Gemini in Chrome, in Joshua\'s own signed-in browser. The Pi API lane is his by his word. No API key is held on T5500 or Alienware.',
   },
   {
     id: 'emergent', name: 'Emergent wing', role: 'affiliate swarm', connects: 'hosted link',

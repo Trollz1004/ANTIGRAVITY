@@ -29,11 +29,11 @@
     "wouter": "^3.9.0"
   },
   "antigravity": {
-    "owner": "sabretooth",
-    "nodeId": "sabretooth",
+    "owner": "t5500",
+    "nodeId": "t5500",
     "humanOwner": "joshlcoleman@gmail.com",
     "hosting": "manus",
-    "hostingNote": "Code and ownership live on Sabretooth; hosting runs on Manus infrastructure. See ClawX/README.md."
+    "hostingNote": "Code and ownership live on T5500; hosting runs on Manus infrastructure. See ClawX/README.md."
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.0",

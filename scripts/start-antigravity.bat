@@ -3,7 +3,7 @@ setlocal EnableDelayedExpansion
 
 :: ========================================================================
 ::  ANTIGRAVITY ONE-CLICK LAUNCHER
-::  Sabretooth Node | Restarts all services after power loss / reboot
+::  T5500 Node | Restarts all services after power loss / reboot
 ::  Paperclip HQ + Ollama + Hermes + Optional Frontends
 :: ========================================================================
 
@@ -13,7 +13,7 @@ echo.
 echo  ============================================================
 echo   ANTIGRAVITY UNIFIED LAUNCHER
 echo   Paperclip HQ ^| Ollama ^| Hermes ^| Frontends
-echo   Node: Sabretooth ^| %DATE% %TIME%
+echo   Node: T5500 ^| %DATE% %TIME%
 echo  ============================================================
 echo.
 

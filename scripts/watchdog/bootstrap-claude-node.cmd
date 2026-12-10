@@ -3,7 +3,7 @@ REM ===========================================================================
 REM ANTIGRAVITY · per-node Claude bootstrap
 REM ---------------------------------------------------------------------------
 REM Runs at user logon via Windows Task Scheduler (see register-task.ps1).
-REM Same script on every node (T5500, Sabretooth, 9020). Each node figures out
+REM Same script on every node (T5500, 9020). Each node figures out
 REM its own role from %COMPUTERNAME% and the services available locally.
 REM
 REM Sequence:
@@ -58,7 +58,7 @@ if errorlevel 1 (
 
 REM ── 4. Bring up the prod Docker stack (T5500 only) ─────────────────────────
 REM Only do this on the node that owns the prod stack. Hostname-gated so
-REM Sabretooth and 9020 don't try to mount T5500's compose.
+REM The 9020 does not try to mount T5500's compose.
 if /I "%COMPUTERNAME%"=="DESKTOP-H4B53GL" (
   if exist "%REPO%\ANTIGRAVITY_DEPLOY\youandinotai-api\docker-compose.prod.yml" (
     echo waiting for Docker engine... >> "%LOG%"

@@ -97,7 +97,7 @@ def load_env():
     """Load .env file into os.environ"""
     if not ENV_FILE.exists():
         print(f"[!] No .env file found at {ENV_FILE}")
-        print(f"[!] Copy keys from Sabretooth vault:")
+        print(f"[!] Copy keys from the node vault:")
         print(f"    TWITTER_API_KEY=...")
         print(f"    TWITTER_API_SECRET=...")
         print(f"    TWITTER_ACCESS_TOKEN=...")

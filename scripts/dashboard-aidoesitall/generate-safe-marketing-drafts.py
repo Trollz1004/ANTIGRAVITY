@@ -53,34 +53,9 @@ PROFILE_META = {
         "role": "Compliance and policy audit",
         "focus": "Verify legacy live-post paths stay disabled and publish the latest queue summary.",
     },
-    "sabretooth-control": {
-        "node": "SABRETOOTH",
-        "role": "Control plane",
-        "focus": "Review handoff packs and monitor which platforms remain human-gated.",
-    },
 }
 
 NODE_AUTOMATION_MATRIX = {
-    "SABRETOOTH": {
-        "task_name": "CodeX-SABRETOOTH-Safe-Control",
-        "schedule": ["At logon", "Daily 09:00"],
-        "automated": [
-            "Refresh the safe-node control pack in CodeX/state/marketing.",
-            "Publish the current node/platform matrix with automated vs not-automated boundaries.",
-            "Run the public-copy policy audit to catch banned payment-style wording and stale payment/copy drift.",
-            "Keep the Perplexity / Devvit / LinkedIn handoff files current for human-gated publishing.",
-        ],
-        "not_automated": [
-            "Any live posting to X, Facebook, Reddit, LinkedIn, or any third-party social platform.",
-            "Browser login flows, community replies, direct messages, or engagement loops.",
-            "Automatic changes to production sites or Square settings.",
-        ],
-        "outputs": [
-            "CodeX/state/marketing/safe-node-marketing-pack-latest.md",
-            "CodeX/state/marketing/node-automation-matrix-latest.md",
-            "CodeX/state/marketing/public-copy-policy-audit-latest.md",
-        ],
-    },
     "9020": {
         "task_name": "CodeX-9020-Safe-Drafts",
         "schedule": ["At logon", "Daily 06:15", "Daily 12:15", "Daily 18:15"],
@@ -424,7 +399,6 @@ def build_master_pack(profile: str, articles: list[dict], manifest: dict) -> str
         "- Owned sites, internal queues, asset packaging, reporting, and revenue support packs",
         "",
         "## Active Node Tasks",
-        "- SABRETOOTH -> CodeX-SABRETOOTH-Safe-Control",
         "- 9020 -> CodeX-9020-Safe-Drafts",
         "- T5500 -> CodeX-T5500-Safe-Marketing-Audit",
         "- T5500 -> CodeX-T5500-Revenue-Pack",

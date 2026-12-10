@@ -544,10 +544,6 @@
   },
   {
    "fact": "hardcoded-user-path",
-   "file": ".agents/memory/private/claude/memory-sabretooth-reinstall-2026-08-16.md"
-  },
-  {
-   "fact": "hardcoded-user-path",
    "file": ".agents/skills/README.md"
   },
   {
@@ -1240,10 +1236,6 @@
   },
   {
    "fact": "loopback-address",
-   "file": ".specify/specs/001-sabretooth-circular-pr-loop/tasks.md"
-  },
-  {
-   "fact": "loopback-address",
    "file": "ClawX/docs/OMNIROUTE_DASHBOARD_OBSERVATIONS_2026-08-19.md"
   },
   {
@@ -1309,10 +1301,6 @@
   {
    "fact": "loopback-address",
    "file": "apps/hermes-leadgen/README.md"
-  },
-  {
-   "fact": "loopback-address",
-   "file": "apps/hermes-leadgen/SABRETOOTH-GEMINI-EASY-BUTTON.bat"
   },
   {
    "fact": "loopback-address",

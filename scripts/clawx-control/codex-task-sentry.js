@@ -4,7 +4,7 @@
 /**
  * CodeX Task Sentry (Node)
  * ------------------------
- * Persistent queue dispatcher for Sabretooth:
+ * Persistent queue dispatcher for T5500:
  * - Task queue lifecycle in JSON
  * - Dispatch to codex/openclaw/ollama
  * - Auto-spawn follow-up tasks

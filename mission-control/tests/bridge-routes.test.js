@@ -302,7 +302,7 @@ describe('POST /api/claude/chat', () => {
 describe('LAN callers', () => {
   it('are refused without the token and admitted with it (unit call with a spoofed remote address)', async () => {
     const mk = (headers) => {
-      const req = new EventEmitter(); req.method = 'POST'; req.url = '/api/claude/chat'; req.headers = { host: '192.168.0.40:9150', 'content-type': 'application/json', ...headers }; req.socket = { remoteAddress: '192.168.0.8' }
+      const req = new EventEmitter(); req.method = 'POST'; req.url = '/api/claude/chat'; req.headers = { host: '192.168.0.40:9150', 'content-type': 'application/json', ...headers }; req.socket = { remoteAddress: '192.168.0.15' }
       setTimeout(() => { req.emit('data', Buffer.from(JSON.stringify({ prompt: 'hi' }))); req.emit('end') }, 0)
       const res = { code: 0, headers: null, body: '', writeHead(c, h) { this.code = c; this.headers = h }, write(s) { this.body += s }, end(s) { if (s) this.body += s; this.ended = true }, on() {} }
       return { req, res }

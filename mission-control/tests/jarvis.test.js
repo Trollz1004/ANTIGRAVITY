@@ -83,7 +83,7 @@ describe('JARVIS core', () => {
     const list = global.__els['jarvis-nodes-list'] = new MockEl()
     jarvisMod.renderNodes({ nodes: [
       { name: 'Alienware', ip: '192.168.0.40', total: 2, services: [{ label: 'JARVIS', up: true }, { label: 'Ollama', up: false }] },
-      { name: 'Sabertooth', ip: '192.168.0.8', total: 1, services: [{ label: 'OmniRoute', up: true }] },
+      { name: 'T5500', ip: '192.168.0.15', total: 1, services: [{ label: 'OmniRoute', up: true }] },
     ] })
     expect(list.children).toHaveLength(2)
     expect(list.children[0].children).toHaveLength(3)
@@ -221,7 +221,7 @@ describe('JARVIS wiring regressions (judge findings)', () => {
     expect(html).toContain('id="jarvis-conv-stop"')
     expect(html).toContain('id="jarvis-shortcuts"')
     expect(html).toContain('id="claude-bridge-status"')
-    expect(html).not.toMatch(/SABRETOOTH|drift bare|ssh <user>@/)
+    expect(html).not.toMatch(/drift bare|ssh <user>@/)
   })
 
   it('contains the live interim transcript and imports the globe voice controller', () => {

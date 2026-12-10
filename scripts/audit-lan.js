@@ -1,4 +1,4 @@
-// LAN reachability audit. Probes 192.168.0.8:8788 (the prod bind) end-to-end.
+// LAN reachability audit. Probes 192.168.0.15:8788 (the prod bind) end-to-end.
 // Asserts the page loads from the LAN IP, all 4 endpoints return 200 with
 // valid shapes, no console errors, no page errors, all adapter rows have a
 // real state pill (no "?"), and all 7 doctrine strings are in the DOM.
@@ -21,7 +21,7 @@ const { chromium } = require('E:/ANTIGRAVITY\\apps\\mission-control\\node_module
   page.on('request', (r) => requests.push(r.url()));
   page.on('requestfailed', (r) => failedReqs.push(r.url() + ' :: ' + (r.failure()?.errorText || '?')));
 
-  const base = 'http://192.168.0.8:4201';
+  const base = 'http://192.168.0.15:4201';
   const url = base + '/?bust=' + Date.now();
   console.log('opening', url);
   await page.goto(url, { waitUntil: 'networkidle', timeout: 20000 }).catch((e) => console.log('nav warn:', e.message));

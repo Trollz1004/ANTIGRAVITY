@@ -18,7 +18,7 @@ work on this machine (per `C:\ANTIGRAVITY\CLAUDE.md`). It's a unified AI
 router/gateway (160+ providers, MCP/A2A, desktop, PWA) running as a local
 Node/Next.js service.
 
-- Base URL (Sabretooth, local): `http://localhost:20128/v1` — VERIFIED reachable (see Known State).
+- Base URL (T5500, local): `http://localhost:20128/v1` — VERIFIED reachable (see Known State).
 - Base URL (other LAN nodes): `http://<address in node env file>:20128/v1` — VERIFIED **currently timing out**, see Known State.
 - Env vars (names only, never values): `OPENAI_COMPAT_BASE_URL`, `OMNI_ROUTE_API_KEY`.
 
@@ -113,7 +113,7 @@ A third, older envelope shape also exists in the codebase
 ## Known state — 2026-09-03
 
 - **LAN address unreachable.** `http://<address in node env file>:20128/v1/models`
-  **TIMES OUT** even from Sabretooth itself (VERIFIED: `curl --noproxy '*' -m 8`
+  **TIMES OUT** even from T5500 itself (VERIFIED: `curl --noproxy '*' -m 8`
   → exit 28, no response in 8s). `http://localhost:20128/...` answers
   normally. `netstat -ano` shows the listener bound to `0.0.0.0:20128`
   (VERIFIED), owned by PID whose command line is

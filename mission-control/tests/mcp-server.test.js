@@ -14,8 +14,8 @@ const deps = {
   getTriggers: async () => [{ id: 't1', type: 'trigger' }],
   getProposals: async () => [{ id: 'p1', state: 'PROPOSED' }],
   getBridges: async () => ({ bridges: [{ id: 'claude', status: 'UP' }], at: '2026-09-17T00:00:00Z' }),
-  listRunbooks: async () => [{ id: 'SABRETOOTH-NODE-RUNBOOK' }],
-  readRunbook: async (name) => (name === 'SABRETOOTH-NODE-RUNBOOK' ? { ok: true, markdown: '# Runbook' } : { ok: false, error: 'not found' }),
+  listRunbooks: async () => [{ id: 'T5500-NODE-RUNBOOK' }],
+  readRunbook: async (name) => (name === 'T5500-NODE-RUNBOOK' ? { ok: true, markdown: '# Runbook' } : { ok: false, error: 'not found' }),
   listStateRecords: async () => [{ id: 'NODE-STATE-2026-09-17' }],
   readStateRecord: async (name) => (name === 'NODE-STATE-2026-09-17' ? { ok: true, text: 'signed state text' } : { ok: false, error: 'not found' }),
   getBoardRoom: async () => ({
@@ -99,8 +99,8 @@ describe('MCP handshake — a real SDK client against the real transport', () =>
 
   it('runbook lists all runbooks with no name, and reads one by name', async () => {
     const list = await client.callTool({ name: 'runbook', arguments: {} });
-    expect(JSON.parse(list.content[0].text)[0].id).toBe('SABRETOOTH-NODE-RUNBOOK');
-    const one = await client.callTool({ name: 'runbook', arguments: { name: 'SABRETOOTH-NODE-RUNBOOK' } });
+    expect(JSON.parse(list.content[0].text)[0].id).toBe('T5500-NODE-RUNBOOK');
+    const one = await client.callTool({ name: 'runbook', arguments: { name: 'T5500-NODE-RUNBOOK' } });
     expect(one.content[0].text).toBe('# Runbook');
   });
 

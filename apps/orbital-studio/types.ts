@@ -27,7 +27,7 @@ export interface GalaxyPlanet {
 }
 
 export interface NodeHealthData {
-  nodeId: 'sabretooth' | 'node-9020' | 't5500';
+  nodeId: 'node-9020' | 't5500';
   name: string;
   ip: string;
   role: string;

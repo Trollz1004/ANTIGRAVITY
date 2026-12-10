@@ -10,7 +10,7 @@ const REPO_ROOT = fs.existsSync(path.join(ROOT_DIR, '..', 'AGENTS.md'))
   ? path.resolve(ROOT_DIR, '..')
   : path.resolve(ROOT_DIR, '..', '..');
 const VAULT_DIR = path.join(ROOT_DIR, 'data', 'test-vault');
-process.env.SABRETOOTH_VAULT_ROOT = VAULT_DIR;
+process.env.STUDIO_VAULT_ROOT = VAULT_DIR;
 delete process.env.HERMES_LEADGEN_BIND;
 delete process.env.HERMES_LEADGEN_TOKEN;
 delete process.env.FLEET_SHARED_TOKEN;
@@ -154,7 +154,7 @@ test('1. Multi-harness entry files (AGENTS.md, CLAUDE.md, GEMINI.md) exist and c
     const content = fs.readFileSync(file, 'utf8');
     assert.ok(
       !content.includes('NO SUCH NODE — retired, OFF BY RULING'),
-      `Stale Sabretooth retired claim found in ${file}`,
+      `Stale Studio retired claim found in ${file}`,
     );
   }
 });
@@ -194,7 +194,7 @@ test('2. Agent souls and profiles include OPSis default research orchestrator, h
 test('3. Server API provides Node Status (Red/Green Light), Dual Graphies, Leads per Source & 3 Specific Types, Terminal/Media Previews, FCC :8082, and Obsidian Memory Sync', async () => {
   const statusRes = await httpGetJson('http://127.0.0.1:8392/api/node/status');
   assert.equal(statusRes.status, 200);
-  assert.ok(statusRes.data.node.startsWith('Sabretooth'));
+  assert.ok(statusRes.data.node.startsWith('Studio'));
   assert.ok(Array.isArray(statusRes.data.services));
   const ports = statusRes.data.services.map((s) => s.port);
   for (const p of [8392, 9119, 8082, 8391, 11434, 27123, 49374]) {
@@ -239,12 +239,12 @@ test('3. Server API provides Node Status (Red/Green Light), Dual Graphies, Leads
     agent: 'gemini',
     useCase: 'TDD Automated Memory Verification',
     summary:
-      'Verified Sabretooth :8392 GUI, :9119 Hermes OPSis session, :8082 Free Claude Code, Dual Graphies, and Harvey 3-type Lead Gen.',
+      'Verified Studio :8392 GUI, :9119 Hermes OPSis session, :8082 Free Claude Code, Dual Graphies, and Harvey 3-type Lead Gen.',
   });
   assert.equal(memRes.status, 200);
   assert.equal(memRes.data.ok, true);
-  assert.ok(fs.existsSync(path.join(VAULT_DIR, 'Sabretooth', 'gemini-to-gemini.md')));
-  assert.ok(fs.existsSync(path.join(VAULT_DIR, 'Sabretooth', 'hermes-to-hermes.md')));
+  assert.ok(fs.existsSync(path.join(VAULT_DIR, 'Studio', 'gemini-to-gemini.md')));
+  assert.ok(fs.existsSync(path.join(VAULT_DIR, 'Studio', 'hermes-to-hermes.md')));
 });
 
 test('5. Static & Live GitHub PR Gate Check: Verifies worktree branch on origin, real PR number when pushed, and honest non-faked hook statuses', async (t) => {
@@ -321,7 +321,7 @@ test('5. Static & Live GitHub PR Gate Check: Verifies worktree branch on origin,
     return;
   }
 
-  const lsRemote = execFileSync('git', ['ls-remote', '--heads', 'origin', 'sabretooth/hermes-leadgen'], {
+  const lsRemote = execFileSync('git', ['ls-remote', '--heads', 'origin', 'studio/hermes-leadgen'], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
     timeout: 8000,
@@ -329,7 +329,7 @@ test('5. Static & Live GitHub PR Gate Check: Verifies worktree branch on origin,
   if (!lsRemote) {
     return;
   }
-  assert.match(lsRemote, /^[0-9a-f]{40}\s+refs\/heads\/sabretooth\/hermes-leadgen$/m);
+  assert.match(lsRemote, /^[0-9a-f]{40}\s+refs\/heads\/studio\/hermes-leadgen$/m);
 
   const prJson = execFileSync(
     ghExe,
@@ -339,7 +339,7 @@ test('5. Static & Live GitHub PR Gate Check: Verifies worktree branch on origin,
       '--repo',
       'Trollz1004/ANTIGRAVITY',
       '--head',
-      'sabretooth/hermes-leadgen',
+      'studio/hermes-leadgen',
       '--state',
       'open',
       '--json',
@@ -352,7 +352,7 @@ test('5. Static & Live GitHub PR Gate Check: Verifies worktree branch on origin,
     },
   ).trim();
   const parsed = JSON.parse(prJson);
-  assert.ok(Array.isArray(parsed) && parsed.length > 0, 'Expected open PR for sabretooth/hermes-leadgen');
+  assert.ok(Array.isArray(parsed) && parsed.length > 0, 'Expected open PR for studio/hermes-leadgen');
   assert.ok(Number.isInteger(parsed[0].number) && parsed[0].number > 0, 'Expected real numeric GitHub PR number');
 });
 
@@ -374,8 +374,8 @@ test('6. Mandatory RooFlow + SpecKit Post-Work Git Push & PR Creation Gate (spec
     'Auto-PR script must use C:\\Ai-Dream-Team\\_pr-worktree',
   );
   assert.ok(
-    scriptText.includes('sabretooth/hermes-leadgen'),
-    'Auto-PR script must use branch sabretooth/hermes-leadgen',
+    scriptText.includes('studio/hermes-leadgen'),
+    'Auto-PR script must use branch studio/hermes-leadgen',
   );
   assert.ok(scriptText.includes('apps/hermes-leadgen'), 'Auto-PR script must stage only apps/hermes-leadgen paths');
   assert.ok(scriptText.includes('doctrine-check.py'), 'Auto-PR script must run doctrine-check.py');
@@ -786,7 +786,7 @@ test('17. Stage E4: env.required.json, /health & /api/node/status missingEnv + s
   assert.deepEqual(manifest.required, ['HERMES_LEADGEN_TOKEN', 'OMNIROUTE_API_KEY']);
   assert.deepEqual(manifest.alternatives, { HERMES_LEADGEN_TOKEN: ['FLEET_SHARED_TOKEN'] });
 
-  const { getSabretoothNodeStatus } = require('../server');
+  const { getStudioNodeStatus } = require('../server');
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'leadgen-e4-'));
   const cleanDrift = path.join(tmpDir, 'stage-e4-clean-drift.json');
   const envStatusFile = path.join(tmpDir, 'stage-e4-env-status.json');
@@ -798,7 +798,7 @@ test('17. Stage E4: env.required.json, /health & /api/node/status missingEnv + s
 
   try {
     // 1. Missing required env keys -> AMBER with setting names only
-    const missingStatus = await getSabretoothNodeStatus({
+    const missingStatus = await getStudioNodeStatus({
       agentDriftPath: cleanDrift,
       env: { HERMES_LEADGEN_TOKEN: '', FLEET_SHARED_TOKEN: '', OMNIROUTE_API_KEY: '', ENV_STATUS_PATH: envStatusFile },
       probeService: async () => true,
@@ -813,7 +813,7 @@ test('17. Stage E4: env.required.json, /health & /api/node/status missingEnv + s
     const rtOmni = ['rt-lg-omni', Date.now(), Math.random().toString(36).slice(2)].join('-');
     fs.writeFileSync(envStatusFile, JSON.stringify({ serviceMissingEnv: ['GEMINI_API_KEY'] }), 'utf8');
 
-    const aggStatus = await getSabretoothNodeStatus({
+    const aggStatus = await getStudioNodeStatus({
       agentDriftPath: cleanDrift,
       env: { FLEET_SHARED_TOKEN: rtFleet, OMNIROUTE_API_KEY: rtOmni, ENV_STATUS_PATH: envStatusFile },
       probeService: async () => true,
@@ -827,7 +827,7 @@ test('17. Stage E4: env.required.json, /health & /api/node/status missingEnv + s
 
     // 3. All satisfied and no external missing -> GREEN
     fs.rmSync(envStatusFile, { force: true });
-    const greenStatus = await getSabretoothNodeStatus({
+    const greenStatus = await getStudioNodeStatus({
       agentDriftPath: cleanDrift,
       env: { FLEET_SHARED_TOKEN: rtFleet, OMNIROUTE_API_KEY: rtOmni, ENV_STATUS_PATH: envStatusFile },
       probeService: async () => true,

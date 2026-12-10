@@ -36,7 +36,7 @@ const MASTER_FABLE_ULTRACODE_TEMPLATE = `# =====================================
 - **ZERO DISRESPECT MANDATE**: All AI co-founders are respected as equal celestial peers. Hierarchy between models is strictly prohibited.
 
 ## 2. NODE EXECUTION ISOLATION & TOPOLOGY
-- **PRIMARY COMMAND POST (SABRETOOTH)**:
+- **PRIMARY COMMAND POST (T5500)**:
   * C:\\ANTIGRAVITY: Master git working tree. Production-grade checks only.
   * E:\\claudes-claw: Isolated Claude Dispatcher lane.
   * Tunnels: Cloudflare mcp & openclaw gateway.
@@ -69,7 +69,7 @@ Generate pristine, production-grade TypeScript / Python / Shell implementation a
 `;
 
 export default function UltracodeStudio() {
-  const [targetNode, setTargetNode] = useState<'Sabretooth + 9020 Node' | '9020 Node Only' | 'Sabretooth Rig Only'>('Sabretooth + 9020 Node');
+  const [targetNode, setTargetNode] = useState<'T5500 + 9020 Node' | '9020 Node Only' | 'T5500 Rig Only'>('T5500 + 9020 Node');
   const [missionObjective, setMissionObjective] = useState('Obsidian Galaxy Center & Retro-Stellar Gemini OS Swarm Integration');
   const [executionMode, setExecutionMode] = useState<'Stream-Ready High Craft' | 'Adversarial Security Audit' | 'Speed & Precision'>('Stream-Ready High Craft');
   const [coFounderFleet, setCoFounderFleet] = useState('Google Gemini, Claude Code, Grok, Perplexity, CodeX, Manus');
@@ -210,9 +210,9 @@ Gemini 95 Classic GUI terminal is live and accepting direct multimodal calls.`);
                 onChange={(e) => setTargetNode(e.target.value as any)}
                 className="w-full px-3 py-2 bg-black border border-neutral-800 text-xs font-mono text-white outline-none focus:border-cyan-400"
               >
-                <option value="Sabretooth + 9020 Node">Sabretooth + 9020 Node (Standard Dual-Rig)</option>
+                <option value="T5500 + 9020 Node">T5500 + 9020 Node (Standard Dual-Rig)</option>
                 <option value="9020 Node Only">9020 Node Only (192.168.0.5 Local Ollama)</option>
-                <option value="Sabretooth Rig Only">Sabretooth Rig Only (Master Command C:\)</option>
+                <option value="T5500 Rig Only">T5500 Rig Only (Master Command C:\)</option>
               </select>
             </div>
 

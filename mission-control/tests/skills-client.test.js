@@ -14,7 +14,7 @@ const FIXTURE = {
   userSkills: [{ id: 'ab-testing', name: 'ab-testing', description: 'A/B testing playbook' }],
   projectSkills: [{ id: 'archify', name: 'archify', description: 'diagrams' }],
   obsidianCommands: [{ id: 'obsidian-daily', description: "Create today's daily note" }],
-  loadOnRestart: { skill: 'sabretooth-node', relatedSkills: ['judge-house', 'fables-house'] },
+  loadOnRestart: { skill: 't5500-node', relatedSkills: ['judge-house', 'fables-house'] },
   counts: { plugins: 1, mcpServers: 1, userSkills: 1, projectSkills: 1 },
 };
 
@@ -27,7 +27,7 @@ describe('skills client — renderSkillsPanel', () => {
     expect(el.innerHTML).toContain('claude.ai Claude Docs');
     expect(el.innerHTML).toContain('ab-testing');
     expect(el.innerHTML).toContain('obsidian-daily');
-    expect(el.innerHTML).toContain('sabretooth-node');
+    expect(el.innerHTML).toContain('t5500-node');
     expect(el.innerHTML).toContain('judge-house');
   });
 

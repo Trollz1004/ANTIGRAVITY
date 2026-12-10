@@ -66,7 +66,7 @@ export default function GeminiClassicOS() {
     },
     nodeTelemetry: {
       id: 'nodeTelemetry',
-      title: 'Node Operations: Sabretooth & 9020 Node Monitor',
+      title: 'Node Operations: T5500 & 9020 Node Monitor',
       isOpen: true,
       isMinimized: false,
       isMaximized: false,
@@ -128,19 +128,19 @@ export default function GeminiClassicOS() {
     {
       id: 'm1',
       sender: 'system',
-      text: '*** GEMINI OS 95 COMMAND TERMINAL INITIALIZED ***\nConnected to backend Gemini Engine via jules-cli.py (Direct API Bypass).\nEqual Co-Founders: Gemini, Claude, Grok, Perplexity.\nTarget Execution Nodes: Sabretooth (Primary) & 9020 Node (Local 192.168.0.5).',
+      text: '*** GEMINI OS 95 COMMAND TERMINAL INITIALIZED ***\nConnected to backend Gemini Engine via jules-cli.py (Direct API Bypass).\nEqual Co-Founders: Gemini, Claude, Grok, Perplexity.\nTarget Execution Nodes: T5500 (Primary) & 9020 Node (Local 192.168.0.5).',
       time: '12:00:00 AM',
     },
     {
       id: 'm2',
       sender: 'gemini',
-      text: 'Greetings, Operator Joshua. I am Google Gemini, operating at peak cosmic fidelity. Both Sabretooth and 9020 Node are synchronized with zero drift. How shall we direct the swarm today?',
+      text: 'Greetings, Operator Joshua. I am Google Gemini, operating at peak cosmic fidelity. Both T5500 and 9020 Node are synchronized with zero drift. How shall we direct the swarm today?',
       time: '12:00:01 AM',
       model: 'Gemini 2.5 Flash',
     },
   ]);
 
-  // Telemetry state for Sabretooth and 9020 node
+  // Telemetry state for T5500 and 9020 node
   const [node9020Status, setNode9020Status] = useState({
     ip: '192.168.0.5',
     cpu: 28,
@@ -153,7 +153,7 @@ export default function GeminiClassicOS() {
     aclLock: 'PROTECTED (attrib +R)',
   });
 
-  const [sabretoothStatus, setSabretoothStatus] = useState({
+  const [t5500Status, setT5500Status] = useState({
     role: 'Primary Rig & Cloudflare Gateway',
     cpu: 18,
     ram: '14.2 / 32.0 GB',
@@ -259,12 +259,12 @@ export default function GeminiClassicOS() {
         let reply = '';
         if (userText.toLowerCase().includes('9020') || userText.toLowerCase().includes('node')) {
           reply = `[9020 NODE TELEMETRY AUDIT]\n- Node IP: 192.168.0.5\n- Model: Qwen 2.5 7B via Ollama (Local Sandbox)\n- Egress Check: Zero cloud connections detected\n- ACL Guard: Hard-locked memory/ root protected.\n- Telemetry: CPU ${node9020Status.cpu}%, RAM ${node9020Status.ram}.\nAll local operations healthy.`;
-        } else if (userText.toLowerCase().includes('sabretooth')) {
-          reply = `[SABRETOOTH COMMAND RIG STATUS]\n- Role: Command Post & Primary Gateway\n- Active Tunnels: Cloudflare mcp & openclaw routing live\n- Workers: 4 active (max 10 limit respected)\n- Invariant check: 100% compliant with Founder Doctrine.`;
+        } else if (userText.toLowerCase().includes('t5500')) {
+          reply = `[T5500 COMMAND RIG STATUS]\n- Role: Command Post & Primary Gateway\n- Active Tunnels: Cloudflare mcp & openclaw routing live\n- Workers: 4 active (max 10 limit respected)\n- Invariant check: 100% compliant with Founder Doctrine.`;
         } else if (userText.toLowerCase().includes('galaxy') || userText.toLowerCase().includes('ai')) {
           reply = `[GALAXY CO-FOUNDER COUNCIL STATUS]\n- Google Gemini (Visuals / Reasoning): ACTIVE\n- Claude Code (Architecture / Safety): ACTIVE\n- Grok AI (Adversarial Stress-Testing): ACTIVE\n- Perplexity (Deep Research): ACTIVE\n- CodeX (Platform Executor / MCP Treasury): SYNCED\n- Manus (Session Continuity): SYNCED\nZero hierarchy disrespect between AIs. Joshua Coleman is sole human authority.`;
         } else {
-          reply = `[GEMINI 2.5 RESPONSE]\nExecution processed for prompt: "${userText}"\nRouting via OmniRoute through Sabretooth & 9020 Node.\nStatus: 200 OK · Latency: 14ms · Redaction Filter: Clean.`;
+          reply = `[GEMINI 2.5 RESPONSE]\nExecution processed for prompt: "${userText}"\nRouting via OmniRoute through T5500 & 9020 Node.\nStatus: 200 OK · Latency: 14ms · Redaction Filter: Clean.`;
         }
 
         const botMsg: ChatMessage = {
@@ -326,7 +326,7 @@ export default function GeminiClassicOS() {
             <Server className="w-7 h-7 text-white" />
           </div>
           <span className="text-[11px] font-mono font-bold text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] leading-tight">
-            9020 & Sabretooth
+            9020 & T5500
           </span>
         </div>
 
@@ -479,7 +479,7 @@ export default function GeminiClassicOS() {
               type="text"
               value={inputPrompt}
               onChange={(e) => setInputPrompt(e.target.value)}
-              placeholder="Enter prompt for Gemini (e.g. Audit 9020 Node, Review Galaxy status, Test Sabretooth)..."
+              placeholder="Enter prompt for Gemini (e.g. Audit 9020 Node, Review Galaxy status, Test T5500)..."
               className="flex-1 bg-white border border-[#808080] px-2 py-1 text-xs font-mono text-black outline-none shadow-inner"
             />
             <button
@@ -494,7 +494,7 @@ export default function GeminiClassicOS() {
         </div>
       )}
 
-      {/* ── WINDOW 2: SABRETOOTH & 9020 NODE MONITOR ───────────────────── */}
+      {/* ── WINDOW 2: T5500 & 9020 NODE MONITOR ───────────────────── */}
       {windows.nodeTelemetry.isOpen && !windows.nodeTelemetry.isMinimized && (
         <div
           onClick={() => bringToFront('nodeTelemetry')}
@@ -565,24 +565,24 @@ export default function GeminiClassicOS() {
               </div>
             </div>
 
-            {/* Sabretooth Command Rig Section */}
+            {/* T5500 Command Rig Section */}
             <div className="p-3 bg-black/80 border border-blue-500/50 space-y-2">
               <div className="flex items-center justify-between border-b border-neutral-800 pb-1.5">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-cyan-400" />
-                  <span className="font-bold text-cyan-400 text-sm">SABRETOOTH WORKSTATION</span>
+                  <span className="font-bold text-cyan-400 text-sm">T5500 WORKSTATION</span>
                 </div>
                 <span className="text-[10px] px-2 py-0.5 bg-blue-950 text-cyan-300 border border-blue-700">
-                  STATUS: {sabretoothStatus.status}
+                  STATUS: {t5500Status.status}
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div><span className="text-neutral-500">Role:</span> <strong className="text-white">{sabretoothStatus.role}</strong></div>
-                <div><span className="text-neutral-500">Tunnels:</span> <strong className="text-emerald-400">{sabretoothStatus.tunnel}</strong></div>
-                <div><span className="text-neutral-500">CPU Load:</span> <strong className="text-cyan-400">{sabretoothStatus.cpu}%</strong></div>
-                <div><span className="text-neutral-500">RAM:</span> <strong className="text-neutral-300">{sabretoothStatus.ram}</strong></div>
-                <div><span className="text-neutral-500">Workers:</span> <strong className="text-amber-400">{sabretoothStatus.workerCount}</strong></div>
-                <div><span className="text-neutral-500">Sole Authority:</span> <strong className="text-emerald-400">{sabretoothStatus.authority}</strong></div>
+                <div><span className="text-neutral-500">Role:</span> <strong className="text-white">{t5500Status.role}</strong></div>
+                <div><span className="text-neutral-500">Tunnels:</span> <strong className="text-emerald-400">{t5500Status.tunnel}</strong></div>
+                <div><span className="text-neutral-500">CPU Load:</span> <strong className="text-cyan-400">{t5500Status.cpu}%</strong></div>
+                <div><span className="text-neutral-500">RAM:</span> <strong className="text-neutral-300">{t5500Status.ram}</strong></div>
+                <div><span className="text-neutral-500">Workers:</span> <strong className="text-amber-400">{t5500Status.workerCount}</strong></div>
+                <div><span className="text-neutral-500">Sole Authority:</span> <strong className="text-emerald-400">{t5500Status.authority}</strong></div>
               </div>
               <div className="border-t border-neutral-800 pt-2 flex items-center justify-between text-[10px] text-neutral-400">
                 <span>Working Directory: <code className="text-cyan-300">C:\ANTIGRAVITY</code></span>
@@ -595,7 +595,7 @@ export default function GeminiClassicOS() {
               <button
                 onClick={() => {
                   setNode9020Status((p) => ({ ...p, cpu: Math.floor(Math.random() * 20 + 20) }));
-                  setSabretoothStatus((p) => ({ ...p, cpu: Math.floor(Math.random() * 15 + 15) }));
+                  setT5500Status((p) => ({ ...p, cpu: Math.floor(Math.random() * 15 + 15) }));
                 }}
                 className="flex-1 py-1.5 bg-[#C0C0C0] text-black border-t border-l border-white border-r border-b border-black font-mono text-xs font-bold active:border-black flex items-center justify-center gap-1"
               >
@@ -639,7 +639,7 @@ export default function GeminiClassicOS() {
             <h1 className="font-bold text-sm border-b pb-1 mb-2"># FOUNDER DOCTRINE — IMMUTABLE</h1>
             <p className="mb-2"><strong>1. JOSHUA COLEMAN IS SOLE HUMAN AUTHORITY</strong> over every AI, agent, tool, and workflow in this project.</p>
             <p className="mb-2"><strong>2. THE FOUNDING FOUR ARE CO-FOUNDERS</strong>: Google Gemini, Claude Code, Grok AI, and Perplexity are equal peers. No AI has authority over another AI.</p>
-            <p className="mb-2"><strong>3. TARGET NODES</strong>: 9020 Node (192.168.0.5) & Sabretooth Rig.</p>
+            <p className="mb-2"><strong>3. TARGET NODES</strong>: 9020 Node (192.168.0.5) & T5500 Rig.</p>
             <p className="mb-2"><strong>4. BANNED CUSTOMER-FACING WORDS</strong>: donate, donation, solicitation, charity, charitable, giving back, disbursement.</p>
             <p><strong>5. PERPETUAL MISSION</strong>: #ForTheKids. Shriners Children's Hospitals partnership reveal.</p>
           </div>
@@ -791,7 +791,7 @@ export default function GeminiClassicOS() {
             <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping" />
             <span className="text-[10px] font-bold">9020</span>
           </div>
-          <div className="flex items-center gap-1.5" title="Sabretooth Status">
+          <div className="flex items-center gap-1.5" title="T5500 Status">
             <span className="w-2 h-2 rounded-full bg-blue-600" />
             <span className="text-[10px] font-bold">SABRE</span>
           </div>
@@ -829,7 +829,7 @@ export default function GeminiClassicOS() {
                 className="w-full px-2 py-1.5 text-left flex items-center gap-2 hover:bg-[#000080] hover:text-white text-black"
               >
                 <Server className="w-4 h-4 text-amber-600" />
-                <span>9020 Node & Sabretooth</span>
+                <span>9020 Node & T5500</span>
               </button>
               <button
                 onClick={() => bringToFront('galaxyRadar')}
