@@ -3,8 +3,8 @@
 Only sources whose terms are cleared are read at all (see FEEDS). A story is used only after its own
 page was opened and it passed every check: the page answers, stays on the same site, carries the same
 headline, states the story day as its own date, shows no paywall, and contains the lead sentence the
-feed gave. The page is a check only: its own paragraphs never become source text. A story's text is
-its headline, the page's description, and what the publisher's own feed gives (summary and full text).
+feed gave. The page is a check only: neither its paragraphs nor its description ever become source text.
+A story's text is its headline and what the publisher's own feed gives (summary and full text).
 """
 from __future__ import annotations
 
@@ -65,7 +65,9 @@ AVOID_RE = re.compile(
     r"leuk(?:a)?emia|patients?|clinical|drug trials?|elections?|lawsuits?|crash\w*|disasters?|"
     r"alzheimer\w*|dementia|parkinson\w*|osteoporosis|diabet\w*|obesity|diseases?|disorders?|"
     r"inflammat\w*|infections?|pandemic|epidemic|covid\w*|supplements?|medications?|medicines?|"
-    r"therap(?:y|ies)|treatments?|diagnos\w*|symptoms?|surger(?:y|ies)|cures?)\b",
+    r"therap(?:y|ies)|treatments?|diagnos\w*|symptoms?|surger(?:y|ies)|cures?|"
+    r"medical\w*|health\w*|clinics?|clinicians?|physicians?|doctors?|nurses?|illness\w*|wellness|"
+    r"biomedic\w*|pharma\w*)\b",
     re.I,
 )
 
@@ -165,15 +167,41 @@ def same_day(dt: datetime, target: date, tz=None) -> bool:
 
 
 _END_MARK_RE = re.compile(r"^-+\s*end\s*-+$", re.I)
+# Where a NASA release's own text stops and other articles begin. Every Earth Observatory item in the news
+# release feed ends with a 'You may also be interested in:' list (a div of class hds-content-lists) whose
+# entries are <p> excerpts of OTHER articles; other pages end with an 'Explore More' block (a section of
+# class hds-related-articles). Nothing after the first such block is the story's own text. Matched by the
+# block's class or by its heading, whichever comes first.
+_RELATED_BLOCK_RE = re.compile(
+    r"<(?:div|section|aside|nav|ul|ol)\b[^>]*\bclass=[\"'][^\"']*\b(?:hds-content-lists|hds-related-articles|"
+    r"hds-related-\w+|related-(?:articles?|posts?|stories|content|reading)|more-(?:stories|articles|news)|"
+    r"read-more-posts)\b"
+    r"|<h[1-6]\b[^>]*>\s*(?:You\s+may\s+also\s+(?:be\s+)?(?:interested|like)\b[^<]*|Explore\s+More|"
+    r"More\s+(?:stories|news|articles)\b[^<]*|Related\s+(?:articles?|stories|content|posts|reading)|"
+    r"(?:Latest|Recent|Trending)\s+(?:news|stories|articles|posts))\s*:?\s*</h[1-6]\s*>",
+    re.I)
+_HEADING_RE = re.compile(r"<h([1-6])\b[^>]*>.*?</h\1\s*>", re.S | re.I)
+
+
+def own_text(fragment: str | None) -> str:
+    """A feed item's full text up to where other articles begin (see _RELATED_BLOCK_RE). Pure."""
+    fragment = fragment or ""
+    m = _RELATED_BLOCK_RE.search(fragment)
+    return fragment[:m.start()] if m else fragment
 
 
 def paragraphs(fragment: str | None, min_len: int = 40) -> list[str]:
-    """The text of each <p> element of a feed item's full text, up to an '-end-' line. Only <p> itself:
-    an svg <path> or a <pre> is not a paragraph (NASA's feed markup puts <path> elements before its
-    navigation links). NASA ends a release with '-end-' and then its media contacts, names, phone
-    numbers and emails, which are never news."""
+    """The text of each <p> element of a feed item's full text, up to an '-end-' line and up to the
+    related-articles block that closes many NASA items (own_text): the excerpts in it belong to other
+    articles. Only <p> itself: an svg <path> or a <pre> is not a paragraph (NASA's feed markup puts <path>
+    elements before its navigation links). A heading is a break between paragraphs: NASA's markup leaves
+    a <p> open before a heading, which would run the heading into the next sentence ('Supplementing the
+    Algorithm Thousands of miles away...'), so each heading closes the open paragraph and is not text.
+    NASA ends a release with '-end-' and then its media contacts, names, phone numbers and emails, which
+    are never news."""
     out = []
-    for p in re.findall(r"<p\b[^>]*>(.*?)</p>", fragment or "", re.S | re.I):
+    body = _HEADING_RE.sub("</p>", own_text(fragment))
+    for p in re.findall(r"<p\b[^>]*>(.*?)</p>", body, re.S | re.I):
         t = clean_html(p)
         if _END_MARK_RE.match(t):
             break
@@ -276,7 +304,8 @@ def _meta(page: str, prop: str) -> list[str]:
 
 def page_facts(page: str) -> dict:
     """What a story page says about itself, for the checks. Pure. Its paragraphs are not kept: the page's
-    own text is used only to look for the feed's lead sentence, never as source text."""
+    own text is used only to look for the feed's lead sentence, never as source text. Its description is
+    used for the house-rule check alone and is never kept on the story's record."""
     title = (_meta(page, "og:title") or [""])[0]
     if not title:
         m = re.search(r"<title[^>]*>(.*?)</title>", page, re.S | re.I)
@@ -331,10 +360,10 @@ def fetch(url: str, timeout: int = 25, max_bytes: int = 6_000_000) -> tuple[int,
 def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
     """Open the story's own page and record every check. 'checked' is true only if all pass.
 
-    The page is a check only. A story's source text is its headline, the page's description, the feed's
-    summary and the feed's full text (content:encoded, kept on the record as 'content' for the plain
-    template); the page's own paragraphs are never kept. For a feed-only source (FEED_ONLY_SOURCES) the
-    source text is the feed's own headline and summary alone, and nothing else is kept for the script."""
+    The page is a check only. A story's source text is its headline, the feed's summary and the feed's
+    full text (content:encoded, kept on the record as 'content' for the plain template); the page's own
+    paragraphs and its description are never kept. For a feed-only source (FEED_ONLY_SOURCES) the source
+    text is the feed's own headline and summary alone, and nothing else is kept for the script."""
     rec = {k: item.get(k) for k in ("source", "title", "url", "summary")}
     rec["published"] = item["published"].isoformat() if item.get("published") else None
     rec["feed_only"] = feed_only = item.get("source") in FEED_ONLY_SOURCES
@@ -359,7 +388,7 @@ def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
         checks["dated_story_day"] = bool(item.get("published")) and same_day(item["published"], target, tz)
         notes.append("page shows no date of its own; feed date used")
     checks["no_paywall"] = not facts["paywall"]
-    # The page's own title is printed in the description and its own summary feeds the script.
+    # The page's own title and description are only checked against the house rule; none of it is spoken.
     checks["house_rule_clear"] = not house_hits(f"{facts['title']} {facts['description']}")
     if not checks["house_rule_clear"]:
         notes.append("the page's title or summary talks about " + ", ".join(
@@ -367,12 +396,11 @@ def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
     lead = (sentences_of(item.get("summary", "")) or [""])[0]
     checks["lead_on_page"] = lead_overlap(lead, facts["text"]) >= 0.6
     if feed_only:
-        description, content = "", ""
+        content = ""
         source_text = "\n".join(x for x in (item["title"], item.get("summary", "")) if x)
     else:
-        description = facts["description"]
         content = item.get("content") or ""
-        source_text = "\n".join(x for x in (item["title"], description, item.get("summary", ""), content) if x)[:20000]
+        source_text = "\n".join(x for x in (item["title"], item.get("summary", ""), content) if x)[:20000]
     rec.update(
         checked=all(checks.values()),
         checks=checks,
@@ -380,7 +408,6 @@ def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
         final_url=final,
         page_title=facts["title"],
         page_dates=facts["dates"][:4],
-        description=description,
         content=content,
         source_text=source_text,
     )

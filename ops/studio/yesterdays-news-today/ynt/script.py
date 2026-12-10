@@ -113,7 +113,8 @@ def intro_line(n: int, story_day: date) -> str:
     return f"This is {SHOW}. Here are {count_word(n)} stories from {spoken_date(story_day)}."
 
 
-OUTRO_LINE = "Links to every source are in the description. See you tomorrow."
+# No promise of a next episode: there is none on weekends and holidays.
+OUTRO_LINE = "Links to every source are in the description."
 
 
 def _norm_line(t: str) -> str:
@@ -166,7 +167,8 @@ _LEANS_BACK_RE = re.compile(r"^(?:This|These|That|Those|It|Its|They|Their|Them|H
                             r"For example|For instance|In turn|Later|Previously|Fittingly)\b")
 # A line that points at a picture, which this show never shows, or says who stands where in one: 'captured
 # this mosaic', 'in this NASA/ESA Hubble Space Telescope image', 'in this Dec. 7, 2026, photo', 'The image
-# was taken by', 'shown above', 'Isaacman, left, and'.
+# was taken by', 'shown above', 'Isaacman, left, and', 'in the Landsat images above', 'its visitor center
+# (above)', 'Above is one such spectrum', 'the center of the above region'.
 _PICTURE_RE = re.compile(
     r"\b(?:this|these)\s+(?:[\w./\-’']+,?\s+){0,4}?(?:images?|photos?|photographs?|pictures?|mosaics?|"
     r"panoramas?|composites?|close-ups?|views?|videos?|animations?|illustrations?|graphics?|maps?|"
@@ -178,7 +180,10 @@ _PICTURE_RE = re.compile(
     r"|\b(?:appears?|is|are)\s+(?:above|below)\b|\bartist['’]?s\s+(?:concept|illustration|rendering|impression)\b"
     r"|\b(?:enhanced|natural|false)-colou?r\b|(?-i:\bFigure\s+[A-Z0-9]\b)"
     r"|,\s*(?:far\s+|second\s+from\s+)?(?:left|right|center|centre)\s*[,;)]"
-    r"|\((?:far\s+)?(?:left|right|center|centre|top|bottom)\)|\bleft\s+to\s+right\b|\b(?:at|far)\s+(?:left|right)\b",
+    r"|\((?:far\s+)?(?:left|right|center|centre|top|bottom|above|below)\)|\bleft\s+to\s+right\b|\b(?:at|far)\s+(?:left|right)\b"
+    r"|^\s*(?:above|below)\b|\bthe\s+above\b"
+    r"|\b(?:images?|photos?|photographs?|pictures?|maps?|views?|panels?|regions?|charts?|graphs?|figures?|"
+    r"illustrations?|diagrams?|mosaics?)\s+(?:above|below)\b",
     re.I)
 # An image id (PIA26835, iss073e0123456, ISS075-E-267074) or a reading-time line ('2 Min Read') is not news.
 _IMAGE_ID_RE = re.compile(r"\bPIA\d{4,6}\b|\b(?:iss|jsc|ksc|afrc|grc|arc|msfc|lrc|gsfc|jpl|hq)\d{2,4}-?e-?\d{4,7}\b",
@@ -251,12 +256,13 @@ def _may_read_feed_text(story: dict) -> bool:
 
 
 def _lead_sentences(story: dict, guard_re) -> list[str]:
-    """Sentences a plain draft may read for a story, in their own order: the page's description, then the
-    feed's summary, then, for a cleared source that is not feed only, the paragraphs of the release's full
-    text as the publisher's own feed gives it (story['content']), from its first news paragraph on. The
-    page's own paragraphs are never read.
+    """Sentences a plain draft may read for a story, in their own order: the feed's summary, then, for a
+    cleared source that is not feed only, the paragraphs of the release's full text as the publisher's own
+    feed gives it (story['content']), from its first news paragraph on. Spoken words come only from the
+    publisher's own feed: the story page, its paragraphs and its description alike, is a check and never
+    a source of words.
 
-    Each block (the description, the summary, each paragraph) is read from its start and stops at its
+    Each block (the summary, each paragraph) is read from its start and stops at its
     first sentence that may not be read, so a later sentence never loses the one it leans on; a block
     whose first sentence leans on an earlier one is passed over. A line that repeats one already kept is
     passed over. Reading stops at a media contact (a phone number or an email address).
@@ -264,7 +270,7 @@ def _lead_sentences(story: dict, guard_re) -> list[str]:
     A feed's summary is cut from the release's text and can run a heading into its first sentence ('A
     Spacecraft Visit, a Meteor Shower, and a Supermoon Europa Clipper swings past Earth...'); when the
     release's own paragraphs hold the sentence alone, that is the one read."""
-    blocks = [story.get("description") or "", story.get("summary") or ""]
+    blocks = [story.get("summary") or ""]
     full_text: list[str] = []
     if _may_read_feed_text(story):
         for p in news_paragraphs(story.get("content") or ""):
@@ -291,8 +297,8 @@ def _headline_sentence(label: str, story: dict, guard_re) -> str | None:
 
 def draft_template(stories: list[dict], story_day: date, guard_re=None) -> dict | None:
     """Plain fallback draft: each story's headline, then the publisher's own sentences (_lead_sentences:
-    the page's description, the feed's summary and, for a cleared source that is not feed only, the
-    release's full text from the publisher's own feed).
+    the feed's summary and, for a cleared source that is not feed only, the release's full text from the
+    publisher's own feed).
 
     Used when no signed-in drafter is available. Every line is the sources' own words, so nothing is
     invented. Headlines lose their double quotes; a story whose headline is longer than LABEL_MAX is
@@ -724,8 +730,10 @@ def build_description(script: dict, stories: list[dict], story_day: date, voice_
         f"{count_word(n)} stories, each checked against its own page before it was voiced.",
         "",
     ]
-    for k, (st, label) in enumerate(zip(stories, script["labels"]), 1):
-        lines += [f"{k}. {label}", f"Source: {st['source']}, {st.get('page_title') or st['title']}", st["url"], ""]
+    for k, st in enumerate(stories, 1):
+        # The feed's own headline, then the source's name once, then the story's own link. The page's title
+        # is not used: it doubles the name and keeps the site's suffix.
+        lines += [f"{k}. {headline_label(st['title'])}", f"Source: {st['source']}", st["url"], ""]
     lines += narration_lines(voice_name)
     lines += [
         "Captions and visuals are drawn for this channel; no stock footage and no outside images.",

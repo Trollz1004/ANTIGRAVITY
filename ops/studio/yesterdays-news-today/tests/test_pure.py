@@ -153,14 +153,11 @@ class TextTests(unittest.TestCase):
 def _stories():
     return [
         {"source": "Example One", "title": "Sea Grass Meadow Returns to a Quiet Bay", "url": "https://one.example/a",
-         "description": "Divers in the bay counted about 1,000 new shoots this autumn and saw small fish and crabs move back into the growing meadow.",
-         "summary": "", "source_text": "Sea Grass Meadow Returns to a Quiet Bay. Divers in the bay counted about 1,000 new shoots this autumn and saw small fish and crabs move back into the growing meadow."},
+         "summary": "Divers in the bay counted about 1,000 new shoots this autumn and saw small fish and crabs move back into the growing meadow.", "source_text": "Sea Grass Meadow Returns to a Quiet Bay. Divers in the bay counted about 1,000 new shoots this autumn and saw small fish and crabs move back into the growing meadow."},
         {"source": "Example Two", "title": "Town Library Opens a Workshop for Fixing Old Radios", "url": "https://two.example/b",
-         "description": "Neighbours in the town of Elmford now meet every Saturday to repair radios, lamps and toasters that people would otherwise throw away.",
-         "summary": "", "source_text": "Town Library Opens a Workshop for Fixing Old Radios. Neighbours in the town of Elmford now meet every Saturday to repair radios, lamps and toasters that people would otherwise throw away."},
+         "summary": "Neighbours in the town of Elmford now meet every Saturday to repair radios, lamps and toasters that people would otherwise throw away.", "source_text": "Town Library Opens a Workshop for Fixing Old Radios. Neighbours in the town of Elmford now meet every Saturday to repair radios, lamps and toasters that people would otherwise throw away."},
         {"source": "Example Three", "title": "Small Satellite Maps Water Use on Farms", "url": "https://three.example/c",
-         "description": "A small satellite team built a tool that lets water managers see how much water each field used, month by month, going back many years.",
-         "summary": "", "source_text": "Small Satellite Maps Water Use on Farms. A small satellite team built a tool that lets water managers see how much water each field used, month by month, going back many years."},
+         "summary": "A small satellite team built a tool that lets water managers see how much water each field used, month by month, going back many years.", "source_text": "Small Satellite Maps Water Use on Farms. A small satellite team built a tool that lets water managers see how much water each field used, month by month, going back many years."},
     ]
 
 
@@ -551,9 +548,9 @@ class HouseRuleTests(unittest.TestCase):
 
     def test_template_never_reads_a_house_word(self):
         stories = _stories()
-        stories[1] = dict(stories[1], description="Neighbours from the town hospital now meet every Saturday to "
-                                                  "repair radios, lamps and toasters that people would otherwise throw away.")
-        stories[1]["source_text"] += " " + stories[1]["description"]
+        stories[1] = dict(stories[1], summary="Neighbours from the town hospital now meet every Saturday to "
+                                              "repair radios, lamps and toasters that people would otherwise throw away.")
+        stories[1]["source_text"] += " " + stories[1]["summary"]
         draft = script.draft_template(stories, DAY)
         if draft:
             self.assertFalse(any(text.house_hits(s["text"]) for s in draft["sentences"]))
@@ -628,8 +625,7 @@ class GroundingTests(unittest.TestCase):
         self.assertTrue(any("in order" in p for p in script.gate_script(shuffled, used, DAY, None)))
         split = dict(draft, sentences=[{"story": 0, "text": "This is Yesterday's News Today."},
                                        {"story": 0, "text": "Here are three stories from Thursday, December 3."}]
-                     + sents[1:-1] + [{"story": 0, "text": "Links to every source are in the description."},
-                                      {"story": 0, "text": "See you tomorrow."}])
+                     + sents[1:-1] + [{"story": 0, "text": "Links to every source are in the description."}])
         self.assertFalse([p for p in script.gate_script(split, used, DAY, None) if "show's own lines" in p])
 
     def test_model_reply_keeps_each_source_sentence_and_one_story_per_label(self):
@@ -781,19 +777,22 @@ class SourceTermsTests(unittest.TestCase):
         self.assertTrue(rec["checked"], rec)
         self.assertTrue(rec["feed_only"])
         self.assertEqual(rec["source_text"], item["title"] + "\n" + item["summary"])
-        self.assertEqual(rec["description"], "")
+        self.assertNotIn("description", rec)
         self.assertNotIn("Example Institute", rec["source_text"])
         self.assertEqual(rec["content"], "")
-        # A source that is not feed only keeps the page's description and its own feed's full text, but
-        # never the page's paragraphs: the page is a check only (judge review of PR #834, 2026-12-09).
+        # A source that is not feed only keeps its own feed's full text, but never the page's paragraphs and
+        # never the page's description: the page is a check only, spoken words come only from the publisher's
+        # own feed (judge review of PR #834, 2026-12-09; round 6).
         feed_text = "Divers from the Example Institute planted the meadow off the coast of Elmford."
-        nasa = dict(item, source="NASA", url="https://www.nasa.gov/sea-grass/")
+        nasa = dict(item, source="NASA", url="https://www.nasa.gov/sea-grass/", summary="Divers counted a number of new shoots in a quiet bay.")
         rec = hooks.check_story(nasa, DAY, fetcher=lambda url: (200, url, self.SD_PAGE))
         self.assertFalse(rec["feed_only"])
         self.assertTrue(rec["checked"], rec)
         self.assertNotIn("Example Institute", rec["source_text"])
         self.assertNotIn("off the coast of Elmford, where", rec["source_text"])
-        self.assertIn("Divers counted 1,000 new shoots in a quiet bay this autumn.", rec["source_text"])
+        self.assertNotIn("Divers counted 1,000 new shoots in a quiet bay this autumn.", rec["source_text"])
+        self.assertNotIn("description", rec)
+        self.assertIn("Divers counted a number of new shoots in a quiet bay.", rec["source_text"])
         rec = hooks.check_story(dict(nasa, content=feed_text), DAY, fetcher=lambda url: (200, url, self.SD_PAGE))
         self.assertEqual(rec["content"], feed_text)
         self.assertIn(feed_text, rec["source_text"])
@@ -1050,7 +1049,7 @@ class NasaFeedTextTests(unittest.TestCase):
 
     def test_feed_text_is_read_only_for_a_cleared_source_that_is_not_feed_only(self):
         rec = _nasa_record("Space Weather")
-        own = _flat(rec["description"] + " " + rec["summary"])
+        own = _flat(rec["summary"])
         for source, feed_only in (("ScienceDaily", True), ("Reasons to be Cheerful", False), ("NASA", True),
                                   ("Example One", False)):
             other = dict(rec, source=source, feed_only=feed_only)
@@ -1092,7 +1091,7 @@ class NasaFeedTextTests(unittest.TestCase):
         blog = dict(_nasa_record("Hoofbeats"), source_text="Mars images, videos, resources, PDFs, toolkits")
         blog["content"] = ("In March of this year, Perseverance discovered stripes on several tiny grains.\n"
                            "Explore this collection of Mars images, videos, resources, PDFs, and toolkits.")
-        blog["summary"] = blog["description"] = ""
+        blog["summary"] = ""
         self.assertEqual(script._lead_sentences(dict(blog, content=blog["content"].split("\n")[1]), None), [])
 
     def test_more_lines_from_nasas_feed_that_point_at_a_picture(self):
@@ -1118,7 +1117,7 @@ class NasaFeedTextTests(unittest.TestCase):
     def test_a_heading_glued_onto_the_summary_is_read_as_the_release_writes_it(self):
         # NASA's feed summary of 2026-12-01 runs the page's heading into its first sentence; the release's
         # own paragraph has the sentence alone.
-        rec = {"source": "NASA", "feed_only": False, "description": "",
+        rec = {"source": "NASA", "feed_only": False,
                "title": "What’s Up: December 2026 Skywatching Tips from NASA",
                "summary": "A Spacecraft Visit, a Meteor Shower, and a Supermoon Europa Clipper swings past Earth, the "
                           "Geminids meteor shower peaks under dark skies, and a supermoon closes out the year. "
@@ -1151,7 +1150,7 @@ class NasaFeedTextTests(unittest.TestCase):
     def test_an_astronomy_picture_of_the_day_is_not_a_story(self):
         apod = {"source": "NASA", "title": "APOD: 2026 November 26 – Eye in the Sky: The Milky Way over Lençóis",
                 "url": "https://science.nasa.gov/image-article/apod-2026-november-26-eye-in-the-sky-the-milky-way-over-lencois/",
-                "description": "", "summary": "", "feed_only": False,
+                "summary": "", "feed_only": False,
                 "content": "Explanation: Beauty is in the eye of the beholder. And there is much to behold in today’s "
                            "featured image . The Milky Way shines bright in the sky of Brazil , over the white sand "
                            "dunes and dark lagoons of Lençóis Maranhenses National Park . We can see different parts of "
@@ -1280,6 +1279,262 @@ class DrafterLogTests(unittest.TestCase):
         self.assertNotIn("model words", logged)
         self.assertNotIn("test12345678", logged)
         self.assertIn("error: key XXXX was refused", logged)
+
+
+# ---------- round 6: the story's own NASA text, and only that (judge review of PR #834 head, 2026-12-09) ----------
+
+RELATED_FIXTURE = FIXTURES / "nasa-news-release-feed-2026-12-09T0553Z-related-blocks.xml"
+NOV30 = date(2026, 11, 30)
+DEC1 = date(2026, 12, 1)
+
+
+def _related_items():
+    return hooks.parse_feed(RELATED_FIXTURE.read_bytes(), "NASA")
+
+
+def _related_item(words):
+    return next(it for it in _related_items() if words in it["title"])
+
+
+def _other_articles_text(words):
+    """The excerpts of OTHER articles that NASA's markup puts after the story, read from the fixture's raw
+    content:encoded: every <p> after the related-content marker."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(RELATED_FIXTURE.read_bytes())
+    for it in root.iter("item"):
+        if words in it.findtext("title"):
+            raw = it.findtext("{http://purl.org/rss/1.0/modules/content/}encoded")
+            start = min(i for i in (raw.find("hds-content-lists"), raw.find("hds-related-articles")) if i >= 0)
+            return [text.clean_html(x) for x in __import__("re").findall(r"<p\b[^>]*>(.*?)</p>", raw[start:], 16)
+                    if len(text.clean_html(x)) > 30]
+    raise AssertionError(words)
+
+
+class OnlyTheStorysOwnTextTests(unittest.TestCase):
+    def test_the_fixture_really_has_other_articles_after_the_story(self):
+        for words, at_least in (("Alpenglow", 5), ("Shades of Autumn", 5), ("Medical Research", 1)):
+            others = _other_articles_text(words)
+            self.assertGreaterEqual(len(others), at_least, (words, others))
+
+    def test_earth_observatory_items_stop_at_their_you_may_also_be_interested_in_list(self):
+        for words in ("Alpenglow", "Shades of Autumn"):
+            item = _related_item(words)
+            for other in _other_articles_text(words):
+                self.assertNotIn(other, item["content"], (words, other))
+            self.assertNotIn("Stay up-to-date with the latest content from NASA", item["content"])
+        # What the story itself says stays, credit line included.
+        alp = _related_item("Alpenglow")
+        self.assertIn("Astronaut photograph ISS075-E-267074 was acquired on November 13, 2026", alp["content"])
+        self.assertIn("Story by Adam Voiland.", alp["content"])
+        self.assertIn("NASA Earth Observatory image by Lauren Dauphin", _related_item("Shades of Autumn")["content"])
+        self.assertGreaterEqual(len(alp["content"].split("\n")), 3)
+
+    def test_items_that_end_with_an_explore_more_block_stop_there_too(self):
+        item = _related_item("Medical Research")
+        self.assertIn("BridgeRNA is the latest in a series", item["content"])
+        for other in _other_articles_text("Medical Research"):
+            self.assertNotIn(other, item["content"])
+        self.assertNotIn("New Zealanders", item["content"])
+
+    def test_every_block_nasa_uses_to_point_at_other_articles_ends_the_text(self):
+        story = "<p>The first paragraph of the release says something whole and true.</p>"
+        other = "<p>An excerpt of another article that is long enough to be a paragraph.</p>"
+        blocks = {
+            "content list div": '<div class="hds-content-lists margin-y-3"><h2>x</h2>' + other + "</div>",
+            "content list wrapper": '<div id="" class="hds-content-lists-inner hds-module">' + other + "</div>",
+            "related articles section": '<section class="hds-related-articles padding-x-0">' + other + "</section>",
+            "heading you may also": "<h2 class='x'>You may also be interested in:</h2>" + other,
+            "heading explore more": "<h2>Explore More</h2>" + other,
+            "heading more stories": "<h3>More Stories</h3>" + other,
+            "heading related articles": "<h3>Related Articles</h3>" + other,
+            "heading latest news": "<h2>Latest News</h2>" + other,
+        }
+        for name, block in blocks.items():
+            got = hooks.paragraphs(story + "\n" + block + "\n" + story.replace("first", "second"))
+            self.assertEqual(got, ["The first paragraph of the release says something whole and true."], name)
+        # No block, nothing cut; a word of the kind inside a story's own paragraph is not a block.
+        plain = story + "<p>Read more about the related articles and more stories in the mission archive.</p>"
+        self.assertEqual(len(hooks.paragraphs(plain)), 2)
+
+    def test_november_30_no_longer_speaks_another_articles_sentence(self):
+        items = _related_items()
+        guard = _guard()
+        cands, checked = _replay(NOV30, items, guard)
+        self.assertTrue(any("Alpenglow" in c["title"] for c in cands), cands)
+        rec = next(r for r in checked if "Alpenglow" in r["title"])
+        leads = script._lead_sentences(rec, guard)
+        self.assertTrue(leads)
+        own = _flat(rec["summary"] + " " + rec["content"])
+        others = " ".join(_flat(x) for x in _other_articles_text("Alpenglow") + _other_articles_text("Shades of Autumn")
+                          + _other_articles_text("Medical Research"))
+        for s in leads:
+            self.assertIn(_flat(s), own, s)
+            self.assertNotIn(_flat(s), others, s)
+        # The sentences the first build read as the story's own, which are another article's excerpts.
+        for borrowed in ("For many astronauts, the spectacular sight of lightning stands out",
+                         "A bright lens of anorthosite", "The tilt in Earth’s axis of rotation"):
+            self.assertFalse([s for s in leads if borrowed in s], leads)
+            self.assertNotIn(borrowed, rec["source_text"])
+
+    def test_the_model_brief_never_holds_another_articles_text(self):
+        rec = _nasa_like_record("Alpenglow", NOV30)
+        brief = script.claude_brief([rec], NOV30)
+        for other in _other_articles_text("Alpenglow"):
+            self.assertNotIn(other, brief)
+        self.assertNotIn("For many astronauts, the spectacular sight of lightning", brief)
+
+    def test_a_heading_inside_an_open_paragraph_is_a_break_not_part_of_the_next_sentence(self):
+        # NASA's markup, as the feed gives it: a <p> left open, then the heading, then the paragraph.
+        raw = ('<p class="wp-block-paragraph">Low-intensity fires creeping along the surface can fall below their detection '
+               'thresholds. </p>\n<p class="wp-block-paragraph">\n<h3 class="wp-block-heading">Supplementing the Algorithm </h3>\n'
+               '<p class="wp-block-paragraph">Thousands of miles away, at NASA\u2019s Goddard Space Flight Center in '
+               'Maryland, scientists are hand-checking satellite data. </p>')
+        got = hooks.paragraphs(raw)
+        self.assertEqual(got[-1], "Thousands of miles away, at NASA\u2019s Goddard Space Flight Center in Maryland, "
+                                  "scientists are hand-checking satellite data.")
+        self.assertFalse([g for g in got if "Supplementing" in g], got)
+
+
+def _nasa_like_record(words, day):
+    item = _related_item(words)
+    return hooks.check_story(item, day, fetcher=lambda url: (200, url, _feed_page(item)), tz=EASTERN)
+
+
+class PageIsACheckOnlyTests(unittest.TestCase):
+    PAGE_DESC = "Researchers at the example station recorded a rare event on the glacier in November."
+
+    def _page(self, item, desc):
+        import html as _html
+        return ('<html><head><meta property="og:title" content="' + _html.escape(item["title"]) + '">'
+                '<meta property="og:description" content="' + _html.escape(desc) + '">'
+                '<meta property="article:published_time" content="' + item["published"].isoformat() + '"></head>'
+                '<body><p>' + _html.escape(item["summary"]) + '</p></body></html>')
+
+    def _record(self, desc=None):
+        item = _nasa_item("Space Weather")
+        rec = hooks.check_story(item, DEC8, fetcher=lambda url: (200, url, self._page(item, desc or self.PAGE_DESC)), tz=EASTERN)
+        self.assertTrue(rec["checked"], rec)
+        return rec
+
+    def test_the_pages_description_is_not_in_the_record_or_the_source_text(self):
+        rec = self._record()
+        self.assertNotIn("description", rec)
+        self.assertNotIn(self.PAGE_DESC, rec["source_text"])
+        self.assertNotIn("glacier", rec["source_text"])
+
+    def test_the_template_never_reads_the_pages_description(self):
+        rec = self._record()
+        # Even a record that still carried one (an older file, a hand-made dict) is not read from it.
+        stale = dict(rec, description=self.PAGE_DESC, source_text=rec["source_text"] + "\n" + self.PAGE_DESC)
+        for story in (rec, stale):
+            self.assertFalse([s for s in script._lead_sentences(story, _guard()) if "glacier" in s])
+
+    def test_the_model_is_never_sent_the_pages_description(self):
+        rec = self._record()
+        brief = script.claude_brief([rec], DEC8)
+        self.assertNotIn("glacier", brief)
+        self.assertIn("SOURCE TEXT", brief)
+
+    def test_the_description_still_serves_the_house_rule_check(self):
+        item = _nasa_item("Space Weather")
+        rec = hooks.check_story(item, DEC8, fetcher=lambda url: (200, url, self._page(item, "A school for young readers opens its doors.")), tz=EASTERN)
+        self.assertFalse(rec["checks"]["house_rule_clear"], rec)
+
+
+class PictureLinesTests(unittest.TestCase):
+    POINTS_AT_A_PICTURE = (
+        "Snow covered the ridges of the Southern Alps in the Landsat images above, taken on two days.",
+        "The park draws visitors to its visitor center (above) throughout the autumn season.",
+        "Above is one such spectrum, recorded by the instrument during its first month of work.",
+        "Below is the same stretch of river, seen a week after the water had reached its peak.",
+        "Clouds covered much of the plain in the center of the above region during the pass.",
+        "The tallest peaks stand along the northern edge of the lake (below) for many miles.",
+        "The smoke plume drifted west over the photo below and out across the open sea.",
+        "The fires burned across the region below for most of the week, the agency said.",
+        "Crews cleared the roads across the map above before the storm reached the coast.",
+        "Water filled the channels in the view above after several days of heavy rain.",
+        "The deepest layers show up in the panel below as a band of darker material.",
+        "Heavy rain fell on the image above during the first week of the month.",
+    )
+    NOT_A_PICTURE = (
+        "Snow fell above 3,000 meters on the highest peaks of the range during the storm.",
+        "Temperatures stayed below freezing across the plateau for most of the week in November.",
+        "The rover climbed to a ridge above the crater floor and studied its layered rocks closely.",
+    )
+
+    def test_lines_that_point_at_a_picture_above_or_below_are_not_spoken(self):
+        for line in self.POINTS_AT_A_PICTURE:
+            self.assertTrue(script._PICTURE_RE.search(line), line)
+            self.assertFalse(script._speakable(line, {"source_text": line}, None), line)
+
+    def test_lines_that_only_use_above_or_below_as_a_measure_are_still_spoken(self):
+        for line in self.NOT_A_PICTURE:
+            self.assertFalse(script._PICTURE_RE.search(line), line)
+            self.assertTrue(script._speakable(line, {"source_text": line}, None), line)
+
+    def test_a_paragraph_that_opens_on_a_picture_above_is_not_news(self):
+        self.assertTrue(script._not_news("Above is one such spectrum, recorded by the instrument in its first month."))
+
+
+class MedicalAndHealthTests(unittest.TestCase):
+    def test_medical_and_health_word_forms_are_avoided(self):
+        for blob in ("NASA Launches Foundation Model to Support Medical Research", "improve health outcomes in space",
+                     "Healthcare on the station", "a healthier crew", "the clinic opens", "physicians and doctors", "a nurse on board",
+                     "biomedical research", "illness among the crew", "pharmaceutical tests", "wellness checks"):
+            self.assertTrue(hooks.AVOID_RE.search(blob), blob)
+        for blob in ("Sea grass shoots return to the bay", "A wealth of data from the stealth jet", "Satellites map water use"):
+            self.assertIsNone(hooks.AVOID_RE.search(blob), blob)
+
+    def test_the_december_1_medical_research_item_is_not_a_candidate(self):
+        item = _related_item("Medical Research")
+        self.assertEqual(item["title"], "NASA Launches Foundation Model to Support Medical Research")
+        self.assertEqual(hooks.select_candidates([item], DEC1, banned_re=_guard(), tz=EASTERN), [])
+        # The same item with its medical words taken out of the headline and summary is a candidate, so the
+        # words are what skip it.
+        plain = dict(item, title="NASA Launches a Foundation Model for Biology",
+                     summary="Scientists at NASA have created BridgeRNA, an open-source machine learning model trained on biological data.")
+        self.assertEqual(len(hooks.select_candidates([plain], DEC1, banned_re=_guard(), tz=EASTERN)), 1)
+
+    def test_the_readme_promise_matches_the_code(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+        self.assertIn("medical and health claims", readme)
+
+
+class ShowLinesAndDescriptionTests(unittest.TestCase):
+    def test_the_outro_promises_no_episode_for_tomorrow(self):
+        self.assertEqual(script.OUTRO_LINE, "Links to every source are in the description.")
+        self.assertNotIn("tomorrow", script.OUTRO_LINE.lower())
+        self.assertIn("Links to every source are in the description.", script.show_lines(3, DAY))
+        self.assertNotIn("See you tomorrow.", script.show_lines(3, DAY))
+        draft = script.draft_template(_stories(), DAY)
+        self.assertEqual(draft["sentences"][-1], {"story": 0, "text": script.OUTRO_LINE})
+        self.assertFalse(script.gate_script(draft, _in_draft_order(draft, _stories()), DAY, None))
+
+    def test_the_old_outro_is_no_longer_a_show_line(self):
+        draft = script.draft_template(_stories(), DAY)
+        old = dict(draft, sentences=draft["sentences"][:-1] + [{"story": 0, "text": "Links to every source are in the description."},
+                                                                {"story": 0, "text": "See you tomorrow."}])
+        self.assertTrue(any("show's own lines" in p for p in script.gate_script(old, _in_draft_order(draft, _stories()), DAY, None)))
+
+    def test_the_description_credits_nasa_with_the_feed_headline_and_the_story_link(self):
+        rec = _nasa_like_record("Alpenglow", NOV30)
+        rec["page_title"] = "Alpenglow Bathes Himalayas in Gold - NASA Science"
+        script_ = {"labels": [script.headline_label(rec["title"])]}
+        desc = script.build_description(script_, [rec], NOV30, "Kokoro-82M (af_heart), local")
+        lines = desc.split("\n")
+        i = lines.index("1. Alpenglow Bathes Himalayas in Gold")
+        self.assertEqual(lines[i + 1], "Source: NASA")
+        self.assertEqual(lines[i + 2], rec["url"])
+        self.assertNotIn("NASA, ", desc)
+        self.assertNotIn("NASA Science", desc)
+        self.assertEqual(script.gate_public_text("Alpenglow Bathes Himalayas in Gold", desc, [rec], _guard()), [])
+
+    def test_a_headline_with_an_exclamation_mark_or_quotes_is_the_label_in_the_description(self):
+        story = {"source": "NASA", "title": 'Webb "Sees" It All!', "url": "https://www.nasa.gov/x/", "page_title": "Webb | NASA"}
+        desc = script.build_description({"labels": ["x"]}, [story], DAY)
+        self.assertIn("1. Webb Sees It All", desc)
+        self.assertNotIn("Webb | NASA", desc)
+        self.assertNotIn('"', desc.split("Source:")[0])
 
 
 if __name__ == "__main__":
