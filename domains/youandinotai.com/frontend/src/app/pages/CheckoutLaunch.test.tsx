@@ -32,6 +32,12 @@ function renderAt(path: string) {
   );
 }
 
+// What the browser fires when Back shows this page again: `persisted` is true
+// when it comes out of the back-forward cache as it was left.
+function pageShow(persisted: boolean): Event {
+  return new PageTransitionEvent('pageshow', { persisted });
+}
+
 describe('CheckoutLaunch, one Square link per checkout', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -72,6 +78,51 @@ describe('CheckoutLaunch, one Square link per checkout', () => {
     expect(firstBody.tier).toBe('founding_member');
     expect(firstBody.idempotency_key).toMatch(/^[A-Za-z0-9-]{16,64}$/);
     expect(reloadBody.idempotency_key).toBe(firstBody.idempotency_key);
+  });
+
+  it('after Back from Square, offers a retry instead of a spinner that never stops, and the retry gets the same link', async () => {
+    vi.mocked(api.post).mockResolvedValue({
+      checkout_url: 'https://square.link/u/fake-founder',
+      session_id: 'session-1',
+      rail: 'square',
+    });
+    const { getByRole, getByText, queryByText } = renderAt(
+      '/app/checkout/founding_member'
+    );
+    await waitFor(() => expect(goToCheckout).toHaveBeenCalledTimes(1));
+    expect(
+      getByText('Opening secure Square checkout…', { exact: false })
+    ).toBeDefined();
+
+    // A pageshow that is not from the back-forward cache changes nothing.
+    act(() => {
+      window.dispatchEvent(pageShow(false));
+    });
+    expect(
+      getByText('Opening secure Square checkout…', { exact: false })
+    ).toBeDefined();
+
+    act(() => {
+      window.dispatchEvent(pageShow(true));
+    });
+
+    expect(
+      queryByText('Opening secure Square checkout…', { exact: false })
+    ).toBeNull();
+    expect(
+      getByText(
+        'Square checkout is not open in this tab. Try again to open it. If you already paid, the page will say so and you will not be charged twice.'
+      )
+    ).toBeDefined();
+    await act(async () => {
+      getByRole('button', { name: /Try Again/i }).click();
+    });
+    await waitFor(() => expect(goToCheckout).toHaveBeenCalledTimes(2));
+    const [firstCall, retryCall] = vi.mocked(api.post).mock.calls;
+    expect(retryCall[0]).toBe('/billing/checkout-link');
+    expect((retryCall[1] as { idempotency_key: string }).idempotency_key).toBe(
+      (firstCall[1] as { idempotency_key: string }).idempotency_key
+    );
   });
 
   it('shows a buyer who already paid that they already paid and never sends them to Square', async () => {
