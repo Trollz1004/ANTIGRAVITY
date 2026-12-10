@@ -18,7 +18,7 @@ const PY_MODULE = path.join(HERE, 'fleet_map.py');
 const LOOPBACK_IP = ['127', '0', '0', '1'].join('.');
 // SHA-256 of the reviewed ops/fleet/fleet-map.json bytes (LF line endings). Any change to the
 // map must update this hash in the same pull request, so a silent edit fails here.
-const CANONICAL_SHA256 = 'a6d8e54f965a785475dff1be0031e8880d92a479795dd0540d9355e054dcd81b';
+const CANONICAL_SHA256 = '51f91f6356c1a76e9f48b7f888354f1c02b4ee99cb592dcd300f19f1aaced04f';
 const STUDIO_IP = '192.168.0.74';
 
 // Where the fleet map places Mission OS. The tests read it from the map, so moving Mission OS
@@ -523,6 +523,14 @@ test('Get-FleetEndpoint.ps1 resolves active services, repo-auxiliary fallbacks w
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
+});
+
+test('the T5500 carries its CPU and RAM, measured 2026-12-10, and the Alienware carries neither', () => {
+  const data = JSON.parse(fs.readFileSync(MAP_PATH, 'utf8'));
+  assert.equal(data.nodes.t5500.cpu, '2x Intel Xeon E5506');
+  assert.equal(data.nodes.t5500.ram, '72 GB');
+  assert.equal(data.nodes.alienware.cpu, undefined);
+  assert.equal(data.nodes.alienware.ram, undefined);
 });
 
 test('dual-schema support: array-shaped and object-shaped services with "this machine only" and authTokenEnv parse cleanly across JS, Python, and PowerShell', async () => {

@@ -32,6 +32,8 @@
       "name": "T5500",
       "host": "192.168.0.15",
       "ip": "192.168.0.15",
+      "cpu": "2x Intel Xeon E5506",
+      "ram": "72 GB",
       "role": "front-of-house",
       "githubAccount": "Trollz1004",
       "repos": [
