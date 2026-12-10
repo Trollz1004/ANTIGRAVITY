@@ -2,6 +2,7 @@ const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const { missionOsBaseUrl } = require('./mission-os-url');
 
 const DATA_DIR = path.join(__dirname, 'data');
 const CARDS_FILE = path.join(DATA_DIR, 'cards.json');
@@ -171,10 +172,12 @@ ipcMain.handle('omniroute:chat', async (_e, { model, messages }) => {
   });
 });
 
-// IPC: Mission control read-only
+// IPC: Mission control read-only, at the address ops/fleet/fleet-map.json gives Mission OS
 ipcMain.handle('missioncontrol:live', async () => {
+  const base = missionOsBaseUrl();
+  if (!base) return { ok: false, error: 'Mission OS address not found in ops/fleet/fleet-map.json' };
   return new Promise((resolve) => {
-    http.get(`http://${T5500_HOST}:3130/live`, (res) => {
+    http.get(`${base}/live`, (res) => {
       let body = '';
       res.on('data', (c) => body += c);
       res.on('end', () => {

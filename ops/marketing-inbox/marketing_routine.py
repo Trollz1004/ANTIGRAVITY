@@ -28,7 +28,19 @@ TODAY = dt.datetime.now().strftime("%Y-%m-%d")
 BLOG_DIR = INBOX / f"blogs-{TODAY}"
 PROMPTS_TXT = Path(r"C:/Users/joshi/Desktop/HERMES-PROMPTS.txt")
 
-JARVIS = "http://127.0.0.1:3130"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "fleet"))
+from fleet_map import get_reachable_service_url, get_service_url  # noqa: E402
+
+# Mission OS (the JARVIS social API) at the address ops/fleet/fleet-map.json gives it. main()
+# switches to mission_os_base() before the first call.
+JARVIS = get_service_url("mission-os")
+
+
+def mission_os_base() -> str:
+    """Loopback on the node Mission OS runs on or when JARVIS does not answer; otherwise JARVIS."""
+    return get_reachable_service_url("mission-os")
+# LAN callers need the Mission OS token; it is read from the process environment by name only.
+_MISSION_OS_TOKEN = (os.environ.get("MISSION_OS_TOKEN") or os.environ.get("FLEET_SHARED_TOKEN") or "").strip()
 BRAND = "youandinotai"
 ADULT_FOOTER = "youandinotai.com is for adults 18 and over."
 EASTERN = dt.timezone(dt.timedelta(hours=-4))
@@ -220,7 +232,10 @@ def http_json(url: str, body: dict | None = None, method: str = "POST", timeout:
     last_exc = None
     for attempt in range(retries):
         try:
-            req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method=method)
+            headers = {"Content-Type": "application/json"}
+            if _MISSION_OS_TOKEN and url.startswith(JARVIS):
+                headers["X-Mission-OS-Token"] = _MISSION_OS_TOKEN
+            req = urllib.request.Request(url, data=data, headers=headers, method=method)
             with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8") or "{}")
         except (ConnectionResetError, ConnectionAbortedError, urllib.error.URLError) as exc:
@@ -729,6 +744,8 @@ def main() -> int:
       5. All proposals go to JARVIS for Fable to review.
       6. Reports appended to HERMES-PROMPTS.txt.
     """
+    global JARVIS
+    JARVIS = mission_os_base()
     BLOG_DIR.mkdir(parents=True, exist_ok=True)
     ts = dt.datetime.now().isoformat(timespec="seconds")
 

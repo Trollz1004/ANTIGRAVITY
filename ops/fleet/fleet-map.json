@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-11-16",
+  "updated": "2026-12-05",
   "doctrine": "docs/house/ADDRESS-DOCTRINE.md",
   "spine": "docs/house/SPINE.md",
   "nodes": {
@@ -47,6 +47,14 @@
         "openclaw",
         "omniroute"
       ]
+    },
+    "studio-4070ti": {
+      "id": "studio-4070ti",
+      "name": "STUDIO-4070TI",
+      "host": "192.168.0.74",
+      "ip": "192.168.0.74",
+      "cpu": "Intel Core i9-11900K",
+      "ram": "64 GB"
     }
   },
   "services": [

@@ -9,6 +9,12 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SCRIPT_PATH = path.join(__dirname, 'tunnel-targets.ps1');
+const LIVE_MAP_PATH = path.join(__dirname, 'fleet-map.json');
+const LIVE_MAP = JSON.parse(fs.readFileSync(LIVE_MAP_PATH, 'utf8'));
+// The T5500 tunnel tool rewrites a :3130 line to the T5500 address only while the fleet map
+// places Mission OS on the T5500. Read the placement from the map, so moving Mission OS needs
+// no change here.
+const MISSION_OS_ON_T5500 = LIVE_MAP.services.find((s) => s.id === 'mission-os')?.node === 't5500';
 
 const SAMPLE_CONFIG = [
   '# T5500 cloudflared ingress fixture',
@@ -42,6 +48,34 @@ function runPowerShell(args) {
   );
 }
 
+// With Mission OS placed on another node, the T5500 tunnel tool never rewrites the :3130 line to
+// the T5500 address; it names the line and leaves it.
+function assertKeepsMissionOsLine(out) {
+  assert.doesNotMatch(out, /192\.168\.0\.15:3130/);
+  assert.match(out, /# NOTE: Line 17: port 3130 is not a LAN-scoped T5500 service in fleet-map\.json; keeping existing target\./);
+}
+
+test('tunnel-targets.ps1 leaves the :3130 line alone when the fleet map places Mission OS on STUDIO-4070TI', () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-tunnel-studio-'));
+  try {
+    const studioMap = JSON.parse(fs.readFileSync(LIVE_MAP_PATH, 'utf8'));
+    Object.assign(studioMap.services.find((s) => s.id === 'mission-os'), { node: 'studio-4070ti', host: '192.168.0.74' });
+    const mapPath = path.join(tmpDir, 'fleet-map.json');
+    fs.writeFileSync(mapPath, JSON.stringify(studioMap, null, 2), 'utf8');
+    const cfgPath = path.join(tmpDir, 'config.yml');
+    fs.writeFileSync(cfgPath, SAMPLE_CONFIG, 'utf8');
+
+    const out = runPowerShell(['-ConfigPath', cfgPath, '-MapPath', mapPath, '-SkipProbe']);
+    assert.match(out, /Mode: DRY-RUN/);
+    assert.match(out, /\+\s*service: http:\/\/192\.168\.0\.15:3200/);
+    assertKeepsMissionOsLine(out);
+    assert.doesNotMatch(out, /192\.168\.0\.74/);
+    assert.equal(fs.readFileSync(cfgPath, 'utf8'), SAMPLE_CONFIG);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test('tunnel-targets.ps1 dry-run prints diff without modifying config or creating backup', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-tunnel-dry-'));
   try {
@@ -56,7 +90,11 @@ test('tunnel-targets.ps1 dry-run prints diff without modifying config or creatin
     assert.match(out, /\+\s*service: http:\/\/192\.168\.0\.15:3200/);
     assert.match(out, /\+\s*service: http:\/\/192\.168\.0\.15:8000/);
     assert.match(out, /\+\s*service: "http:\/\/192\.168\.0\.15:9160" # static domains router/);
-    assert.match(out, /\+\s*service: http:\/\/192\.168\.0\.15:3130/);
+    if (MISSION_OS_ON_T5500) {
+      assert.match(out, /\+\s*service: http:\/\/192\.168\.0\.15:3130/);
+    } else {
+      assertKeepsMissionOsLine(out);
+    }
     assert.doesNotMatch(out, /192\.168\.0\.15:5432/);
 
     assert.equal(fs.readFileSync(cfgPath, 'utf8'), SAMPLE_CONFIG);
@@ -102,7 +140,7 @@ test('tunnel-targets.ps1 -Apply on temp fixture backs up first, edits only hostn
       '  - hostname: aidoesitall.website',
       '    service: "http://192.168.0.15:9160" # static domains router',
       '  - hostname: mos.aidoesitall.website',
-      '    service: http://192.168.0.15:3130',
+      MISSION_OS_ON_T5500 ? '    service: http://192.168.0.15:3130' : '    service: http://localhost:3130',
       '  - hostname: pg-local.internal',
       '    service: tcp://127.0.0.1:5432',
       '  - service: http_status:404',

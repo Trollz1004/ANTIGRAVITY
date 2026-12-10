@@ -1,4 +1,4 @@
-// Mission Agent OS (JARVIS/OPSIS) — the one Mission Control on the T5500.
+// Mission Agent OS (JARVIS/OPSIS) — the one Mission Control, on the node ops/fleet/fleet-map.json places it.
 // Serves the board (oldmissioncontrol.html) at /, a live admin page at /live,
 // 16 Stitch screens at /screens/<name>/, a read-only state feed at /api/mos-state.json,
 // official OAuth/CLI/ACP/A2A bridge probes at /api/bridges, live JARVIS dispatch at /api/jarvis/dispatch,
@@ -11,8 +11,24 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFile, spawn } from 'node:child_process';
-import { guardRequest, isLoopbackAddress, readOps, openBrowser, envelope } from './ops-backend.mjs';
-import { getBindHost, getNodeIp, getService, getServiceUrl } from '../ops/fleet/fleet-map.mjs';
+import {
+  allowedHostNames,
+  guardRequest,
+  isLoopbackAddress,
+  readMissionOsToken,
+  readOps,
+  openBrowser,
+  envelope,
+} from './ops-backend.mjs';
+import {
+  getBindHost,
+  getNode,
+  getNodeIp,
+  getService,
+  getServiceUrl,
+  isMachineLocalScope,
+  resolveLocalNode,
+} from '../ops/fleet/fleet-map.mjs';
 import {
   getFullMarketingDashboardState,
   updateCampaignStatus,
@@ -50,7 +66,7 @@ import {
 import { buildInbox, performAction } from '../mission-control/lib/inbox.mjs';
 import { getBridgeRegistry, verifyLane, verifyAllLanes } from './bridge-registry.mjs';
 import { getMissionOsEnvDriftLight, warnMissionOsMissingEnv } from './env-drift-light.mjs';
-import { createNodeWatchdog } from './node-watchdog.mjs';
+import { createNodeWatchdog, defaultIncidentsPath } from './node-watchdog.mjs';
 import { createShellApi, isHeavyBuildRequest } from './shell-api.mjs';
 import { wrapStreamSafeResponse } from './stream-redact.mjs';
 
@@ -61,6 +77,25 @@ export const T5500_IP = getNodeIp('t5500');
 export const ALIENWARE_IP = getNodeIp('alienware');
 const MISSION_OS_SVC = getService('mission-os');
 export const PORT = Number(process.env.MISSION_OS_PORT || MISSION_OS_SVC.port);
+// The fleet node this process runs on (null on a machine that is not a fleet node).
+export const LOCAL_NODE = resolveLocalNode();
+const LOCAL_NODE_ID = LOCAL_NODE?.id || null;
+const ON_T5500 = LOCAL_NODE_ID === 't5500';
+
+function nodeDisplayName(nodeId) {
+  try {
+    return getNode(nodeId).name || nodeId;
+  } catch {
+    return String(nodeId || 'unknown node');
+  }
+}
+
+export function missionOsStartupLine({ host = HOST, port = PORT, localNode = LOCAL_NODE } = {}) {
+  const where = localNode?.ip
+    ? `node ${localNode.id} (${localNode.name || localNode.id}), LAN http://${localNode.ip}:${port}`
+    : 'not a fleet node, so no LAN address';
+  return `mission-agent-os on http://${host}:${port} (${where})`;
+}
 
 function isLoopbackBindHost(host) {
   const h = String(host || '')
@@ -88,6 +123,33 @@ export function resolveMissionOsBind({ env = process.env, port = PORT, warn = co
 }
 
 export const HOST = resolveMissionOsBind({ env: process.env, port: PORT });
+
+/**
+ * True only when callers on the LAN can use this copy: it listens beyond loopback (the any-address
+ * or its own node address), a token is configured for LAN callers, and its Host guard accepts its
+ * own node address. /health reports this as lanReady next to fleetNode, and the T5500 keepalive
+ * stops its own copy only for a copy on the placed node that says both (ops/t5500/keepalive.ps1).
+ */
+export function missionOsLanReady({
+  bindHost = HOST,
+  env = process.env,
+  localNode = LOCAL_NODE,
+  allowedHosts = null,
+} = {}) {
+  const ip = String(localNode?.ip || '')
+    .trim()
+    .toLowerCase();
+  if (!ip) return false;
+  const bind = String(bindHost || '')
+    .trim()
+    .toLowerCase();
+  const listensOnLan = bind === '0.0.0.0' || bind === '::' || bind === ip;
+  if (!listensOnLan || !readMissionOsToken({ env })) return false;
+  // allowedHostNames() is the Host guard's own list: loopback plus the fleet map node addresses.
+  const hosts = Array.isArray(allowedHosts) ? allowedHosts : allowedHostNames();
+  return hosts.includes(ip);
+}
+
 const BOARD = `${ROOT}/oldmissioncontrol.html`;
 const STATUS = `${ROOT}/ops/t5500/status.json`;
 const CLIENT_JS = `${ROOT}/mission-os/jarvis-bridge-client.js`;
@@ -104,29 +166,47 @@ export const BINARIES = {
   ollama: `${HOME_POSIX}/AppData/Local/Programs/Ollama/ollama.exe`,
 };
 
+// serviceId names the ops/fleet/fleet-map.json entry each row is probed against, so every
+// row is checked at its own node's address wherever Mission OS runs.
 export const SERVICES = [
   {
     id: 'mission-control',
+    serviceId: 'mission-os',
     port: 3130,
     what: 'Mission Control (JARVIS/OPSIS board + local /v1 Gemini 4 bridge)',
     url: getServiceUrl('mission-os', '/'),
   },
   {
     id: 'social-command-center',
+    serviceId: 'mission-os',
     port: 3130,
     what: 'Social Command Center & Gemini 4 Ultra Marketing Engine (/marketing)',
     url: getServiceUrl('mission-os', '/marketing'),
   },
-  { id: 'odysseus', port: 7011, what: 'Odysseus AI agent & workspace UI (:7011)', url: getServiceUrl('odysseus', '/') },
-  { id: 'omniroute', port: 20128, what: 'OmniRoute AI gateway + dashboard', url: getServiceUrl('omniroute', '/') },
+  {
+    id: 'odysseus',
+    serviceId: 'odysseus',
+    port: 7011,
+    what: 'Odysseus AI agent & workspace UI (:7011)',
+    url: getServiceUrl('odysseus', '/'),
+  },
+  {
+    id: 'omniroute',
+    serviceId: 'omniroute',
+    port: 20128,
+    what: 'OmniRoute AI gateway + dashboard',
+    url: getServiceUrl('omniroute', '/'),
+  },
   {
     id: 'hermes',
+    serviceId: 'hermes-dashboard',
     port: 9119,
-    what: 'Hermes desktop dashboard (Nous, the one Hermes on this node)',
+    what: 'Hermes desktop dashboard (Nous, the one Hermes on the T5500)',
     url: getServiceUrl('hermes-dashboard', '/'),
   },
   {
     id: 'hermes-a2a',
+    serviceId: 'hermes-gateway',
     port: 8643,
     what: 'Hermes shared A2A / Gateway API (hermes-agent)',
     url: getServiceUrl('hermes-gateway', '/health'),
@@ -134,6 +214,7 @@ export const SERVICES = [
   },
   {
     id: 'ollama',
+    serviceId: 'ollama-t5500',
     port: 11434,
     what: 'Ollama root (ollama serve; GGUF models)',
     url: getServiceUrl('ollama-t5500', '/'),
@@ -141,6 +222,7 @@ export const SERVICES = [
   },
   {
     id: 'ollama-v1',
+    serviceId: 'ollama-t5500',
     port: 11434,
     what: 'Ollama OpenAI-compatible /v1',
     url: getServiceUrl('ollama-t5500', '/v1/models'),
@@ -148,6 +230,7 @@ export const SERVICES = [
   },
   {
     id: 'ollama-tags',
+    serviceId: 'ollama-t5500',
     port: 11434,
     what: 'Ollama installed models /api/tags',
     url: getServiceUrl('ollama-t5500', '/api/tags'),
@@ -155,26 +238,63 @@ export const SERVICES = [
   },
   {
     id: 'domains',
+    serviceId: 'domains-server',
     port: 9160,
     what: 'Static domain origins behind the tunnel',
     url: getServiceUrl('domains-server', '/'),
   },
   {
     id: 'frontend',
+    serviceId: 'dateapp-frontend',
     port: 3200,
     what: 'youandinotai.com date app frontend',
     url: getServiceUrl('dateapp-frontend', '/'),
   },
-  { id: 'api', port: 8000, what: 'Date app API (api.youandinotai.com)', url: getServiceUrl('dateapp-api', '/docs') },
-  { id: 'postgres', port: 5432, what: 'PostgreSQL (date app + Mission OS data · 127.0.0.1 local-only)' },
-  { id: 'redis', port: 6379, what: 'Redis (sessions/cache · 127.0.0.1 local-only)' },
+  {
+    id: 'api',
+    serviceId: 'dateapp-api',
+    port: 8000,
+    what: 'Date app API (api.youandinotai.com)',
+    url: getServiceUrl('dateapp-api', '/docs'),
+  },
+  { id: 'postgres', serviceId: 'postgres', port: 5432, what: 'PostgreSQL (date app + Mission OS data · T5500 local-only)' },
+  { id: 'redis', serviceId: 'redis', port: 6379, what: 'Redis (sessions/cache · T5500 local-only)' },
   {
     id: 'obsidian',
+    serviceId: 'obsidian-t5500',
     port: 27123,
-    what: 'Obsidian Local REST (vault C:\\ANTIGRAVITY\\Antigravity)',
+    what: 'Obsidian Local REST (T5500 vault, local-only)',
     url: getServiceUrl('obsidian-t5500', '/'),
   },
 ];
+
+/**
+ * How Mission OS checks one SERVICES row from the node it runs on. A machine-local fleet
+ * service (Postgres, Redis, Obsidian REST on the T5500) is probed on loopback only when this
+ * process runs on that same node; from any other node it is reported as local to its node,
+ * never as down. Every other row is probed at the host the fleet map gives it.
+ */
+export function serviceProbeTarget(service, localNodeId = LOCAL_NODE_ID) {
+  let svc = null;
+  try {
+    svc = getService(service?.serviceId || service?.id);
+  } catch {
+    svc = null;
+  }
+  if (svc && isMachineLocalScope(svc.scope)) {
+    const owner = String(svc.node || '').toLowerCase();
+    if (owner && owner === String(localNodeId || '').toLowerCase()) {
+      return { probe: true, host: '127.0.0.1' };
+    }
+    const ownerName = nodeDisplayName(owner);
+    return {
+      probe: false,
+      status: `LOCAL TO ${String(ownerName).toUpperCase()}`,
+      reason: `Listens on loopback only on the ${ownerName}, so it is not probed from ${localNodeId || 'this machine'}.`,
+    };
+  }
+  return { probe: true, host: svc?.host || T5500_IP };
+}
 export const DOMAINS = ['youandinotai.com', 'onlinerecycle.net', 'dream-online.net'];
 
 export const AGY_V1_MODELS = [
@@ -235,9 +355,8 @@ export function mapAgyModel(raw) {
   return 'gemini-4-argon-high';
 }
 
-const tcp = (port) =>
+const tcp = (port, targetHost) =>
   new Promise((res) => {
-    const targetHost = port === 5432 || port === 6379 ? '127.0.0.1' : T5500_IP;
     const s = net.connect({ host: targetHost, port, timeout: 1500 });
     s.on('connect', () => {
       s.destroy();
@@ -870,12 +989,28 @@ export async function dispatchJarvis({ brain = 'gemini', prompt = '', repo, node
   return { ok: false, brain, error: `Unknown brain: ${brain}` };
 }
 
-function readKeepaliveSync() {
+/**
+ * The T5500 keepalive writes ops/t5500/status.json on the T5500 itself. Only a Mission OS
+ * running on the T5500 reads it; anywhere else a copy in the local clone would be stale, so
+ * it is never read and the state says plainly why (no T5500 endpoint serves the file).
+ */
+export function readKeepaliveStatus({ localNodeId = LOCAL_NODE_ID, statusPath = STATUS } = {}) {
+  if (localNodeId !== 't5500') {
+    return {
+      available: false,
+      node: localNodeId,
+      reason: `T5500 keepalive status is not available from this node (${localNodeId || 'not a fleet node'}). The keepalive writes it on the T5500 itself and no T5500 endpoint serves it over the LAN.`,
+    };
+  }
   try {
-    return JSON.parse(fs.readFileSync(STATUS, 'utf8').replace(/^\uFEFF/, ''));
+    return JSON.parse(fs.readFileSync(statusPath, 'utf8').replace(/^\uFEFF/, ''));
   } catch {
     return null;
   }
+}
+
+function readKeepaliveSync() {
+  return readKeepaliveStatus({ localNodeId: LOCAL_NODE_ID, statusPath: STATUS });
 }
 
 let cache = {
@@ -885,7 +1020,8 @@ let cache = {
     identity: 'mission-agent-os',
     node: os.hostname(),
     host: os.hostname(),
-    ip: T5500_IP,
+    fleetNode: LOCAL_NODE_ID,
+    ip: LOCAL_NODE?.ip || null,
     alienwareIp: ALIENWARE_IP,
     generated: new Date().toISOString(),
     services: SERVICES.map((s) => ({ ...s, listening: false, status: 'UNVERIFIED', identityVerified: false })),
@@ -902,7 +1038,18 @@ async function refreshState() {
     const [services, domains, bridgeData] = await Promise.all([
       Promise.all(
         SERVICES.map(async (s) => {
-          const listening = await tcp(s.port);
+          const plan = serviceProbeTarget(s);
+          if (!plan.probe) {
+            return {
+              ...s,
+              listening: null,
+              status: plan.status,
+              reason: plan.reason,
+              identityVerified: false,
+              checkedAt: new Date().toISOString(),
+            };
+          }
+          const listening = await tcp(s.port, plan.host);
           return {
             ...s,
             listening,
@@ -922,7 +1069,8 @@ async function refreshState() {
         identity: 'mission-agent-os',
         node: os.hostname(),
         host: os.hostname(),
-        ip: T5500_IP,
+        fleetNode: LOCAL_NODE_ID,
+        ip: LOCAL_NODE?.ip || null,
         alienwareIp: ALIENWARE_IP,
         generated: new Date().toISOString(),
         services,
@@ -952,10 +1100,27 @@ async function state() {
 const IS_MAIN_MODULE = Boolean(
   process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url)),
 );
+
+/**
+ * Where this Mission OS keeps its watchdog incidents. On the T5500 that is the file the OpenClaw
+ * sentry passes to its node watchdog (ops/t5500/watchdog-incidents.json under the repo it runs
+ * from), as before 2026-12-05, so the two share one incident history and one alert state.
+ * Anywhere else it is the per-user data folder, outside the tree Mission OS runs from.
+ * MISSION_OS_INCIDENTS_PATH wins everywhere.
+ */
+export function missionOsIncidentsPath({ env = process.env, localNodeId = LOCAL_NODE_ID, root = ROOT } = {}) {
+  const explicit = String(env?.MISSION_OS_INCIDENTS_PATH || '').trim();
+  if (explicit) return explicit;
+  if (localNodeId === 't5500') return path.join(root, 'ops', 't5500', 'watchdog-incidents.json');
+  return defaultIncidentsPath(env);
+}
+
 const defaultWatchdog = createNodeWatchdog({
   fleetMapPath: path.join(ROOT, 'ops/fleet/fleet-map.json'),
-  incidentsPath: process.env.MISSION_OS_INCIDENTS_PATH || path.join(ROOT, 'ops/t5500/watchdog-incidents.json'),
-  keepaliveStatusPath: STATUS,
+  incidentsPath: missionOsIncidentsPath({ env: process.env, localNodeId: LOCAL_NODE_ID, root: ROOT }),
+  keepaliveStatusPath: ON_T5500 ? STATUS : null,
+  keepaliveUnavailableReason: ON_T5500 ? null : readKeepaliveStatus().reason,
+  localNodeId: LOCAL_NODE_ID,
   disableTelegram: process.env.MISSION_OS_DISABLE_TELEGRAM === '1' || process.env.MISSION_OS_SERVER_TELEGRAM !== '1',
 });
 const defaultShellApi = createShellApi({ repoRoot: ROOT, watchdog: defaultWatchdog });
@@ -973,21 +1138,33 @@ if (IS_MAIN_MODULE && process.env.MISSION_OS_NO_BACKGROUND !== '1') {
 
 const esc = (v) =>
   String(v ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-function renderNodeLightsSection(nodeStatus) {
+// A service nobody probed (it listens on another node's loopback) is NOT CHECKED: it is never
+// counted as UP or as failing, and a node with nothing checked shows a grey light.
+const isNotChecked = (sv) => sv?.checked === false || sv?.status === 'NOT CHECKED';
+
+export function renderNodeLightsSection(nodeStatus) {
   const nodes = Array.isArray(nodeStatus?.nodes) ? nodeStatus.nodes : [];
   const hasSimulated = nodes.some((n) => (n.services || []).some((sv) => /\[SIMULATED/i.test(String(sv.reason || ''))));
   const buttonsHtml = nodes
     .map((n, idx) => {
-      const total = Array.isArray(n.services) ? n.services.length : 0;
-      const downCount = (n.services || []).filter((sv) => !sv.up).length;
+      const checked = (n.services || []).filter((sv) => !isNotChecked(sv));
+      const notChecked = (n.services || []).length - checked.length;
+      const downCount = checked.filter((sv) => !sv.up).length;
       const isRed = n.light === 'red';
-      const summary = isRed ? `RED · ${downCount} of ${total} DOWN — Click to inspect` : `GREEN · ${total}/${total} UP`;
+      const isGrey = !isRed && (n.light === 'grey' || checked.length === 0);
+      const notCheckedNote = notChecked ? ` · ${notChecked} NOT CHECKED` : '';
+      const summary = isRed
+        ? `RED · ${downCount} of ${checked.length} checked DOWN${notCheckedNote} — Click to inspect`
+        : isGrey
+          ? `NOT CHECKED · ${notChecked ? `${notChecked} service(s) listen only on that node` : 'no fleet service is placed here'}`
+          : `GREEN · ${checked.length}/${checked.length} checked UP${notCheckedNote}`;
+      const tone = isRed ? 'red' : isGrey ? 'grey' : 'green';
       const defaultExpanded = isRed && idx === 0 ? 'true' : 'false';
-      return `<button type="button" id="d1-light-${esc(n.id)}" class="d1-light-btn ${isRed ? 'is-red' : 'is-green'}" data-node-toggle="${esc(n.id)}" aria-expanded="${defaultExpanded}" aria-controls="d1-panel-${esc(n.id)}">
-        <span class="d1-lamp ${isRed ? 'red' : 'green'}${n.flashing ? ' flashing' : ''}" aria-hidden="true"></span>
+      return `<button type="button" id="d1-light-${esc(n.id)}" class="d1-light-btn is-${tone}" data-node-toggle="${esc(n.id)}" aria-expanded="${defaultExpanded}" aria-controls="d1-panel-${esc(n.id)}">
+        <span class="d1-lamp ${tone}${n.flashing ? ' flashing' : ''}" aria-hidden="true"></span>
         <span class="d1-node-meta">
           <span class="d1-node-title">${esc(n.name)} <span class="d1-node-ip">${esc(n.host)}</span></span>
-          <span class="d1-node-summary ${isRed ? 'down' : 'up'}">${esc(summary)}</span>
+          <span class="d1-node-summary ${isRed ? 'down' : isGrey ? 'na' : 'up'}">${esc(summary)}</span>
         </span>
       </button>`;
     })
@@ -995,8 +1172,12 @@ function renderNodeLightsSection(nodeStatus) {
 
   const panelsHtml = nodes
     .map((n, idx) => {
-      const failing = (n.services || []).filter((sv) => !sv.up);
+      const unchecked = (n.services || []).filter((sv) => isNotChecked(sv));
+      const failing = (n.services || []).filter((sv) => !isNotChecked(sv) && !sv.up);
       const isRed = n.light === 'red';
+      const uncheckedHtml = unchecked.length
+        ? `<p class="d1-not-checked">Not checked from this node: ${esc(unchecked.map((sv) => sv.name).join(', '))}. ${esc(unchecked[0].reason || 'They listen on loopback only on their own node.')}</p>`
+        : '';
       const openByDefault = isRed && idx === 0;
       const cardsHtml = isRed
         ? failing
@@ -1018,15 +1199,23 @@ function renderNodeLightsSection(nodeStatus) {
         </div>`,
             )
             .join('')
-        : `<p class="d1-all-clear">Every monitored service on <strong>${esc(n.name)}</strong> (${esc(n.host)}) answered its health check at <code>${esc(nodeStatus?.checkedAt || '')}</code>.</p>`;
+        : (n.services || []).length > unchecked.length
+          ? `<p class="d1-all-clear">Every checked service on <strong>${esc(n.name)}</strong> (${esc(n.host)}) answered its health check at <code>${esc(nodeStatus?.checkedAt || '')}</code>.</p>`
+          : `<p class="d1-all-clear">Nothing on <strong>${esc(n.name)}</strong> (${esc(n.host)}) was checked from this node${unchecked.length ? '' : ': no fleet service is placed there'}.</p>`;
+      const topLine = isRed
+        ? `${failing.length} service(s) failing`
+        : (n.services || []).length > unchecked.length
+          ? 'All checked services healthy'
+          : 'Not checked from this node';
 
       return `<div id="d1-panel-${esc(n.id)}" class="d1-node-panel${openByDefault ? '' : ' is-hidden'}" role="region" aria-label="${esc(n.name)} health details">
         <div class="d1-panel-top">
-          <strong>${esc(n.name)} (${esc(n.host)}) — ${isRed ? `${failing.length} service(s) failing` : 'All monitored services healthy'}</strong>
+          <strong>${esc(n.name)} (${esc(n.host)}) — ${topLine}</strong>
           <span class="d1-sub-note">Polled every 60s · 5-min continuous red alerts Telegram once per incident</span>
         </div>
         <div class="d1-feedback" id="d1-feedback-${esc(n.id)}" role="status" aria-live="polite"></div>
         ${cardsHtml}
+        ${uncheckedHtml}
       </div>`;
     })
     .join('');
@@ -1052,7 +1241,7 @@ function livePage(s, nodeStatus) {
   const brow = (b) =>
     `<tr><td><b>${esc(b.name)}</b></td><td><code>${esc(b.protocol)}</code></td><td class="${b.status === 'UP' ? 'up' : 'down'}">${esc(b.status)}</td><td>${esc(b.version)}</td><td>${esc(b.auth)}</td></tr>`;
   const row = (x) =>
-    `<tr><td><b>${esc(x.id)}</b></td><td>:${x.port}</td><td class="${x.listening ? 'up' : 'down'}">${esc(x.status || 'UNVERIFIED')}</td><td>${esc(x.what)}</td><td>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">open</a>` : ''}</td></tr>`;
+    `<tr><td><b>${esc(x.id)}</b></td><td>:${x.port}</td><td class="${x.listening ? 'up' : x.listening === null ? 'na' : 'down'}"${x.reason ? ` title="${esc(x.reason)}"` : ''}>${esc(x.status || 'UNVERIFIED')}</td><td>${esc(x.what)}</td><td>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">open</a>` : ''}</td></tr>`;
   const drow = (d) =>
     `<tr><td><b>${esc(d.domain)}</b></td><td class="${d.https >= 200 && d.https < 400 ? 'up' : 'down'}">${d.https || 'NO ANSWER'}</td><td><a href="https://${esc(d.domain)}" target="_blank" rel="noopener">site</a> · <a href="https://dash.cloudflare.com/?to=/:account/${esc(d.domain)}/dns" target="_blank" rel="noopener">Cloudflare DNS</a></td></tr>`;
   const ka = (s.keepalive?.stages || [])
@@ -1062,7 +1251,7 @@ function livePage(s, nodeStatus) {
     )
     .join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mission Control · Live · T5500</title><meta http-equiv="refresh" content="60">
+<title>Mission Control · Live · ${esc(s.host)}</title><meta http-equiv="refresh" content="60">
 <style>
 :root{color-scheme:dark}
 /* carbon-fiber weave dark-only high-contrast surface */
@@ -1076,6 +1265,7 @@ td{padding:11px 14px;border-top:1px solid #27272a;font-size:16px;color:#fafafa}
 a{color:#fde047}
 .up{color:#86efac;font-weight:700}
 .down{color:#fecaca;font-weight:700}
+.na{color:#e4e4e7;font-weight:700}
 nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:16px}
 code{color:#bae6fd;font-size:15px}
 .d1-lights-shell{margin-top:22px;background:#111115;border:1px solid #52525b;border-radius:12px;padding:18px 20px}
@@ -1093,6 +1283,9 @@ code{color:#bae6fd;font-size:15px}
 .d1-lamp{width:20px;height:20px;border-radius:999px;flex:0 0 20px;display:inline-block}
 .d1-lamp.green{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,0.28)}
 .d1-lamp.red{background:#ef4444;box-shadow:0 0 0 4px rgba(248,113,113,0.35);border:2px solid #fecaca}
+.d1-lamp.grey{background:#a1a1aa;box-shadow:0 0 0 3px rgba(161,161,170,0.28)}
+.d1-light-btn.is-grey{border-color:#a1a1aa}
+.d1-not-checked{margin:10px 0 0;color:#e4e4e7;font-size:15px}
 @keyframes d1-red-flash{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.45;transform:scale(0.92)}}
 .d1-lamp.flashing{animation:d1-red-flash 1.2s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.d1-lamp.flashing{animation:none !important}}
@@ -1120,9 +1313,9 @@ code{color:#bae6fd;font-size:15px}
 <nav><a href="/screens/mission_control_overview/">Overview</a><a href="/screens/mission_control_jarvis_command_console/">JARVIS / OPSIS Console</a><a href="/marketing">Social Command Center (/marketing)</a><a href="/screens/mission_control_settings_logins/">Agent Logins</a><a href="/">Board</a><a href="${esc(getServiceUrl('odysseus', '/'))}" target="_blank">Odysseus (:7011)</a><a href="${esc(getServiceUrl('omniroute', '/'))}" target="_blank">OmniRoute</a><a href="${esc(getServiceUrl('hermes-dashboard', '/'))}" target="_blank">Hermes</a><a href="/v1/models">Gemini 4 /v1/models</a><a href="/api/bridges">bridges JSON</a><a href="/api/mos-state.json">state JSON</a></nav>
 ${renderNodeLightsSection(nodeStatus)}
 <h2>Bridge installation and verification status</h2><table>${(s.bridges || []).map(brow).join('')}</table>
-<h2>Services on this node</h2><table>${s.services.map(row).join('')}</table>
+<h2>Services Mission OS watches (probed from ${esc(s.fleetNode || s.host)})</h2><table>${s.services.map(row).join('')}</table>
 <h2>Public domains (through the Cloudflare tunnel)</h2><table>${s.domains.map(drow).join('')}</table>
-<h2>Keepalive watchdog</h2><table>${ka || '<tr><td>status.json not readable</td></tr>'}</table>
+<h2>Keepalive watchdog</h2><table>${ka || `<tr><td>${esc(s.keepalive?.reason || 'status.json not readable')}</td></tr>`}</table>
 </main>
 <script>
 (() => {
@@ -1243,6 +1436,8 @@ export function createMissionHandler({
   shellApi = null,
   getState = state,
   getSettingsTab = getLiveSettingsTab,
+  bindHost = HOST,
+  localNode = LOCAL_NODE,
 } = {}) {
   const activeShellApi =
     shellApi ||
@@ -1271,6 +1466,10 @@ export function createMissionHandler({
                 identity: 'mission-agent-os',
                 port: effectivePort,
                 ...envLight,
+                // The node this copy runs on and whether LAN callers can use it. The T5500 keepalive
+                // needs both to match before it stops its own copy.
+                fleetNode: localNode?.id || null,
+                lanReady: missionOsLanReady({ bindHost, env, localNode }),
               }),
         );
       }
@@ -1287,9 +1486,7 @@ export function createMissionHandler({
           const hostHdr = String(req.headers?.host || '')
             .trim()
             .toLowerCase();
-          const validHosts = ['127.0.0.1', 'localhost', T5500_IP.toLowerCase(), ALIENWARE_IP.toLowerCase()].map(
-            (h) => `${h}:${effectivePort}`,
-          );
+          const validHosts = allowedHostNames().map((h) => `${h}:${effectivePort}`);
           const originHdr = typeof req.headers?.origin === 'string' ? req.headers.origin.trim().toLowerCase() : '';
           if (
             !validHosts.includes(hostHdr) ||
@@ -1861,9 +2058,7 @@ if (IS_MAIN_MODULE) {
   warnMissionOsMissingEnv({ manifestDir: HERE });
   http
     .createServer(handleMissionRequest)
-    .listen(PORT, HOST, () =>
-      console.log(`mission-agent-os on http://${HOST}:${PORT} (LAN http://${T5500_IP}:${PORT})`),
-    );
+    .listen(PORT, HOST, () => console.log(missionOsStartupLine({ host: HOST, port: PORT, localNode: LOCAL_NODE })));
 }
 
 function getOptionalServiceUrl(serviceId, pathSuffix = '', fallbackUrl = '') {

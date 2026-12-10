@@ -6,6 +6,12 @@ $ErrorActionPreference = 'SilentlyContinue'
 $out  = Join-Path $PSScriptRoot 'node-final-state.json'
 $results = New-Object System.Collections.Generic.List[object]
 
+# Mission OS runs wherever ops/fleet/fleet-map.json places it; check it there by its /health identity.
+. (Join-Path $PSScriptRoot '..\fleet\Get-FleetEndpoint.ps1')
+$mosNode = 't5500'
+try { $mosNode = ([string](Get-FleetService -ServiceId 'mission-os').node).Trim().ToLowerInvariant() } catch {}
+$mosHealthUrl = Get-FleetServiceUrl -ServiceId 'mission-os' -PathSuffix '/health'
+
 function Add-Result($group, $name, $status, $detail) {
   $results.Add([pscustomobject]@{ group = $group; name = $name; status = $status; detail = $detail })
 }
@@ -29,8 +35,7 @@ $services = @(
   @{ n = 'Domains server :9160';         u = 'http://192.168.0.15:9160/';            m = '<html'; h = 'onlinerecycle.net' },
   @{ n = 'Date-app frontend :3200';      u = 'http://192.168.0.15:3200/';            m = '<html' },
   @{ n = 'Date-app API :8000';           u = 'http://192.168.0.15:8000/health';      m = 'ok|healthy' },
-  @{ n = 'Paperclip :4747';              u = 'http://192.168.0.15:3130/api/health';  m = '"deploymentMode"' },
-  @{ n = 'Mission Control :3130';        u = 'http://192.168.0.15:3130/live';        m = '.' },
+  @{ n = "Mission Control :3130 ($mosNode)"; u = $mosHealthUrl;                    m = '"service":"mission-os"' },
   @{ n = 'Hermes dashboard :9119';       u = 'http://192.168.0.15:9119/';            m = '(?i)hermes' },
   @{ n = 'OmniRoute :20128';             u = 'http://192.168.0.15:20128/';           m = '.' },
   @{ n = 'Obsidian REST :27123';         u = 'http://192.168.0.15:27123/';           m = '(?i)obsidian' },
@@ -75,6 +80,13 @@ foreach ($t in $tasks) {
   $task = Get-ScheduledTask -TaskName $t
   if (-not $task) { Add-Result 'task' $t 'NOT CONFIGURED' 'no scheduled task'; continue }
   $i = Get-ScheduledTaskInfo -TaskName $t
+  if ($t -eq 'ANTIGRAVITY Mission Control' -and $mosNode -ne 't5500') {
+    # The fleet map places Mission OS on another node; the keepalive disables this task once that copy
+    # has passed its /health check three passes in a row.
+    $mcState = if ($task.State -eq 'Disabled') { 'UP' } else { 'PENDING' }
+    Add-Result 'task' $t $mcState ("{0}; Mission OS is placed on {1}, so this task is expected to be disabled here" -f $task.State, $mosNode)
+    continue
+  }
   # 0 = last run OK, 267009 = running now, 267011 = not run since it was created (runs at next logon).
   $ok = $task.State -eq 'Running' -or ($task.State -ne 'Disabled' -and $i.LastTaskResult -in 0, 3, 267009, 267011)
   Add-Result 'task' $t $(if ($ok) { 'UP' } else { 'DOWN' }) ("{0}, last run {1:yyyy-MM-dd HH:mm} rc {2}" -f $task.State, $i.LastRunTime, $i.LastTaskResult)

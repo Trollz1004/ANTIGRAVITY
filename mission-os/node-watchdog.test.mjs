@@ -7,10 +7,10 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadFleetMap } from '../ops/fleet/fleet-map.mjs';
 import {
-  MONITORED_NODE_IDS,
   DEFAULT_POLL_INTERVAL_MS,
   DEFAULT_RED_ALERT_AFTER_MS,
   createNodeWatchdog,
+  monitoredNodeIds,
   probeFleetService,
   readTelegramConfig,
   redactSecrets,
@@ -139,7 +139,7 @@ function sampleArrayFleetMap() {
 
 test('watchdog source and ps1 scripts have zero retired nodes, zero .env reads, zero hardcoded user paths, and required flags', () => {
   const src = fs.readFileSync(WATCHDOG_PATH, 'utf8');
-  assert.deepEqual(MONITORED_NODE_IDS, ['t5500', 'alienware']);
+  assert.deepEqual(monitoredNodeIds(sampleObjectFleetMap()), ['t5500', 'alienware']);
   assert.equal(DEFAULT_POLL_INTERVAL_MS, 60000);
   assert.equal(DEFAULT_RED_ALERT_AFTER_MS, 300000);
   assert.doesNotMatch(src, /sabretooth/i);
@@ -295,8 +295,11 @@ test('probeFleetService skips remote machine-local services and falls back to lo
     },
   });
   assert.equal(calledRemoteLocal, false, 'remote machine-local service must not be probed across LAN');
-  assert.equal(skippedRemote.up, true);
-  assert.equal(skippedRemote.status, 'UP');
+  // Nobody probed it, so it is NOT CHECKED, never UP.
+  assert.equal(skippedRemote.up, null);
+  assert.equal(skippedRemote.checked, false);
+  assert.equal(skippedRemote.status, 'NOT CHECKED');
+  assert.match(skippedRemote.reason, /this machine only on alienware; not probed from t5500/);
 
   // When running locally on Alienware, alienware-obsidian-rest IS probed locally
   const localHitUrls = [];
@@ -462,9 +465,19 @@ test('supports canonical fleet-map.json array schema, object schema, keepalive s
       tcpProbeImpl: async () => ({ ok: true }),
     });
     const canonicalSnap = await wdCanonical.getStatus({ refresh: true });
+    // Every node in the live fleet map is watched, STUDIO-4070TI included.
+    assert.deepEqual(
+      canonicalSnap.nodes.map((n) => n.id),
+      ['t5500', 'alienware', 'studio-4070ti'],
+    );
     assert.equal(canonicalSnap.nodes[0].light, 'green');
     assert.equal(canonicalSnap.nodes[1].light, 'green');
+    const studio = canonicalSnap.nodes[2];
+    assert.equal(studio.light, studio.services.length > 0 ? 'green' : 'grey');
     assert.ok(!probedUrls.some((u) => u.includes('/mcp')), 'alienware-obsidian-rest must not be probed from t5500');
+    const awObsidian = canonicalSnap.nodes[1].services.find((s) => s.id === 'alienware-obsidian-rest');
+    assert.equal(awObsidian.status, 'NOT CHECKED');
+    assert.equal(awObsidian.up, null);
 
     // Array fixture check
     const wdArr = createNodeWatchdog({
@@ -478,6 +491,92 @@ test('supports canonical fleet-map.json array schema, object schema, keepalive s
     const arrSnap = await wdArr.getStatus({ refresh: true });
     assert.equal(arrSnap.nodes[0].light, 'green');
     assert.equal(arrSnap.nodes[1].light, 'green');
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('the watched nodes come from the fleet map, and services nobody probed are NOT CHECKED, never UP, and never alert', async () => {
+  // Every node in the map is watched: t5500 and alienware first, then the others in map order.
+  const threeNodes = sampleObjectFleetMap();
+  threeNodes.nodes = {
+    lab: { id: 'lab', name: 'LAB', ip: '192.168.0.99', host: '192.168.0.99' },
+    ...threeNodes.nodes,
+    'studio-4070ti': { id: 'studio-4070ti', name: 'STUDIO-4070TI', ip: '192.168.0.74', host: '192.168.0.74' },
+  };
+  assert.deepEqual(monitoredNodeIds(threeNodes), ['t5500', 'alienware', 'lab', 'studio-4070ti']);
+  assert.ok(monitoredNodeIds(loadFleetMap()).includes('studio-4070ti'));
+
+  // The same map seen from STUDIO-4070TI, with Mission OS placed there.
+  const studioMap = sampleObjectFleetMap();
+  studioMap.nodes['studio-4070ti'] = { id: 'studio-4070ti', name: 'STUDIO-4070TI', ip: '192.168.0.74', host: '192.168.0.74' };
+  Object.assign(studioMap.services['mission-os'], { node: 'studio-4070ti', host: '192.168.0.74' });
+  studioMap.nodes.vault = { id: 'vault', name: 'VAULT', ip: '192.168.0.98', host: '192.168.0.98' };
+  studioMap.services['vault-redis'] = {
+    id: 'vault-redis',
+    name: 'Vault Redis',
+    node: 'vault',
+    host: LOOPBACK_IP,
+    port: 6379,
+    protocol: 'tcp',
+    scope: 'this machine only',
+    bind: LOOPBACK_IP,
+  };
+
+  const tmp = makeTempDir('mos-watchdog-notchecked-');
+  try {
+    let now = Date.parse('2026-12-09T00:00:00.000Z');
+    const probed = [];
+    const telegramCalls = [];
+    const wd = createNodeWatchdog({
+      fleetMap: studioMap,
+      incidentsPath: path.join(tmp, 'incidents.json'),
+      keepaliveStatusPath: null,
+      localNodeId: 'studio-4070ti',
+      env: { TELEGRAM_BOT_TOKEN: '1:TEST', TELEGRAM_CHAT_ID: '5' },
+      hermesAvailable: false,
+      nowMs: () => now,
+      fetchImpl: async (url, init) => {
+        if (new URL(String(url)).hostname === 'api.telegram.org') {
+          telegramCalls.push(JSON.parse(init.body));
+          return { ok: true, status: 200 };
+        }
+        probed.push(url);
+        return { status: 200 };
+      },
+      tcpProbeImpl: async (host, port) => {
+        probed.push(`tcp://${host}:${port}`);
+        return { ok: true };
+      },
+    });
+    const first = await wd.runOnce();
+    now += 600000;
+    const later = await wd.runOnce();
+
+    const byId = new Map(later.status.nodes.map((n) => [n.id, n]));
+    assert.deepEqual([...byId.keys()], ['t5500', 'alienware', 'studio-4070ti', 'vault']);
+
+    // The T5500's Postgres listens on its own loopback: STUDIO never probes it and never calls it UP.
+    const pg = byId.get('t5500').services.find((s) => s.id === 'postgres');
+    assert.equal(pg.status, 'NOT CHECKED');
+    assert.equal(pg.up, null);
+    assert.equal(pg.checked, false);
+    assert.ok(!probed.some((u) => u.includes(':5432')), 'a machine-local service on another node is never probed');
+    // What was checked is up, so the T5500 is green; NOT CHECKED does not turn it red.
+    assert.equal(byId.get('t5500').light, 'green');
+    // Mission OS on STUDIO-4070TI is checked at the fleet map address.
+    assert.equal(byId.get('studio-4070ti').light, 'green');
+    assert.ok(probed.some((u) => u.startsWith('http://192.168.0.74:3130/')));
+    // A node whose only service listens on its own loopback is grey: nothing there was checked.
+    assert.equal(byId.get('vault').light, 'grey');
+    assert.equal(byId.get('vault').up, null);
+    assert.equal(byId.get('vault').flashing, false);
+    // Ten minutes later, still no alert and no incident for anything NOT CHECKED.
+    assert.equal(telegramCalls.length, 0);
+    assert.equal(later.watchdog.incidents.length, 0);
+    assert.equal(later.watchdog.nodes.vault.light, 'grey');
+    assert.equal(later.watchdog.nodes.vault.redSince, null);
+    assert.equal(first.watchdog.incidents.length, 0);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

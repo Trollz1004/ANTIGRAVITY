@@ -18,8 +18,59 @@ const TAB_DATEAPP_CMD = path.join(REPO_ROOT, 'scripts', 'fables-house', 'tab-dat
 const TAB_DATEAPP_API_PS1 = path.join(REPO_ROOT, 'scripts', 'fables-house', 'tab-dateapp-api.ps1');
 const START_MISSION_CONTROL_PS1 = path.join(REPO_ROOT, 'scripts', 'start-mission-control.ps1');
 
+const PLACEMENT_TESTS_PATH = path.join(HERE, 'keepalive.placement.Tests.ps1');
+
 const keepaliveSrc = fs.readFileSync(KEEPALIVE_PATH, 'utf8').replace(/^\uFEFF/, '');
 const hermesSupportSrc = fs.readFileSync(HERMES_SUPPORT_PATH, 'utf8').replace(/^\uFEFF/, '');
+
+test('keepalive.ps1 Mission Control placement: every cut-over branch passes keepalive.placement.Tests.ps1 (Pester)', (t) => {
+  const probe = spawnSync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-Command', 'if (Get-Module -ListAvailable Pester) { "yes" }'],
+    { encoding: 'utf8', timeout: 60000, windowsHide: true },
+  );
+  if (probe.error || !/yes/.test(String(probe.stdout || ''))) {
+    t.skip('Windows PowerShell with Pester is not available on this machine');
+    return;
+  }
+  const script = [
+    '$ErrorActionPreference = "Stop"',
+    'Import-Module Pester',
+    `$r = Invoke-Pester -Script '${PLACEMENT_TESTS_PATH.replace(/'/g, "''")}' -PassThru -Quiet`,
+    '"PESTER passed=" + $r.PassedCount + " failed=" + $r.FailedCount',
+    '$r.TestResult | Where-Object { -not $_.Passed } | ForEach-Object { "FAILED: " + $_.Describe + " > " + $_.Name }',
+  ].join('; ');
+  const res = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], {
+    encoding: 'utf8',
+    timeout: 240000,
+    windowsHide: true,
+  });
+  const out = `${res.stdout || ''}\n${res.stderr || ''}`;
+  const m = out.match(/PESTER passed=(\d+) failed=(\d+)/);
+  assert.ok(m, `Pester did not report a summary:\n${out}`);
+  assert.equal(Number(m[2]), 0, out);
+  assert.ok(Number(m[1]) >= 54, `expected at least 54 placement tests, got ${m[1]}`);
+});
+
+test('keepalive.ps1 mission-control and social-command-center stages follow the fleet map placement', () => {
+  const stageBlock = (key) => {
+    const start = keepaliveSrc.indexOf(`@{ Key = '${key}'`);
+    assert.ok(start > 0, `stage ${key} not found`);
+    return keepaliveSrc.slice(start, keepaliveSrc.indexOf('@{ Key =', start + 10));
+  };
+  assert.match(stageBlock('mission-control'), /Elsewhere\s*=\s*\{\s*Update-MissionControlPlacement\s*\}/);
+  assert.match(stageBlock('social-command-center'), /Elsewhere\s*=\s*\{\s*\$script:McPlacement\s*\}/);
+  for (const key of ['mission-control', 'social-command-center']) {
+    assert.match(stageBlock(key), /RemoteProbe\s*=\s*\{\s*param\(\$p\)\s*\[bool\]\$p\.RemoteAnswers\s*\}/);
+  }
+  // The placement code never reads or restarts the tunnel.
+  const placementCode = keepaliveSrc.slice(
+    keepaliveSrc.indexOf('# -- Mission Control placement'),
+    keepaliveSrc.indexOf('$Stages = @('),
+  );
+  assert.ok(placementCode.length > 1000);
+  assert.doesNotMatch(placementCode, /cloudflared\.exe|\$Cloudflared|\$CfConfig|Get-TunnelProcs|Stop-Process[^\n]*tunnel/i);
+});
 
 function invokeMissionLoopback(urlPath) {
   const req = Object.assign(Readable.from([]), {

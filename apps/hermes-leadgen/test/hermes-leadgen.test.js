@@ -918,3 +918,14 @@ test('17. Stage E4: env.required.json, /health & /api/node/status missingEnv + s
     fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
+
+test('lead-gen desk reads the Mission OS address from ops/fleet/fleet-map.json, never a hard-coded :3130', () => {
+  const { missionOsBaseUrl } = require('../mission-os-url.js');
+  const fleetMap = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'ops', 'fleet', 'fleet-map.json'), 'utf8'));
+  const svc = fleetMap.services.find((s) => s.id === 'mission-os');
+  assert.equal(missionOsBaseUrl({}), `http://${svc.host}:${svc.port}`);
+  assert.equal(missionOsBaseUrl({ MISSION_OS_URL: 'http://192.168.0.40:3130/' }), 'http://192.168.0.40:3130');
+  const mainSrc = fs.readFileSync(path.join(ROOT_DIR, 'main.js'), 'utf8');
+  assert.match(mainSrc, /missionOsBaseUrl\(\)/);
+  assert.doesNotMatch(mainSrc, /:3130\/live/);
+});
