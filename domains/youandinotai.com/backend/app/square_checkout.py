@@ -125,6 +125,62 @@ async def create_square_payment_link_details(
     )
 
 
+@dataclass(frozen=True)
+class SquareDeleteResult:
+    """Outcome of DeletePaymentLink.
+
+    ``deleted`` is True when the link can no longer be paid: Square deleted
+    it now, or Square no longer knows it (404, deleted earlier). Otherwise
+    ``error`` is ``"unconfigured"``, ``"rejected"`` (Square refused, or the
+    id is not a Square id) or ``"transient"`` (Square did not answer).
+    """
+
+    deleted: bool
+    error: str | None = None
+
+
+async def delete_square_payment_link(
+    payment_link_id: str | None,
+    *,
+    settings,
+) -> SquareDeleteResult:
+    """DeletePaymentLink: make a payment link unpayable at Square.
+
+    Square deletes the link and cancels the order behind it when that order
+    is unpaid; a buyer whose checkout page is still open can no longer pay.
+    A paid order stays open with its payment.
+    """
+    access_token, _location_id, api_base_url, api_version = _square_settings(settings)
+    if not access_token:
+        return SquareDeleteResult(deleted=False, error="unconfigured")
+    cleaned = str(payment_link_id or "").strip()
+    if not cleaned or not SQUARE_ID_RE.fullmatch(cleaned):
+        return SquareDeleteResult(deleted=False, error="rejected")
+    try:
+        async with httpx.AsyncClient(base_url=api_base_url, timeout=10.0) as client:
+            response = await client.delete(
+                f"/v2/online-checkout/payment-links/{quote(cleaned, safe='')}",
+                headers=_square_headers(access_token, api_version),
+            )
+        if response.status_code == 404:
+            return SquareDeleteResult(deleted=True)
+        response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        status_code = exc.response.status_code
+        kind = "rejected" if status_code in _REJECTED_STATUS_CODES else "transient"
+        logger.warning(
+            "Square DeletePaymentLink failed: status=%s codes=%s kind=%s",
+            status_code,
+            _square_error_codes(exc.response),
+            kind,
+        )
+        return SquareDeleteResult(deleted=False, error=kind)
+    except httpx.HTTPError as exc:
+        logger.warning("Square DeletePaymentLink failed: %s", exc)
+        return SquareDeleteResult(deleted=False, error="transient")
+    return SquareDeleteResult(deleted=True)
+
+
 async def create_square_payment_link(
     *,
     request_body: dict[str, object],

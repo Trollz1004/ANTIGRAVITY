@@ -51,6 +51,7 @@ from app.schemas import (
     normalize_signup_source,
 )
 from app.subscriptions import user_has_active_subscription
+from app.verification_service import BETA_ACCESS_TOKEN
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth")
@@ -390,7 +391,8 @@ async def beta_access(
                 id=uuid.uuid4(),
                 user_id=user.id,
                 challenge_type="payment",
-                challenge_token="beta_access",
+                # Stands in for the $1 Bot-Shield; see bot_shield_payment_clause.
+                challenge_token=BETA_ACCESS_TOKEN,
                 status="completed",
                 amount_cents=0,
                 completed_at=now,

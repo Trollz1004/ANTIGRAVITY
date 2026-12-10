@@ -20,6 +20,9 @@ ROYALTY_CARD_CENTS = 250_000
 SQUARE_CURRENCY = "USD"
 CHECKOUT_REF_VERSION = "v1"
 CHECKOUT_REF_MARKER = "agref:"
+# How long the Square webhook accepts the signed checkout reference written
+# into a payment link's note. The API's own lookups at Square ignore its age.
+CHECKOUT_REF_MAX_AGE_SECONDS = 172_800  # 48 hours
 BOT_SHIELD_PRODUCT_NAME = "Bot-Shield Verification"
 BOT_SHIELD_CHECKOUT_DESCRIPTION = "YouAndINotAI Bot-Shield verification checkout"
 FOUNDING_MEMBER_PRODUCT_NAME = "YouAndINotAI Founding Member"
@@ -160,7 +163,7 @@ def parse_checkout_reference(
     token: str | None,
     *,
     secret: str,
-    max_age_seconds: int = 172_800,
+    max_age_seconds: int = CHECKOUT_REF_MAX_AGE_SECONDS,
 ) -> dict[str, object] | None:
     if not token:
         return None

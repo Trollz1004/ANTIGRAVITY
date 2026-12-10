@@ -27,6 +27,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.checkout_sessions import checkout_session_for_order
 from app.config import get_settings
 from app.database import get_db
 from app.email_service import send_welcome_email
@@ -391,6 +392,37 @@ async def _get_user_by_checkout_reference(
     return user, verification_event, checkout_data
 
 
+async def _get_user_by_checkout_session(
+    db: AsyncSession,
+    order_id: str | None,
+) -> tuple[User | None, VerificationEvent | None, dict[str, Any] | None]:
+    """Resolve the member, bound event and flow from the checkout that made the order.
+
+    The order id comes from Square's own payment. A payment on a link older
+    than the signed reference's 48 hours, or one whose note lost the
+    reference, is still tied to the member and the flow this way.
+    """
+    session_row = await checkout_session_for_order(db, order_id)
+    if session_row is None:
+        return None, None, None
+    user = await db.scalar(select(User).where(User.id == session_row.user_id))
+    if user is None:
+        return None, None, None
+    bound_event = None
+    if session_row.verification_event_id is not None:
+        bound_event = await db.scalar(
+            select(VerificationEvent)
+            .where(VerificationEvent.id == session_row.verification_event_id)
+            .where(VerificationEvent.user_id == session_row.user_id)
+        )
+    checkout_data = {
+        "user_id": session_row.user_id,
+        "event_id": session_row.verification_event_id,
+        "tier": session_row.flow,
+    }
+    return user, bound_event, checkout_data
+
+
 PLAN_TIERS = frozenset({"royalty", "founding_member", "3_month", "12_month"})
 
 
@@ -614,6 +646,12 @@ async def _process_square_payment_event(
         settings=settings,
         max_age_seconds=reference_max_age_seconds,
     )
+    if user is None:
+        # No usable reference: the checkout that made the Square order says
+        # whose payment it is and for which flow.
+        session_binding = await _get_user_by_checkout_session(db, order_id)
+        if session_binding[0] is not None:
+            user, bound_event, checkout_data = session_binding
 
     customer_id = str(payment_obj.get("customer_id") or "").strip() or None
     buyer_email = _extract_square_customer_email(payment_obj)

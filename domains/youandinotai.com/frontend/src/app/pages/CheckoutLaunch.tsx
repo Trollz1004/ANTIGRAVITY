@@ -43,6 +43,8 @@ const PLAN_UNLOCKS = [
 ];
 
 const OPENING_LABEL = 'Opening secure Square checkout…';
+const RETURNED_MESSAGE =
+  'Square checkout is not open in this tab. Try again to open it. If you already paid, the page will say so and you will not be charged twice.';
 const WAITING_MESSAGE = 'We are waiting for Square to confirm your payment.';
 const CONFIRM_POLL_INTERVAL_MS = 3000;
 const CONFIRM_POLL_MAX_TRIES = 20;
@@ -60,6 +62,7 @@ interface ConfirmResponse {
 
 type Stage =
   | { kind: 'opening' }
+  | { kind: 'returned' }
   | { kind: 'confirming' }
   | { kind: 'waiting'; gaveUp: boolean }
   | { kind: 'paid'; activeUntil: string | null }
@@ -138,6 +141,22 @@ export function CheckoutLaunch() {
       cancelled = true;
     };
   }, [tier, knownTier, attempt, returning]);
+
+  // The browser's Back button can bring this page back from the back-forward
+  // cache as it was left: on its way to Square, with the spinner turning and
+  // nothing left to stop it. Offer a retry instead, as the Pay and Verify
+  // pages do.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      leftForSquare.current = false;
+      setStage(current =>
+        current.kind === 'opening' ? { kind: 'returned' } : current
+      );
+    };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
 
   // Back from Square. The API checks the payment with Square, never the query
   // string alone. Square can take a moment, so ask again every 3 seconds.
@@ -224,7 +243,9 @@ export function CheckoutLaunch() {
   const working = stage.kind === 'opening' || stage.kind === 'confirming';
   const waiting = stage.kind === 'waiting';
   const canRetry =
-    stage.kind === 'error' || (stage.kind === 'waiting' && stage.gaveUp);
+    stage.kind === 'error' ||
+    stage.kind === 'returned' ||
+    (stage.kind === 'waiting' && stage.gaveUp);
 
   return (
     <div className="min-h-screen bg-[#0A0B0D] px-4 py-4 text-[#F4F1EA] sm:py-8">
@@ -271,6 +292,11 @@ export function CheckoutLaunch() {
           {stage.kind === 'opening' && (
             <p role="status" className="app-subtitle mx-auto mt-4 max-w-2xl">
               {OPENING_LABEL} Your payment stays linked to your account.
+            </p>
+          )}
+          {stage.kind === 'returned' && (
+            <p role="status" className="app-subtitle mx-auto mt-4 max-w-2xl">
+              {RETURNED_MESSAGE}
             </p>
           )}
           {stage.kind === 'confirming' && (
