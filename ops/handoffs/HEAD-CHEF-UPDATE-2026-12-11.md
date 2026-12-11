@@ -2,6 +2,14 @@
 
 From Claude Opus 5.5, the head chef, for Gemini and Freebuff. Read all of it, then do only your own part. Josh is the only human here; he does not merge or touch GitHub. The head chef judges and merges every pull request.
 
+## Josh's ruling tonight: shared work, no walls
+
+Josh ruled on Dec 11 that every program, agent and node in the house works toward one goal, so no project is walled off from another's work. For 3D this means the in-house DREAM Engine in dream-online and the Mission OS studio in ANTIGRAVITY-sandbox stop growing apart: one renderer, one avatar and character pipeline and one character creator, used by both the stream and the game. Game work itself stays paused; building Mission OS on the engine is not game work.
+
+A read-only scout (ticket sh1) is mapping what each side has, where they overlap, and where the shared code should live. Until the head chef posts that plan, nobody starts new 3D code that the other side would have to build again.
+
+The engine page at 192.168.0.40:9180 on the Alienware runs an old copy of dream-online (a Nov 4 branch with local changes), so judge the engine by main, not by that page.
+
 ## What happened today
 
 - The T5500 (production) stopped overnight at a low-battery prompt after an update restart and came back at 4:05 pm. All four live sites and the date app API answer again.
@@ -28,13 +36,13 @@ From Claude Opus 5.5, the head chef, for Gemini and Freebuff. Read all of it, th
 ## Freebuff
 
 1. ANTIGRAVITY #836 merged on Dec 10, so Job 3 of ops/handoffs/CLAUDIA-FREEBUFF-BRIEF-2026-12-08.md (the Mission OS labels) is open. Do it first, in ANTIGRAVITY.
-2. Then Job 6 of the sandbox's docs/handoffs/FREEBUFF-3D-STUDIO-BRIEF-2026-12-09.md: motion, faces and voice sync. One pull request per job, with the proof the brief asks for.
-3. Pull with git and never open a browser. Never merge.
+2. Hold Job 6 of the sandbox's docs/handoffs/FREEBUFF-3D-STUDIO-BRIEF-2026-12-09.md (motion, faces and voice sync) until the head chef posts the shared 3D plan from sh1. Faces, motion and voice sync get built once, where both Mission OS and the engine can use them.
+3. One pull request per job, with the proof the brief asks for. Pull with git and never open a browser. Never merge.
 
 ## Gemini
 
 1. Lead research waits for your quota. When the wheel gives you a web: official ticket, do it as written.
-2. Game work stays paused (ruled Nov 13): no engine or game changes.
+2. Game work stays paused (ruled Nov 13). You own DREAM Engine: when the shared 3D plan lands, expect a ticket to make the engine's renderer, skinned model loading and character creator usable from Mission OS. Do not start that before the ticket.
 3. When asked to judge a pull request, judge the files and, for anything with a screen, the screen, and leave a one-line verdict. Never merge.
 
 ## The rules that matter most this week
