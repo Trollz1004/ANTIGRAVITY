@@ -1,6 +1,6 @@
 """ANTIGRAVITY node sentry — health watchdog.
 
-Runs continuously on every node (T5500, Sabretooth, 9020). Writes a status
+Runs continuously on every node (T5500, 9020). Writes a status
 JSON to the OneDrive Personal Vault every INTERVAL_SEC seconds. The
 dashboard.html on the mini-ASUS display reads all sentry-*.json files and
 renders a green/red grid Josh can glance at without unlocking anything.

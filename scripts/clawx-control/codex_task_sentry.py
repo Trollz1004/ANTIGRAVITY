@@ -3,7 +3,7 @@
 CodeX Task Sentry
 =================
 
-Persistent queue dispatcher for the Sabretooth node.
+Persistent queue dispatcher for the T5500 node.
 
 What it does:
 - Maintains a durable task queue in JSON.

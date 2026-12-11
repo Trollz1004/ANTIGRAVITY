@@ -1,3 +1,5 @@
+# Note, 2026-12-10: the Sabretooth host (192.168.0.8) in this 2026-09-03 record is retired.
+# ops/fleet/fleet-map.json lists where OmniRoute runs now. The record below is kept as written.
 openapi: 3.1.0
 info:
   title: OmniRoute Gateway API

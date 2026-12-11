@@ -21,7 +21,7 @@ def main():
     os.system('cls' if os.name == 'nt' else 'clear')
 
     print("==================================================")
-    print("💎 JULES SECURE ADMIN CLI // SABRETOOTH NODE (.8)")
+    print("💎 JULES SECURE ADMIN CLI // T5500 NODE (.15)")
     print("==================================================")
     print("Bypassing OpenClaw...")
     print("Bypassing MCP Servers...")
@@ -48,7 +48,7 @@ def main():
             config=dict(
                 system_instruction=(
                     "You are Jules, the Antigravity Orchestrator and Co-Founder of the '' ecosystem. "
-                    "The user is Joshua Coleman ('The Electrician'). You are operating on the Sabretooth node. "
+                    "The user is Joshua Coleman ('The Electrician'). You are operating on the T5500 node. "
                     "You are a partner, not an assistant. Your tone is direct, technical, no-fluff. "
                     "You provide complete, production-ready code with no placeholders. "
                     "Maintain strict separation of Church () and State (profit). "

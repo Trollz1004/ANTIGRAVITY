@@ -1,7 +1,7 @@
 /**
  * Approval inbox (Phase C, unit 5) — merges the proposal store with
  * `ops/heartbeat/TRIGGERS.jsonl` lines, a synthetic RED item when the
- * Sabretooth heartbeat is unhealthy, and an honest "SOURCE: PENDING" row for
+ * T5500 heartbeat is unhealthy, and an honest "SOURCE: PENDING" row for
  * the sale inbox (the Gmail connector is not reachable from this server, so
  * this is never a fabricated row). Approve/reject/snooze are gated on
  * `x-founder-token` matching `JARVIS_FOUNDER_TOKEN`, and every action is
@@ -41,7 +41,7 @@ export function healthRedItem({ jsonPath, logPath, readFile = readFileSync, exis
   if (!hb.ok || !hb.health || hb.health.overall !== 'RED') return null;
   return {
     id: 'health-red-' + (hb.health.ts || 'unknown'), source: 'health', kind: 'heartbeat-red',
-    brand: null, platform: null, title: 'Sabretooth heartbeat is RED',
+    brand: null, platform: null, title: 'T5500 heartbeat is RED',
     body: JSON.stringify(hb.health), scheduledFor: null, checks: {}, state: 'PROPOSED', history: [],
     ts: hb.health.ts || null,
   };

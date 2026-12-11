@@ -2,10 +2,10 @@
  * Architecture panel (Phase E, unit 3) — a typed JSON description (archify's
  * "architecture" JSON-IR: schema_version/diagram_type/meta/components/
  * boundaries/connections/cards, see
- * vendor/archify/schemas/architecture.schema.json) of the live Sabertooth
+ * vendor/archify/schemas/architecture.schema.json) of the live T5500
  * stack, built read-only from two real sources: the House stage table
  * (`scripts/fables-house/FABLES-HOUSE.ps1`, parsed as text — never executed)
- * and the 30-minute health probe's JSON (`ops/heartbeat/sabretooth-health.json`).
+ * and the 30-minute health probe's JSON (`ops/heartbeat/t5500-health.json`).
  * No network calls, no fixture rows: a service the House does not define, or
  * a status the health JSON does not report, is simply absent rather than
  * invented.
@@ -122,24 +122,25 @@ export function buildArchitectureJson({ stageText, health }) {
       id: svc.id, type: guessType(svc.label), label: svc.label,
       sublabel: svc.port ? `:${svc.port}` : (svc.required ? 'required' : 'optional'),
       tag: [svc.required ? 'required' : 'optional', svc.status].filter(Boolean).join(' · '),
-      pos: POS[p.id] || [40, 800], size: SIZE, node: 'sabretooth',
+      pos: POS[p.id] || [40, 800], size: SIZE, node: 't5500',
     });
   }
-  // Crosslisting: a real local app JARVIS proxies, but not a House stage.
-  components.push({ id: 'crosslisting', type: 'backend', label: 'Crosslisting OS', sublabel: ':3000', tag: 'proxied by JARVIS', pos: POS.crosslisting, size: SIZE, node: 'sabretooth' });
+  // Crosslisting: a real app JARVIS proxies, but not a House stage. The fleet
+  // map (ops/fleet/fleet-map.json) lists Crosslisting OS (:3000) on the Alienware.
+  components.push({ id: 'crosslisting', type: 'backend', label: 'Crosslisting OS', sublabel: ':3000', tag: 'proxied by JARVIS', pos: POS.crosslisting, size: SIZE, node: 'alienware' });
   primaryIds.crosslisting = 'crosslisting';
   // Health probe: the 30-minute heartbeat that watches every stage above.
-  components.push({ id: 'health-probe', type: 'external', label: 'Health probe', sublabel: '30-min heartbeat', tag: 'watches every stage on this page', pos: POS['health-probe'], size: SIZE, node: 'sabretooth' });
+  components.push({ id: 'health-probe', type: 'external', label: 'Health probe', sublabel: '30-min heartbeat', tag: 'watches every stage on this page', pos: POS['health-probe'], size: SIZE, node: 't5500' });
   // A synthetic node for Alienware: the House stage table only covers
-  // Sabertooth, so Alienware appears with no service rows rather than
+  // T5500, so Alienware appears with no service rows rather than
   // fabricated ones — its own boundary needs at least one member (archify's
   // schema requires a non-empty `wraps`), so this placeholder stands in.
   components.push({ id: 'alienware-host', type: 'external', label: 'Alienware', sublabel: 'Dream Online + Hermes/Ollama host', pos: POS['alienware-host'], size: SIZE, node: 'alienware' });
 
-  const sabertoothIds = components.filter((c) => c.node === 'sabretooth').map((c) => c.id);
+  const t5500Ids = components.filter((c) => c.node === 't5500').map((c) => c.id);
   const alienwareIds = components.filter((c) => c.node === 'alienware').map((c) => c.id);
   const boundaries = [
-    { kind: 'region', label: 'Sabertooth', wraps: sabertoothIds },
+    { kind: 'region', label: 'T5500', wraps: t5500Ids },
     { kind: 'region', label: 'Alienware', wraps: alienwareIds },
   ].filter((b) => b.wraps.length > 0);
 
@@ -170,7 +171,7 @@ export function buildArchitectureJson({ stageText, health }) {
   return {
     schema_version: 1,
     diagram_type: 'architecture',
-    meta: { title: 'Sabertooth stack — live from the House stage table', output: 'architecture.html' },
+    meta: { title: 'T5500 stack — live from the House stage table', output: 'architecture.html' },
     // `node` was only for grouping into boundaries; `tag` is dropped rather
     // than sent as an empty string — archify's schema requires `tag` (when
     // present) to be a non-empty string. `at`/`sources` metadata this module
@@ -258,7 +259,7 @@ export function fallbackHtml(json) {
   const services = (json.components || []).map((c) => `<li><b>${c.label}</b> [${c.type}] ${c.sublabel || ''} ${c.tag ? '&mdash; ' + c.tag : ''}</li>`).join('');
   const cards = (json.cards || []).map((c) => `<li><b>${c.title}</b><ul>${(c.items || []).map((i) => `<li>${i}</li>`).join('')}</ul></li>`).join('');
   return `<!doctype html><html><head><meta charset="utf-8"><title>Architecture (fallback)</title></head><body>
-  <h1>Sabertooth architecture — plain fallback (archify CLI unavailable)</h1>
+  <h1>T5500 architecture — plain fallback (archify CLI unavailable)</h1>
   <h2>Nodes</h2><ul>${nodes}</ul>
   <h2>Primary services</h2><ul>${services}</ul>
   <h2>Edges</h2><ul>${edges}</ul>

@@ -11,7 +11,7 @@ Else
   repo = "C:\Antigravity"
 End If
 
-boot = repo & "\scripts\watchdog\bootstrap-sabretooth-hidden.ps1"
+boot = repo & "\scripts\watchdog\bootstrap-t5500-hidden.ps1"
 respawn = repo & "\scripts\watchdog\oracle-respawn.ps1"
 
 sh.Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File """ & boot & """", 0, False

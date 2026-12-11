@@ -16,7 +16,7 @@ Usage:
 
 Requires in .env:
   APIFY_TOKEN=your_apify_api_token_here
-  OLLAMA_BASE_URL=http://192.168.0.8:11434  (or http://localhost:11434)
+  OLLAMA_BASE_URL=http://192.168.0.74:11434  (or http://localhost:11434)
 """
 
 import argparse

@@ -22,7 +22,7 @@ export function extractRulingHeadings(claudeMdText) {
 
 /**
  * The judge journal is append-only, entries separated by a `## ` heading line
- * (e.g. `## 2026-09-17 (judge, claude-lane, sabretooth-runbook)`). Returns the
+ * (e.g. `## 2026-09-17 (judge, claude-lane, t5500-runbook)`). Returns the
  * last `count` entries in file order (oldest of the tail first) with each
  * entry's `next:` line, or null when that entry has none.
  */

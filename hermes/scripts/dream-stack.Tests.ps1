@@ -5,7 +5,7 @@ $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 Describe 'Get-StackServices' {
   $services = Get-StackServices
-  It 'lists every service of the full stack on this node plus the Sabertooth probes' {
+  It 'lists every service of the full stack on this node plus the remote probes' {
     $names = $services | ForEach-Object { $_.Name }
     foreach ($n in 'jarvis', 'hermes-dashboard', 'ollama', 'live-npc-lab', 'dreamops', 'crosslisting', 'omniroute', 'sentry') {
       ($names -contains $n) | Should Be $true
@@ -15,7 +15,10 @@ Describe 'Get-StackServices' {
     ($services | Where-Object Name -eq 'jarvis').Managed | Should Be $true
     ($services | Where-Object Name -eq 'jarvis').Start | Should Not BeNullOrEmpty
     ($services | Where-Object Name -eq 'sentry').Managed | Should Be $false
-    ($services | Where-Object Name -eq 'omniroute').Url | Should Match '^http://192\.168\.0\.8:20128/'
+    ($services | Where-Object Name -eq 'omniroute').Url | Should Match '^http://192\.168\.0\.15:20128/'
+    # Fable's Sentry lives inside JARVIS on port 9150, which ops/fleet/fleet-map.json lists on the
+    # Alienware only; nothing listens on 9150 on the T5500.
+    ($services | Where-Object Name -eq 'sentry').Url | Should Match '^http://192\.168\.0\.40:9150/'
   }
   It 'never carries a personal user path in the table' {
     ($services | ConvertTo-Json -Depth 4) | Should Not Match 'Users\\joshi|Users/joshi'

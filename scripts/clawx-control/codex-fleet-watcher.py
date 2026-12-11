@@ -3,7 +3,7 @@
 CodeX Fleet Watcher
 ===================
 
-Daily watcher for Sabretooth. It audits:
+Daily watcher for T5500. It audits:
 - git/main cleanliness and branch drift
 - critical CodeX scheduled tasks
 - SSH reachability to T5500 / 9020 aliases
@@ -62,7 +62,7 @@ DEFAULT_TASKS = [
     "CodeX-Mission-Guardian",
     "CodeX-Brain-Checkpoint",
     "CodeX-Task-Sentry",
-    "CodeX-SABRETOOTH-Safe-Control",
+    "CodeX-T5500-Safe-Control",
 ]
 
 DEFAULT_SSH_ALIASES = {

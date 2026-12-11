@@ -2,7 +2,7 @@
 rem ═══════════════════════════════════════════════════════════════════════
 rem  drift — Joshua's one way in.                      updated 2026-09-18
 rem
-rem  Brings the whole Sabretooth stack up AND opens Claude. The bring-up runs
+rem  Brings the whole T5500 stack up AND opens Claude. The bring-up runs
 rem  in its own minimized window so it never blocks the conversation: Claude
 rem  opens immediately and the House converges behind it.
 rem
@@ -18,15 +18,15 @@ rem    drift audit      probe every FABLE'S SENTRY target with identity checks
 rem                     (npm run fable -- audit, against JARVIS's /api/sentry)
 rem                     and print the table; no Claude
 rem    drift health     run the 30-min deterministic health probe now and print
-rem                     the table (ops/heartbeat/sabretooth-health.ps1 -Verbose)
-rem    drift wall       open JARVIS's God's Eye (http://192.168.0.8:9150/, JARVIS
+rem                     the table (ops/heartbeat/t5500-health.ps1 -Verbose)
+rem    drift wall       open JARVIS's God's Eye (http://192.168.0.40:9150/, JARVIS
 rem                     tab) — FABLE'S SENTRY is the probe engine behind it now,
 rem                     not a separate :9140 page (folded in 2026-09-18)
 rem    drift ledger     last 30 lines of the cross-node ledger (ops/buzz)
 rem    drift dns        current nameservers for the 14 project domains
-rem    drift mc         open JARVIS / Mission Control (http://192.168.0.8:9150/)
+rem    drift mc         open JARVIS / Mission Control (http://192.168.0.40:9150/)
 rem    drift jarvis     same as drift mc
-rem    drift avatar     open JARVIS (http://192.168.0.8:9150/): agents, vault
+rem    drift avatar     open JARVIS (http://192.168.0.40:9150/): agents, vault
 rem                     graph, avatar, OmniRoute widgets, Mission Control embedded, Claude CLI
 rem    drift fable      talk to Joshua's house model joshlcoleman/Fable on the
 rem                     local Ollama (the mandatory Date App voice model,
@@ -89,7 +89,7 @@ title ANTIGRAVITY drift
 cd /d C:\ANTIGRAVITY
 
 set "HOUSE=C:\ANTIGRAVITY\scripts\fables-house\FABLES-HOUSE.ps1"
-set "HEALTH=C:\ANTIGRAVITY\ops\heartbeat\sabretooth-health.ps1"
+set "HEALTH=C:\ANTIGRAVITY\ops\heartbeat\t5500-health.ps1"
 
 if /I "%~1"=="bare"   goto :claude
 if /I "%~1"=="audit"  goto :audit
@@ -127,7 +127,7 @@ if /I "%~1"=="house" (
 )
 
 :claude
-claude --continue --dangerously-skip-permissions "/sabretooth-node"
+claude --continue --dangerously-skip-permissions "/t5500-node"
 exit /b %ERRORLEVEL%
 
 :audit
@@ -142,7 +142,8 @@ exit /b %ERRORLEVEL%
 :wall
 rem FABLE'S SENTRY moved inside JARVIS 2026-09-18 — the wall is now the JARVIS
 rem tab (God's Eye) on the one dashboard, not a separate :9140 page.
-start "" http://192.168.0.8:9150/
+rem Port 9150 is listed on the Alienware only (ops/fleet/fleet-map.json).
+start "" http://192.168.0.40:9150/
 exit /b 0
 
 :ledger
@@ -154,11 +155,11 @@ call npm run -s fable -- dns
 exit /b %ERRORLEVEL%
 
 :mc
-start "" http://192.168.0.8:9150/
+start "" http://192.168.0.40:9150/
 exit /b 0
 
 :avatar
-start "" http://192.168.0.8:9150/
+start "" http://192.168.0.40:9150/
 exit /b 0
 
 :fable

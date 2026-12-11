@@ -61,7 +61,7 @@ globalThis.document = {
   addEventListener: () => {},
 }
 globalThis.window = { addEventListener: () => {}, devicePixelRatio: 1 }
-globalThis.location = { hostname: '192.168.0.8' }
+globalThis.location = { hostname: '192.168.0.15' }
 globalThis.requestAnimationFrame = () => 1
 globalThis.cancelAnimationFrame = () => {}
 globalThis.URL.createObjectURL = () => 'blob:x'
@@ -76,7 +76,7 @@ const calls = []
 globalThis.fetch = vi.fn(async (url, options = {}) => {
   calls.push({ url, options })
   const json = (body, ok = true, status = 200) => ({ ok, status, text: async () => JSON.stringify(body), json: async () => body, blob: async () => new Blob() })
-  if (url.endsWith('/api/config')) return json({ host: '192.168.0.8', omniRoute: 'http://192.168.0.8:20128/v1', claude: { command: 'drift bare', note: 'n' } })
+  if (url.endsWith('/api/config')) return json({ host: '192.168.0.15', omniRoute: 'http://192.168.0.15:20128/v1', claude: { command: 'drift bare', note: 'n' } })
   if (url.endsWith('/api/omni/models')) return json({ data: [{ id: 'auto/best-fast' }, { id: 'antigravity/gemini-3.1-flash-image' }] })
   if (url.endsWith('/api/omni/chat/completions')) return json({ model: 'auto/best-fast', choices: [{ message: { content: 'hi' } }] })
   if (url.endsWith('/api/omni/images/generations')) return json({ data: [{ b64_json: 'AAAA' }] })
@@ -100,13 +100,13 @@ globalThis.fetch = vi.fn(async (url, options = {}) => {
   ], yes: 4, no: 1, abstain: 1, cast: 5, tie: false, outcome: 'PASSED', tieBreak: null, at: '2026-09-16T00:00:00Z' })
   if (url.endsWith('/api/claude/status')) return json({ installed: true, access: { ok: true }, permissionMode: 'plan' })
   if (url.endsWith('/api/nodes')) return json({ nodes: [
-    { name: 'Alienware', ip: '192.168.0.40', role: 'JARVIS host', up: 2, total: 2, services: [
+    { name: 'Alienware', ip: '192.168.0.40', role: 'JARVIS host', up: 2, total: 3, services: [
       { id: 'crosslisting', label: 'Crosslisting OS', port: 3000, up: true, state: 'UP', detail: 'identity ok', latencyMs: 5 },
       { id: 'hermes', label: 'Hermes dashboard', port: 9119, up: true, state: 'UP', detail: 'identity ok', latencyMs: 4 },
-    ] },
-    { name: 'Sabertooth', ip: '192.168.0.8', role: 'OmniRoute router', up: 1, total: 2, services: [
-      { id: 'omniroute', label: 'OmniRoute', port: 20128, up: true, state: 'UP', detail: 'identity ok', latencyMs: 9 },
       { id: 'sentry', label: "Fable's Sentry", port: 9150, up: false, state: 'DOWN', detail: 'timeout' },
+    ] },
+    { name: 'T5500', ip: '192.168.0.15', role: 'OmniRoute router', up: 1, total: 1, services: [
+      { id: 'omniroute', label: 'OmniRoute', port: 20128, up: true, state: 'UP', detail: 'identity ok', latencyMs: 9 },
     ] },
     { name: 'Public web', ip: 'internet', role: 'Landing pages · DNS should be Cloudflare', up: 2, total: 2, services: [
       { id: 'dream-online-net', label: 'dream-online.net', port: 443, up: true, state: 'UP', detail: 'HTTP 200', ns: 'ionos' },
@@ -152,11 +152,11 @@ describe('tab navigation (the bug that killed every click)', () => {
     expect(registry.get('#mission-control-link')).toBeUndefined()
   })
   it('hermes-link is built from server config (/api/config), never from location.hostname — a tunnel host is not the LAN', () => {
-    app.state.config = { hermesDashboard: 'http://192.168.0.8:9119/' }
+    app.state.config = { hermesDashboard: 'http://192.168.0.15:9119/' }
     app.switchTab('mission-control')
     const hermes = registry.get('#hermes-link')
-    expect(hermes.attrs.href || hermes.href).toBe('http://192.168.0.8:9119/')
-    expect(hermes.textContent).toBe('http://192.168.0.8:9119/')
+    expect(hermes.attrs.href || hermes.href).toBe('http://192.168.0.15:9119/')
+    expect(hermes.textContent).toBe('http://192.168.0.15:9119/')
   })
   it('mission board renders live per-node service rows from /api/nodes with honest DOWN state', async () => {
     const board = reg('mission-board', 'div')
@@ -426,7 +426,7 @@ describe('claude launch', () => {
 describe('workflow_api.json', () => {
   it('uses the one OmniRoute URL and the verified image model', () => {
     const config = JSON.parse(readFileSync(resolve(__dirname, '../workflow_api.json'), 'utf8'))
-    expect(config.base_url).toBe('http://192.168.0.8:20128/v1')
+    expect(config.base_url).toBe('http://192.168.0.15:20128/v1')
     expect(JSON.stringify(config)).not.toMatch(/127\.0\.0\.1:20128|localhost:20128/)
   })
 })

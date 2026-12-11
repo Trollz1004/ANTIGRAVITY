@@ -76,7 +76,7 @@
           "url": "http://127.0.0.1:3130/health",
           "identity": "jarvis-dashboard",
           "fix": "airi",
-          "note": "JARVIS is the one Mission Control (ruled 2026-09-17, ops/runbook/SABRETOOTH-NODE-RUNBOOK.md; AIRI dashboard retired). Served on the LAN by mission-control/server.mjs (moved from ops/dashboard-jarvis in the repo consolidation, 2026-09-17): live skills-tree agents, the Obsidian vault as the knowledge graph, Sentry state, avatar renders, OmniRoute proxied with the key server-side, Mission Control v5 embedded (now optional), and the official Claude CLI launcher. Identity = /health service name. id/fix key kept as 'airi' to avoid touching every caller of this target id."
+          "note": "JARVIS is the one Mission Control (ruled 2026-09-17, ops/runbook/T5500-NODE-RUNBOOK.md; AIRI dashboard retired). Served on the LAN by mission-control/server.mjs (moved from ops/dashboard-jarvis in the repo consolidation, 2026-09-17): live skills-tree agents, the Obsidian vault as the knowledge graph, Sentry state, avatar renders, OmniRoute proxied with the key server-side, Mission Control v5 embedded (now optional), and the official Claude CLI launcher. Identity = /health service name. id/fix key kept as 'airi' to avoid touching every caller of this target id."
         },
         {
           "id": "mc6",
@@ -243,7 +243,7 @@
           "identity": "Cloudflare Access",
           "public": true,
           "fix": null,
-          "note": "Added 2026-09-18. Deliberately gated behind Cloudflare Access (ops/heartbeat/sabretooth-health.ps1's Test-AccessGate uses the same marker plus cloudflareaccess.com / One-time PIN / Sign in with). Seeing the Access sign-in page IS the healthy state here, not a broken one \u2014 a real dashboard response would mean the gate fell off."
+          "note": "Added 2026-09-18. Deliberately gated behind Cloudflare Access (ops/heartbeat/t5500-health.ps1's Test-AccessGate uses the same marker plus cloudflareaccess.com / One-time PIN / Sign in with). Seeing the Access sign-in page IS the healthy state here, not a broken one \u2014 a real dashboard response would mean the gate fell off."
         },
         {
           "id": "collective",
@@ -334,7 +334,7 @@
           "kind": "http",
           "url": "http://192.168.0.40:20128/api/health",
           "identity": "ok",
-          "note": "Joshua 2026-09-18: a separate OmniRoute install with no providers; every lane routes to Sabretooth's http://192.168.0.15:20128/v1 only"
+          "note": "Joshua 2026-09-18: a separate OmniRoute install with no providers; every lane routes to T5500's http://192.168.0.15:20128/v1 only"
         },
         {
           "id": "aw-ssh",
@@ -342,7 +342,7 @@
           "host": "192.168.0.40",
           "port": 22,
           "kind": "port",
-          "note": "key-only, Sabretooth judge lane"
+          "note": "key-only, T5500 judge lane"
         }
       ]
     }

@@ -30,9 +30,8 @@ Use these files first:
 
 | Node           | Address           | Role                                       | Status            |
 | -------------- | ----------------- | ------------------------------------------ | ----------------- |
-| `SABRETOOTH`   | `192.168.0.8`     | Primary command post / canonical repo node | Primary           |
 | `9020`         | `192.168.0.5`     | Marketing/support utility node             | Cold / opt-in     |
-| `T5500`        | `192.168.0.8`    | Build/media utility node                   | Cold / opt-in     |
+| `T5500`        | `192.168.0.15`    | Production node                            | Primary           |
 | `MINI-ASUS-PC` | local workstation | Auxiliary remote-access workstation        | Non-authoritative |
 
 ## Repo / Lane Rules

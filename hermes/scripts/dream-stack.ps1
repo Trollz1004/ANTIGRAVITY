@@ -4,10 +4,11 @@
 
 .DESCRIPTION
   Starts and watches every local service (JARVIS HUD :9150, Hermes dashboard :9119, Ollama :11434,
-  Live NPC Lab :9127, DreamOps Bridge :9133), probes the Sabertooth services (OmniRoute, Sentry,
-  Mission Control), restarts what dies (five restarts per ten minutes, then back-off), writes each
-  service's output to %LOCALAPPDATA%\dream-stack\logs, and never exits on an error. Every probe is an
-  identity check, not a port check.
+  Live NPC Lab :9127, DreamOps Bridge :9133), probes OmniRoute on the T5500 and Fable's Sentry inside
+  JARVIS (port 9150, which ops/fleet/fleet-map.json lists on the Alienware only), restarts what dies
+  (five restarts per ten minutes, then back-off), writes each service's output to
+  %LOCALAPPDATA%\dream-stack\logs, and never exits on an error. Every probe is an identity check,
+  not a port check.
 
   Run it from a plain shell, never from inside a Claude Code terminal:
     .\scripts\dream-stack.ps1            # supervise forever (Ctrl+C stops it)
@@ -59,7 +60,8 @@ function Get-StackServices {
   $hermes = Join-Path $env:LOCALAPPDATA 'hermes\bin\hermes.exe'
   $ollama = Join-Path $env:LOCALAPPDATA 'Programs\Ollama\ollama.exe'
   $node = 'node'
-  $S = '192.168.0.8'
+  $S = '192.168.0.15'   # the T5500: OmniRoute (ops/fleet/fleet-map.json)
+  $A = '192.168.0.40'   # the Alienware: the fleet map's only home for port 9150 (JARVIS)
   @(
     [pscustomobject]@{ Name = 'jarvis'; Label = 'JARVIS HUD'; Url = 'http://127.0.0.1:9150/health'; Managed = $true
       Start = @{ File = $node; Args = 'server.mjs'; Cwd = (Join-Path $repo 'dashboard\jarvis') }
@@ -79,11 +81,11 @@ function Get-StackServices {
     [pscustomobject]@{ Name = 'crosslisting'; Label = 'Crosslisting OS'; Url = 'http://127.0.0.1:3000/'; Managed = $true
       Start = @{ File = 'cmd.exe'; Args = '/c set NODE_ENV=development&& set PORT=3000&& node node_modules/tsx/dist/cli.mjs server/_core/index.ts'; Cwd = (Join-Path $repo 'dashboard\crosslisting') }
       Identity = { param($s, $b) $s -eq 200 -and $b -match '<div id="root">' } }
-    [pscustomobject]@{ Name = 'omniroute'; Label = 'OmniRoute (Sabertooth)'; Url = "http://$S`:20128/v1/models"; Managed = $false; Start = $null
+    [pscustomobject]@{ Name = 'omniroute'; Label = 'OmniRoute (T5500)'; Url = "http://$S`:20128/v1/models"; Managed = $false; Start = $null
       Identity = { param($s, $b) $s -eq 401 -or $s -eq 403 -or ($s -eq 200 -and $b -match '"data"\s*:\s*\[') } }
-    [pscustomobject]@{ Name = 'sentry'; Label = "Fable's Sentry (Sabertooth)"; Url = "http://$S`:9140/api/status"; Managed = $false; Start = $null
+    [pscustomobject]@{ Name = 'sentry'; Label = "Fable's Sentry (inside JARVIS :9150)"; Url = "http://$A`:9150/api/sentry"; Managed = $false; Start = $null
       Identity = { param($s, $b) $s -eq 200 -and $b.Trim().StartsWith('{') } }
-    # No Sabertooth mission-control probe: the JARVIS dashboard IS mission control.
+    # No mission-control probe here; ops/fleet/fleet-map.json lists Mission OS (:3130) on the T5500.
   )
 }
 

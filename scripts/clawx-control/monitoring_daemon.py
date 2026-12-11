@@ -1,5 +1,5 @@
 """
-Monitoring & Engagement Tracker — FOR T5500 OR SABRETOOTH DEPLOYMENT
+Monitoring & Engagement Tracker — FOR T5500 DEPLOYMENT
 DO NOT RUN ON 9020 — 9020 is orchestration only.
 
 Tracks Reddit, Twitter, LinkedIn engagement + site uptime.
@@ -116,7 +116,7 @@ def run_check():
 
 def main():
     import argparse
-    parser = argparse.ArgumentParser(description="YouAndINotAI Monitoring (T5500/Sabretooth)")
+    parser = argparse.ArgumentParser(description="YouAndINotAI Monitoring (T5500)")
     parser.add_argument("--loop", action="store_true", help="Run continuously every 15 min (T5500 only)")
     parser.add_argument("--check-site", action="store_true", help="Site uptime check only")
     args = parser.parse_args()
@@ -127,7 +127,7 @@ def main():
         return
 
     if args.loop:
-        print("🔄 Monitoring loop started (every 15 min). Deploy on T5500/Sabretooth ONLY.")
+        print("🔄 Monitoring loop started (every 15 min). Deploy on T5500 ONLY.")
         print("   DO NOT run this on 9020.\n")
         while True:
             report = run_check()

@@ -10,7 +10,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { networkInterfaces } from 'node:os';
 import { resolve, join, sep, basename } from 'node:path';
 
-const OMNI_DEFAULT = 'http://192.168.0.8:20128/v1'; // Sabertooth router (see CLAUDE.md nodes table)
+const OMNI_DEFAULT = 'http://192.168.0.15:20128/v1'; // T5500 router (see CLAUDE.md nodes table)
 // Live-verified 2026-09-16: the Obsidian Local REST plugin on this node serves ONLY
 // https://127.0.0.1:27124 (insecure server off, self-signed cert). http://127.0.0.1:27123
 // is a dead port here; probing it reported a healthy vault DOWN. Override with OBSIDIAN_REST_URL.

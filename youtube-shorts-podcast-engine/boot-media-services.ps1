@@ -6,7 +6,7 @@ $ErrorActionPreference = "Continue"
 $AnyError = $false
 
 Write-Host "==========================================================================" -ForegroundColor Cyan
-Write-Host " SABRETOOTH POWER-LOSS & EASY-BUTTON SELF-HEALING BOOTSTRAP" -ForegroundColor Cyan
+Write-Host " MEDIA NODE POWER-LOSS & EASY-BUTTON SELF-HEALING BOOTSTRAP" -ForegroundColor Cyan
 Write-Host "==========================================================================" -ForegroundColor Cyan
 
 function Test-TcpPort {
@@ -26,7 +26,7 @@ function Test-TcpPort {
 
 # 1. OBSIDIAN (:27123)
 if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 27123)) {
-  Write-Host "[HEALING] Starting Obsidian Vault (Sabretooth)..." -ForegroundColor Yellow
+  Write-Host "[HEALING] Starting Obsidian Vault (this node)..." -ForegroundColor Yellow
   $obsExe = "$env:LOCALAPPDATA\Programs\Obsidian\Obsidian.exe"
   if (Test-Path $obsExe) {
     Start-Process -FilePath $obsExe -WindowStyle Minimized
@@ -36,7 +36,7 @@ if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 27123)) {
 
 # 2. OLLAMA GPU (:11434)
 if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 11434)) {
-  Write-Host "[HEALING] Starting Ollama 16GB AMD GPU Server (:11434)..." -ForegroundColor Yellow
+  Write-Host "[HEALING] Starting Ollama GPU Server (:11434)..." -ForegroundColor Yellow
   $ollamaExe = "$env:LOCALAPPDATA\Programs\Ollama\ollama.exe"
   if (Test-Path $ollamaExe) {
     Start-Process -FilePath $ollamaExe -ArgumentList "serve" -WindowStyle Hidden
@@ -44,9 +44,9 @@ if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 11434)) {
   }
 }
 
-# 3. SABRETOOTH GPU MEDIA WORKER (:8391)
+# 3. GPU MEDIA & TTS WORKER (:8391)
 if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 8391)) {
-  Write-Host "[HEALING] Starting Sabretooth GPU Media & TTS Worker (:8391)..." -ForegroundColor Yellow
+  Write-Host "[HEALING] Starting GPU Media & TTS Worker (:8391)..." -ForegroundColor Yellow
   $workerScript = "$PSScriptRoot\opsis_worker.mjs"
   if (Test-Path $workerScript) {
     Invoke-WmiMethod -Class Win32_Process -Name Create -ArgumentList "cmd.exe /c node `"$workerScript`"" | Out-Null
@@ -74,9 +74,9 @@ if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 8082)) {
   }
 }
 
-# 6. SABRETOOTH COMMAND STUDIO GUI (:8392)
+# 6. LEAD-GEN COMMAND STUDIO GUI (:8392)
 if (-not (Test-TcpPort -HostName "127.0.0.1" -Port 8392)) {
-  Write-Host "[HEALING] Starting Sabretooth Command Studio GUI (:8392)..." -ForegroundColor Yellow
+  Write-Host "[HEALING] Starting Lead-Gen Command Studio GUI (:8392)..." -ForegroundColor Yellow
   $serverJs = "$PSScriptRoot\..\apps\hermes-leadgen\server.js"
   if (Test-Path $serverJs) {
     Invoke-WmiMethod -Class Win32_Process -Name Create -ArgumentList "cmd.exe /c cd /d `"$PSScriptRoot\..\apps\hermes-leadgen`" && node server.js" | Out-Null
@@ -89,11 +89,11 @@ Write-Host "================ RED LIGHT / GREEN LIGHT STATUS REPORT =============
 
 $t5500Host = if ($env:T5500_HOST) { $env:T5500_HOST } else { "127.0.0.1" }
 $checks = @(
-  @{ Name = "Sabretooth GUI Studio (:8392)"; Host = "127.0.0.1"; Port = 8392; Url = "http://127.0.0.1:8392/" },
+  @{ Name = "Lead-Gen Studio GUI (:8392)"; Host = "127.0.0.1"; Port = 8392; Url = "http://127.0.0.1:8392/" },
   @{ Name = "Hermes Default OPSis (:9119)"; Host = "127.0.0.1"; Port = 9119; Url = "http://127.0.0.1:9119/chat?profile=default&resume=local-profile" },
   @{ Name = "Free Claude Code Admin (:8082)"; Host = "127.0.0.1"; Port = 8082; Url = "http://127.0.0.1:8082/admin" },
-  @{ Name = "Sabretooth GPU Worker (:8391)"; Host = "127.0.0.1"; Port = 8391; Url = "http://127.0.0.1:8391/health" },
-  @{ Name = "Ollama 16GB AMD GPU (:11434)"; Host = "127.0.0.1"; Port = 11434; Url = "http://127.0.0.1:11434/api/tags" },
+  @{ Name = "GPU Media Worker (:8391)"; Host = "127.0.0.1"; Port = 8391; Url = "http://127.0.0.1:8391/health" },
+  @{ Name = "Ollama GPU (:11434)"; Host = "127.0.0.1"; Port = 11434; Url = "http://127.0.0.1:11434/api/tags" },
   @{ Name = "Obsidian REST API (:27123)"; Host = "127.0.0.1"; Port = 27123; Url = "http://127.0.0.1:27123/" },
   @{ Name = "T5500 Shared ai-memory (:49374)"; Host = $t5500Host; Port = 49374; Url = "http://$($t5500Host):49374/health" },
   @{ Name = "T5500 OmniRoute Router (:20128)"; Host = $t5500Host; Port = 20128; Url = "http://$($t5500Host):20128/v1/models" }

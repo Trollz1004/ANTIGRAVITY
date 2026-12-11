@@ -5,7 +5,7 @@
  * target, reads the visible text, and writes ops/heartbeat/screenshot-health.json
  * plus one line in ops/heartbeat/screenshot-health.log. JARVIS reads the JSON
  * at /api/screenshot-health. Hermes runs this from its gateway cron every 30
- * minutes on Sabretooth:
+ * minutes on T5500:
  *
  *   node C:\ANTIGRAVITY\mission-control\scripts\screenshot-health.mjs
  *

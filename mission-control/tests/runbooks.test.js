@@ -53,11 +53,11 @@ describe('lib/runbooks.mjs — the real ops/runbook directory (worked example)',
   it('lists the real runbook files', () => {
     const out = mod.listRunbooks(path.join(repoRoot, 'ops', 'runbook'))
     expect(out.length).toBeGreaterThan(0)
-    expect(out.some((r) => r.name === 'SABRETOOTH-NODE-RUNBOOK.md')).toBe(true)
+    expect(out.some((r) => r.name === 'T5500-NODE-RUNBOOK.md')).toBe(true)
   })
 
   it('resolves the real runbook markdown', () => {
-    const r = mod.resolveRunbook(path.join(repoRoot, 'ops', 'runbook'), 'SABRETOOTH-NODE-RUNBOOK.md')
+    const r = mod.resolveRunbook(path.join(repoRoot, 'ops', 'runbook'), 'T5500-NODE-RUNBOOK.md')
     expect(r.ok).toBe(true)
     expect(r.markdown.length).toBeGreaterThan(0)
   })
@@ -92,7 +92,7 @@ describe('js/jarvis/ops.js — runbook viewer client slice (reuses the Spec Kit 
   })
 
   it('runbookUrl builds a relative, encoded path', () => {
-    expect(clientMod.runbookUrl('SABRETOOTH-NODE-RUNBOOK.md')).toBe('/api/runbooks/SABRETOOTH-NODE-RUNBOOK.md')
+    expect(clientMod.runbookUrl('T5500-NODE-RUNBOOK.md')).toBe('/api/runbooks/T5500-NODE-RUNBOOK.md')
     expect(clientMod.runbookUrl('a b.md')).toBe('/api/runbooks/a%20b.md')
   })
 })

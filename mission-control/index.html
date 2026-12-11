@@ -114,7 +114,7 @@
       <section id="tab-mission-control" class="tab-content">
         <header class="tab-header">
           <h2>Mission Control</h2>
-          <p class="tab-desc">This dashboard is mission control. Every row below is an identity-checked probe of a real service — on this node, on Sabertooth, or on the public internet (with a live nameserver check: Ionos means the DNS hasn't moved to Cloudflare yet). Probed live by the server at request time. When something is down it says DOWN, never a stub.</p>
+          <p class="tab-desc">This dashboard is mission control. Every row below is an identity-checked probe of a real service — on this node, on T5500, or on the public internet (with a live nameserver check: Ionos means the DNS hasn't moved to Cloudflare yet). Probed live by the server at request time. When something is down it says DOWN, never a stub.</p>
         </header>
         <div class="gen-row" style="margin-bottom:12px">
           <button id="mission-refresh" class="btn">Refresh board</button>
@@ -152,7 +152,7 @@
               <p id="freebuff-result" class="tab-desc" style="margin:8px 0 0"></p>
               <div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px">
                 <h3 style="margin:0 0 6px">📮 Wake bridge</h3>
-                <p class="tab-desc" style="margin:0 0 8px">Same protocol the Sabertooth CEO bridge uses: a task is written as a <code>pending</code> wake file; the Freebuff desktop session picks it up and reports <code>done</code>/<code>fail</code> back here. It runs in YOUR session, with your models and login.</p>
+                <p class="tab-desc" style="margin:0 0 8px">Same protocol the T5500 CEO bridge uses: a task is written as a <code>pending</code> wake file; the Freebuff desktop session picks it up and reports <code>done</code>/<code>fail</code> back here. It runs in YOUR session, with your models and login.</p>
                 <input type="text" id="wake-prompt" placeholder="Task for the Freebuff session…" class="search-input" style="width:100%" />
                 <button id="wake-create" class="btn" style="width:100%;margin-top:8px">Create wake</button>
                 <p id="wake-result" class="tab-desc" style="margin:8px 0 0"></p>
@@ -650,7 +650,7 @@
           <p class="tab-desc">Built from the House stage table and the health JSON, rendered by archify. A plain text page renders instead if the CLI is unavailable — never an empty frame.</p>
           <button id="architecture-refresh" class="btn">Refresh</button>
         </header>
-        <iframe id="architecture-frame" title="Sabertooth architecture" style="width:100%;height:75vh;border:1px solid var(--border,#30363d);border-radius:10px;background:#0d1117"></iframe>
+        <iframe id="architecture-frame" title="T5500 architecture" style="width:100%;height:75vh;border:1px solid var(--border,#30363d);border-radius:10px;background:#0d1117"></iframe>
       </section>
 
       <!-- Bridges Tab (Phase F, unit 1): identity-checked status for every outside agent -->

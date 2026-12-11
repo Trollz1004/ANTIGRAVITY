@@ -96,9 +96,9 @@ class TestNodeIdentity:
         assert "not on the 192.168.0.* lan".lower() in role or "not on the 192.168.0" in role
         assert "not authoritative" in role
         topo = data["topology"]
-        assert len(topo) == 3
+        assert len(topo) == 2
         names = [n["name"] for n in topo]
-        assert names == ["SABRETOOTH", "T5500", "9020"]
+        assert names == ["T5500", "9020"]
         assert "Trollz1004/ANTIGRAVITY" in data["repos"]["canonical"]
         assert "Sandbox-REPO-NEW-CODE-NOTHING-NEW-GOES-ON-ANTIGRAVITY" in data["repos"]["sandbox"]
 

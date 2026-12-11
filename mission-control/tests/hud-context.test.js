@@ -31,7 +31,7 @@ describe('HUD context composer (server-verified JARVIS preamble)', () => {
     expect(ctx).toMatch(/S \(10\.0\.0\.1\): 0\/1 up/)
   })
 
-  it('includes vault notes, agent count, graph size; no Sabertooth mission-control line', () => {
+  it('includes vault notes, agent count, graph size; no T5500 mission-control line', () => {
     const ctx = hudContext({
       nodes: null,
       vault: { up: false, state: 'DOWN', detail: 'fetch failed' },

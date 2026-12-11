@@ -1,6 +1,6 @@
 @echo off
 rem ═══════════════════════════════════════════════════════════════════════
-rem  FABLE'S HOUSE — one command brings up and guards the entire Sabretooth
+rem  FABLE'S HOUSE — one command brings up and guards the entire T5500
 rem  stack: Postgres → Redis → OmniRoute → Frontend → API → Tunnel → Board.
 rem  Validation-gated, self-healing, and this window NEVER closes on error —
 rem  cmd /k guarantees you always see what happened.

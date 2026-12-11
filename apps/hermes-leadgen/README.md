@@ -1,6 +1,6 @@
 # HermesLeadGen
 
-Local desktop app for Sabretooth (`$env:SABRETOOTH_HOST` / `:8392`). YouTube shorts + marketing lead-gen only.
+Local desktop app, host from `$env:NODE_LAN_HOST`, port `:8392`. `ops/fleet/fleet-map.json` lists it on the Alienware; whether it moves to the studio PC (STUDIO-4070TI) is Josh's call. YouTube shorts + marketing lead-gen only.
 
 ## Run
 ```

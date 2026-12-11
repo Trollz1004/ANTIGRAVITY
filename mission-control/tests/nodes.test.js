@@ -9,12 +9,13 @@ const okText = (text, status = 200) => async () => ({ status, ok: status < 400, 
 describe('service table', () => {
   it('lists every LAN service with a node, a URL and an identity check', () => {
     const ids = nodes.SERVICES.map((s) => s.id)
-    for (const id of ['jarvis', 'hermes', 'ollama', 'omniroute', 'live-npc-lab', 'dreamops', 'crosslisting', 'obsidian', 'sentry', 'date-app', 'directus', 'ludus']) expect(ids).toContain(id)
+    for (const id of ['jarvis', 'hermes', 'ollama', 'omniroute', 'live-npc-lab', 'dreamops', 'crosslisting', 'obsidian', 'sentry', 'date-app']) expect(ids).toContain(id)
     // Fable's Sentry stopped being a separate :9140 service 2026-09-18 (folded into
     // JARVIS itself, lib/sentry.mjs). This row now reads JARVIS's own /api/sentry.
     const sentry = nodes.SERVICES.find((s) => s.id === 'sentry')
     expect(sentry.port).toBe(9150)
-    expect(sentry.url).toBe('http://192.168.0.8:9150/api/sentry')
+    // Port 9150 is listed on the Alienware only (ops/fleet/fleet-map.json); nothing listens on it on the T5500.
+    expect(sentry.url).toBe('http://192.168.0.40:9150/api/sentry')
     // The Obsidian Local REST plugin on this node serves HTTPS on 27124 only
     // (insecure server disabled). The probe URL must be the https one.
     expect(nodes.SERVICES.find((s) => s.id === 'obsidian').url).toBe('https://127.0.0.1:27124/')
@@ -24,19 +25,20 @@ describe('service table', () => {
       expect(typeof s.identity).toBe('function')
     }
     // 2026-09-28: every service is probed at the LAN address of the node it runs on
-    // (Alienware 192.168.0.40 = dev, Sabretooth 192.168.0.8 = finished product), never
+    // (Alienware 192.168.0.40 = workshop, T5500 192.168.0.15 = production), never
     // loopback — except the Obsidian Local REST plugin, which binds loopback only.
     for (const s of nodes.SERVICES) {
       if (s.node === 'alienware') expect(s.url).toMatch(/^https?:\/\/192\.168\.0\.40:/)
-      if (s.node === 'sabertooth' && s.id !== 'obsidian') expect(s.url).toMatch(/^https?:\/\/192\.168\.0\.8:/)
+      if (s.node === 't5500' && s.id !== 'obsidian') expect(s.url).toMatch(/^https?:\/\/192\.168\.0\.15:/)
     }
-    for (const id of ['live-npc-lab', 'dreamops', 'aw-ollama']) expect(nodes.SERVICES.find((s) => s.id === id).node).toBe('alienware')
-    for (const id of ['jarvis', 'hermes', 'omniroute', 'domains-server', 'crosslisting']) expect(nodes.SERVICES.find((s) => s.id === id).node).toBe('sabertooth')
-    expect(nodes.NODES_OFF.map((n) => n.id)).toEqual(['t5500', 'optiplex-9020', 'i7k', 'chromebook', 'mini-asus'])
+    for (const id of ['jarvis', 'sentry', 'live-npc-lab', 'dreamops', 'aw-ollama', 'crosslisting']) expect(nodes.SERVICES.find((s) => s.id === id).node).toBe('alienware')
+    for (const id of ['hermes', 'omniroute', 'domains-server', 'date-app']) expect(nodes.SERVICES.find((s) => s.id === id).node).toBe('t5500')
+    expect(nodes.NODES.find((n) => n.id === 't5500').role).not.toMatch(/9150|JARVIS/)
+    expect(nodes.NODES_OFF.map((n) => n.id)).toEqual(['optiplex-9020', 'i7k', 'chromebook', 'mini-asus'])
   })
   it('knows both LAN nodes and the public web node with its domains', () => {
     expect(nodes.NODES.find((n) => n.id === 'alienware').ip).toBe('192.168.0.40')
-    expect(nodes.NODES.find((n) => n.id === 'sabertooth').ip).toBe('192.168.0.8')
+    expect(nodes.NODES.find((n) => n.id === 't5500').ip).toBe('192.168.0.15')
     const pub = nodes.NODES.find((n) => n.id === 'public-web')
     expect(pub).toBeTruthy()
     const ids = nodes.SERVICES.filter((s) => s.node === 'public-web').map((s) => s.id)
@@ -105,7 +107,7 @@ describe('probeAll', () => {
     const fetch = async (url) => { calls.push(url); return { status: 200, ok: true, text: async () => JSON.stringify({ service: 'airi-dashboard', ok: true, status: 'ok' }), headers: new Map() } }
     const out = await nodes.probeAll({ fetch, timeoutMs: 50, nameservers: false })
     expect(calls.length).toBe(nodes.SERVICES.length)
-    expect(out.nodes.map((n) => n.id).sort()).toEqual(['alienware', 'public-web', 'sabertooth'])
+    expect(out.nodes.map((n) => n.id).sort()).toEqual(['alienware', 'public-web', 't5500'])
     for (const n of out.nodes) { expect(Array.isArray(n.services)).toBe(true); expect(typeof n.up).toBe('number'); expect(typeof n.total).toBe('number') }
     expect(out.at).toMatch(/^\d{4}-\d{2}-\d{2}T/)
   })
@@ -136,7 +138,7 @@ describe('nameserver check (Ionos vs Cloudflare, live DoH)', () => {
     expect(result['dream-online.net']).toMatchObject({ provider: 'unknown' })
   })
   it('does not treat an invalid zero status as a reachable third-party service', async () => {
-    const svc = nodes.SERVICES.find((s) => s.id === 'ludus')
+    const svc = nodes.SERVICES.find((s) => s.id === 'date-app')
     expect((await nodes.probeService(svc, { fetch: okText('', 0) })).state).toBe('WRONG SERVICE')
   })
   it('reports the honest error when DoH fails', async () => {

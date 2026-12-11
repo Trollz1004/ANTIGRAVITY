@@ -79,7 +79,7 @@ These load on EVERY session start via [[AGENTS.md]] preload:
 
 - **Role**: Default orchestrator, non-judge agent
 - **Model**: stepfun/step-3.7-flash (Nous Portal free)
-- **Sub-agents**: Sabertooth Omniroute (3145 models)
+- **Sub-agents**: T5500 Omniroute (3145 models)
 - **Skills**: All universal + [[systematic-debugging]], [[agent-workflow]], [[youtube-automation]]
 - **Tools**: ALL (unlimited access)
 - **Daily Research**: orchestration patterns, context optimization, delegation
@@ -180,7 +180,7 @@ These load on EVERY session start via [[AGENTS.md]] preload:
 
 ## MCP Connections
 
-- [[omniroute]] — Multi-model routing (Sabertooth 192.168.0.8:20128/v1)
+- [[omniroute]] — Multi-model routing (T5500 192.168.0.15:20128/v1)
 - [[supabase]] — Database and auth
 - [[playwright]] — Browser automation
 - [[openviking]] — L0/L1/L2 hierarchical context
@@ -255,7 +255,7 @@ Refer to agent skillsToLoad above.
 
 ### Systems & Ops
 
-[[systematic-debugging]] · [[database]] · [[sabretooth-ops]] · [[system-connector]]
+[[systematic-debugging]] · [[database]] · [[system-connector]]
 
 ---
 

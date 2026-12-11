@@ -46,7 +46,7 @@ metadata:
 ### 3. MCP Verification
 
 ```
-1. Check omniroute: curl http://192.168.0.8:20128/v1/models
+1. Check omniroute: curl http://192.168.0.15:20128/v1/models
 2. Check openviking: curl http://127.0.0.1:1933/health
 3. Check supabase: verify project URL and keys
 4. Check playwright: npx playwright --version
@@ -212,20 +212,20 @@ git push origin master --force
 ```yaml
 # config.yaml
 delegation:
-  base_url: http://192.168.0.8:20128/v1
+  base_url: http://192.168.0.15:20128/v1
 auxiliary:
   approval:
-    base_url: http://192.168.0.8:20128/v1
+    base_url: http://192.168.0.15:20128/v1
   compression:
-    base_url: http://192.168.0.8:20128/v1
+    base_url: http://192.168.0.15:20128/v1
   mcp:
-    base_url: http://192.168.0.8:20128/v1
+    base_url: http://192.168.0.15:20128/v1
   review:
-    base_url: http://192.168.0.8:20128/v1
+    base_url: http://192.168.0.15:20128/v1
   skills_hub:
-    base_url: http://192.168.0.8:20128/v1
+    base_url: http://192.168.0.15:20128/v1
   vision:
-    base_url: http://192.168.0.8:20128/v1
+    base_url: http://192.168.0.15:20128/v1
 ```
 
 ### OpenViking (Hierarchical Context)

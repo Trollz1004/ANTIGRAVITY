@@ -95,7 +95,7 @@ describe('js/jarvis/inbox.js — client render (pure functions, no DOM globals)'
   it('renderAlertsStrip shows RED before a trigger, and hides when neither is present', () => {
     const strip = { hidden: true, textContent: '' }
     global.document = { getElementById: () => strip }
-    clientMod.renderAlertsStrip({ items: [{ source: 'health', title: 'Sabretooth heartbeat is RED' }] })
+    clientMod.renderAlertsStrip({ items: [{ source: 'health', title: 'T5500 heartbeat is RED' }] })
     expect(strip.hidden).toBe(false)
     expect(strip.textContent).toContain('RED')
 

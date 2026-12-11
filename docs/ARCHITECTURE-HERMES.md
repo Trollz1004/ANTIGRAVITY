@@ -15,16 +15,16 @@
 
 ## Node Distribution
 
-### Sabretooth (Primary Gateway)
+### T5500 (Production node)
 
-- **IP:** `192.168.0.8`
+- **IP:** `192.168.0.15`
 - **Purpose:** Primary orchestration, Hermes gateway, cockpit dashboard
 - **Services:** Hermes agent execution, API endpoints, WhatsApp/Telegram bridge
 - **Status:** ACTIVE — primary authority
 
 ### T5500 Node (Infrastructure)
 
-- **IP:** `192.168.0.8`
+- **IP:** `192.168.0.15`
 - **Purpose:** Cloudflare workers, wranglers, edge deployments
 - **Services:** DNS, tunnel management, static assets
 - **Status:** ACTIVE — optional
@@ -81,14 +81,14 @@ WhatsApp/Telegram Message
     ↓
 HERMES Agent (Session 20260607_152323_8d46c712)
     ↓
-Sabretooth (192.168.0.8) parses & routes
+T5500 (192.168.0.15) parses & routes
     ↓
 Execute task via local APIs / Ollama
     ↓
 Return result → Hermes → WhatsApp/Telegram reply
 ```
 
-**No multi-node dispatch.** Hermes runs on Sabretooth. T5500/9020 are cold standby (opt-in only).
+**No multi-node dispatch.** Hermes runs on T5500. The 9020 is cold standby (opt-in only).
 
 ---
 

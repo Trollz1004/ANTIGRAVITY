@@ -743,29 +743,29 @@
             </div>
           </div>
 
-          <!-- Sabretooth -->
+          <!-- T5500 -->
           <div class="node">
             <div class="node-h">
-              <div class="node-glyph">SBT</div>
+              <div class="node-glyph">T55</div>
               <div class="node-info">
-                <div class="node-name">Sabretooth · 192.168.0.8</div>
-                <div class="node-role">FINISHED PRODUCT · JARVIS · OMNIROUTE · DOMAINS</div>
+                <div class="node-name">T5500 · 192.168.0.15</div>
+                <div class="node-role">PRODUCTION · MISSION OS · DATE APP · OMNIROUTE · DOMAINS</div>
               </div>
             </div>
             <div class="node-specs">
-              <div class="spec"><span class="k">CPU</span><span class="v">i7</span></div>
-              <div class="spec"><span class="k">RAM</span><span class="v">32 GB</span></div>
-              <div class="spec"><span class="k">GPU</span><span class="v">RTX 3070 8 GB</span></div>
+              <div class="spec"><span class="k">CPU</span><span class="v">2× Xeon E5506</span></div>
+              <div class="spec"><span class="k">RAM</span><span class="v">72 GB</span></div>
+              <div class="spec"><span class="k">GPU</span><span class="v">not on record</span></div>
               <div class="spec"><span class="k">CRD</span><span class="v">From local file</span></div>
             </div>
             <div class="node-actions">
-              <a class="crd-btn" id="crd-btn-sabretooth" href="https://remotedesktop.google.com/access" target="_blank" rel="noopener">
+              <a class="crd-btn" id="crd-btn-t5500" href="https://remotedesktop.google.com/access" target="_blank" rel="noopener">
                 <span class="g"><i></i><i></i><i></i><i></i></span>
                 <span class="crd-label">Open CRD console (no local session file)</span>
               </a>
             </div>
             <div class="node-foot">
-              <span>◉ <span id="node-state-sabretooth">—</span></span>
+              <span>◉ <span id="node-state-t5500">—</span></span>
               <span class="tag sky">PROD</span>
             </div>
           </div>
@@ -997,9 +997,9 @@
       btn: document.getElementById('crd-btn-alienware'),
       liveLabel: 'Open Alienware in CRD →',
     },
-    sabretooth: {
-      btn: document.getElementById('crd-btn-sabretooth'),
-      liveLabel: 'Open Sabretooth in CRD →',
+    t5500: {
+      btn: document.getElementById('crd-btn-t5500'),
+      liveLabel: 'Open T5500 in CRD →',
     },
   };
 
@@ -1051,11 +1051,12 @@
 // return only opaque, unreadable responses, so a real read has to come
 // from JARVIS, which already knows its own fleet's true state.
 // ─────────────────────────────────────────────────────────────
-const JARVIS_BASE = (location.protocol.startsWith('http') && location.port === '9150') ? '' : 'http://192.168.0.8:9150';
-// JARVIS spells the node id 'sabertooth' (lib/nodes.mjs); accept both spellings.
-const SABRETOOTH_IDS = ['sabertooth', 'sabretooth'];
-const NODE_IDS = ['alienware', ...SABRETOOTH_IDS];
-const FALLBACK_OFF_LIST = ['T5500', 'OptiPlex 9020', 'i7k', 'Chromebook', 'Mini ASUS'];
+// Port 9150 (JARVIS) is listed on the Alienware only in ops/fleet/fleet-map.json.
+const JARVIS_BASE = (location.protocol.startsWith('http') && location.port === '9150') ? '' : 'http://192.168.0.40:9150';
+// JARVIS spells the node id 't5500' (lib/nodes.mjs).
+const T5500_IDS = ['t5500'];
+const NODE_IDS = ['alienware', ...T5500_IDS];
+const FALLBACK_OFF_LIST = ['OptiPlex 9020', 'i7k', 'Chromebook', 'Mini ASUS'];
 
 // Machines that are OFF by ruling (2026-09-28): named so nobody re-adds a
 // probe. Filled from the API's nodesOff when JARVIS answers; falls back to
@@ -1293,12 +1294,12 @@ async function patrol() {
   }
   setNodeStates(okByNode);
 
-  const sabretooth = watchNodes.find((n) => SABRETOOTH_IDS.includes(n.id));
+  const t5500 = watchNodes.find((n) => T5500_IDS.includes(n.id));
   const alienware = watchNodes.find((n) => n.id === 'alienware');
-  const sabretoothAllUp = !!sabretooth && Array.isArray(sabretooth.services) && sabretooth.services.length > 0 && sabretooth.services.every(serviceUp);
+  const t5500AllUp = !!t5500 && Array.isArray(t5500.services) && t5500.services.length > 0 && t5500.services.every(serviceUp);
   const alienwareHasUp = !!alienware && nodeHasUpService(alienware);
 
-  const apState = (sabretoothAllUp && alienwareHasUp) ? 'ACTIVE' : 'DEGRADED';
+  const apState = (t5500AllUp && alienwareHasUp) ? 'ACTIVE' : 'DEGRADED';
 
   renderOffByRuling(data.nodesOff);
   setAutopilot(apState, servicesUp, services.length, nodesUp);

@@ -74,18 +74,18 @@ describe('resolveConfig (originals)', () => {
     expect(b.lanIp).toBe('10.0.0.9')
     expect(b.port).toBe(9152)
   })
-  it('falls back to a real interface address, never a hardcoded Sabertooth IP', () => {
+  it('falls back to a real interface address, never a hardcoded T5500 IP', () => {
     const c = cfg.resolveConfig({ here, env: {}, readEnv: () => ({}), interfaces: () => ({ eth: [{ family: 'IPv4', internal: false, address: '192.168.0.40' }], lo: [{ family: 'IPv4', internal: true, address: '127.0.0.1' }] }) })
     expect(c.lanIp).toBe('192.168.0.40')
     const d = cfg.resolveConfig({ here, env: {}, readEnv: () => ({}), interfaces: () => ({}) })
     expect(d.lanIp).toBe('127.0.0.1')
   })
-  it('derives the OmniRoute URL from OPENAI_COMPAT_BASE_URL, else OMNIROUTE_LAN_BASE_URL, else the Sabertooth router', () => {
-    expect(cfg.resolveConfig({ here, env: {}, readEnv: () => ({}) }).omni).toBe('http://192.168.0.8:20128/v1')
-    expect(cfg.resolveConfig({ here, env: {}, readEnv: () => ({ OMNIROUTE_LAN_BASE_URL: 'http://192.168.0.8:20128/v1/' }) }).omni).toBe('http://192.168.0.8:20128/v1')
+  it('derives the OmniRoute URL from OPENAI_COMPAT_BASE_URL, else OMNIROUTE_LAN_BASE_URL, else the T5500 router', () => {
+    expect(cfg.resolveConfig({ here, env: {}, readEnv: () => ({}) }).omni).toBe('http://192.168.0.15:20128/v1')
+    expect(cfg.resolveConfig({ here, env: {}, readEnv: () => ({ OMNIROUTE_LAN_BASE_URL: 'http://192.168.0.15:20128/v1/' }) }).omni).toBe('http://192.168.0.15:20128/v1')
     expect(cfg.resolveConfig({ here, env: { OPENAI_COMPAT_BASE_URL: 'http://x:1/v1' }, readEnv: () => ({}) }).omni).toBe('http://x:1/v1')
   })
-  it('has no Sabertooth mission-control dependency, and no separate Sentry endpoint (folded into lib/sentry.mjs 2026-09-18)', () => {
+  it('has no separate mission-control dependency, and no separate Sentry endpoint (folded into lib/sentry.mjs 2026-09-18)', () => {
     const d = cfg.resolveConfig({ here, env: {}, readEnv: () => ({}) })
     expect(d.missionControl).toBe('') // this dashboard IS mission control
     expect(d.sentry).toBeUndefined()

@@ -1,6 +1,6 @@
 @echo off
-rem ── Sabretooth stack keepalive — runs at logon from shell:startup ─────────
-rem Brings up: cloudflared tunnel (sabretooth-main), date app frontend (:3200),
+rem ── T5500 stack keepalive — runs at logon from shell:startup ─────────
+rem Brings up: cloudflared tunnel (the real tunnel is still named sabretooth-main; only Josh renames it), date app frontend (:3200),
 rem date app API (:8000). Each guarded so double-launch is harmless.
 
 rem Tunnel: skip if already running

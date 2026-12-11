@@ -26,7 +26,7 @@ async function load() {
 }
 
 const lane = (o) => ({
-  id: 'claude', name: 'Claude Code', role: 'judge lane', connects: 'official CLI', node: ['sabretooth', 'alienware', 'cloud'],
+  id: 'claude', name: 'Claude Code', role: 'judge lane', connects: 'official CLI', node: ['t5500', 'alienware', 'cloud'],
   status: 'UP', detail: '2.1.275 (Claude Code)', source: 'bridge', bridge: { id: 'claude', status: 'UP', identity: '2.1.275 (Claude Code)' }, fleet: null,
   journal: '.agents/journals/claude-judge/STATE.md', note: 'Official signed-in Claude CLI.', ...o,
 })
@@ -134,7 +134,7 @@ describe('boardroom client, lanes', () => {
     expect(el.innerHTML).toContain('Claude Code')
     expect(el.innerHTML).toContain('judge lane')
     expect(el.innerHTML).toContain('official CLI')
-    expect(el.innerHTML).toContain('sabretooth + alienware + cloud')
+    expect(el.innerHTML).toContain('t5500 + alienware + cloud')
     expect(el.innerHTML).toContain('<span class="dot ok"></span>')
     expect(el.innerHTML).toContain('<span class="dot down"></span>')
     expect(el.innerHTML).toContain('no OpenClaw marker in response')

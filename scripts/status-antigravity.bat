@@ -11,7 +11,7 @@ cls
 echo.
 echo  ============================================================
 echo   ANTIGRAVITY STATUS BOARD
-echo   Sabretooth Node ^| %DATE% %TIME%
+echo   T5500 Node ^| %DATE% %TIME%
 echo  ============================================================
 echo.
 

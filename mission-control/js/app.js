@@ -634,7 +634,7 @@ function loadVRMFile(file) {
 
 function initMissionControl() {
   // This dashboard IS mission control: the live board is the whole tab. The
-  // old Sabertooth iframe embed is gone — a blank frame was dead weight.
+  // old mission-control iframe embed is gone — a blank frame was dead weight.
   // Hermes runs on its own port on the node; that only resolves on the LAN, so
   // through a single-port tunnel this is a labelled link, not a working frame.
   // The URL comes from /api/config (server-computed LAN IP), never location.hostname —

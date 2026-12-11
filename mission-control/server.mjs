@@ -47,7 +47,7 @@
  *   GET  /api/screenshot-health/shot/:id  the latest PNG for one target id (served only from evidence/health-shots)
  *   GET  /api/backup-health      Backup health: last nightly backup verdict from scripts/backup-node.mjs; NOT CONFIGURED until it runs, STALE after 26 hours
  *   GET  /cockpit/                 the local-only operator cockpit (tools/cockpit), same origin as /api/nodes
- *   GET  /api/architecture.json Architecture panel (Phase E): typed JSON of the live Sabertooth stack (House stage table + health JSON)
+ *   GET  /api/architecture.json Architecture panel (Phase E): typed JSON of the live T5500 stack (House stage table + health JSON)
  *   GET  /api/architecture      Architecture panel: archify-rendered HTML (same-origin), plain-text fallback on CLI failure
  *   GET  /api/architecture/diff?base=&head= before/after architecture diff for a commit range (archify compare)
  *   GET  /health                {service:"hermes-jarvis"}     <- identity string for the wall
@@ -119,12 +119,12 @@ const PORT = CFG.port;
 const LAN_IP = CFG.lanIp;
 const OMNI = CFG.omni;
 // Vault resolution self-heals across machines: a configured path that does not exist
-// (e.g. a Sabertooth path on Alienware) is skipped in favour of an existing candidate.
+// (e.g. a T5500 path on Alienware) is skipped in favour of an existing candidate.
 const VAULT_CFG = resolveVault({ env: process.env, readEnv: () => ({}), envFile: CFG.envFile, candidates: [join(REPO, 'Antigravity'), 'C:\\DREAM\\AlienwareDream'] });
 const VAULT = VAULT_CFG.path;
 const VAULT_NAME = VAULT_CFG.name;
 const VAULT_ID = VAULT_CFG.id; // stable Obsidian vault id for obsidian:// deep links
-// Fable's Sentry was a separate wall service on Sabertooth :9140 until 2026-09-18,
+// Fable's Sentry was a separate wall service on port 9140 until 2026-09-18,
 // when it was folded into JARVIS itself (lib/sentry.mjs, called in-process — no
 // HTTP hop to a separate port anymore). CFG.sentry / FABLES_SENTRY_URL are retired.
 // Node-local endpoints from config (env > .env > live-verified defaults). The Obsidian
@@ -217,7 +217,7 @@ const GIT_REPOS = [
 const HERMES_URL = (envValue('HERMES_URL') || getServiceUrl('hermes-dashboard')).replace(/\/$/, '');
 const OPENCLAW_URL = (envValue('OPENCLAW_URL') || `http://${ALIENWARE_IP}:18789`).replace(/\/$/, '');
 // System status (Phase B, merged into the Mission Control tab): the 30-minute health probe's own files.
-const HEARTBEAT_JSON_PATH = join(REPO, 'ops', 'heartbeat', 'sabretooth-health.json');
+const HEARTBEAT_JSON_PATH = join(REPO, 'ops', 'heartbeat', 't5500-health.json');
 const HEARTBEAT_LOG_PATH = join(REPO, 'ops', 'heartbeat', 'health.log');
 // Screenshot health (ruled 2026-09-28): the Hermes cron's frame-verified result file
 // (scripts/screenshot-health.mjs). Missing -> NOT CONFIGURED, never a sample row.
@@ -540,7 +540,7 @@ function agents() {
       : d.startsWith('paperclip') ? 'paperclip (parked)'
       : d.startsWith('azure-') || d.startsWith('microsoft-') || d.startsWith('entra-') || d.startsWith('appinsights') ? 'azure'
       : /market|growth|seo|social|content|affiliate|copy|devrel|preorder|revenue/.test(d) ? 'marketing'
-      : /judge|orchestrat|house|sabretooth|mission|omniroute|fables|self-improving|ceo|status-card|issue-triage|doc-maint|workspace-memory|para-memory|planning|verification|requesting|finishing|executing|writing-plans|subagent|dispatching|using-git|systematic|tdd|test-driven|brainstorm|find-skills|skill-creator|create-skills|caveman|adhd|reflection/.test(d) ? 'ops + method'
+      : /judge|orchestrat|house|t5500|mission|omniroute|fables|self-improving|ceo|status-card|issue-triage|doc-maint|workspace-memory|para-memory|planning|verification|requesting|finishing|executing|writing-plans|subagent|dispatching|using-git|systematic|tdd|test-driven|brainstorm|find-skills|skill-creator|create-skills|caveman|adhd|reflection/.test(d) ? 'ops + method'
       : /game|unreal|godot|unity|dream|motion/.test(d) ? 'game + design'
       : /supabase|payments|browser|agent-reach|miyo|obsidian|openviking|system-connector|webapp|ui-ux|sleek|21st/.test(d) ? 'tools'
       : 'other';

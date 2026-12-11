@@ -1,5 +1,5 @@
 
 .env
-sabretooth_opis_worker.mjs
-test_sabretooth_opis_worker.mjs
+studio_opis_worker.mjs
+test_studio_opis_worker.mjs
 

@@ -9,7 +9,7 @@ import { HARNESSES } from '../lib/fleet.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const CONNECTS = ['official CLI', 'gateway', 'ACP', 'API', 'browser', 'hosted link', 'relay']
-const NODES = ['sabretooth', 'alienware', 'pi', 'cloud', 'browser']
+const NODES = ['t5500', 'alienware', 'pi', 'cloud', 'browser']
 const byId = (id) => LANES.find((l) => l.id === id)
 
 describe('lib/lanes.mjs registry', () => {
@@ -36,16 +36,16 @@ describe('lib/lanes.mjs registry', () => {
 
   it('encodes the 2026-09-29 rulings: the official CLIs, Hermes is JARVIS, Gemini browser-side, Emergent hosted, Buzz never executes', () => {
     expect(byId('claude')).toMatchObject({ connects: 'official CLI', bridgeId: 'claude', journal: '.agents/journals/claude-judge/STATE.md' })
-    expect(byId('claude').node).toEqual(['sabretooth', 'alienware', 'cloud'])
-    expect(byId('codex')).toMatchObject({ connects: 'official CLI', bridgeId: 'codex', node: ['sabretooth'] })
+    expect(byId('claude').node).toEqual(['t5500', 'alienware', 'cloud'])
+    expect(byId('codex')).toMatchObject({ connects: 'official CLI', bridgeId: 'codex', node: ['t5500'] })
     expect(byId('hermes')).toMatchObject({ connects: 'gateway', bridgeId: 'hermes', fleetId: 'hermes' })
     expect(byId('hermes').role).toMatch(/is JARVIS/)
-    expect(byId('opencode')).toMatchObject({ connects: 'ACP', fleetId: 'opencode', node: ['sabretooth'] })
+    expect(byId('opencode')).toMatchObject({ connects: 'ACP', fleetId: 'opencode', node: ['t5500'] })
     expect(byId('openclaw')).toMatchObject({ connects: 'API', node: ['pi'], bridgeId: 'openclaw', fleetId: 'openclaw' })
     // Gemini is browser-side; the Pi is a note, never a node the row claims (no Pi row exists yet).
     expect(byId('gemini')).toMatchObject({ connects: 'browser', node: ['browser'], role: 'browser lane', bridgeId: 'gemini' })
     expect(byId('gemini').note).toMatch(/Pi/)
-    expect(byId('gemini').note).toMatch(/No API key is held on Sabretooth or Alienware/)
+    expect(byId('gemini').note).toMatch(/No API key is held on T5500 or Alienware/)
     expect(byId('emergent')).toMatchObject({ connects: 'hosted link', node: ['cloud'], bridgeId: 'emergent', fleetId: 'emergent' })
     expect(byId('genspark')).toMatchObject({ connects: 'hosted link', fleetId: 'genspark' })
     expect(byId('buzz')).toMatchObject({ connects: 'relay', bridgeId: 'buzz' })

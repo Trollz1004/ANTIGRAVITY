@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  SABRETOOTH_WORKER_CONFIG,
-  createSabretoothWorkerServer,
-  validateSabretoothVoice,
+  STUDIO_WORKER_CONFIG,
+  createStudioWorkerServer,
+  validateStudioVoice,
   validateAndPrepareShort,
   generateFourHourStrikeDrafts,
 } from './opsis_worker.mjs';
 
 async function withWorkerServer(fn) {
-  const server = createSabretoothWorkerServer();
+  const server = createStudioWorkerServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}`;
@@ -20,7 +20,7 @@ async function withWorkerServer(fn) {
   }
 }
 
-test('1. Sabretooth worker config & GET /health expose canonical fleet, GPU, channels, voices, and duration gates', async () => {
+test('1. Studio worker config & GET /health expose canonical fleet, GPU, channels, voices, and duration gates', async () => {
   await withWorkerServer(async (baseUrl) => {
     const res = await fetch(`${baseUrl}/health`);
     assert.equal(res.status, 200);
@@ -57,17 +57,17 @@ test('1. Sabretooth worker config & GET /health expose canonical fleet, GPU, cha
 
 test('2. Natural female voices ONLY: approves Aoede, Kore, af_heart, af_bella, LFM3-Omni-2B and rejects pyttsx3, espeak, SAPI, robotic', () => {
   for (const voice of ['Aoede', 'Kore', 'af_heart', 'af_bella', 'LFM3-Omni-2B']) {
-    const res = validateSabretoothVoice({ voice });
+    const res = validateStudioVoice({ voice });
     assert.equal(res.voiceName, voice);
     assert.equal(res.profile.gender, 'female');
   }
 
   for (const banned of ['pyttsx3', 'espeak', 'sapi', 'Windows SAPI', 'sam', 'robotic-default']) {
-    assert.throws(() => validateSabretoothVoice({ engine: banned, voice: 'Aoede' }), /BANNED_ROBOTIC_TTS_ENGINE/);
+    assert.throws(() => validateStudioVoice({ engine: banned, voice: 'Aoede' }), /BANNED_ROBOTIC_TTS_ENGINE/);
   }
 
   assert.throws(
-    () => validateSabretoothVoice({ engine: 'gemini-2.5-flash-preview-tts', voice: 'RoboticMaleBot' }),
+    () => validateStudioVoice({ engine: 'gemini-2.5-flash-preview-tts', voice: 'RoboticMaleBot' }),
     /BANNED_ROBOTIC_TTS_ENGINE|UNAPPROVED_GEMINI_VOICE/,
   );
 });

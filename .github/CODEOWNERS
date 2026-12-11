@@ -8,6 +8,8 @@
 scripts/fables-house/** @Trollz1004
 scripts/drift.cmd @Trollz1004
 ops/runbook/** @Trollz1004
+ops/skills/t5500-node/** @Trollz1004
+# Retired node's old skill path, kept guarded so it cannot come back unreviewed.
 ops/skills/sabretooth-node/** @Trollz1004
 docs/PAYMENTS-TRUTH.md @Trollz1004
 docs/NODE-STATE-*.md @Trollz1004

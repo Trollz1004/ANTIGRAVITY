@@ -1,5 +1,7 @@
 # OmniRoute Gateway — API Reference + Workflow Kit
 
+> Note, 2026-12-10: the Sabretooth host named in this 2026-09-03 record is retired. `ops/fleet/fleet-map.json` lists where OmniRoute runs now. The record below is kept as written.
+
 Generated 2026-09-03 from the installed package at
 `%APPDATA%\npm\node_modules\omniroute\`, version **3.8.49**
 (VERIFIED — `package.json:3`: `"version": "3.8.49"`).

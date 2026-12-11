@@ -1,7 +1,7 @@
 /**
- * System status (Phase B) — the 30-minute Sabretooth health probe, merged
+ * System status (Phase B) — the 30-minute T5500 health probe, merged
  * into the existing Mission Control tab rather than duplicated. Reads
- * ops/heartbeat/sabretooth-health.json (tolerating a leading UTF-8 BOM,
+ * ops/heartbeat/t5500-health.json (tolerating a leading UTF-8 BOM,
  * which PowerShell's `Out-File`/`ConvertTo-Json` pipeline writes by default)
  * and the last 10 lines of ops/heartbeat/health.log. Pure module: paths are
  * injected so tests use fixtures instead of the real repo.
@@ -28,9 +28,9 @@ export function readHeartbeat({ jsonPath, logPath, readFile = readFileSync, exis
   let logTail = [];
   if (exists(jsonPath)) {
     try { health = parseHealthJson(readFile(jsonPath, 'utf8')); }
-    catch (e) { errors.push('sabretooth-health.json: ' + (e.message || e)); }
+    catch (e) { errors.push('t5500-health.json: ' + (e.message || e)); }
   } else {
-    errors.push('sabretooth-health.json: not found at ' + jsonPath);
+    errors.push('t5500-health.json: not found at ' + jsonPath);
   }
   if (exists(logPath)) {
     try { logTail = tailLines(readFile(logPath, 'utf8'), 10); }

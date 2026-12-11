@@ -11,7 +11,7 @@ pattern = r"## Runtime and Dashboard Boundary.*?(?=## Public Product Boundary)"
 
 replacement = """## Runtime, Dashboard, and Swarm Boundaries
 
-Mission Control is the operational dashboard, and Mission Control is Paperclip: `paperclipai` running securely on the **T5500 node** at `http://127.0.0.1:3100` (Company: `ANTIGRAVITY Marketing Co`). All legacy references to Sabretooth hosting Paperclip are dead.
+Mission Control is the operational dashboard, and Mission Control is Paperclip: `paperclipai` running securely on the **T5500 node** at `http://127.0.0.1:3100` (Company: `ANTIGRAVITY Marketing Co`). All legacy references to a retired node hosting Paperclip are dead.
 
 Paperclip is strictly the business and marketing command layer. The Git repository and marketing lanes are air-gapped by role to prevent cross-contamination:
 
