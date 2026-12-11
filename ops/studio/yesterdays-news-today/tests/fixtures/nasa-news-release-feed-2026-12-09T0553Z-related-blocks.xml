@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Trimmed copy of three items of NASA's news release feed, pages 6 and 7 (https://www.nasa.gov/news-release/feed/?paged=6 and ?paged=7), fetched 2026-12-09 06:34 UTC; text by NASA, a work of the US government. Each item keeps its own paragraphs and figure captions (media contacts left out) and then the related-content block NASA's markup puts after the story: 'You may also be interested in:' on the Earth Observatory items, 'Explore More' on the third. The entries in those blocks are excerpts of OTHER articles. The saved pages show an apostrophe as a replacement character; it is put back as an apostrophe. -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>NASA</title>
+<link>https://www.nasa.gov</link>
+<description>Official National Aeronautics and Space Administration Website</description>
+<item>
+<title>Shades of Autumn and Winter in Japan</title>
+<link>https://science.nasa.gov/earth/earth-observatory/shades-of-autumn-and-winter-in-japan/</link>
+<pubDate>Wed, 02 Dec 2026 05:01:00 +0000</pubDate>
+<description><![CDATA[Early-season snowfall topped mountains whose slopes were still tinged with fall color.]]></description>
+<content:encoded><![CDATA[<p>The reds and yellows of autumn met a touch of winter white in the Japanese Alps in late November 2026. A wintry blast brought a round of early-season snowfall to mountainous regions, while lower-elevation forests still displayed colorful fall foliage. Nearby, Mount Fuji sported a bright white cap after what had been an unusually late start for snow on the country’s tallest peak.</p>
+<p>The <a>OLI</a> (Operational Land Imager) on <a>Landsat 9</a> captured this image on November 23, 2026, during a period of calm between storms. On November 19, a cold air mass laden with moisture from the Sea of Japan began pushing over the Japanese archipelago from the northwest, according to <a>news reports</a>. Over the following days, mountainous terrain forced air upward, causing water vapor to condense and fall as snow.</p>
+<p>Snow from the storm blanketed Japan’s <a>Southern Alps</a>, or Minami Alps, shown here, about 150 kilometers (90 miles) west of Tokyo. This range contains some of the country’s tallest peaks, with several <a>exceeding 3,000 meters</a> (9,800 feet). Snowfall was even more widespread in northern and central regions of the country, where accumulations of <a>up to 44 centimeters</a> (17 inches) were reported.</p>
+<p>Signs of autumn remained in the hills, however, and the Minami Alps featured brilliant fall foliage sought out during the season of <a>momijigari</a>, or “red leaf hunting.” In Japan, fall color appears first in northern regions and higher elevations and then advances southward and downslope. Colors typically reach their peak in mid- to late November in the area shown here. In 2026, the Japan Meteorological Corporation forecast that some regions would peak <a>later than normal</a>.</p>
+<p>Meanwhile, snow covered the cone-shaped peak of Mount Fuji, but its arrival on the iconic volcano was also behind schedule in 2026. The first snowcap of the season appeared on October 30, about four weeks later than usual, according to <a>news reports</a>. (The latest appearance of a snowcap on record <a>occurred in 2024</a>.)</p>
+<p>Wintry weather returned to the mountains after this image was captured. More snow fell across northern Japan <a>on November 25</a>, prompting several ski resorts to prepare for opening.</p>
+<p><em>NASA Earth Observatory image by Lauren Dauphin, using Landsat data from the <a>U.S. Geological Survey</a>. Story by Lindsey Doermann.</em></p>
+<p>JPEG (4.76 MB)</p>
+<div id="" class="hds-content-lists-inner hds-module hds-module-full alignfull wp-block-nasa-blocks-content-lists">
+<div id="content-list-23ab9bf0-3b3e-4a28-b648-9098a1969eed" class="hds-content-lists margin-y-3 padding-x-0 bg-spacesuit-white width-full maxw-full">
+<h2 class="section-heading-sm line-height-sm">You may also be interested in:</h2>
+<p class="margin-top-0 margin-bottom-2 maxh-tablet">Stay up-to-date with the latest content from NASA as we explore the universe and discover more about our home planet.</p>
+<div id="post-list-container" class="hds-content-items hds-content-items-grid margin-top-2">
+<div class="hds-content-item content-list-item-post">
+<div class="hds-content-item-inner">
+<div class="hds-a11y-heading-22">Sierra Snow Season Spins Up</div>
+<div class="hds-content-item-readtime label margin-bottom-1"> 2 min read </div>
+<p class="margin-top-0 margin-bottom-1">A widespread, early-season snowstorm blanketed California’s mountains in white in mid-November 2026.</p>
+<div class="hds-content-item content-list-item-post">
+<div class="hds-content-item-inner">
+<div class="hds-a11y-heading-22">Hunting Red Leaves With Satellites</div>
+<div class="hds-content-item-readtime label margin-bottom-1"> 6 min read </div>
+<p class="margin-top-0 margin-bottom-1">A modern satellite makes it possible to pursue the ancient tradition of leaf-peeping in a whole new way.</p>
+<div class="hds-content-item content-list-item-post">
+<div class="hds-content-item-inner">
+<div class="hds-a11y-heading-22">Rare, Widespread Snow in the Atacama Desert</div>
+<div class="hds-content-item-readtime label margin-bottom-1"> 4 min read </div>
+<p class="margin-top-0 margin-bottom-1">Back-to-back winter storms in August 2026 brought snowfall to northern Chile, from the Andes to near the Pacific coast.</p>
+<h2 class="heading-36 line-height-sm">Discover More from NASA Earth Science</h2>
+<p class="margin-bottom-0 margin-top-2 color-carbon-20-important">Subscribe to the Earth Observatory and get the Earth in your inbox.</p>
+<p class="margin-bottom-0 margin-top-2 color-carbon-20-important">NASA&#8217;s Earth Observatory brings you the Earth, every day, with in-depth stories and stunning imagery.</p>
+<p class="hds-topic-card-heading heading-29 color-spacesuit-white line-height-sm margin-top-0 margin-bottom-1"> <span>Explore Earth Science</span><br /> <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle class="color-nasa-red" cx="16" cy="16" r="16"></circle><path d="M8 16.956h12.604l-3.844 4.106 1.252 1.338L24 16l-5.988-6.4-1.252 1.338 3.844 4.106H8v1.912z" class="color-spacesuit-white"></path></svg> </p>
+<p class="margin-bottom-0 margin-top-2 color-carbon-20-important">Open access to NASA’s archive of Earth science data</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>]]></content:encoded>
+</item>
+<item>
+<title>Alpenglow Bathes Himalayas in Gold</title>
+<link>https://science.nasa.gov/earth/earth-observatory/alpenglow-bathes-himalayas-in-gold/</link>
+<pubDate>Mon, 30 Nov 2026 05:01:00 +0000</pubDate>
+<description><![CDATA[Low-angle sunlight illuminated the highest peaks while the surrounding valleys fell into shadow.]]></description>
+<content:encoded><![CDATA[<p>When an astronaut aboard the <a>International Space Station</a> snapped this photograph of the Nepal-China border region, the station was rapidly approaching Earth’s <a>terminator</a>—the boundary between day and night.</p>
+<p>Taken on November 13, 2026, at 5:03 p.m. Nepal Standard Time (11:18 Universal Time), the image shows part of the <a>Tibetan Plateau</a> about 10 minutes before sunset. With the Sun only two degrees above the horizon, the astronaut captured the first stage of <a>alpenglow</a>, an optical phenomenon that caused the upper peaks of the central Himalaya to take on a golden glow even as the surrounding valleys darkened. In this rugged stretch of the range, some peaks rise 3,000 to 6,000 meters (10,000 to 20,000 feet) above nearby valley floors.</p>
+<p>As the Sun approaches and dips below the horizon, light travels through longer stretches of the atmosphere, allowing gas molecules to preferentially <a>scatter</a> more of the shorter blue wavelengths, leaving longer yellow, orange, and red wavelengths to dominate. Though alpenglow also occurs on snow-free mountains, the snow accentuates the effect by reflecting more visible light than bare rock or vegetation would. As the Sun drops below the horizon, the yellows and golds typically give way to reds, pinks, and purples.</p>
+<p>Astronauts have captured alpenglow from orbit before. After photographing it over the Hindu Kush range in 2024, NASA astronaut Loral O’Hara <a>noted</a> that it is “just as magical from space as it is on Earth.”</p>
+<p>According to the <a>American Meteorological Society</a>, alpenglow is less common at sunrise than sunset, with evening displays favoring oranges and reds and morning displays featuring more pinks and purples. Astronauts on the space station have more opportunities to view twilight’s changing colors than people on Earth. Because the station completes an orbit around Earth approximately every 90 minutes and travels at about <a>28,000 kilometers (17,500 miles)</a> per hour, astronauts typically witness <a>16 sunrises and 16 sunsets</a> every 24 hours.</p>
+<p><em>Astronaut photograph </em><a><em>ISS075-E-267074</em></a><em> was acquired on November 13, 2026, with an iPhone 17 Pro Max back triple camera using a focal length of 7 millimeters. It is provided by the ISS Crew Earth Observations Facility and the Earth Science and Remote Sensing Unit at NASA Johnson Space Center. The image was taken by a member of the </em><a><em>Expedition 75 crew</em></a><em>. The image has been cropped and enhanced to improve contrast, and lens artifacts have been removed. The </em><a><em>International Space Station Program</em></a><em> supports the laboratory as part of the </em><a><em>ISS National Lab</em></a><em> to help astronauts take pictures of Earth that will be of the greatest value to scientists and the public, and to make those images freely available on the Internet. Additional images taken by astronauts and cosmonauts can be viewed at the NASA/JSC </em><a><em>Gateway to Astronaut Photography of Earth</em></a><em>.</em> <em>Story by Adam Voiland.</em></p>
+<p>JPEG (3.05 MB)</p>
+<div id="" class="hds-content-lists-inner hds-module hds-module-full alignfull wp-block-nasa-blocks-content-lists">
+<div id="content-list-fa0456fa-fe24-433c-b952-d4a664c91a55" class="hds-content-lists margin-y-3 padding-x-0 bg-spacesuit-white width-full maxw-full">
+<h2 class="section-heading-sm line-height-sm">You may also be interested in:</h2>
+<p class="margin-top-0 margin-bottom-2 maxh-tablet">Stay up-to-date with the latest content from NASA as we explore the universe and discover more about our home planet.</p>
+<div id="post-list-container" class="hds-content-items hds-content-items-grid margin-top-2">
+<div class="hds-content-item content-list-item-post">
+<div class="hds-content-item-inner">
+<div class="hds-a11y-heading-22">Tossing Fireworks from Cloud to Cloud</div>
+<div class="hds-content-item-readtime label margin-bottom-1"> 4 min read </div>
+<p class="margin-top-0 margin-bottom-1">For many astronauts, the spectacular sight of lightning stands out when looking back at Earth from the International Space Station.</p>
+<div class="hds-content-item content-list-item-post">
+<div class="hds-content-item-inner">
+<div class="hds-a11y-heading-22">Moon-Like Madagascar</div>
+<div class="hds-content-item-readtime label margin-bottom-1"> 3 min read </div>
+<p class="margin-top-0 margin-bottom-1">A bright lens of anorthosite, a rock type prevalent on the lunar surface, is cradled within sheared rocks in the…</p>
+<div class="hds-content-item content-list-item-post">
+<div class="hds-content-item-inner">
+<div class="hds-a11y-heading-22">An Epic View of the Seasons</div>
+<div class="hds-content-item-readtime label margin-bottom-1"> 6 min read </div>
+<p class="margin-top-0 margin-bottom-1">The tilt in Earth’s axis of rotation makes the apparent position of continents shift with the seasons in imagery from…</p>
+<h2 class="heading-36 line-height-sm">Discover More from NASA Earth Science</h2>
+<p class="margin-bottom-0 margin-top-2 color-carbon-20-important">Subscribe to the Earth Observatory and get the Earth in your inbox.</p>
+<p class="margin-bottom-0 margin-top-2 color-carbon-20-important">NASA&#8217;s Earth Observatory brings you the Earth, every day, with in-depth stories and stunning imagery.</p>
+<p class="hds-topic-card-heading heading-29 color-spacesuit-white line-height-sm margin-top-0 margin-bottom-1"> <span>Explore Earth Science</span><br /> <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle class="color-nasa-red" cx="16" cy="16" r="16"></circle><path d="M8 16.956h12.604l-3.844 4.106 1.252 1.338L24 16l-5.988-6.4-1.252 1.338 3.844 4.106H8v1.912z" class="color-spacesuit-white"></path></svg> </p>
+<p class="margin-bottom-0 margin-top-2 color-carbon-20-important">Open access to NASA’s archive of Earth science data</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>]]></content:encoded>
+</item>
+<item>
+<title>NASA Launches Foundation Model to Support Medical Research</title>
+<link>https://science.nasa.gov/science-research/biological-foundation-model-open-source/</link>
+<pubDate>Tue, 01 Dec 2026 20:00:48 +0000</pubDate>
+<description><![CDATA[Scientists at NASA have created BridgeRNA, an open-source machine learning model trained on biological data, opening the door for studies that could improve health outcomes in space and on Earth.]]></description>
+<content:encoded><![CDATA[<p>4 min read</p>
+<figcaption> <div class="hds-caption-text p-sm margin-0">This multi-dimensional visualization shows similarities in gene expression profiles across nearly one million human and mouse samples, with colors indicating tissue type, as mapped by NASA’s new BridgeRNA foundation model. NASA released BridgeRNA on an open-source basis so that anyone can use it to conduct machine learning studies about living systems in space and on Earth.</div> <div class="hds-credits">Walter Alvarado/NASA</div> </figcaption>
+<p>Scientists at NASA have created BridgeRNA, an open-source machine learning model trained on biological data, opening the door for studies that could improve health outcomes in space and on Earth. </p>
+<p>BridgeRNA is a foundation model that can help researchers investigate how spaceflight conditions may affect astronauts, study patient survival outcomes, identify genes associated with different conditions, and predict drug sensitivity across different cancer types.</p>
+<p>The model is now <a>publicly available on the platform Hugging Face</a> for anyone to download and use, with the <a>complete codebase published on GitHub</a>. Users can visit the <a>BridgeRNA visualization portal</a> to interact with the model at the sample level.</p>
+<p>“The purpose of NASA’s foundation models is to release them to the community to spur further innovation, development, and exploration,” said Matt McClure, data science innovation lead at the <a>Office of the Chief Science Data Officer</a>, NASA Headquarters, Washington. “We’re hoping, based on what we’ve seen in our testing, that BridgeRNA can potentially be useful for identifying new therapies or treatments to other types of disorders, diseases, or cancers.”</p>
+<figcaption> <div class="hds-caption-text p-sm margin-0">NASA conducts experiments aboard the International Space Station to understand how space travel affects biological systems. Data from these experiments were used to train the BridgeRNA foundation model.</div> <div class="hds-credits">NASA</div> </figcaption>
+<p>The NASA team tested BridgeRNA by making it classify genes while comparing its accuracy to other machine learning models. In one test, BridgeRNA was asked to evaluate tumor profiles with some data purposely masked to see if it could still fill in the rest of the dataset. The model maintained a correlation of nearly 0.90 between predicted and measured gene expression (with 1.0 being a perfect correlation), even when the team removed 70% of the data. This represents stronger performance compared to other models tested, including one that was over three times as large as BridgeRNA.</p>
+<p>Another test involved seeing how well BridgeRNA could predict patient survival risk for different types of cancers. Compared to two other prediction methods, BridgeRNA scored higher than at least one of the methods for 21 out of 32 cancer types tested, including eight cancer types where it scored higher than both. This shows that the model preserved biological information useful for predicting patient survival risk. </p>
+<p>A foundation model is a machine learning model trained on an enormous amount of unlabeled data, which allows the platform to begin detecting patterns in the data that humans might not notice on their own. The model can then be fine-tuned for specific applications using much smaller amounts of labeled data. </p>
+<figcaption> <div class="hds-caption-text p-sm margin-0">The AVATAR (A Virtual Astronaut Tissue Analog Response) investigation will use organ-on-a-chip devices, or organ chips, to study the effects of increased radiation and microgravity on human health. With limited opportunities for spaceflight studies, BridgeRNA could accelerate research by helping predict individual responses to spaceflight.</div> <div class="hds-credits">Josh Valcarcel/NASA</div> </figcaption>
+<p>“BridgeRNA helps find patterns across datasets, even though these experiments have been independently done, to tease out better insights,” said BridgeRNA creator Walter Alvarado, a scientist at NASA’s Ames Research Center in California’s Silicon Valley. “It gives the data a new life.” </p>
+<p>NASA trained the BridgeRNA model on data from the agency’s Open Science Data Repository, the National Institutes of Health’s Gene Expression Omnibus processed by ARCHS4, and other open, public data sources. The training data included both human and mouse samples, meaning that BridgeRNA may be particularly useful for insights about conserved genes that occur between humans and model organisms like mice. The NASA Advanced Supercomputing facility at NASA Ames provided the computational power to train the model. </p>
+<p>The Open Science Data Repository contains data from biological spaceflight and ground analog experiments. By including data from the extreme environment of space in BridgeRNA’s training dataset, the team ensured that the model could be used to help answer some of NASA’s most urgent questions. </p>
+<p>Walter Alvarado</p>
+<p>Scientist, NASA Ames</p>
+<p>As NASA prepares to send humans to live and work on the Moon and Mars, scientists continue to investigate new measures to further protect astronauts from risks to human health associated with spaceflight such as muscle atrophy, bone loss, and radiation exposure. BridgeRNA can help researchers translate findings from mice to humans and improve how NASA protects astronauts. This advances the NASA <a>Biological and Physical Science Division</a>’s Precision Health goals, while the open-source nature of the model means that anyone can apply it to biological research on Earth, too. </p>
+<p>BridgeRNA is the latest in a series of open-source foundation models trained on NASA data to accelerate scientific innovation. The project, led by the Office of the Chief Science Data Officer, has previously released the Prithvi Earth science foundation models, the Surya heliophysics foundation model, and the Lunar Foundation Model, all of which were created in collaboration with IBM. </p>
+<p>For more information about NASA’s strategy of developing foundation models for science, visit:</p>
+<p><a><strong>science.nasa.gov/super-intelligence-science</strong></a></p>
+<p><strong><em>By Lauren Leese<br />Web Content Strategist for the <a>Office of the Chief Science Data Officer</a></em></strong></p>
+<section class="hds-related-articles padding-x-0 padding-y-3">
+<h2>Explore More</h2>
+<div class="padding-right-0">
+<h3 class="related-article-title">NASA’s NG-25 Mission to Launch Pioneering Space Crops Research</h3>
+<div class="padding-right-0">
+<h3 class="related-article-title">Seeking Refuge on Resolution Island</h3>
+<p class="p-md color-carbon-60">New Zealanders have long envisioned the island as a predator-free zone for native birds, but…</p>
+</div>
+<div class="padding-right-0">
+<h3 class="related-article-title">NASA Eyes Crop Candidates for Future Menus</h3>
+</section>]]></content:encoded>
+</item>
+</channel>
+</rss>

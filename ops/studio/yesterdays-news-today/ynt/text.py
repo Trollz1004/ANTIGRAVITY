@@ -104,6 +104,25 @@ def title_similarity(a: str, b: str) -> float:
     return SequenceMatcher(None, na, nb).ratio()
 
 
+_ROMAN_NUMBERS = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7, "VIII": 8, "IX": 9, "X": 10,
+                  "XI": 11, "XII": 12, "XIII": 13, "XIV": 14, "XV": 15, "XVI": 16, "XVII": 17, "XVIII": 18,
+                  "XIX": 19, "XX": 20}
+# A name followed by a Roman numeral of two or more letters ('Artemis III', 'Apollo XI'), or 'Artemis I'.
+# A lone V or X, or an I after any other word, is too often a letter or a pronoun to be read as a number.
+_ROMAN_AFTER_NAME_RE = re.compile(
+    r"(?<![\w-])([A-Z][a-z]{2,})\s+(II|III|IV|VI|VII|VIII|IX|XI|XII|XIII|XIV|XV|XVI|XVII|XVIII|XIX|XX)(?![\w-])"
+    r"|(?<![\w-])(Artemis)\s+(I)(?![\w-])")
+
+
+def spoken_form(text: str) -> str:
+    """The words as the voice should say them, for the voice only (captions and script keep what NASA
+    wrote): a Roman numeral after a name is its number, so 'Artemis III' is not read 'Artemis Roman three'. Pure."""
+    def number(m):
+        name, roman = (m.group(1), m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+        return f"{name} {NUMBER_NAMES[_ROMAN_NUMBERS[roman]]}"
+    return _ROMAN_AFTER_NAME_RE.sub(number, text or "")
+
+
 def house_hits(text: str | None) -> list[str]:
     """Words the house rule keeps out of public copy: children and young people, schools, hospitals,
     good causes and giving (HOUSE_RE)."""

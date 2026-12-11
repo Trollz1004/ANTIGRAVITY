@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Trimmed copy of three items of NASA's news release feed (https://www.nasa.gov/news-release/feed/, pages 3 and 8 of the saved pages, fetched 2026-12-09 and 2026-12-10); text by NASA, a work of the US government. Each item keeps its first paragraphs and a credit line (media contacts left out), then the first blocks NASA's markup puts after the story that point at other pages: a featured link list (Related Multimedia, Learn More and Get Involved), a Related Links heading, and the Discover More Topics cards. The saved pages show an apostrophe as a replacement character; it is put back as an apostrophe. -->
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+<title>NASA</title>
+<link>https://www.nasa.gov</link>
+<description>Official National Aeronautics and Space Administration Website</description>
+<item>
+<title>NASA’s Roman Image of Orion Nebula Showcases Widespread Star Birth</title>
+<link>https://science.nasa.gov/missions/roman-space-telescope/nasas-roman-image-of-orion-nebula-showcases-widespread-star-birth/</link>
+<pubDate>Mon, 07 Dec 2026 20:36:30 +0000</pubDate>
+<description><![CDATA[Explore Roman’s Orion image to learn how the observatory extends the patchwork of small, high-res windows from previous telescopes over the entire nebula, revealing more of the star factory’s cosmic ecosystem with crisp detail.]]></description>
+<content:encoded><![CDATA[<p class="wp-block-paragraph">Imaging the Orion Nebula wasn’t in the original commissioning schedule for NASA’s Nancy Grace Roman Space Telescope after it launched in August. But when an opportunity arose, the team pounced, creating one of seven new images released Monday.</p>
+<p class="wp-block-paragraph">“During commissioning the timeline of activities can change rapidly, and suddenly we had a gap of time we were able to fill with a bonus activity,” said Christina Hedges, an astrophysicist working on the Roman commissioning team at NASA’s Goddard Space Flight Center in Greenbelt, Maryland. “We chose to observe Orion to help with calibration activities, practice building mosaics, and to enable the study of the young star cluster in the heart of the nebula, which has lots of interesting features we’d like to understand better. We also knew it would make a beautiful image.”</p>
+<p class="wp-block-paragraph">At just 1,500 light-years away, the Orion Nebula is so near and bright it can be visible to the unaided eye. It was believed to be the cosmic fire of creation by the Maya of Mesoamerica, and they weren’t far off; Orion is a stellar nursery, where new stars are bursting to life. </p>
+<p class="wp-block-paragraph">More than 30 years ago, NASA’s Hubble Space Telescope stitched together a large mosaic of the brightest area of Orion and found <a href="https://science.nasa.gov/asset/hubble/close-up-of-proplyds-in-the-orion-nebula/" rel="noopener">planet-forming disks</a> around several stars. Roman’s much larger first image of the Orion Nebula provides a very different perspective on these dusty cradles.</p>
+<p class="wp-block-paragraph">“I was really excited to see what Roman would reveal in the area of early-stage star formation just beyond where Hubble mapped,” said Robert Hurt, an astronomer working on the Roman commissioning team at Caltech/IPAC in Pasadena, California. “In visible light this area is mostly dark, hidden behind dust clouds. But in near-infrared light that starts to melt away, revealing a remarkable region of star formation with deep red protostars shrouded in dust, wild, twisted cavities hollowed out by jets, all revealed at the exquisite resolution made possible by Roman.” </p>
+<p class="wp-block-paragraph">The Orion Nebula is one of the best-studied objects in our galaxy. Astronomers have observed it for centuries, and modern telescopes have studied it across nearly the entire electromagnetic spectrum. But until now, no single observatory has been able to pair a panoramic view with such crisp resolution.</p>
+<div class="hds-credits">NASA, STScI, Caltech/IPAC; Image Processing: Joseph DePasquale (STScI), Robert Hurt (Caltech/IPAC), Alyssa Pagan (STScI), Dario Fadda (STScI), Maxime Rizzo (NASA Goddard)</div>
+<div id="" class="hds-featured-link-list bg-carbon-05 padding-x-2 tablet:padding-x-3 desktop:padding-x-4 padding-y-5 desktop:padding-y-6 hds-module hds-module-full alignfull wp-block-nasa-blocks-featured-link-list">	<div class="grid-container grid-container-block padding-0">
+		<div class="margin-bottom-4">
+			<h2 class="heading-22">
+				Related Multimedia			</h2>
+		</div>
+
+					<div class="grid-row padding-y-2 border-top-1px border-color-carbon-30-important">
+				<div class="grid-row featured-link-list-row width-full flex-align-center">
+					<div class="grid-col-2 desktop:grid-col-1 tablet:padding-right-3 desktop:padding-right-5">
+						<div class="width-full">
+							<div class="hds-cover-wrapper width-full ratio-1x1 radius-pill overflow-hidden">
+								<figure class="hds-media-background  ">
+<p class="p-md margin-0 color-carbon-black-important">This image of the Orion Nebula from NASA’s Nancy Grace Roman Space Telescope is made up of eight fields of view stitched together. It showcases a busy hub of star and planet formation.</p>
+<p class="p-md margin-0 color-carbon-black-important">Dive into Roman’s Orion image to learn how the observatory extends the patchwork of small, high-res windows from previous telescopes over the entire nebula, revealing more of the star factory’s cosmic ecosystem with crisp detail.</p>
+<p class="p-md margin-0 color-carbon-black-important">View deeply embedded stars with Herbig-Haro jets emanating from the dust of the Orion Nebula.</p>
+<p class="p-md margin-0 color-carbon-black-important">The protostar known as HOPS 99 is hidden in the upper-right of Roman’s Orion Nebula image, emitting Herbig-Haro jets into its dusty surroundings. </p>
+<p class="p-md margin-0 color-carbon-black-important">This view highlights the bowl of the Orion Nebula. It was carved by stellar winds unleashed by stars in the core.</p>
+<p class="p-md margin-0 color-carbon-black-important">This image homes in on a smaller “bowl” in Roman’s Orion Nebula image. It’s filled with ionizing radiation from the bright stars within it.</p>
+<p class="p-md margin-0 color-carbon-black-important">Astronomers found a previously uncatalogued spiral galaxy shining through the dust in a tiny sliver of Roman’s Orion Nebula image.</p>
+<div id="" class="hds-topic-cards nasa-gb-align-full maxw-full width-full padding-y-6 padding-x-3 color-mode-dark hds-module hds-module-full alignfull wp-block-nasa-blocks-topic-cards">		<div class="grid-container grid-container-block-lg padding-x-0">
+			<div class="grid-row flex-align-center margin-bottom-3">
+				<div class="desktop:grid-col-8 margin-bottom-2 desktop:margin-bottom-0">
+					<div class="label color-carbon-60 margin-bottom-2">Keep Exploring</div>
+					<h2 class="heading-36 line-height-sm">Discover More Topics From Roman</h2>
+				</div>
+			</div>
+				<div class="grid-row grid-gap-2 hds-topic-cards-wrapper">
+					<a href="https://science.nasa.gov/mission/roman-space-telescope/who-is-nancy-grace-roman/" class="mobile:grid-col-12 tablet:grid-col-6 desktop:grid-col-3 topic-card margin-bottom-4 desktop:margin-bottom-0" rel="noopener">
+				<div class="hds-topic-card hds-cover-wrapper cover-hover-zoom bg-carbon-black">
+					<div class="skrim-overlay skrim-overlay-dark skrim-left mobile-skrim-top padding-3 display-flex flex-align-end flex-justify-start z-200">
+						<div>
+													<p class="hds-topic-card-heading heading-29 color-spacesuit-white line-height-sm margin-top-0 margin-bottom-1">
+								<span>Who is Nancy Grace Roman?</span>
+								<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle class="color-nasa-red" cx="16" cy="16" r="16"></circle><path d="M8 16.956h12.604l-3.844 4.106 1.252 1.338L24 16l-5.988-6.4-1.252 1.338 3.844 4.106H8v1.912z" class="color-spacesuit-white"></path></svg>
+							</p>
+													</div>
+					</div>
+											<figure class="hds-media-background  ">]]></content:encoded>
+</item>
+<item>
+<title>What’s Up: December 2026 Skywatching Tips from NASA</title>
+<link>https://science.nasa.gov/solar-system/skywatching/skywatching-tips/whats-up-december-2026-skywatching-tips-from-nasa/</link>
+<pubDate>Tue, 01 Dec 2026 17:00:05 +0000</pubDate>
+<description><![CDATA[A Spacecraft Visit, a Meteor Shower, and a Supermoon Europa Clipper swings past Earth, the Geminids meteor shower peaks under dark skies, and a supermoon closes out the year. Skywatching Highlights Transcript A spacecraft bound for Jupiter swings by Earth, one of the year’s best meteor showers lights up the night, and a supermoon closes […]]]></description>
+<content:encoded><![CDATA[<p class="wp-block-paragraph">Europa Clipper swings past Earth, the Geminids meteor shower peaks under dark skies, and a supermoon closes out the year.</p>
+<p class="wp-block-paragraph">A spacecraft bound for Jupiter swings by Earth, one of the year’s best meteor showers lights up the night, and a supermoon closes out the year. </p>
+<p class="wp-block-paragraph">On December 3rd, NASA’s Europa Clipper makes a return visit to Earth on its journey to Jupiter’s icy moon, Europa. It’s using Earth’s gravity to change its course and gain the speed it needs for the long trip to Jupiter.</p>
+<p class="wp-block-paragraph">Europa Clipper is scheduled to arrive at Jupiter in 2030. Check out NASA’s Eyes on the Solar System to preview this event or follow along in real time.</p>
+<p class="wp-block-paragraph">Next up, one of the best meteor showers of the year. The Geminids peak overnight between December 13th and 14th, with bright meteors possible across the sky. The meteors appear to radiate from the constellation Gemini, but you don’t have to look straight at Gemini to see them. Just find a wide view of the sky.</p>
+<p class="wp-block-paragraph">Most meteor showers come from comet debris. The Geminids are different. Their tiny bits of debris come from an asteroid-like object. This year, the crescent Moon sets early in the evening, leaving darker skies and ideal conditions for spotting Geminids meteors. For the best view, get away from city lights, give your eyes around a half an hour to adjust to the dark, and look up.</p>
+<div class="hds-credits">NASA/JPL-Caltech</div>
+<div id="Learn-More-and-Get-Involved" class="hds-featured-link-list bg-spacesuit-white padding-x-2 tablet:padding-x-3 desktop:padding-x-4 padding-y-5 desktop:padding-y-6 hds-module hds-module-full alignfull wp-block-nasa-blocks-featured-link-list" id="Learn-More-and-Get-Involved">
+<div class="grid-container grid-container-block padding-0">
+<div class="margin-bottom-4">
+<h2 class="heading-22">
+				Learn More and Get Involved			</h2>
+</p></div>
+<div class="grid-row padding-y-2 border-top-1px border-color-carbon-30-important">
+<div class="grid-row featured-link-list-row width-full flex-align-center">
+<div class="grid-col-2 desktop:grid-col-1 tablet:padding-right-3 desktop:padding-right-5">
+<div class="width-full">
+<div class="hds-cover-wrapper width-full ratio-1x1 radius-pill overflow-hidden">
+<figure class="hds-media-background  ">
+<p class="p-md margin-0 color-carbon-black">The Night Sky Network is a nationwide coalition of amateur astronomy clubs bringing the science, technology, and inspiration of NASA’s missions to the general public. </p>
+<p class="p-md margin-0 color-carbon-black">Expert skywatching tips and more from our experts.</p>
+<div id="" class="hds-topic-cards nasa-gb-align-full maxw-full width-full padding-y-6 padding-x-3 color-mode-dark hds-module hds-module-full alignfull wp-block-nasa-blocks-topic-cards">
+<div class="grid-container grid-container-block-lg padding-x-0">
+<div class="grid-row flex-align-center margin-bottom-3">
+<div class="desktop:grid-col-8 margin-bottom-2 desktop:margin-bottom-0">
+<div class="label color-carbon-60 margin-bottom-2">Keep Exploring</div>
+<h2 class="heading-36 line-height-sm">Discover More Topics From NASA</h2>
+</p></div>
+</p></div>
+<div class="grid-row grid-gap-2 hds-topic-cards-wrapper">
+					<a href="https://science.nasa.gov/skywatching/whats-up/" class="mobile:grid-col-12 tablet:grid-col-6 desktop:grid-col-3 topic-card margin-bottom-4 desktop:margin-bottom-0" rel="noopener"></p>
+<div class="hds-topic-card hds-cover-wrapper cover-hover-zoom bg-carbon-black">
+<div class="skrim-overlay skrim-overlay-dark skrim-left mobile-skrim-top padding-3 display-flex flex-align-end flex-justify-start z-200">
+<div>
+<p class="hds-topic-card-heading heading-29 color-spacesuit-white line-height-sm margin-top-0 margin-bottom-1">
+								<span>What’s Up</span><br />
+								<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle class="color-nasa-red" cx="16" cy="16" r="16"></circle><path d="M8 16.956h12.604l-3.844 4.106 1.252 1.338L24 16l-5.988-6.4-1.252 1.338 3.844 4.106H8v1.912z" class="color-spacesuit-white"></path></svg>
+							</p>
+</p></div>
+</p></div>
+<figure class="hds-media-background  ">]]></content:encoded>
+</item>
+<item>
+<title>NASA’s Webb Shows How Supernova Dust Chronicles Star Evolution</title>
+<link>https://science.nasa.gov/missions/webb/nasas-webb-shows-how-supernova-dust-chronicles-star-evolution/</link>
+<pubDate>Mon, 23 Nov 2026 15:00:00 +0000</pubDate>
+<description><![CDATA[NASA’s James Webb Space Telescope has painted a vibrant tapestry of the legendary supernova remnant Cassiopeia A (Cas A). Remnants like these are the clouds of gas and dust that remain following the explosion of a massive star and will eventually seed a new generation of stars and planets. This high-resolution, mid-infrared observation from Webb […]]]></description>
+<content:encoded><![CDATA[<p class="wp-block-paragraph">NASA’s James Webb Space Telescope has painted a vibrant tapestry of the legendary supernova remnant Cassiopeia A (Cas A). Remnants like these are the clouds of gas and dust that remain following the explosion of a massive star and will eventually seed a new generation of stars and planets.</p>
+<p class="wp-block-paragraph">This high-resolution, mid-infrared observation from Webb reveals new details that are helping astronomers chronicle the structure and evolution of Cas A’s original star. The Webb data supports a scenario in which the interior of the star underwent a dramatic change, possibly just hours before its demise. These results published Monday in <a href="https://iopscience.iop.org/article/10.3847/2041-8213/aea901" target="_blank" rel="noreferrer noopener">The Astrophysical Journal Letters</a>.</p>
+<p class="wp-block-paragraph">Stars <a href="https://science.nasa.gov/universe/glossary/#star-formation" target="_blank" rel="noreferrer noopener">begin</a> their lives as large clouds of mostly hydrogen gas and cosmic dust called molecular clouds. Eventually, gravity causes these molecular clouds to collapse, the material heats up, and <a href="https://science.nasa.gov/universe/glossary/#protostar" target="_blank" rel="noreferrer noopener">protostars</a> — infant stars — form. Under the constant pressure of gravity, hydrogen within a protostar begins to fuse into helium, which marks the point where protostars evolve into full-fledged stars like our Sun.</p>
+<p class="wp-block-paragraph">As hydrogen in the core runs out, the core contracts and heats until helium begins to fuse into heavier elements. This process repeats as stars like Cas A’s original star evolve, with increasingly heavier elements fusing in the core (eventually stopping at iron) and lighter elements fusing in surrounding layers. This leads to <a href="https://science.nasa.gov/asset/webb/massive-stars-engines-of-creation-infographic/" rel="noopener">multiple shells</a> of elements that provide a record of a star’s evolutionary history. When a star goes supernova, these elements are scattered into the surrounding space, where some of them condense to form dust grains, which can clump together. By studying and mapping the composition of these individual, solar-system-sized dust clumps in Cas A, Webb found evidence of a shell merger, a process in which the layers inside a star mix before the explosion.</p>
+<p class="wp-block-paragraph">“Material within these shells churns and circulates, which can cause the shells to merge shortly before the supernova explosion,” said Tea Temim, lead author of the <a href="https://iopscience.iop.org/article/10.3847/2041-8213/aea901" target="_blank" rel="noreferrer noopener">study</a> and research scientist from Columbia University in New York. “So, for example, the oxygen- and carbon-burning shells in a star merge together and change the structure of the star significantly. And that would then change the chemical abundances that you would see after a supernova explosion in the ejecta of a supernova remnant.”</p>
+<p class="wp-block-paragraph">For the researchers to know where to look with Webb, they also leveraged data from NASA’s retired Spitzer Space Telescope. Although it couldn’t resolve the minute details of the region during its <a href="https://www.spitzer.caltech.edu/image/ssc2005-14c-cassiopeia-a-death-becomes-her" target="_blank" rel="noreferrer noopener">observation</a>, Spitzer identified three specific regions to observe with Webb’s keen eye.</p>
+<div class="hds-credits">Image: NASA, ESA, CSA, STScI, Tea Temim (Columbia University), Rick Arendt (UMBC), Dan Milisavljevic (Purdue University); Image Processing: Joseph DePasquale (STScI)</div>
+<div id="" class="hds-featured-link-list bg-carbon-05 padding-x-2 tablet:padding-x-3 desktop:padding-x-4 padding-y-5 desktop:padding-y-6 hds-module hds-module-full alignfull wp-block-nasa-blocks-featured-link-list">
+<div class="grid-container grid-container-block padding-0">
+<div class="margin-bottom-4">
+<h2 class="heading-22">
+				Related Multimedia			</h2>
+</p></div>
+<div class="grid-row padding-y-2 border-top-1px border-color-carbon-30-important">
+<div class="grid-row featured-link-list-row width-full flex-align-center">
+<div class="grid-col-2 desktop:grid-col-1 tablet:padding-right-3 desktop:padding-right-5">
+<div class="width-full">
+<div class="hds-cover-wrapper width-full ratio-1x1 radius-pill overflow-hidden">
+<figure class="hds-media-background  ">
+<p class="p-md margin-0 color-carbon-black-important">NASA’s James Webb Space Telescope reveals the hot dust that makes up Cassiopeia A. The composition of its dust provides clues to the structure of Cassiopeia A’s original star.</p>
+<p class="p-md margin-0 color-carbon-black-important">NASA’s James Webb Space Telescope reveals the hot dust that makes up Cassiopeia A. The composition of its dust provides clues to the structure of Cassiopeia A’s original star.</p>
+<p class="p-md margin-0 color-carbon-black-important">NASA’s retired Spitzer Space Telescope observed the supernova remnant Cassiopeia A, helping to identify key regions that NASA’s James Webb Space Telescope later examined. Webb’s higher resolution provides finer details into the chemistry of the remnant’s dust.</p>
+<p class="wp-block-paragraph"><strong>Read more:</strong> <a href="https://science.nasa.gov/missions/webb/webb-reveals-never-before-seen-details-in-cassiopeia-a/" rel="noopener">Webb Reveals Never-Before-Seen Details in Cassiopeia A</a></p>
+<p class="wp-block-paragraph"><strong>Explore more:</strong> <a href="https://viewspace.org/interactives/image_tours/6" target="_blank" rel="noreferrer noopener">ViewSpace: Take a Tour of Cassiopeia A</a></p>
+<p class="wp-block-paragraph"><strong>Read more:</strong> <a href="https://science.nasa.gov/missions/webb/nasas-webb-reveals-intricate-layers-of-interstellar-dust-gas/" rel="noopener">NASA’s Webb Reveals Intricate Layers of Interstellar Dust, Gas</a></p>
+<p class="wp-block-paragraph"><strong>More Webb:</strong> <a href="https://science.nasa.gov/mission/webb/latestnews/" rel="noopener">News</a> | <a href="https://science.nasa.gov/mission/webb/multimedia/images/" rel="noopener">Images</a> | <a href="https://science.nasa.gov/mission/webb/science-overview/" rel="noopener">Science</a> | <a href="https://science.nasa.gov/mission/webb/" rel="noopener">Home Page</a></p>
+<p><!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN" "http://www.w3.org/TR/REC-html40/loose.dtd"><br />
+<html><body></p>
+<h2 id="h-related-information" class="wp-block-heading">Related Links</h2>
+<p class="wp-block-paragraph"><strong>Read more:</strong> <a href="https://science.nasa.gov/missions/webb/webb-reveals-never-before-seen-details-in-cassiopeia-a/" rel="noopener">Webb Reveals Never-Before-Seen Details in Cassiopeia A</a></p>
+<p class="wp-block-paragraph"><strong>Explore more:</strong> <a href="https://viewspace.org/interactives/image_tours/6" target="_blank" rel="noreferrer noopener">ViewSpace: Take a Tour of Cassiopeia A</a></p>
+<p class="wp-block-paragraph"><strong>Read more:</strong> <a href="https://science.nasa.gov/missions/webb/nasas-webb-reveals-intricate-layers-of-interstellar-dust-gas/" rel="noopener">NASA’s Webb Reveals Intricate Layers of Interstellar Dust, Gas</a></p>
+<p class="wp-block-paragraph"><strong>More Webb:</strong> <a href="https://science.nasa.gov/mission/webb/latestnews/" rel="noopener">News</a> | <a href="https://science.nasa.gov/mission/webb/multimedia/images/" rel="noopener">Images</a> | <a href="https://science.nasa.gov/mission/webb/science-overview/" rel="noopener">Science</a> | <a href="https://science.nasa.gov/mission/webb/" rel="noopener">Home Page</a></p>
+<p><!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN" "http://www.w3.org/TR/REC-html40/loose.dtd"><br />
+<html><body></p>
+<div id="" class="hds-topic-cards nasa-gb-align-full maxw-full width-full padding-y-6 padding-x-3 color-mode-dark hds-module hds-module-full alignfull wp-block-nasa-blocks-topic-cards">
+<div class="grid-container grid-container-block-lg padding-x-0">
+<div class="grid-row flex-align-center margin-bottom-3">
+<div class="desktop:grid-col-8 margin-bottom-2 desktop:margin-bottom-0">
+<div class="label color-carbon-60 margin-bottom-2">Keep Exploring</div>
+<h2 class="heading-36 line-height-sm">Related Topics</h2>
+</p></div>
+</p></div>
+<div class="grid-row grid-gap-2 hds-topic-cards-wrapper">
+					<a href="https://science.nasa.gov/mission/webb/" class="mobile:grid-col-12 tablet:grid-col-6 desktop:grid-col-3 topic-card margin-bottom-4 desktop:margin-bottom-0" rel="noopener"></p>
+<div class="hds-topic-card hds-cover-wrapper cover-hover-zoom bg-carbon-black">
+<div class="skrim-overlay skrim-overlay-dark skrim-left mobile-skrim-top padding-3 display-flex flex-align-end flex-justify-start z-200">
+<div>
+<h3 class="hds-topic-card-heading heading-29 color-spacesuit-white line-height-sm margin-top-0 margin-bottom-1">
+								<span>James Webb Space Telescope</span><br />
+								<svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg"><circle class="color-nasa-red" cx="16" cy="16" r="16"></circle><path d="M8 16.956h12.604l-3.844 4.106 1.252 1.338L24 16l-5.988-6.4-1.252 1.338 3.844 4.106H8v1.912z" class="color-spacesuit-white"></path></svg><br />
+							</h3>
+<p class="margin-bottom-0 margin-top-2 color-carbon-20-important">Webb is the premier observatory of the next decade, serving thousands of astronomers worldwide. It studies every phase in the…</p>
+</p></div>
+</p></div>
+<figure class="hds-media-background  ">]]></content:encoded>
+</item>
+</channel>
+</rss>
