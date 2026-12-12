@@ -161,6 +161,35 @@ def render_body(body: str) -> str:
     return "\n".join(out)
 
 
+TITLE_MAX = 60
+
+
+def title_tag(title: str) -> str:
+    """Post <title>: add the brand only when the whole title still fits in a search result."""
+    branded = f"{title} | {BRAND}"
+    return branded if len(branded) <= TITLE_MAX else title
+
+
+def hub_ld(name: str, url: str, desc: str, items: list[tuple[str, str]]) -> str:
+    """CollectionPage data for a hub page, listing every page it links to."""
+    data = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": name,
+        "url": url,
+        "description": desc,
+        "isPartOf": {"@type": "WebSite", "name": BRAND, "url": f"{SITE}/"},
+        "mainEntity": {
+            "@type": "ItemList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": i, "name": n, "url": u}
+                for i, (n, u) in enumerate(items, start=1)
+            ],
+        },
+    }
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
 def page(meta: dict[str, str], body_html: str, canonical: str) -> str:
     title = meta.get("title") or "Untitled"
     description = meta.get("description") or ""
@@ -191,7 +220,7 @@ def page(meta: dict[str, str], body_html: str, canonical: str) -> str:
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{html.escape(title)} | {BRAND}</title>
+    <title>{html.escape(title_tag(title))}</title>
     <meta name="description" content="{html.escape(description, quote=True)}" />
     <link rel="canonical" href="{canonical}" />
     <meta property="og:type" content="article" />
@@ -311,6 +340,12 @@ def cities_index(found: list[tuple[str, dict[str, str], str]]) -> str:
     hub_title = f"Dating Without Bots by City | {BRAND}"
     hub_desc = "City guides on verified human dating, the timed question, the $1 Bot-Shield check, and the USA group chat on YouAndINotAI."
     og_image = f"{SITE}/og-image.png"
+    ld = hub_ld(
+        hub_title,
+        f"{SITE}/cities/",
+        hub_desc,
+        [(m.get("title") or sl, f"{SITE}/cities/{sl}/") for sl, m, _b in found],
+    )
     og_image_alt = "YouAndINotAI 18+ verified-human dating and social platform with $1 Bot-Shield check"
 
     return f"""<!doctype html>
@@ -333,6 +368,7 @@ def cities_index(found: list[tuple[str, dict[str, str], str]]) -> str:
     <meta name="twitter:description" content="{html.escape(hub_desc, quote=True)}" />
     <meta name="twitter:image" content="{og_image}" />
     <meta name="twitter:image:alt" content="{html.escape(og_image_alt, quote=True)}" />
+    <script type="application/ld+json">{ld}</script>
     <style>
       :root {{ color-scheme: light; }}
       * {{ box-sizing: border-box; }}
@@ -394,6 +430,12 @@ def blog_index(found: list[tuple[str, dict[str, str], str]]) -> str:
     hub_title = f"Verified Human Dating & Safety Guides | {BRAND}"
     hub_desc = "Guides on real people, verified profiles and avoiding bots in online dating."
     og_image = f"{SITE}/og-image.png"
+    ld = hub_ld(
+        hub_title,
+        f"{SITE}/blog/",
+        hub_desc,
+        [(m.get("title") or sl, f"{SITE}/blog/{sl}/") for sl, m, _b in found],
+    )
     og_image_alt = "YouAndINotAI 18+ verified-human dating and social platform with $1 Bot-Shield check"
 
     return f"""<!doctype html>
@@ -416,6 +458,7 @@ def blog_index(found: list[tuple[str, dict[str, str], str]]) -> str:
     <meta name="twitter:description" content="{html.escape(hub_desc, quote=True)}" />
     <meta name="twitter:image" content="{og_image}" />
     <meta name="twitter:image:alt" content="{html.escape(og_image_alt, quote=True)}" />
+    <script type="application/ld+json">{ld}</script>
     <style>
       :root {{ color-scheme: light; }}
       * {{ box-sizing: border-box; }}

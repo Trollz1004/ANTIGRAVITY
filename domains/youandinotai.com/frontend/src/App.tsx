@@ -215,12 +215,12 @@ export function PublicSupportPage() {
           </div>
 
           <h1 className="mt-5 font-display text-[32px] font-bold uppercase leading-[1.08] tracking-[-0.02em] text-[#F4F1EA] sm:text-[48px]">
-            DIRECT, TRACEABLE MEMBER SUPPORT.
+            SUPPORT YOU CAN TRACK.
           </h1>
           <p className="mt-4 max-w-[65ch] text-[18px] leading-[1.55] text-[#F4F1EA] sm:text-[20px]">
             Whether you need help with your $1 Bot-Shield badge, a membership
             receipt, an account recovery check, or a copy of your account data,
-            every support lane is direct and traceable.
+            you can open a support ticket and track it, or email us.
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
@@ -260,7 +260,7 @@ export function PublicSupportPage() {
 
           <article className="ds-card p-6">
             <div className="text-[14px] font-semibold uppercase tracking-[0.08em] text-[#FFD21E]">
-              02 · Account-Bound Billing
+              02 · Billing Tied to Your Account
             </div>
             <h2 className="mt-2 font-display text-[24px] font-bold text-[#F4F1EA]">
               Instant Member Receipts
@@ -842,7 +842,7 @@ export function LandingPage() {
                   </h3>
                   <p className="mt-2 text-[16px] leading-[1.5] text-[#F4F1EA]">
                     Answer a short timed question in your browser before moving
-                    to the account-bound Square checkout step.
+                    to the $1 Square checkout step.
                   </p>
                 </div>
 
@@ -851,12 +851,11 @@ export function LandingPage() {
                     STEP 02 · $1 BOT-SHIELD
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
-                    Account-Bound Square Checkout
+                    $1 Checkout Through Square
                   </h3>
                   <p className="mt-2 text-[16px] leading-[1.5] text-[#F4F1EA]">
-                    Complete the one-time $1 Bot-Shield verification payment
-                    through Square checkout bound directly to your authenticated
-                    account.
+                    Pay the one-time $1 Bot-Shield check through Square. The
+                    payment is tied to your signed-in account.
                   </p>
                 </div>
 
@@ -998,7 +997,7 @@ export function LandingPage() {
                       <span>Account Billing</span>
                     </div>
                     <h3 className="mt-2 font-display text-[20px] font-bold text-[#F4F1EA]">
-                      Account-Bound Square Checkout
+                      Checkout Tied to Your Account
                     </h3>
                     <p className="mt-2 text-[15px] leading-[1.5] text-[#F4F1EA]">
                       Every Square checkout session is generated for your
@@ -1041,7 +1040,7 @@ export function LandingPage() {
               </div>
 
               <h2 className="mt-3 font-display text-[28px] font-bold uppercase leading-[1.05] tracking-[-0.02em] text-[#F4F1EA] text-balance sm:text-[40px] lg:text-[46px]">
-                ACCOUNT-BOUND FOUNDER TIERS AND VERIFIED ACCESS.
+                FOUNDER TIERS TIED TO YOUR ACCOUNT.
               </h2>
 
               <div className="mt-5 grid gap-6 border-t border-[#3A3F45] pt-5 md:grid-cols-2 xl:grid-cols-5">
@@ -1114,14 +1113,14 @@ export function LandingPage() {
               </div>
 
               <h2 className="mt-3 font-display text-[28px] font-bold uppercase leading-[1.05] tracking-[-0.02em] text-[#F4F1EA] text-balance sm:text-[42px] lg:text-[50px]">
-                DIRECT MEMBER TRIAGE AND TRACEABLE ASSISTANCE.
+                SUPPORT BY TRACKED TICKET OR EMAIL.
               </h2>
 
               <div className="mt-6 grid gap-6 border-t border-[#3A3F45] pt-6 md:grid-cols-2">
                 <div className="border-l-2 border-[#FFD21E] pl-4">
                   <div className="flex items-center gap-2 font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
                     <MessageSquare size={18} />
-                    <span>01 · Guided Triage &amp; Live Tickets</span>
+                    <span>01 · Tracked Support Tickets</span>
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
                     In-App Support Desk
