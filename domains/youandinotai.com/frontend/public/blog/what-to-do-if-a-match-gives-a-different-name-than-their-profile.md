@@ -22,7 +22,7 @@ If you want to meet, consider a public place and tell someone you trust where yo
 
 ## Decide what to do next
 
-Notice how the person responds to your question and your boundaries. You can continue talking, take a break, or end the conversation. If the account concerns you, save the relevant messages and profile details before you block or report it. If you suspect fraud, you can report it at ReportFraud.ftc.gov. Contact your bank or payment provider if you have sent money or shared financial details.
+Notice how the person responds to your question and your boundaries. You can continue talking, take a break, or end the conversation. If the account concerns you, save the relevant messages and profile details before you block or report it. If you suspect fraud, you can report it at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/). Contact your bank or payment provider if you have sent money or shared financial details.
 
 ## What YouAndINotAI offers
 
