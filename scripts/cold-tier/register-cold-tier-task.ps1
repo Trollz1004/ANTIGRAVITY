@@ -10,6 +10,12 @@
 
 .PARAMETER Unregister
     Remove the task instead of creating it.
+
+.NOTES
+    The task runs hidden and without a signed-in user (S4U, -WindowStyle Hidden, a hidden task),
+    so it never opens a window and still runs at night when nobody is signed in. Registering an
+    S4U task needs PowerShell opened as administrator. Until 2026-12-11 it ran as an interactive
+    task: it opened a console window, and a run missed at night started when Josh signed in.
 #>
 [CmdletBinding()]
 param(
@@ -38,14 +44,20 @@ if (-not (Test-Path $runner)) {
     throw "runner not found: $runner"
 }
 
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+if (-not $isAdmin) {
+    throw 'Registering the hidden (S4U) task needs PowerShell opened as administrator.'
+}
+
 $action = New-ScheduledTaskAction `
     -Execute 'powershell.exe' `
-    -Argument "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File `"$runner`"" `
+    -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$runner`"" `
     -WorkingDirectory 'C:\ANTIGRAVITY'
 
 $trigger = New-ScheduledTaskTrigger -Daily -At $Time
 
 $settings = New-ScheduledTaskSettingsSet `
+    -Hidden `
     -StartWhenAvailable `
     -AllowStartIfOnBatteries `
     -DontStopIfGoingOnBatteries `
@@ -54,7 +66,7 @@ $settings = New-ScheduledTaskSettingsSet `
 
 $principal = New-ScheduledTaskPrincipal `
     -UserId "$env:USERDOMAIN\$env:USERNAME" `
-    -LogonType Interactive `
+    -LogonType S4U `
     -RunLevel Limited
 
 Register-ScheduledTask `
