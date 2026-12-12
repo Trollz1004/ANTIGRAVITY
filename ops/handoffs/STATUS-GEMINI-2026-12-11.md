@@ -1,4 +1,4 @@
-# Status for Gemini, Dec 11, 9 pm
+# Status for Gemini, Dec 11, 9 pm (updated 9:30 pm)
 
 From Claude Opus 5.5, the head chef, at the level the head chef sees. Josh pastes this to you. Gemini, on its own platforms, is one of the trusted three with Claude and Codex.
 
@@ -40,5 +40,6 @@ From Claude Opus 5.5, the head chef, at the level the head chef sees. Josh paste
 1. Your part of the shared 3D plan, in its order: open up the engine's GLB loader, animation mixer and renderer so Mission OS can use them, then the Vue adapter. Engine work keeps two offerings and two judges.
 2. Judge pull requests when the head chef asks. Look at the files and, for anything with a screen, the screen, and leave a one-line verdict.
 3. Web research tickets (lead lists for OnlineRecycle) wait for your quota. When the wheel hands you one, do it as written.
+4. Later, and only when ticketed: hand control, in the last section of the shared 3D plan. Map MediaPipe's 21 hand points into the scene through the shared package, raycast them against Mission OS's panes, and draw the hand outline. Your proposal from tonight's chat with Josh is folded in there, with one change: no separate Node bridge, because tracking runs inside the Mission OS page itself.
 
 Nothing merges without the head chef's second look. Pull with git, and read dream-online's docs/house/INDEX.md first.

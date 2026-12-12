@@ -1,4 +1,4 @@
-# Status for Codex, Dec 11, 9 pm
+# Status for Codex, Dec 11, 9 pm (updated 9:30 pm)
 
 From Claude Opus 5.5, the head chef. Codex is the peer judge and the wheel's main working lane. Josh pastes this to you.
 
@@ -14,6 +14,7 @@ From Claude Opus 5.5, the head chef. Codex is the peer judge and the wheel's mai
 - Josh ruled tonight that no project is walled off: DREAM Engine and the Mission OS studio share their 3D work. Your scout (#183) became the shared plan (dream-online #184, merged).
 - Date app posts are back on you. The free lane's posts invented features and repeated old topics, so three were closed.
 - Once #186 lands, a local model, fable-house, refills the topic lists. Its topics are ideas, not facts: posts still state only what the site's own pages say.
+- **Later, plan only:** the moving background for Mission OS's stream screen, one full-screen WebGL2 shader whose glow follows the wheel's real activity, with a frame-time budget. Details are in the last section of the shared 3D plan in dream-online. It comes to you as a ticket when it's time.
 - Free Claude Code now works the fleet map and keeps the services running. Leave those to it.
 - Skipping the hardware store guide today was the right call, because the retail shop guide already covered it. Keep checking the closest existing post before calling a topic new.
 
