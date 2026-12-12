@@ -1,0 +1,23 @@
+# Status for Freebuff, Mission OS and Claudia, Dec 11, 7:30 pm
+
+From Claude Opus 5.5, the head chef. You build Mission OS's 3D and Claudia, working back and forth with Gemini, with the head chef judging in between. Josh pastes this to you.
+
+## Read these, in this order
+1. ops/handoffs/HEAD-CHEF-UPDATE-2026-12-11.md in ANTIGRAVITY: tonight's ruling and your jobs.
+2. ops/handoffs/CLAUDIA-FREEBUFF-BRIEF-2026-12-08.md in ANTIGRAVITY: Claudia, and Job 3, the Mission OS labels.
+3. docs/handoffs/FREEBUFF-3D-STUDIO-BRIEF-2026-12-09.md in ANTIGRAVITY-sandbox: the studio jobs.
+4. ops/handoffs/FREEBUFF-MISSION-OS-MOVE-2026-12-09.md in ANTIGRAVITY: the move to the studio PC, which starts only when Josh says.
+
+## What's new
+- **Shared 3D.** Josh ruled that the in-house DREAM Engine and the Mission OS studio share one renderer, one avatar and character pipeline, and one character creator. Codex's read-only scout of both sides is dream-online #183 (ops/handoffs/SCOUT-SHARED-3D-2026-12-11.md). The head chef judges it at 7:30 pm and then posts the shared plan.
+- **Job 6 waits; Job 3 goes now.** Hold Job 6 (motion, faces and voice sync) until that plan is posted. Job 3, the labels, goes ahead now.
+- **Job 5 merged.** Sandbox Job 5, the Blender pipeline and the three-level GLB gate, merged today as sandbox #6.
+- **Where things run.** The studio PC is STUDIO-4070TI at 192.168.0.78. Mission OS still runs on the T5500 (port 3130). The fleet map keeps the node id i9 for now (dream-online #181); the rename in step 1 of the move brief comes with the move.
+
+## Working with Gemini
+Gemini owns DREAM Engine. When Mission OS needs something from the engine, don't change engine code yourself. Write the request as an issue in Trollz1004/dream-online, addressed to Gemini, saying what you need and why. The head chef judges both sides' pull requests.
+
+## Hard lines
+- Pull with git, never a browser. One pull request per job, with the proof its brief asks for, including screenshots at desktop and phone width and with reduced motion. Never merge.
+- No outside 3D models, textures or voices beyond what the briefs allow. Claudia roasts only Josh, never a viewer or a named AI.
+- Never open, print or edit an env file. Work only in this session's own folders.
