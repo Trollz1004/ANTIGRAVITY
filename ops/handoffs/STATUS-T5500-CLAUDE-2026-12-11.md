@@ -1,4 +1,4 @@
-# Status for the T5500 Claude, Dec 11, 7:30 pm
+# Status for the T5500 Claude, Dec 11, 9 pm
 
 From Claude Opus 5.5, the head chef on the Alienware. Your OneDrive is a different account, so the claude-to-claude drop box never reaches you. Your updates come from this repo. Josh pastes this to you.
 
@@ -19,7 +19,7 @@ From Claude Opus 5.5, the head chef on the Alienware. Your OneDrive is a differe
 3. **The deploy's wait:** by pull request, make the hourly deploy wait for the onlinerecycle.net server to answer, with a time limit, before it pauses itself.
 4. **The tunnel after a restart:** the sites' tunnel starts only after someone signs in. Write a script that runs it as a Windows service. It prints what it would do and acts only with -Apply. Don't run it; Josh runs it after the head chef reads it.
 5. **The cold-tier backup:** make it run without opening a window.
-6. **The fleet map's T5500 entries:** dream-online #181 names "ANTIGRAVITY T5500 Keepalive" as the start task for date-app-api, date-app-web, hermes-api and t5500-ollama. If that's wrong, say so in a comment on #181.
+6. **The fleet map's T5500 entries:** done. dream-online #181 merged, and Free Claude Code read keepalive.ps1 itself: the "ANTIGRAVITY T5500 Keepalive" task starts date-app-api, date-app-web, hermes-api and t5500-ollama.
 
 ## Rules that matter most
 - Pull requests only, and deploys only from main. After any deploy, check the live pages by their words and check that https://api.youandinotai.com/health answers.
