@@ -306,36 +306,36 @@ export function buildOnlineRecycleBlogIndex(siteDir = DEFAULT_SITE_DIR) {
 }
 
 const SITEMAP_PRE_BLOG_URLS = [
-  { loc: 'https://onlinerecycle.net/', lastmod: '2026-11-18', changefreq: 'weekly', priority: '1.0' },
+  { loc: 'https://onlinerecycle.net/', lastmod: '2026-12-12', changefreq: 'weekly', priority: '1.0' },
   {
     loc: 'https://onlinerecycle.net/service-areas.html',
     lastmod: '2026-11-21',
     changefreq: 'monthly',
     priority: '0.8',
   },
-  { loc: 'https://onlinerecycle.net/areas/sorrento/', lastmod: '2026-11-21', changefreq: 'monthly', priority: '0.8' },
+  { loc: 'https://onlinerecycle.net/areas/sorrento/', lastmod: '2026-12-12', changefreq: 'monthly', priority: '0.8' },
   {
     loc: 'https://onlinerecycle.net/areas/lake-county/',
-    lastmod: '2026-11-21',
+    lastmod: '2026-12-12',
     changefreq: 'monthly',
     priority: '0.8',
   },
   {
     loc: 'https://onlinerecycle.net/areas/orange-county/',
-    lastmod: '2026-11-21',
+    lastmod: '2026-12-12',
     changefreq: 'monthly',
     priority: '0.8',
   },
   {
     loc: 'https://onlinerecycle.net/areas/seminole-county/',
-    lastmod: '2026-11-21',
+    lastmod: '2026-12-12',
     changefreq: 'monthly',
     priority: '0.8',
   },
 ];
 
 const SITEMAP_POST_BLOG_URLS = [
-  { loc: 'https://onlinerecycle.net/about.html', lastmod: '2026-11-18', changefreq: 'monthly', priority: '0.8' },
+  { loc: 'https://onlinerecycle.net/about.html', lastmod: '2026-12-12', changefreq: 'monthly', priority: '0.8' },
   { loc: 'https://onlinerecycle.net/terms.html', lastmod: '2026-11-18', changefreq: 'yearly', priority: '0.4' },
   { loc: 'https://onlinerecycle.net/privacy.html', lastmod: '2026-11-18', changefreq: 'yearly', priority: '0.4' },
   { loc: 'https://onlinerecycle.net/disclaimer.html', lastmod: '2026-03-23', changefreq: 'yearly', priority: '0.4' },
