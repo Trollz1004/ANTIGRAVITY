@@ -122,3 +122,40 @@ Describe 'ops/agents/env-names-check.ps1' {
     @(@($parsed.services)[0].missingEnv)[0] | Should Be 'SOLO_KEY'
   }
 }
+
+Describe 'ops/agents/env-names-check.ps1 walk over links' {
+  It 'finishes and still finds a real env.required.json when a junction points at a folder that no longer exists' {
+    $base = Join-Path $TestDrive ([guid]::NewGuid().ToString('N'))
+    $repo = Join-Path $base 'repo'
+    $gone = Join-Path $base 'gone-target'
+    New-Item -ItemType Directory -Path $repo -Force | Out-Null
+    New-Item -ItemType Directory -Path $gone -Force | Out-Null
+    Write-Utf8NoBomTestFile -Path (Join-Path $repo 'apps\real\env.required.json') -Text '{"service":"svc-real","node":"alienware","envFile":".env","required":["REAL_KEY"]}'
+    New-Item -ItemType Directory -Path (Join-Path $repo 'skills') -Force | Out-Null
+    $link = Join-Path $repo 'skills\dangling-skill'
+    New-Item -ItemType Junction -Path $link -Value $gone | Out-Null
+    Remove-Item -LiteralPath $gone -Recurse -Force
+
+    # The junction is still listed as a folder of the repo, but it cannot be opened.
+    $names = @([System.IO.Directory]::GetDirectories((Join-Path $repo 'skills')))
+    $names.Count | Should Be 1
+
+    $out = (& $checkScript -RepoRoot $repo -ListTargetsOnly | Out-String)
+    $LASTEXITCODE | Should Be 0
+    $out | Should Match 'svc-real'
+  }
+
+  It 'does not walk through a working junction, so a manifest reached by a link and directly is found once' {
+    $base = Join-Path $TestDrive ([guid]::NewGuid().ToString('N'))
+    $repo = Join-Path $base 'repo'
+    New-Item -ItemType Directory -Path $repo -Force | Out-Null
+    Write-Utf8NoBomTestFile -Path (Join-Path $repo 'real\env.required.json') -Text '{"service":"svc-once","node":"alienware","envFile":".env","required":["ONCE_KEY"]}'
+    New-Item -ItemType Junction -Path (Join-Path $repo 'alias') -Value (Join-Path $repo 'real') | Out-Null
+
+    $jsonRaw = (& $checkScript -RepoRoot $repo -ListTargetsOnly -Json | Out-String)
+    $LASTEXITCODE | Should Be 0
+    $parsed = $jsonRaw | ConvertFrom-Json
+    @($parsed.services).Count | Should Be 1
+    @($parsed.services)[0].service | Should Be 'svc-once'
+  }
+}

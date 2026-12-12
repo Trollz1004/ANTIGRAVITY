@@ -74,12 +74,27 @@ function Find-EnvRequiredManifestPaths {
     if (Test-Path -LiteralPath $manifest -PathType Leaf) {
       $results.Add($manifest)
     }
-    $subDirs = [System.IO.Directory]::GetDirectories($current)
+    # A folder that cannot be listed is skipped, not fatal: one dangling junction used to make the
+    # keepalive log a pass error on every pass (2026-12-04 to 2026-12-10).
+    $subDirs = @()
+    try {
+      $subDirs = [System.IO.Directory]::GetDirectories($current)
+    } catch {
+      continue
+    }
     foreach ($sub in $subDirs) {
       $leaf = Split-Path -Leaf $sub
-      if (-not $script:IgnoredDirNames.Contains($leaf)) {
-        $stack.Push($sub)
+      if ($script:IgnoredDirNames.Contains($leaf)) { continue }
+      # Never descend into junctions or symbolic links: their targets inside the repo are walked
+      # directly, and a link whose target is gone cannot be listed at all.
+      $attrs = $null
+      try {
+        $attrs = [System.IO.File]::GetAttributes($sub)
+      } catch {
+        continue
       }
+      if (($attrs -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) { continue }
+      $stack.Push($sub)
     }
   }
 
