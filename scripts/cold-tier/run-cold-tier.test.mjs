@@ -1,0 +1,94 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const RUNNER = path.join(HERE, 'run-cold-tier.ps1');
+const REGISTER = path.join(HERE, 'register-cold-tier-task.ps1');
+const onWindows = process.platform === 'win32';
+const wingetLinks = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Microsoft', 'WinGet', 'Links') : '';
+const rcloneFound =
+  onWindows &&
+  spawnSync('rclone', ['version'], { env: { ...process.env, PATH: `${wingetLinks};${process.env.PATH}` }, windowsHide: true }).status === 0;
+
+function fixtureRepo() {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cold-tier-'));
+  const repo = path.join(root, 'repo');
+  fs.mkdirSync(repo);
+  const git = (...args) => spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8', windowsHide: true });
+  git('init', '-q');
+  fs.writeFileSync(path.join(repo, 'README.md'), '# fixture\n');
+  git('add', '.');
+  git('-c', 'user.name=t', '-c', 'user.email=t@example.invalid', 'commit', '-q', '-m', 'one');
+  // An empty rclone config, so the test never reads the real one.
+  const rcloneConfig = path.join(root, 'rclone.conf');
+  fs.writeFileSync(rcloneConfig, '');
+  return { root, repo, rcloneConfig };
+}
+
+function runRunner(fx, args) {
+  return spawnSync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', RUNNER, '-RepoPath', fx.repo, ...args],
+    { encoding: 'utf8', timeout: 120000, windowsHide: true, env: { ...process.env, RCLONE_CONFIG: fx.rcloneConfig } },
+  );
+}
+
+function lastLog(fx) {
+  const dir = path.join(fx.repo, 'ops', 'backups', 'cold-tier', 'logs');
+  const name = fs.readdirSync(dir).filter((f) => f.endsWith('.log')).sort().pop();
+  return fs.readFileSync(path.join(dir, name), 'utf8');
+}
+
+test('the nightly task is registered hidden and without a signed-in user, so it never opens a window', () => {
+  const src = fs.readFileSync(REGISTER, 'utf8');
+  assert.match(src, /-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File/);
+  assert.match(src, /New-ScheduledTaskSettingsSet `\r?\n\s+-Hidden `/);
+  assert.match(src, /-LogonType S4U/);
+  assert.doesNotMatch(src, /-LogonType Interactive/);
+});
+
+test('native programs never end the run through stderr: every git, tar and rclone call goes through Invoke-Native', () => {
+  const src = fs.readFileSync(RUNNER, 'utf8');
+  assert.doesNotMatch(src, /^\s*& (?:git|tar|rclone)\b/m, 'no direct native call left under ErrorActionPreference Stop');
+  assert.match(src, /function Invoke-Native/);
+  assert.match(src, /\$ErrorActionPreference = 'Continue'/);
+  assert.match(src, /trap \{\r?\n\s+Write-Step \("FAILED: "/);
+});
+
+test('with -SkipRemote a small repo is bundled, verified and logged to the end, and an unfinished bundle from an earlier run is removed', { skip: !onWindows }, () => {
+  const fx = fixtureRepo();
+  try {
+    const bundles = path.join(fx.repo, 'ops', 'backups', 'cold-tier', 'bundles');
+    fs.mkdirSync(bundles, { recursive: true });
+    fs.writeFileSync(path.join(bundles, 'repo-2000-01-01.bundle.tmp'), 'half written');
+    const res = runRunner(fx, ['-SkipRemote']);
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    const log = lastLog(fx);
+    assert.match(log, /removing unfinished bundle from an earlier run: repo-2000-01-01\.bundle\.tmp/);
+    assert.match(log, /verify: .*okay|verify: The bundle contains/);
+    assert.match(log, /\[step 1\] bundle ready/);
+    assert.match(log, /SkipRemote set/);
+    assert.ok(!fs.existsSync(path.join(bundles, 'repo-2000-01-01.bundle.tmp')));
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('an rclone failure is logged with rclone\'s own words and a FAILED line, instead of ending the run on its first stderr line', { skip: !rcloneFound }, () => {
+  const fx = fixtureRepo();
+  try {
+    const res = runRunner(fx, ['-Remote', 'nosuchremote']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    const log = lastLog(fx);
+    assert.match(log, /\[step 3\] rclone copy bundles -> nosuchremote:antigravity\/bundles\//);
+    assert.match(log, /rclone\(bundles\): .+/, 'rclone\'s stderr lines are in the log');
+    assert.match(log, /FAILED: rclone copy bundles failed with exit code [1-9]/);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
