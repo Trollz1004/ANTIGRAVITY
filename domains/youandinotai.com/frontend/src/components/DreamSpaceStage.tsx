@@ -43,14 +43,14 @@ export const SECTION_STOPS: SectionStop[] = [
     index: '05',
     label: 'Membership',
     shortLabel: 'TIERS',
-    phrase: 'ACCOUNT-BOUND FOUNDER TIERS AND VERIFIED ACCESS.',
+    phrase: 'FOUNDER TIERS TIED TO YOUR ACCOUNT.',
   },
   {
     id: 'support',
     index: '06',
     label: 'Support',
     shortLabel: 'SUPPORT',
-    phrase: 'DIRECT MEMBER TRIAGE AND TRACEABLE ASSISTANCE.',
+    phrase: 'SUPPORT BY TRACKED TICKET OR EMAIL.',
   },
   {
     id: 'join',
