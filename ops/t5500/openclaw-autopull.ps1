@@ -10,9 +10,17 @@ Follows ops/runbook/T5500-NODE-RUNBOOK.md section 3:
 - Does nothing when a tracked local change touches a file the pull would change.
 - Maps changed paths to services:
   * domains/youandinotai.com/backend -> port 8000 (public check: api.youandinotai.com/health)
-  * ops/domains-server, domains/onlinerecycle.net, domains/dream-online.net -> port 9160 (public check: onlinerecycle.net/health commit-specific fields or build stamp; picture: onlinerecycle.net)
+  * ops/domains-server -> port 9160 (public check: onlinerecycle.net/health commit-specific fields or build stamp; picture: onlinerecycle.net)
+  * domains/onlinerecycle.net, domains/dream-online.net alone -> port 9160 is checked, never stopped:
+    the domains server reads site files from disk on every request and builds the blog index and
+    sitemap per request, so new pages are live without a restart. Stopping it for each new blog post
+    took onlinerecycle.net down once an hour for nothing.
   * mission-os -> scheduled task "ANTIGRAVITY Mission Control" (port 3130)
-  * ops/t5500/keepalive.ps1 -> restart of scheduled task "ANTIGRAVITY T5500 Keepalive"
+  * ops/t5500/keepalive.ps1 -> recorded only, never restarted: this script never stops or starts the
+    scheduled task "ANTIGRAVITY T5500 Keepalive" (runbook section 3 rule 4), because ending that task
+    ends the domains server, Mission OS and the cloudflared tunnel it started. The record carries
+    status SKIPPED (not a failure, never pauses the autopull) and a note that the running keepalive
+    keeps the copy it loaded until the T5500 restarts or Josh restarts the task by hand.
   * A mapped scheduled task that is disabled on this node is skipped: it is not restarted or
     waited on, and it never pauses the autopull. The keepalive disables "ANTIGRAVITY Mission
     Control" once ops/fleet/fleet-map.json places Mission OS on another node and that copy's
@@ -23,7 +31,7 @@ Follows ops/runbook/T5500-NODE-RUNBOOK.md section 3:
   1. Records the port owner's process id and start time before the pull.
   2. Runs git pull --ff-only.
   3. Stops the process owning each mapped port (or restarts the mapped scheduled task). If Stop-Process is refused, records 'restart refused: access denied' and marks the service FAILED-TO-RESTART (not LIVE) without pausing for that alone.
-  4. Waits up to three minutes (180s) for each mapped service to answer on its 192.168.0.15 port, then 127.0.0.1 on the same port, recording which address answered and the port owner's process id and start time after. A restart counts only when the id changed and the new start time is after the pull.
+  4. Waits until one shared deadline, seven minutes (420s, see the WaitTimeoutSeconds comment) after the stops, for every mapped service to answer on its 192.168.0.15 port, then 127.0.0.1 on the same port, recording which address answered and the port owner's process id and start time after. A restart counts only when the id changed and the new start time is after the pull.
   5. Checks the public address by content (youandinotai.com, api.youandinotai.com/health containing 'status', onlinerecycle.net/health containing the commit-specific field list or a build stamp).
   6. Takes one headless picture of each changed public page with ops/eyes/shoot-page.mjs into logs\autopull beside the JSON record.
   7. Writes FAILED in the JSON record and creates ops\t5500\PAUSE-AUTOPULL only when both the local check and the public check fail, without rolling back code by itself.
@@ -48,7 +56,11 @@ param(
     [string]$PublicRecycleUrl = 'https://onlinerecycle.net',
     [string]$PublicRecycleHealthUrl = '',
     [string[]]$DomainsHealthRequiredFields = @(),
-    [int]$WaitTimeoutSeconds = 180,
+    # 420s, not 180s: on 2026-12-10 the keepalive pass that follows a pull was busy rebuilding the
+    # date app frontend (it rebuilds whenever HEAD differs from the build commit), so it reached the
+    # stopped domains server on 9160 about 250 seconds after the stop, 70 seconds after a 180 second
+    # wait gave up and paused the autopull. 420s covers a rebuilding pass with margin. Tests shorten it.
+    [int]$WaitTimeoutSeconds = 420,
     [int]$PollIntervalMs = 2000,
     [string]$ShootPageScript = '',
     [switch]$SkipFetch,
@@ -644,15 +656,20 @@ if ($OverlappingFiles.Count -gt 0) {
 
 $needBackend8000 = $false
 $needDomains9160 = $false
+$domainsContentChanged = $false
 $needMissionControl = $false
 $needKeepaliveRestart = $false
+$KeepaliveNote = "ops/t5500/keepalive.ps1 changed. The autopull never restarts scheduled task '$KeepaliveTask' (runbook section 3 rule 4: ending it ends the services it started, including the tunnel), so the running keepalive keeps the copy it loaded until the T5500 restarts or Josh restarts the task by hand."
 $frontendChanged = $false
 
 foreach ($file in $ChangedFiles) {
     if ($file -match '^domains/youandinotai\.com/backend(?:/|$)') {
         $needBackend8000 = $true
-    } elseif ($file -match '^(?:ops/domains-server|domains/onlinerecycle\.net|domains/dream-online\.net)(?:/|$)') {
+    } elseif ($file -match '^ops/domains-server(?:/|$)') {
         $needDomains9160 = $true
+    } elseif ($file -match '^domains/(?:onlinerecycle\.net|dream-online\.net)(?:/|$)') {
+        # Served from disk per request: check the site, do not stop the server.
+        $domainsContentChanged = $true
     } elseif ($file -match '^mission-os(?:/|$)') {
         $needMissionControl = $true
     } elseif ($file -ieq 'ops/t5500/keepalive.ps1') {
@@ -679,12 +696,13 @@ if ($needBackend8000) {
         action          = 'stop-port:8000'
     }
 }
-if ($needDomains9160) {
+if ($needDomains9160 -or $domainsContentChanged) {
+    $domainsKind = if ($needDomains9160) { 'port' } else { 'content' }
     $domainsPublicHealthTarget = Resolve-AutopullDomainsHealthUrl -BaseOrHealthUrl $PublicRecycleUrl -ExplicitHealthUrl $PublicRecycleHealthUrl
     $previewDomainsFields = @(Get-AutopullDomainsHealthRequiredFields -RepoRoot $RepoPath -ExplicitFields $DomainsHealthRequiredFields)
     $MappedServices += [ordered]@{
         service         = 'domains-server'
-        kind            = 'port'
+        kind            = $domainsKind
         port            = 9160
         stopPort        = $DomainsPort
         checkPort       = $DomainsPort
@@ -696,7 +714,7 @@ if ($needDomains9160) {
         expectedContent = ($previewDomainsFields -join ',')
         isPublicPage    = $true
         target          = '9160'
-        action          = 'stop-port:9160'
+        action          = if ($needDomains9160) { 'stop-port:9160' } else { 'content-only:9160' }
     }
 }
 if ($needMissionControl) {
@@ -716,9 +734,10 @@ if ($needMissionControl) {
     }
 }
 if ($needKeepaliveRestart) {
+    # Never restarted here: see the header. Recorded so the change is visible in the JSON record.
     $MappedServices += [ordered]@{
         service         = 'keepalive'
-        kind            = 'task'
+        kind            = 'record-only'
         task            = $KeepaliveTask
         port            = 0
         checkPort       = 0
@@ -728,7 +747,7 @@ if ($needKeepaliveRestart) {
         expectedContent = ''
         isPublicPage    = $false
         target          = $KeepaliveTask
-        action          = "restart-task:$KeepaliveTask"
+        action          = "record-only:keepalive.ps1"
     }
 }
 
@@ -744,6 +763,11 @@ if (-not $Apply) {
         if ($svc.kind -eq 'port') {
             Write-Output ("Would stop process owning port {0} ({1})" -f $svc.port, $svc.action)
             Write-Output ("Would wait up to {0}s for {1}:{2}{3} (then {4}:{2}{3}) to answer" -f $WaitTimeoutSeconds, $NodeHost, $svc.checkPort, $svc.healthPath, $FallbackHost)
+        } elseif ($svc.kind -eq 'content') {
+            Write-Output ("Would not stop port {0} ({1}): only site files changed, and the domains server reads them from disk on every request" -f $svc.port, $svc.action)
+            Write-Output ("Would wait up to {0}s for {1}:{2}{3} (then {4}:{2}{3}) to answer" -f $WaitTimeoutSeconds, $NodeHost, $svc.checkPort, $svc.healthPath, $FallbackHost)
+        } elseif ($svc.kind -eq 'record-only') {
+            Write-Output ("Would not restart scheduled task '{0}' ({1}): {2}" -f $svc.task, $svc.action, $KeepaliveNote)
         } elseif ((Get-AutopullTaskState -TaskName ([string]$svc.task)) -eq 'Disabled') {
             Write-Output ("Would skip scheduled task '{0}' because it is disabled on this node ({1})" -f $svc.task, $svc.action)
         } else {
@@ -894,7 +918,7 @@ function Wait-AutopullFrontendRebuild([string]$RepoRoot, [string]$ExpectedCommit
 Write-Output "Mode: APPLY"
 $PrePullOwners = @{}
 foreach ($svc in $MappedServices) {
-    if ($svc.kind -eq 'port') {
+    if ($svc.kind -eq 'port' -or $svc.kind -eq 'content') {
         $PrePullOwners[[string]$svc.service] = Get-AutopullPortOwner -Port ([int]$svc.stopPort)
     }
 }
@@ -967,6 +991,51 @@ foreach ($svc in $MappedServices) {
             stoppedPids     = $pids
             status          = 'PENDING'
         }
+    } elseif ($svc.kind -eq 'content') {
+        $beforeOwner = $PrePullOwners[[string]$svc.service]
+        Write-Output ("Not stopping port {0} owner (pid={1}): only site files changed, served from disk on every request" -f $svc.port, $beforeOwner.ProcessId)
+        $RecordedServices += [ordered]@{
+            service         = $svc.service
+            kind            = 'content'
+            port            = $svc.port
+            checkPort       = $svc.checkPort
+            healthPath      = $svc.healthPath
+            publicAddress   = $svc.publicAddress
+            pageAddress     = if ($svc['pageAddress']) { $svc['pageAddress'] } else { $svc.publicAddress }
+            publicUrl       = $svc.publicUrl
+            publicPageUrl   = if ($svc['publicPageUrl']) { $svc['publicPageUrl'] } else { $svc.publicUrl }
+            expectedContent = ($DomainsRequiredFields -join ',')
+            isPublicPage    = $svc.isPublicPage
+            target          = $svc.target
+            action          = $svc.action
+            beforePid       = $beforeOwner.ProcessId
+            beforeStartTime = $beforeOwner.StartTimeIso
+            pullTime        = $PullIsoTime
+            restarted       = $false
+            note            = 'only site files changed; the domains server reads them from disk on every request, so it was not stopped'
+            status          = 'PENDING'
+        }
+    } elseif ($svc.kind -eq 'record-only') {
+        Write-Output ("Not restarting task '{0}' (status=not-restarted): {1}" -f $svc.task, $KeepaliveNote)
+        $RecordedServices += [ordered]@{
+            service         = $svc.service
+            kind            = 'record-only'
+            task            = $svc.task
+            port            = $svc.port
+            checkPort       = $svc.checkPort
+            healthPath      = $svc.healthPath
+            publicAddress   = $svc.publicAddress
+            pageAddress     = $svc.publicAddress
+            publicUrl       = $svc.publicUrl
+            publicPageUrl   = $svc.publicUrl
+            expectedContent = $svc.expectedContent
+            isPublicPage    = $svc.isPublicPage
+            target          = $svc.target
+            action          = $svc.action
+            taskStatus      = 'not-restarted'
+            status          = 'SKIPPED'
+            note            = $KeepaliveNote
+        }
     } else {
         $taskStatus = Restart-AutopullTask -TaskName ([string]$svc.task)
         if ($taskStatus -eq 'task-disabled') {
@@ -1036,7 +1105,17 @@ $FailedReasons = @()
 $RestartFailedReasons = @()
 $WaitingForRebuildReasons = @()
 
+# One deadline for every service, counted from here. The keepalive brings every stopped service back
+# in the same pass, so waiting for each one in turn only added the waits together. 420s, plus at most
+# 30s of public check and one picture per service, stays inside the task's 15-minute time limit.
+$WaitDeadline = (Get-Date).AddSeconds([Math]::Max(0, $WaitTimeoutSeconds))
+
 foreach ($rec in $RecordedServices) {
+    # Recorded but never acted on (keepalive.ps1): already SKIPPED, nothing to wait for or fail on.
+    if ($rec.kind -eq 'record-only') {
+        continue
+    }
+
     if ([int]$rec.checkPort -le 0) {
         $rec.status = 'LIVE'
         continue
@@ -1059,7 +1138,9 @@ foreach ($rec in $RecordedServices) {
     $isFrontendKind = ($rec.kind -eq 'frontend')
     $stopWasRefused = ($isPortKind -and [bool]$rec.stopRefused)
     $waitForNewOwner = ($isPortKind -and (-not $SkipProcessStop) -and (-not $stopWasRefused) -and ($null -ne $rec.beforePid) -and ([int]$rec.beforePid -gt 0))
-    $effectiveWaitSec = if ($stopWasRefused) { [Math]::Min($WaitTimeoutSeconds, 3) } else { $WaitTimeoutSeconds }
+    $remainingWaitSec = [int][Math]::Ceiling(($WaitDeadline - (Get-Date)).TotalSeconds)
+    $effectiveWaitSec = if ($stopWasRefused) { [Math]::Min($WaitTimeoutSeconds, 3) } else { [Math]::Max([Math]::Min($WaitTimeoutSeconds, 5), $remainingWaitSec) }
+    $rec['waitLimitSeconds'] = $effectiveWaitSec
     $beforePidInt = if ($isPortKind -and $null -ne $rec.beforePid) { [int]$rec.beforePid } else { 0 }
     $frontendRebuildReady = $true
 
