@@ -1834,3 +1834,220 @@ test(
     }
   },
 );
+
+test(
+  'openclaw-autopull.ps1 never stops or starts the keepalive scheduled task: a keepalive.ps1 change is recorded as SKIPPED with a note, in the dry run and with -Apply, and never pauses the autopull',
+  { concurrency: true },
+  async () => {
+    const fx = createGitFixture();
+    const fxDry = createGitFixture();
+    // A made-up task name, and -SkipProcessStop, so nothing on the machine running the test can be touched.
+    const taskName = 'ANTIGRAVITY Test Keepalive Never Restarted';
+    try {
+      const newHead = pushUpstreamCommit(fx.seedDir, { 'ops/t5500/keepalive.ps1': '# keepalive v2\n' });
+      pushUpstreamCommit(fxDry.seedDir, { 'ops/t5500/keepalive.ps1': '# keepalive v2\n' });
+
+      const dry = await runAutopullAsync(fxDry.cloneDir, ['-KeepaliveTask', taskName]);
+      assert.equal(dry.status, 0, `dry-run failed: ${dry.stderr}\n${dry.stdout}`);
+      assert.match(dry.stdout, new RegExp(`Would not restart scheduled task '${taskName}'`));
+      assert.match(dry.stdout, /keeps the copy it loaded/);
+      assert.match(dry.stdout, /runbook section 3 rule 4/);
+      assert.doesNotMatch(dry.stdout, /Would restart scheduled task/);
+      assert.doesNotMatch(dry.stdout, /Would wait/);
+
+      const res = await runAutopullAsync(fx.cloneDir, ['-Apply', '-SkipProcessStop', '-KeepaliveTask', taskName]);
+      assert.equal(res.status, 0, `apply failed: ${res.stderr}\n${res.stdout}`);
+      assert.doesNotMatch(res.stdout, /Restarted task/);
+      assert.doesNotMatch(res.stdout, /FAILED/);
+      assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), newHead, 'the pull itself must still happen');
+      assert.equal(fs.existsSync(path.join(fx.cloneDir, 'ops', 't5500', 'PAUSE-AUTOPULL')), false);
+
+      const logDir = path.join(fx.cloneDir, 'logs', 'autopull');
+      const recFile = fs.readdirSync(logDir).filter((f) => f.endsWith('.json')).sort().pop();
+      const record = JSON.parse(fs.readFileSync(path.join(logDir, recFile), 'utf8'));
+      assert.equal(record.status, 'LIVE', 'a keepalive change alone is not a failure');
+      assert.equal(record.pausedAutopull, false);
+      const ka = record.changedServices.find((s) => s.service === 'keepalive');
+      assert.equal(ka.status, 'SKIPPED');
+      assert.equal(ka.taskStatus, 'not-restarted');
+      assert.match(ka.note, /keeps the copy it loaded until the T5500 restarts or Josh restarts the task by hand/);
+      assert.match(ka.note, /runbook section 3 rule 4/);
+      assert.equal(ka.portAnswered, undefined, 'a recorded-only change is never waited on');
+    } finally {
+      fs.rmSync(fx.root, { recursive: true, force: true });
+      fs.rmSync(fxDry.root, { recursive: true, force: true });
+    }
+  },
+);
+
+test('openclaw-autopull.ps1 source never passes the keepalive task to the restart helper', () => {
+  const src = fs.readFileSync(SCRIPT_PATH, 'utf8');
+  const block = src.match(/if \(\$needKeepaliveRestart\) \{[\s\S]*?\r?\n\}/)[0];
+  assert.doesNotMatch(block, /kind\s*=\s*'task'/, 'the keepalive mapping must not be a restartable task');
+  assert.doesNotMatch(block, /restart-task/);
+  assert.equal((src.match(/Restart-AutopullTask -TaskName/g) || []).length, 1, 'only the mission-os branch may restart a task');
+  assert.equal((src.match(/Stop-ScheduledTask/g) || []).length, 1, 'Stop-ScheduledTask only inside the one restart helper');
+});
+
+test('openclaw-autopull.ps1 waits 420 seconds by default for a stopped port service so a keepalive pass that is rebuilding the date app is covered', async () => {
+  const src = fs.readFileSync(SCRIPT_PATH, 'utf8');
+  assert.match(src, /\[int\]\$WaitTimeoutSeconds = 420\b/);
+  assert.doesNotMatch(src, /=\s*180\b|\(180s\)|three minutes/, 'nothing may still assume a 180 second wait');
+  assert.match(src, /2026-12-10/, 'the comment must say why with the date');
+
+  const fx = createGitFixture();
+  try {
+    pushUpstreamCommit(fx.seedDir, { 'ops/domains-server/server.mjs': 'export const v = 2;\n' });
+    const dry = await runAutopullAsync(fx.cloneDir);
+    assert.equal(dry.status, 0, `dry-run failed: ${dry.stderr}\n${dry.stdout}`);
+    assert.match(dry.stdout, /Would wait up to 420s for 192\.168\.0\.15:9160\/health/);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test(
+  'openclaw-autopull.ps1 never stops the domains server when only site files changed: it checks the running server and the public /health, and goes LIVE without a restart',
+  { concurrency: true },
+  async () => {
+    const fx = createGitFixture();
+    const domainsPort = await getFreePort();
+    const publicPort = await getFreePort();
+    const owner = spawn(
+      process.execPath,
+      [
+        '-e',
+        `const http = require('node:http'); const srv = http.createServer((_req, res) => { res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ service: 'domains-server' })); }); srv.listen(${domainsPort}, '${LOCAL_BIND_HOST}'); setInterval(() => {}, 1000);`,
+      ],
+      { stdio: 'ignore', windowsHide: true },
+    );
+    const publicServer = http.createServer((_req, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', Connection: 'close' });
+      res.end(
+        JSON.stringify({
+          service: 'domains-server',
+          sites: ['dream-online.net', 'untilnokidinneed.com', 'onlinerecycle.net'],
+          nodeLight: 'green',
+          missingEnvCount: 0,
+          bookingNotices: 'on',
+          bookingNoticesStatus: 'booking notices: on',
+          unnotifiedBookings: 0,
+        }),
+      );
+    });
+    await new Promise((resolve) => publicServer.listen(publicPort, LOCAL_BIND_HOST, resolve));
+
+    try {
+      await waitForPortListen(domainsPort);
+      pushUpstreamCommit(
+        fx.seedDir,
+        {
+          'domains/onlinerecycle.net/site/blog/a-new-guide.html': '<html>new guide</html>\n',
+          'domains/dream-online.net/index.html': '<html>v2</html>\n',
+        },
+        'New OnlineRecycle guide (#990)',
+      );
+      const args = [
+        '-NodeHost',
+        LOCAL_BIND_HOST,
+        '-DomainsPort',
+        String(domainsPort),
+        '-PublicRecycleUrl',
+        `http://${LOCAL_BIND_HOST}:${publicPort}/public/onlinerecycle`,
+        '-WaitTimeoutSeconds',
+        '6',
+        '-PollIntervalMs',
+        '100',
+      ];
+
+      const dry = await runAutopullAsync(fx.cloneDir, args);
+      assert.equal(dry.status, 0, `dry-run failed: ${dry.stderr}\n${dry.stdout}`);
+      assert.match(dry.stdout, /Would not stop port 9160 \(content-only:9160\)/);
+      assert.doesNotMatch(dry.stdout, /Would stop process owning port 9160/);
+
+      const res = await runAutopullAsync(fx.cloneDir, ['-Apply', ...args]);
+      assert.equal(res.status, 0, `Expected exit 0: ${res.stderr}\n${res.stdout}`);
+      assert.doesNotMatch(res.stdout, /Stopped port 9160/);
+      assert.equal(owner.exitCode, null, 'the running domains server must not have been stopped');
+      assert.doesNotThrow(() => process.kill(owner.pid, 0), 'the running domains server must still be alive');
+
+      const logDir = path.join(fx.cloneDir, 'logs', 'autopull');
+      const record = JSON.parse(fs.readFileSync(path.join(logDir, fs.readdirSync(logDir).find((f) => f.endsWith('.json'))), 'utf8'));
+      assert.equal(record.status, 'LIVE');
+      const domSvc = record.changedServices.find((s) => s.service === 'domains-server');
+      assert.ok(domSvc, 'domains-server must be in changedServices');
+      assert.equal(domSvc.kind, 'content');
+      assert.equal(domSvc.action, 'content-only:9160');
+      assert.equal(domSvc.beforePid, owner.pid);
+      assert.equal(domSvc.restarted, false);
+      assert.equal(domSvc.localCheckPassed, true);
+      assert.equal(domSvc.publicCheckPassed, true);
+      assert.equal(domSvc.status, 'LIVE');
+      assert.ok(!fs.existsSync(path.join(fx.cloneDir, 'ops', 't5500', 'PAUSE-AUTOPULL')), 'a LIVE run must not pause the autopull');
+    } finally {
+      try {
+        owner.kill();
+      } catch {}
+      try {
+        publicServer.closeAllConnections?.();
+        publicServer.close();
+      } catch {}
+      fs.rmSync(fx.root, { recursive: true, force: true });
+    }
+  },
+);
+
+test(
+  'openclaw-autopull.ps1 waits against one shared deadline, so two services that never come back cost one wait, not one wait each',
+  { concurrency: true },
+  async () => {
+    const fx = createGitFixture();
+    const deadBackend = await getFreePort();
+    const deadDomains = await getFreePort();
+    const deadPublic = await getFreePort();
+    try {
+      pushUpstreamCommit(
+        fx.seedDir,
+        {
+          'domains/youandinotai.com/backend/app/main.py': 'print("v2")\n',
+          'ops/domains-server/server.mjs': 'export const v = 2;\n',
+        },
+        'Backend and domains server change (#991)',
+      );
+      const waitSec = 24;
+      const started = Date.now();
+      const res = await runAutopullAsync(fx.cloneDir, [
+        '-Apply',
+        '-NodeHost',
+        ALT_LOOPBACK_HOST,
+        '-BackendPort',
+        String(deadBackend),
+        '-DomainsPort',
+        String(deadDomains),
+        '-PublicApiHealthUrl',
+        `http://${LOCAL_BIND_HOST}:${deadPublic}/health`,
+        '-PublicRecycleUrl',
+        `http://${LOCAL_BIND_HOST}:${deadPublic}/public/onlinerecycle`,
+        '-WaitTimeoutSeconds',
+        String(waitSec),
+        '-PollIntervalMs',
+        '200',
+      ]);
+      const elapsedSec = (Date.now() - started) / 1000;
+      assert.notEqual(res.status, 0, 'both services down must fail the run');
+      // Waiting for each service in turn costs 2 x (24s local + 24s public) = 96s plus overhead. One
+      // shared deadline costs 24 + 24 for the first and 5 + 5 for the second, about 58s plus the same
+      // overhead (Windows takes about 2s to refuse each connection to a closed local port).
+      assert.ok(elapsedSec < 95, `expected one shared wait, took ${elapsedSec.toFixed(1)}s`);
+      const logDir = path.join(fx.cloneDir, 'logs', 'autopull');
+      const record = JSON.parse(fs.readFileSync(path.join(logDir, fs.readdirSync(logDir).find((f) => f.endsWith('.json'))), 'utf8'));
+      assert.equal(record.status, 'FAILED');
+      assert.equal(record.changedServices.filter((s) => s.status === 'FAILED').length, 2);
+      const limits = record.changedServices.map((s) => s.waitLimitSeconds);
+      assert.equal(limits[0], waitSec, 'the first service gets the whole wait');
+      assert.equal(limits[1], 5, 'the second service only gets what is left, at least 5s');
+    } finally {
+      fs.rmSync(fx.root, { recursive: true, force: true });
+    }
+  },
+);
