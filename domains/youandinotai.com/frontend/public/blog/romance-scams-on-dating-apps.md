@@ -1,9 +1,9 @@
 ---
-title: "Romance scams on dating apps: how they work and what to do"
-description: "romance scams on dating apps — how these emotional manipulation schemes work, warning signs to watch for, and steps to report them. https://youandinotai.com uses a $1 Bot-Shield so every profile is a real person."
+title: 'Romance scams on dating apps: how they work and what to do'
+description: 'romance scams on dating apps — how these emotional manipulation schemes work, warning signs to watch for, and steps to report them. https://youandinotai.com uses a $1 Bot-Shield so every profile is a real person.'
 date: 2026-12-12
-keyword: "romance scams on dating apps"
-canonical: "https://youandinotai.com/blog/romance-scams-on-dating-apps"
+keyword: 'romance scams on dating apps'
+canonical: 'https://youandinotai.com/blog/romance-scams-on-dating-apps'
 ---
 
 # Romance scams on dating apps: how they work and what to do
