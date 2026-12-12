@@ -946,13 +946,13 @@
             data-card-index="7"
           >
             <div class="stop-kicker-row">
-              <span class="stop-kicker">04.3 / OPTICAL SCAN · ROUTE &amp; HARDWARE INSPECTION</span>
-              <span class="stop-telemetry">ZOOM &amp; PAN TELEMETRY</span>
+              <span class="stop-kicker">04.3 / MAPS &amp; DIAGRAMS</span>
+              <span class="stop-telemetry">ZOOM &amp; PAN</span>
             </div>
-            <h2>Central Florida Coverage &amp; Intake Scan</h2>
+            <h2>Central Florida Coverage &amp; Intake Diagrams</h2>
             <p>
-              Inspect our tri-county Central Florida pickup grid, enterprise server bay recovery flow, and console/audio
-              intake schematic below.
+              Use the tabs below to see the Lake, Orange and Seminole pickup map, how we take in rack and PC gear, and how
+              we take in consoles and audio.
             </p>
 
             <div class="pan-zoom-viewport" id="pan-zoom-viewport" aria-label="Interactive zooming and panning technical inspection diagrams">
@@ -1074,13 +1074,13 @@
             data-card-index="9"
           >
             <div class="stop-kicker-row">
-              <span class="stop-kicker">05.2 / VERIFIED OPERATIONS TELEMETRY</span>
-              <span class="stop-telemetry">LIVE COUNT-UP METERS</span>
+              <span class="stop-kicker">05.2 / AT A GLANCE</span>
+              <span class="stop-telemetry">THE BASICS</span>
             </div>
 
-            <h2>Verified Coverage &amp; Scheduling Meters</h2>
+            <h2>Coverage &amp; Hours at a Glance</h2>
             <p>
-              Real operational parameters for Sorrento drop-off and Central Florida pickup routes—no invented statistics.
+              The basics of Sorrento drop-off, Central Florida pickup and mail-in.
             </p>
 
             <div class="telemetry-meters-grid" id="telemetry-meters-grid">
@@ -1119,13 +1119,13 @@
 
               <div class="telemetry-meter-card">
                 <div class="telemetry-meter-top">
-                  <span class="telemetry-meter-num" data-count-target="6">6</span>
-                  <span class="telemetry-meter-unit">JOURNEY STOPS</span>
+                  <span class="telemetry-meter-num" data-count-target="3">3</span>
+                  <span class="telemetry-meter-unit">WAYS TO HAND OFF</span>
                 </div>
                 <div class="telemetry-meter-bar">
                   <div class="telemetry-meter-fill" data-meter-fill="1"></div>
                 </div>
-                <p class="telemetry-meter-caption">Overview, Schedule, Process, Accepted Gear, FAQ, and Terms.</p>
+                <p class="telemetry-meter-caption">Sorrento drop-off, Central Florida pickup, or US mail-in for small devices.</p>
               </div>
             </div>
 
@@ -1304,7 +1304,18 @@
           "Seminole County, FL",
           "Central Florida"
         ],
+        "email": "collaboration@youandinotai.com",
         "openingHours": "Mo-Su 08:00-18:00",
+        "openingHoursSpecification": {
+          "@type": "OpeningHoursSpecification",
+          "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          "opens": "08:00",
+          "closes": "18:00"
+        },
+        "parentOrganization": {
+          "@type": "Organization",
+          "name": "Trash Or Treasure Online Recycler LLC"
+        },
         "priceRange": "Free",
         "hasOfferCatalog": {
           "@type": "OfferCatalog",
@@ -1324,6 +1335,14 @@
                 "@type": "Service",
                 "name": "Free Electronics Pickup",
                 "description": "Schedule a free pickup of old electronics across Lake, Orange, and Seminole Counties in Central Florida."
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "US Mail-In Electronics Recycling",
+                "description": "Mail in phones, tablets, laptops and small electronics from anywhere in the United States. The sender pays the postage."
               }
             }
           ]
