@@ -208,12 +208,23 @@ function Get-TunnelProcs {
     return @()
 }
 
-# One connector is enough on this box; extras only confuse diagnosis. Keep the oldest.
+# The tunnel can run as the Windows service 'Cloudflared' (ops/t5500/install-tunnel-service.ps1),
+# which starts it at boot. When that service is set up for this config, it owns the tunnel.
+function Get-TunnelService {
+    $svc = Get-CimInstance Win32_Service -Filter "Name='Cloudflared'" -ErrorAction SilentlyContinue
+    if ($svc -and $svc.StartMode -ne 'Disabled' -and $svc.PathName -and $svc.PathName -match [regex]::Escape('.cloudflared\config.yml')) { return $svc }
+    return $null
+}
+
+# One connector is enough on this box; extras only confuse diagnosis. Keep the service's process when
+# the service runs the tunnel, otherwise the oldest.
 function Remove-DuplicateTunnels {
     if (Test-KeepalivePaused) { return }
     $procs = @(Get-TunnelProcs | Sort-Object CreationDate)
     if ($procs.Count -le 1) { return }
-    foreach ($p in ($procs | Select-Object -Skip 1)) {
+    $svc = Get-TunnelService
+    $keepPid = if ($svc -and $svc.ProcessId -and @($procs | Where-Object { [int]$_.ProcessId -eq [int]$svc.ProcessId }).Count -gt 0) { [int]$svc.ProcessId } else { [int]$procs[0].ProcessId }
+    foreach ($p in ($procs | Where-Object { [int]$_.ProcessId -ne $keepPid })) {
         Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
         Log ('duplicate tunnel connector stopped (PID ' + $p.ProcessId + ')')
     }
@@ -1031,6 +1042,15 @@ $Stages = @(
            # @() matters: a single CIM object has no usable .Count in Windows PowerShell 5.1,
            # which made one healthy connector look like zero and spawned a duplicate every pass.
            $procs = @(Get-TunnelProcs)
+           $svc = Get-TunnelService
+           if ($svc) {
+               # The service owns the tunnel: restart it through Windows, never a second copy.
+               if ($procs.Count -gt 0 -and (-not $script:Up['domains'] -or -not $script:Up['frontend'])) { Log '  tunnel running; origins are down - not restarting tunnel'; return }
+               foreach ($p in ($procs | Where-Object { [int]$_.ProcessId -ne [int]$svc.ProcessId })) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue; Log ('  stopped extra tunnel PID ' + $p.ProcessId) }
+               if ($svc.State -eq 'Running') { Restart-Service -Name $svc.Name -Force -ErrorAction SilentlyContinue; Log '  restarted the Cloudflared service' }
+               else { Start-Service -Name $svc.Name -ErrorAction SilentlyContinue; Log '  started the Cloudflared service' }
+               return
+           }
            if ($procs.Count -gt 0) {
                # The tunnel is running but a public page that should answer does not. Restart it
                # only when the origins are healthy; otherwise the origin stage is the real problem.
