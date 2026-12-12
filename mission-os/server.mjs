@@ -1,4 +1,4 @@
-// Mission Agent OS (JARVIS/OPSIS) — the one Mission Control, on the node ops/fleet/fleet-map.json places it.
+// Mission Agent OS (JARVIS/Claudia) — the one Mission Control, on the node ops/fleet/fleet-map.json places it.
 // Serves the board (oldmissioncontrol.html) at /, a live admin page at /live,
 // 16 Stitch screens at /screens/<name>/, a read-only state feed at /api/mos-state.json,
 // official OAuth/CLI/ACP/A2A bridge probes at /api/bridges, live JARVIS dispatch at /api/jarvis/dispatch,
@@ -173,7 +173,7 @@ export const SERVICES = [
     id: 'mission-control',
     serviceId: 'mission-os',
     port: 3130,
-    what: 'Mission Control (JARVIS/OPSIS board + local /v1 Gemini 4 bridge)',
+    what: 'Mission Control (JARVIS/Claudia board + local /v1 Gemini 4 bridge)',
     url: getServiceUrl('mission-os', '/'),
   },
   {
@@ -1310,7 +1310,7 @@ code{color:#bae6fd;font-size:15px}
 @media (max-width:760px){.d1-lights-row{grid-template-columns:1fr}}
 </style></head><body><main id="mission-os-live" data-service-id="mission-os">
 <h1>Mission Control — live</h1><p class="sub">${esc(s.host)} · ${esc(s.ip)} · refreshed ${esc(s.generated)} · auto-refresh 60 s</p>
-<nav><a href="/screens/mission_control_overview/">Overview</a><a href="/screens/mission_control_jarvis_command_console/">JARVIS / OPSIS Console</a><a href="/marketing">Social Command Center (/marketing)</a><a href="/screens/mission_control_settings_logins/">Agent Logins</a><a href="/">Board</a><a href="${esc(getServiceUrl('odysseus', '/'))}" target="_blank">Odysseus (:7011)</a><a href="${esc(getServiceUrl('omniroute', '/'))}" target="_blank">OmniRoute</a><a href="${esc(getServiceUrl('hermes-dashboard', '/'))}" target="_blank">Hermes</a><a href="/v1/models">Gemini 4 /v1/models</a><a href="/api/bridges">bridges JSON</a><a href="/api/mos-state.json">state JSON</a></nav>
+<nav><a href="/screens/mission_control_overview/">Overview</a><a href="/screens/mission_control_jarvis_command_console/">JARVIS / Claudia Console</a><a href="/marketing">Social Command Center (/marketing)</a><a href="/screens/mission_control_settings_logins/">Agent Logins</a><a href="/">Board</a><a href="${esc(getServiceUrl('odysseus', '/'))}" target="_blank">Odysseus (:7011)</a><a href="${esc(getServiceUrl('omniroute', '/'))}" target="_blank">OmniRoute</a><a href="${esc(getServiceUrl('hermes-dashboard', '/'))}" target="_blank">Hermes</a><a href="/v1/models">Gemini 4 /v1/models</a><a href="/api/bridges">bridges JSON</a><a href="/api/mos-state.json">state JSON</a></nav>
 ${renderNodeLightsSection(nodeStatus)}
 <h2>Bridge installation and verification status</h2><table>${(s.bridges || []).map(brow).join('')}</table>
 <h2>Services Mission OS watches (probed from ${esc(s.fleetNode || s.host)})</h2><table>${s.services.map(row).join('')}</table>
