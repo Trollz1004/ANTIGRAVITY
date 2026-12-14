@@ -25,7 +25,7 @@ Lead role: `marketing-content-creator` (Content Creator). Companions: `marketing
 ## Inventory Checked
 
 - **Existing blog files under `domains/onlinerecycle.net/site/blog/`:** 154 HTML files total (153 posts plus `index.html`) on `origin/main` (`3ba6b6f6e5`).
-- **Open pull requests on `Trollz1004/ANTIGRAVITY` (39 open PRs checked; 11 add an OnlineRecycle blog post):**
+- **Open pull requests on `Trollz1004/ANTIGRAVITY` (40 open PRs checked including `#1053`; 11 add an OnlineRecycle blog post):**
   - PR `#1049` (`ai/inbox/idle-recycle-howto-20261214-1349`): `how-to-handle-old-electronics-from-a-garage-sale-or-estate-sale.html`
   - PR `#1045` (`ai/inbox/idle-recycle-howto-20261214-1305`): `get-rid-of-old-electronics-from-your-home-or-office-after-a-move.html`
   - PR `#1039` (`ai/inbox/idle-recycle-howto-20261214-1200`): `how-to-clear-out-old-electronics-before-the-holidays-to-make-space-for-new-gifts.html`
@@ -39,6 +39,14 @@ Lead role: `marketing-content-creator` (Content Creator). Companions: `marketing
   - PR `#1015` (`ai/inbox/idle-recycle-howto-20261214-0754`): `how-to-clear-out-old-electronics-from-a-small-title-company-office.html`
 
 None of the open pull requests adds a duplicate of this specific before-the-new-year topic; the existing post on `main` (`how-to-clear-out-old-electronics-before-the-new-year.html`) already covers it.
+
+## Re-queue Blocker: False-Positive `design-visual` Eyes Gate Classification
+
+This ticket was re-queued with: `Judge check failed: missing Eyes gate PASS report for design-visual task.`
+
+- **Not a design-visual change:** Zero HTML, CSS, JS, TS, route, or screen files changed. The only file in pull request `#1053` is this Markdown duplicate-audit report (`docs/reports/2026-12-14-onlinerecycle-clear-office-before-new-year-duplicate.md`).
+- **Browser explicitly forbidden by the ticket:** The ticket instructs: `"Do not open a browser, do not use computer use, and do not search the web."` `ops/eyes/shoot-page.mjs` launches headless Edge to render `domains/youandinotai.com/frontend` routes, which is both forbidden by this ticket and targets a different domain.
+- **No fabricated Eyes gate PASS report:** Per `docs/standards/AGENT-STANDARD.md` and kitchen rule 16, no Eyes gate PASS report was fabricated. Human or judge-lane review is required to clear this false-positive `design-visual` check on pull request `#1053`.
 
 ## Optional Follow-Up Note
 
