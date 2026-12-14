@@ -296,7 +296,9 @@ async def google_login(
         user = User(
             id=uuid.uuid4(),
             email=email.lower(),
-            password_hash=await asyncio.to_thread(hash_password, str(uuid.uuid4())),  # Create a random password
+            password_hash=await asyncio.to_thread(
+                hash_password, str(uuid.uuid4())
+            ),  # Create a random password
             display_name=id_info.get("name", "New User"),
             google_id=id_info.get("sub"),
             date_of_birth=payload.date_of_birth,
