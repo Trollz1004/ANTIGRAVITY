@@ -1,8 +1,6 @@
 ---
 title: 'How to tell a new match about a health condition'
-description:
-  'Decide when to bring up a health condition, how to explain what works for a
-  date, and which details you want to keep private.'
+description: 'Decide when to talk about your health and what to keep private.'
 date: 2026-12-14
 keyword: 'how to tell a new match about a health condition'
 canonical: 'https://youandinotai.com/blog/how-to-tell-a-new-match-about-a-health-condition/'
