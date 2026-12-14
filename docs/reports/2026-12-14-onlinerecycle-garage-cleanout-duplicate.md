@@ -25,10 +25,18 @@ Related coverage already present or open:
 - Open duplicate-report PR `#1035`: `[2026-12-14] OnlineRecycle garage cleanout guide already exists, by OpenAI Codex` (also notes `how-to-plan-a-garage-cleanout-of-old-electronics.html`).
 - Open post PR `#1049`: `domains/onlinerecycle.net/site/blog/how-to-handle-old-electronics-from-a-garage-sale-or-estate-sale.html`.
 
+## Re-Queue Blocker: Eyes Gate False Positive
+
+This ticket was re-queued with `Judge check failed: missing Eyes gate PASS report for design-visual task.` No Eyes gate run was executed and no Eyes gate PASS report is fabricated or claimed for three verified reasons:
+
+1. No UI, HTML, CSS, or visual screen file changed in this pull request; only `docs/reports/2026-12-14-onlinerecycle-garage-cleanout-duplicate.md` is added.
+2. The ticket explicitly forbids opening a browser (`Do not open a browser, do not use computer use, and do not search the web`).
+3. `ops/eyes/README.md` documents that `ops/eyes/shoot-page.mjs` renders `domains/youandinotai.com/frontend` routes in headless Edge, not `onlinerecycle.net` static blog pages or Markdown reports, and `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\` contains no `*1514*` screenshots.
+
 ## Repository and Open Pull Request Inventory
 
 - Existing files under `domains/onlinerecycle.net/site/blog/` on `origin/main`: `154` HTML files (`153` posts plus `index.html`).
-- Open pull requests on `Trollz1004/ANTIGRAVITY` at audit time: `43` total.
+- Open pull requests on `Trollz1004/ANTIGRAVITY` at re-audit time: `44` total (including `#1057` on this branch).
 - Open pull requests adding an OnlineRecycle blog post (`11`):
   - `#1049`: `domains/onlinerecycle.net/site/blog/how-to-handle-old-electronics-from-a-garage-sale-or-estate-sale.html`
   - `#1045`: `domains/onlinerecycle.net/site/blog/get-rid-of-old-electronics-from-your-home-or-office-after-a-move.html`
@@ -41,7 +49,7 @@ Related coverage already present or open:
   - `#1019`: `domains/onlinerecycle.net/site/blog/how-to-clear-out-old-electronics-from-a-small-land-surveying-office.html`
   - `#1017`: `domains/onlinerecycle.net/site/blog/how-to-clear-out-old-electronics-from-a-small-it-support-company-office.html`
   - `#1015`: `domains/onlinerecycle.net/site/blog/how-to-clear-out-old-electronics-from-a-small-title-company-office.html`
-- Open pull requests holding OnlineRecycle duplicate checks (`10`): `#1055`, `#1053`, `#1051`, `#1047`, `#1043`, `#1041`, `#1037`, `#1035`, `#1031`, `#1027`.
+- Other open pull requests holding OnlineRecycle duplicate checks (`10`): `#1055`, `#1053`, `#1051`, `#1047`, `#1043`, `#1041`, `#1037`, `#1035`, `#1031`, `#1027`.
 
 ## Untouched Protected Files
 
