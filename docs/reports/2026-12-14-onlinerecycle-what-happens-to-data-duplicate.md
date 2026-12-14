@@ -32,7 +32,7 @@ Related coverage already present on `origin/main` or in open pull requests:
 ## Repository and Open Pull Request Inventory
 
 - Existing files under `domains/onlinerecycle.net/site/blog/` on `origin/main`: `154` HTML files (`153` posts plus `index.html`).
-- Open pull requests on `Trollz1004/ANTIGRAVITY` at audit time: `45` total.
+- Open pull requests on `Trollz1004/ANTIGRAVITY` at re-audit time: `46` total.
 - Open pull requests adding an OnlineRecycle blog post (`11`):
   - `#1049`: `domains/onlinerecycle.net/site/blog/how-to-handle-old-electronics-from-a-garage-sale-or-estate-sale.html`
   - `#1045`: `domains/onlinerecycle.net/site/blog/get-rid-of-old-electronics-from-your-home-or-office-after-a-move.html`
@@ -45,7 +45,15 @@ Related coverage already present on `origin/main` or in open pull requests:
   - `#1019`: `domains/onlinerecycle.net/site/blog/how-to-clear-out-old-electronics-from-a-small-land-surveying-office.html`
   - `#1017`: `domains/onlinerecycle.net/site/blog/how-to-clear-out-old-electronics-from-a-small-it-support-company-office.html`
   - `#1015`: `domains/onlinerecycle.net/site/blog/how-to-clear-out-old-electronics-from-a-small-title-company-office.html`
-- Open pull requests holding OnlineRecycle duplicate checks (`11`): `#1057`, `#1055`, `#1053`, `#1051`, `#1047`, `#1043`, `#1041`, `#1037`, `#1035`, `#1031`, `#1027`.
+- Other open pull requests holding OnlineRecycle duplicate checks (`11` beside `#1059`): `#1057`, `#1055`, `#1053`, `#1051`, `#1047`, `#1043`, `#1041`, `#1037`, `#1035`, `#1031`, `#1027`.
+
+## Re-Queue Blocker: Eyes Gate False Positive
+
+This ticket was re-queued with `Judge check failed: missing Eyes gate PASS report for design-visual task.` No Eyes gate run was executed and no Eyes gate PASS report is claimed for three verified reasons:
+
+1. No UI, HTML, CSS, or visual screen file changed in this pull request; only this Markdown duplicate-check report under `docs/reports/` is added.
+2. The ticket explicitly forbids opening a browser (`Do not open a browser, do not use computer use, and do not search the web`), whereas `ops/eyes/shoot-page.mjs` launches headless Edge via Playwright.
+3. Kitchen rule 16 applies only when a screen changes; no screen changed here, and `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\` contains no `*1535*` screenshots.
 
 ## Untouched Protected Files
 
