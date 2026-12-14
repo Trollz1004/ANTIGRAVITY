@@ -1,9 +1,9 @@
 ---
-title: "Strict policies to prevent scams on a dating site: what to look for"
-description: "How to tell if a dating site enforces real anti-scam policies, what habits protect you, and how YouAndINotAI handles verification, reporting, and account control."
+title: 'Strict policies to prevent scams on a dating site: what to look for'
+description: 'How to tell if a dating site enforces real anti-scam policies, what habits protect you, and how YouAndINotAI handles verification, reporting, and account control.'
 date: 2026-12-14
-keyword: "dating site scam policies"
-canonical: "https://youandinotai.com/blog/strict-policies-to-prevent-dating-app-scams/"
+keyword: 'dating site scam policies'
+canonical: 'https://youandinotai.com/blog/strict-policies-to-prevent-dating-app-scams/'
 ---
 
 # Strict policies to prevent scams on a dating site: what to look for
