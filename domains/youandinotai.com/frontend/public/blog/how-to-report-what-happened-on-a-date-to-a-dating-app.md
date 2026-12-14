@@ -10,6 +10,8 @@ canonical: 'https://youandinotai.com/blog/how-to-report-what-happened-on-a-date-
 
 Your match was polite in chat. At the end of dinner, they followed you to your car after you asked them to stop. What do you report if the messages show nothing wrong?
 
+If you are in danger right now, or someone is following you, call 911 first. The report to the app can wait.
+
 Start with what happened in person. Use the chat to show who you met and how you arranged the date. You can leave the rest of the conversation out.
 
 ## Write down what you remember
@@ -25,7 +27,7 @@ You can describe what happened even if you froze or said nothing. You do not hav
 
 ## Find the report option
 
-Open the app where you met. Look for Report on the profile or in the chat menu. If the app lists reasons, pick the closest fit. Look for an option about behavior in person.
+Open the app where you met. Look for Report on the profile or in the chat menu. If the app lists reasons, pick the closest fit. On YouAndINotAI, the closest reasons are Harassment or threats and Other safety concern.
 
 If there is space to write, lead with the incident. For the dinner example, start with the walk to the car. Mention that you asked your date to stop and they kept following you. Then add when and where you met.
 
@@ -33,7 +35,7 @@ If the form accepts attachments, consider including the message where you agreed
 
 ## If the match or chat is gone
 
-Look in the app's help menu for a way to contact support. Say that you want to report something that happened in person and can no longer open the profile.
+Look in the app's help or support page for a way to reach the team. On YouAndINotAI, the Support page has a Report a User option. Say that you want to report something that happened in person and can no longer open the profile.
 
 Include the display name and roughly when you exchanged messages. If you used a nickname for your date, make clear which name appeared on the app. If you have no screenshots, send what you remember. Skip any attempt to match again or get the person to confirm what happened.
 
