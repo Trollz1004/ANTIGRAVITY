@@ -30,10 +30,20 @@ The requested topic ("The Best Places to Drop Off Old Electronics in Lake Mary")
 ## Inventory Checked
 
 - **Existing blog posts on `origin/main` (`3ba6b6f6e5`):** 153 post HTML files plus `index.html` (154 files total under `domains/onlinerecycle.net/site/blog/`).
-- **Open pull requests on `Trollz1004/ANTIGRAVITY` (33 total at review time):**
+- **Open pull requests on `Trollz1004/ANTIGRAVITY` (34 total at re-verification):**
   - 10 open pull requests add a new OnlineRecycle blog post: `#1045` (after a move), `#1039` (before the holidays), `#1033` (winter cleanout), `#1029` (before summer break), `#1025` (senior living community front office), `#1023` (apartment complex leasing office), `#1021` (small medical billing office), `#1019` (small land surveying office), `#1017` (small IT support company office), `#1015` (small title company office).
-  - 5 open pull requests report duplicate stops: `#1043`, `#1041`, `#1035`, `#1031`, `#1027`.
+  - 3 open pull requests are OnlineRecycle duplicate-check reports under `docs/reports/`: `#1047` (this PR), `#1043`, and `#1041`.
   - None of the open pull requests adds a Lake Mary post.
+
+## Re-Queue Note (Eyes Gate Block)
+
+This ticket was re-queued with `Judge check failed: missing Eyes gate PASS report for design-visual task.` No Eyes gate PASS report was produced or claimed on this run for three factual reasons:
+
+1. No UI, HTML, CSS, or visual page changed in this pull request; only this single Markdown duplicate-check report under `docs/reports/` was added per kitchen rule `3a`.
+2. The ticket explicitly forbids opening a browser (`Do not open a browser, do not use computer use, and do not search the web`), and `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\` holds no prior `*1329*` screenshots.
+3. `ops/eyes/shoot-page.mjs` renders `domains/youandinotai.com/frontend` routes in headless Edge, not `onlinerecycle.net` or Markdown reports.
+
+Human or head-of-kitchen review is needed to clear or close this duplicate-check ticket without a `design-visual` Eyes gate.
 
 ## Files Untouched
 
