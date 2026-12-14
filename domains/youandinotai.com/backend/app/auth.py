@@ -1,5 +1,6 @@
 """JWT authentication utilities."""
 
+import asyncio
 import hashlib
 import secrets
 import uuid
@@ -431,7 +432,7 @@ async def consume_password_reset_token(
     ensure_active_user(user)
 
     reset_row.used_at = now
-    user.password_hash = hash_password(new_password)
+    user.password_hash = await asyncio.to_thread(hash_password, new_password)
     user.updated_at = now
     _password_reset_at_ts[user.id] = now.timestamp()
     await revoke_all_user_tokens(db, user.id)
