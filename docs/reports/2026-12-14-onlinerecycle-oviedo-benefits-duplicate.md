@@ -18,7 +18,7 @@ I read all three live posts, the archived Oviedo post, `domains/onlinerecycle.ne
 ## Repository and Open Pull Request Inventory
 
 - Existing files under `domains/onlinerecycle.net/site/blog/` on `origin/main` (`3ba6b6f6e5`): `154` HTML files (`153` posts plus `index.html`).
-- Open pull requests on `Trollz1004/ANTIGRAVITY`: `41` total.
+- Open pull requests on `Trollz1004/ANTIGRAVITY`: `42` total (including `#1055` on this branch).
 - Open pull requests adding an OnlineRecycle blog post (`11`):
   - `#1049`: `domains/onlinerecycle.net/site/blog/how-to-handle-old-electronics-from-a-garage-sale-or-estate-sale.html`
   - `#1045`: `domains/onlinerecycle.net/site/blog/get-rid-of-old-electronics-from-your-home-or-office-after-a-move.html`
@@ -31,7 +31,17 @@ I read all three live posts, the archived Oviedo post, `domains/onlinerecycle.ne
   - `#1019`: `domains/onlinerecycle.net/site/blog/how-to-clear-out-old-electronics-from-a-small-land-surveying-office.html`
   - `#1017`: `domains/onlinerecycle.net/site/blog/how-to-clear-out-old-electronics-from-a-small-it-support-company-office.html`
   - `#1015`: `domains/onlinerecycle.net/site/blog/how-to-clear-out-old-electronics-from-a-small-title-company-office.html`
-- Open pull requests with OnlineRecycle duplicate-check reports (`5`): `#1053`, `#1051`, `#1047`, `#1043`, `#1041`. None adds an Oviedo post.
+- Other open pull requests holding OnlineRecycle duplicate-check reports (`9`): `#1053`, `#1051`, `#1047`, `#1043`, `#1041`, `#1037`, `#1035`, `#1031`, `#1027`. None adds an Oviedo post.
+
+## Re-Queue Blocker: Eyes Gate False Positive
+
+This ticket was re-queued with `Judge check failed: missing Eyes gate PASS report for design-visual task.` No Eyes gate run was executed and no Eyes gate PASS report is fabricated or claimed for three verified reasons:
+
+1. No UI, HTML, CSS, or visual screen file changed in this pull request; only this Markdown report under `docs/reports/` is added.
+2. The ticket explicitly forbids browser usage (`Do not open a browser, do not use computer use, and do not search the web`).
+3. `ops/eyes/README.md` documents that `ops/eyes/shoot-page.mjs` renders `domains/youandinotai.com/frontend` routes in headless Edge, not `onlinerecycle.net` static blog pages or Markdown reports, and `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\` contains no `*1454*` screenshots.
+
+Human or judge-lane review is required to clear this false-positive `design-visual` check and either close `#1055` without merging or merge this duplicate-check report.
 
 ## Untouched Protected Files
 
