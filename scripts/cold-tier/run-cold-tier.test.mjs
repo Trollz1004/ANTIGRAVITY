@@ -52,6 +52,52 @@ test('the nightly task is registered hidden and without a signed-in user, so it 
   assert.doesNotMatch(src, /-LogonType Interactive/);
 });
 
+// A task name that cannot exist, so the print-only runs below look at nothing real.
+const FAKE_TASK = 'AntigravityColdTierTest' + process.pid;
+
+function runRegister(args) {
+  return spawnSync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', REGISTER, '-TaskName', FAKE_TASK, ...args],
+    { encoding: 'utf8', timeout: 60000, windowsHide: true },
+  );
+}
+
+test('the register script changes the machine only with -Apply, and checks for administrator before it does', () => {
+  const src = fs.readFileSync(REGISTER, 'utf8');
+  assert.match(src, /\[switch\] \$Apply/);
+  const gate = src.indexOf('if (-not $Apply) {');
+  assert.ok(gate > 0, 'a print-only branch exists');
+  for (const call of ['Register-ScheduledTask', 'Unregister-ScheduledTask', 'IsInRole(']) {
+    assert.ok(src.indexOf(call) > gate, `${call} comes after the print-only branch`);
+  }
+  const printOnly = src.slice(gate, src.indexOf('IsInRole('));
+  assert.doesNotMatch(printOnly, /\$env:USERNAME/, 'the print-only run names the account, never expands it');
+});
+
+test('without -Apply the register script prints the task it would make and creates nothing', { skip: !onWindows }, () => {
+  const res = runRegister(['-Time', '02:30']);
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  assert.match(res.stdout, /Mode: DRY-RUN/);
+  assert.match(res.stdout, new RegExp(`task:\\s+${FAKE_TASK}`));
+  assert.match(res.stdout, /trigger:\s+daily at 02:30/);
+  assert.match(res.stdout, /command:\s+powershell\.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ".*run-cold-tier\.ps1"/);
+  assert.match(res.stdout, /principal:\s+%USERDOMAIN%\\%USERNAME% \(S4U/);
+  assert.match(res.stdout, new RegExp(`Would register scheduled task: ${FAKE_TASK}`));
+  if (process.env.USERNAME) {
+    assert.ok(!res.stdout.toLowerCase().includes(`\\${process.env.USERNAME.toLowerCase()}`), 'no account or user folder name is printed');
+  }
+  const probe = spawnSync('schtasks.exe', ['/Query', '/TN', FAKE_TASK], { encoding: 'utf8', windowsHide: true });
+  assert.notEqual(probe.status, 0, 'no scheduled task was created');
+});
+
+test('-Unregister without -Apply only says what it would remove', { skip: !onWindows }, () => {
+  const res = runRegister(['-Unregister']);
+  assert.equal(res.status, 0, res.stdout + res.stderr);
+  assert.match(res.stdout, /Mode: DRY-RUN/);
+  assert.match(res.stdout, new RegExp(`Nothing to remove: no scheduled task named ${FAKE_TASK}`));
+});
+
 test('native programs never end the run through stderr: every git, tar and rclone call goes through Invoke-Native', () => {
   const src = fs.readFileSync(RUNNER, 'utf8');
   assert.doesNotMatch(src, /^\s*& (?:git|tar|rclone)\b/m, 'no direct native call left under ErrorActionPreference Stop');
