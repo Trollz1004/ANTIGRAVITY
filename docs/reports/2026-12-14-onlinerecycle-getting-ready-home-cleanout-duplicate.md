@@ -31,7 +31,7 @@ Per instruction 1 of the ticket ("If a post already covers this topic under any 
 ## Inventory Checked
 
 - **Existing posts under `domains/onlinerecycle.net/site/blog/` on `origin/main` (`3ba6b6f6e5`):** 153 HTML post files (plus `index.html`, 154 HTML files total).
-- **Open pull requests on `Trollz1004/ANTIGRAVITY` (37 total open PRs at audit time):** 11 open PRs add a file under `domains/onlinerecycle.net/site/blog/`:
+- **Open pull requests on `Trollz1004/ANTIGRAVITY` (38 total open PRs at re-audit time, including `#1051`):** 11 open PRs add a file under `domains/onlinerecycle.net/site/blog/`:
   - `#1049` (`ai/inbox/idle-recycle-howto-20261214-1349`): `how-to-handle-old-electronics-from-a-garage-sale-or-estate-sale.html`
   - `#1045` (`ai/inbox/idle-recycle-howto-20261214-1305`): `get-rid-of-old-electronics-from-your-home-or-office-after-a-move.html`
   - `#1039` (`ai/inbox/idle-recycle-howto-20261214-1200`): `how-to-clear-out-old-electronics-before-the-holidays-to-make-space-for-new-gifts.html`
@@ -44,6 +44,14 @@ Per instruction 1 of the ticket ("If a post already covers this topic under any 
   - `#1017` (`ai/inbox/idle-recycle-howto-20261214-0815`): `how-to-clear-out-old-electronics-from-a-small-it-support-company-office.html`
   - `#1015` (`ai/inbox/idle-recycle-howto-20261214-0754`): `how-to-clear-out-old-electronics-from-a-small-title-company-office.html`
 
+## Re-queue / Eyes Gate Blocker Note
+
+This ticket was re-queued with: `Judge check failed: missing Eyes gate PASS report for design-visual task.`
+
+- **Not a design-visual change:** No screen, route, HTML, CSS, or frontend file was changed. This PR touches only this Markdown report under `docs/reports/`.
+- **Browser explicitly forbidden by the ticket:** The ticket directs `"Do not open a browser, do not use computer use, and do not search the web."` Running `ops/eyes/shoot-page.mjs` launches headless Edge against `domains/youandinotai.com/frontend` routes and violates that instruction while testing an unrelated domain.
+- **No fabricated PASS report:** Per house rules, an Eyes gate PASS report was not forged because no Eyes gate ran and no visual surface changed. Human or judge-lane review is required to clear this false-positive `design-visual` classification.
+
 ## Recommendation
 
-Close without merging, or merge if you want this duplicate-check report kept under `docs/reports/`.
+Close without merging (or merge if you want this duplicate-check report kept under `docs/reports/`), and clear the false-positive `design-visual` Eyes gate classification on this ticket.
