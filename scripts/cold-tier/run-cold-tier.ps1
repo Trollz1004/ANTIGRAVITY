@@ -17,13 +17,14 @@
 [CmdletBinding()]
 param(
     [string] $Remote = 'gdrive',
+    [string] $RepoPath = 'C:\ANTIGRAVITY',
     [int]    $RetentionDays = 14,
     [switch] $SkipRemote
 )
 
 $ErrorActionPreference = 'Stop'
 
-$repo       = 'C:\ANTIGRAVITY'
+$repo       = $RepoPath
 $stageRoot  = Join-Path $repo 'ops\backups\cold-tier'
 $bundlesDir = Join-Path $stageRoot 'bundles'
 $contentDir = Join-Path $stageRoot 'content'
@@ -51,22 +52,48 @@ function Write-Step([string]$msg) {
     $line | Out-File -FilePath $logFile -Append -Encoding utf8
 }
 
+# A failure is written to the log before the run ends, never only to a console nobody sees.
+trap {
+    Write-Step ("FAILED: " + $_.Exception.Message)
+    exit 1
+}
+
+# Windows PowerShell 5.1 turns every line a native program writes to stderr into an error record, and
+# with 'Stop' the first one ended the run without a word in the log. git's warnings and rclone's -v
+# lines go to stderr, so from late October to 2026-12-11 no run got past the first rclone call, and
+# the Dec 9 and Dec 10 runs died during git bundle. Native programs now run with 'Continue', their
+# stderr lines are logged as text, and only their exit code (in $script:NativeExit) decides.
+function Invoke-Native([string]$Label, [string]$Exe, [string[]]$Arguments) {
+    $saved = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        & $Exe @Arguments 2>&1 | ForEach-Object { Write-Step ("  {0}: {1}" -f $Label, [string]$_) }
+        $script:NativeExit = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $saved
+    }
+}
+
 Write-Step "=== cold-tier backup start (repo=$repo, remote=$Remote) ==="
 Write-Step "[step 5] hard exclusions active: .claude, .codex, .gemini, .ollama/models excluded from all staging and rclone calls"
 
 # --- Step 1: git bundle create the whole repo to a dated file ----------------
 $bundleFile = Join-Path $bundlesDir "repo-$today.bundle"
 $bundleTmp  = "$bundleFile.tmp"
-if (Test-Path $bundleTmp) { Remove-Item $bundleTmp -Force }
+# Half-written bundles from runs that ended early (about 450 MB each) are removed.
+Get-ChildItem -Path $bundlesDir -Filter '*.bundle.tmp' -File -ErrorAction SilentlyContinue | ForEach-Object {
+    Write-Step "[step 1] removing unfinished bundle from an earlier run: $($_.Name)"
+    Remove-Item $_.FullName -Force
+}
 
 Write-Step "[step 1] creating git bundle: $bundleFile"
-& git -C $repo bundle create $bundleTmp --all 2>&1 | ForEach-Object { Write-Step "  git: $_" }
-if ($LASTEXITCODE -ne 0 -or -not (Test-Path $bundleTmp)) {
-    throw "git bundle create failed with exit code $LASTEXITCODE"
+Invoke-Native 'git' 'git' @('-C', $repo, 'bundle', 'create', $bundleTmp, '--all')
+if ($script:NativeExit -ne 0 -or -not (Test-Path $bundleTmp)) {
+    throw "git bundle create failed with exit code $($script:NativeExit)"
 }
-& git -C $repo bundle verify $bundleTmp 2>&1 | Select-Object -First 3 | ForEach-Object { Write-Step "  verify: $_" }
-if ($LASTEXITCODE -ne 0) {
-    throw "git bundle verify failed with exit code $LASTEXITCODE"
+Invoke-Native 'verify' 'git' @('-C', $repo, 'bundle', 'verify', $bundleTmp)
+if ($script:NativeExit -ne 0) {
+    throw "git bundle verify failed with exit code $($script:NativeExit)"
 }
 Move-Item -Path $bundleTmp -Destination $bundleFile -Force
 $bundleSize = (Get-Item $bundleFile).Length
@@ -107,9 +134,9 @@ foreach ($day in $daySet) {
     $tarTmp = "$tarFile.tmp"
     if (Test-Path $tarTmp) { Remove-Item $tarTmp -Force }
     $tarArgs = @('--zstd', '--exclude=.claude', '--exclude=.codex', '--exclude=.gemini', '--exclude=.ollama', '-cf', $tarTmp, '-C', $repo) + $relTargets
-    & tar @tarArgs 2>&1 | ForEach-Object { Write-Step "  tar ($ymd): $_" }
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $tarTmp)) {
-        throw "tar --zstd failed for $day (exit $LASTEXITCODE)"
+    Invoke-Native "tar ($ymd)" 'tar' $tarArgs
+    if ($script:NativeExit -ne 0 -or -not (Test-Path $tarTmp)) {
+        throw "tar --zstd failed for $day (exit $($script:NativeExit))"
     }
     Move-Item -Path $tarTmp -Destination $tarFile -Force
     $sz = (Get-Item $tarFile).Length
@@ -150,16 +177,16 @@ $rcloneCommon = @(
 
 Write-Step "[step 3] rclone copy bundles -> ${Remote}:antigravity/bundles/"
 $bArgs = @('copy', $bundlesDir, "${Remote}:antigravity/bundles/") + $rcloneCommon
-& rclone @bArgs 2>&1 | ForEach-Object { Write-Step "  rclone(bundles): $_" }
-if ($LASTEXITCODE -ne 0) {
-    throw "rclone copy bundles failed with exit code $LASTEXITCODE"
+Invoke-Native 'rclone(bundles)' 'rclone' $bArgs
+if ($script:NativeExit -ne 0) {
+    throw "rclone copy bundles failed with exit code $($script:NativeExit)"
 }
 
 Write-Step "[step 3] rclone copy content -> ${Remote}:antigravity/content/"
 $cArgs = @('copy', $contentDir, "${Remote}:antigravity/content/") + $rcloneCommon
-& rclone @cArgs 2>&1 | ForEach-Object { Write-Step "  rclone(content): $_" }
-if ($LASTEXITCODE -ne 0) {
-    throw "rclone copy content failed with exit code $LASTEXITCODE"
+Invoke-Native 'rclone(content)' 'rclone' $cArgs
+if ($script:NativeExit -ne 0) {
+    throw "rclone copy content failed with exit code $($script:NativeExit)"
 }
 
 # --- Step 4b: Prune remote bundles older than RetentionDays ------------------
@@ -172,9 +199,9 @@ $pArgs = @(
     '--tpslimit', '10',
     '-v'
 )
-& rclone @pArgs 2>&1 | ForEach-Object { Write-Step "  rclone(prune): $_" }
-if ($LASTEXITCODE -ne 0) {
-    throw "rclone remote prune failed with exit code $LASTEXITCODE"
+Invoke-Native 'rclone(prune)' 'rclone' $pArgs
+if ($script:NativeExit -ne 0) {
+    throw "rclone remote prune failed with exit code $($script:NativeExit)"
 }
 
 Write-Step "=== cold-tier backup complete (exit 0) ==="
