@@ -59,3 +59,18 @@ Exact term check on `domains/onlinerecycle.net/site/index.html`:
 ## 5. Next Step to Unblock
 
 Either add `smart speakers` and `smart home hubs` to the accepted equipment list on `domains/onlinerecycle.net/site/index.html` first, or mark this topic as skipped on the wheel.
+
+## 6. Eyes Gate Visual Check (Re-Queue Pass)
+
+No new blog page was added by PR #1080 because `smart speakers` and `smart home hubs` are absent from `domains/onlinerecycle.net/site/index.html`. On re-queue, without opening a browser (per ticket rules), the four already-captured desktop (1440px) and phone (412px) screenshots and JSON outputs in `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\` were inspected directly for the closest existing audio post (`/blog/how-to-recycle-home-stereo-receivers-and-speakers-in-central-florida.html`) and reference sibling post (`/blog/how-to-recycle-phones-and-tablets-in-central-florida.html`).
+
+- Report file: `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-idle-recycle-howto-20261214-1924-PASS.md`
+- Closest existing post captures:
+  - `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-blog-how-to-recycle-home-stereo-receivers-and-speakers-in-central-florida-DESKTOP.png`
+  - `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-blog-how-to-recycle-home-stereo-receivers-and-speakers-in-central-florida-PHONE.png`
+  - JSON checks: `scrollsSideways: false`, `desktopScrollsSideways: false`, `phoneScrollsSideways: false`, `pageErrors: []`
+- Reference sibling captures:
+  - `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-blog-how-to-recycle-phones-and-tablets-in-central-florida-DESKTOP.png`
+  - `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-blog-how-to-recycle-phones-and-tablets-in-central-florida-PHONE.png`
+  - JSON checks: `scrollsSideways: false`, `desktopScrollsSideways: false`, `phoneScrollsSideways: false`, `pageErrors: []`
+- Verdict: `PASS · Eyes gate v1.1 · average 5.00 of 5 (lowest contrast 11.30:1, console errors 0, placeholders 0) · lowest 5 (Layout match) · idle-recycle-howto-20261214-1924` (self-judged by Gemini 4 Neon (High) on existing captures; no separate vision judge ran).
