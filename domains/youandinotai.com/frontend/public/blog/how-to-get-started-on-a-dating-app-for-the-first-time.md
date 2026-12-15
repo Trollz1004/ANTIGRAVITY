@@ -20,6 +20,8 @@ Your profile gives people a quick sense of who you are and what you enjoy. Keep 
 4. Skip private details like your last name, workplace, or home neighborhood.
 5. Read your profile once before saving to make sure it sounds like you.
 
+More on each part: [how to pick profile photos that look like you](https://youandinotai.com/blog/how-to-pick-profile-photos-that-look-like-you/) and [what to put in a dating profile bio](https://youandinotai.com/blog/what-to-put-in-a-dating-profile-bio/).
+
 ## Starting your first conversations
 
 Messaging a stranger gets easier when you keep it light and specific.
@@ -30,15 +32,17 @@ Messaging a stranger gets easier when you keep it light and specific.
 4. Take your time replying, and do not feel pressured to answer right away.
 5. End a chat politely if the conversation feels one-sided or uncomfortable.
 
+For examples, see [what a good first message looks like](https://youandinotai.com/blog/what-a-good-first-message-looks-like/).
+
 ## Staying safe as a new member
 
 Basic habits help you spot trouble early and stay in control.
 
 1. Never send money, gift cards, or cryptocurrency to someone you have not met.
 2. Watch out for matches who push you to leave the app right away or ask for personal codes.
-3. Meet in a busy public place during the day for your first meeting.
+3. Meet in a busy public place during the day for your first meeting. See [how to move from chatting to a first meeting](https://youandinotai.com/blog/how-to-move-from-chatting-to-a-first-meeting/).
 4. Arrange your own ride to and from the meeting, and tell a friend where you are going.
-5. If someone tries to scam you, stop replying and report them at ReportFraud.ftc.gov.
+5. If someone tries to scam you, stop replying and report them at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
 
 ## Account features on YouAndINotAI
 
