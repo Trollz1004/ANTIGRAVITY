@@ -51,7 +51,7 @@ Caregivers can be tired and stretched thin, which makes it easy to miss red flag
 
 ## If something goes wrong
 
-If a match ignores your boundaries or pressures you for private details, use the app's block and report tools. If someone asks you for money, threatens you, or turns out to be using a fake identity, report it at ReportFraud.ftc.gov.
+If a match ignores your boundaries or pressures you for private details, use the app's block and report tools. If someone asks you for money, threatens you, or turns out to be using a fake identity, report it at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
 
 ## Account features on YouAndINotAI
 
