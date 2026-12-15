@@ -41,7 +41,8 @@ secrets/
 .idea/
 *.code-workspace
 .claude/settings.local.json
-.claude/skills/
+.claude/skills/*
+!.claude/skills/house/
 .claude/pc_*.json
 .claude/ralph-prompts/
 
