@@ -38,7 +38,7 @@
   </url>
   <url>
     <loc>https://onlinerecycle.net/blog/</loc>
-    <lastmod>2026-12-14</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -1005,6 +1005,30 @@
   <url>
     <loc>https://onlinerecycle.net/blog/how-to-recycle-water-damaged-electronics-after-a-storm.html</loc>
     <lastmod>2026-12-14</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://onlinerecycle.net/blog/how-to-clear-out-old-electronics-from-a-small-bar-or-nightclub.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://onlinerecycle.net/blog/how-to-clear-out-old-electronics-from-a-small-farm-supply-or-feed-store.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://onlinerecycle.net/blog/how-to-clear-out-old-electronics-from-a-small-motorcycle-or-powersports-dealer.html</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://onlinerecycle.net/blog/how-to-clear-out-old-electronics-from-a-small-thrift-store-or-consignment-shop.html</loc>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
