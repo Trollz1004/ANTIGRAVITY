@@ -25,6 +25,16 @@ export const VENDORED_UPSTREAM_FILES = [
   '.agents/skills/security-audit/SKILL.md',
 ];
 
+export const HOUSE_SYNC_ROOT_FILES = ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md'];
+export const HOUSE_SKILL_PATH = '.agents/skills/house/SKILL.md';
+export const HOUSE_SYNC_HASH_FILE = 'tests/fixtures/house-sync.sha256';
+export const HOUSE_SYNC_NOTICE = '<!-- Made by ops/agents/house-sync.mjs in Trollz1004/dream-online';
+
+// A file that imports AGENTS.md on a line of its own is read together with it.
+export function withAgentsImport(content, agentsText) {
+  return /^@AGENTS\.md\r?$/m.test(content) ? `${content}\n${agentsText}` : content;
+}
+
 export const VENDORED_SKILLS_FIXTURE_PATH = 'tests/fixtures/vendored-skills.sha256';
 
 export function loadVendoredSkillsFixture(fixtureFullPath) {
@@ -152,7 +162,7 @@ export function computeNormalizedSha256(text) {
   return crypto.createHash('sha256').update(normalized, 'utf8').digest('hex');
 }
 
-export function checkDefinitionContent(relPath, content) {
+export function checkDefinitionContent(relPath, content, { houseSync = false } = {}) {
   const ext = path.extname(relPath).toLowerCase();
   const requiredSubstrings = [
     'docs/house/HOUSE-MOTION-RULE.md',
@@ -160,7 +170,7 @@ export function checkDefinitionContent(relPath, content) {
     'Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.',
     'Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports',
     'ops/handoffs/FABLE-HANDOFFS-2026-11-06.md',
-  ];
+  ].filter((needle) => !(houseSync && needle === 'ops/handoffs/FABLE-HANDOFFS-2026-11-06.md'));
 
   for (const needle of requiredSubstrings) {
     if (!content.includes(needle)) {
@@ -234,10 +244,19 @@ test('every agent definition file matched by glob carries the house rule and pul
   const files = walkDefinitionFiles();
   assert.ok(files.length >= 150, `Expected at least 150 definition files, found ${files.length}`);
 
+  const agentsText = fs.readFileSync(path.join(REPO_ROOT, 'AGENTS.md'), 'utf8');
   const failures = [];
   for (const rel of files) {
+    if (rel === HOUSE_SKILL_PATH) continue; // covered by the house-sync hash test
     const content = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8');
-    const err = checkDefinitionContent(rel, content);
+    let err;
+    if (rel === 'AGENTS.md') {
+      err = checkDefinitionContent(rel, content, { houseSync: true });
+    } else if (rel === 'CLAUDE.md' || rel === 'GEMINI.md') {
+      err = checkDefinitionContent(rel, withAgentsImport(content, agentsText), { houseSync: true });
+    } else {
+      err = checkDefinitionContent(rel, content);
+    }
     if (err) failures.push(err);
   }
 
@@ -266,24 +285,7 @@ test('five vendored files are byte-identical to SOURCE-MANIFEST recorded upstrea
   }
 });
 
-export const EXPECTED_ANTIGRAVITY_SPINE_BLOCK = [
-  '<!-- TROLLZ1004-SPINE:START -->',
-  '- `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`',
-  '- `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`',
-  '- `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`',
-  '- `Trusted three: Claude Opus 5.5 / Fable (Claude Code), Gemini 4 Carbon (agy), and GPT-6 Astra / GPT-6.1 Sol / Codex (Codex CLI); superpowers is in every kit on demand, while REA, remake, Agent-Reach, and last30days are locked to the trusted three.`',
-  '- `Pipeline: brainstorm first, route role + <=2 skills, build [A]/[B] with failing test first, expediter rubric + 5 stacked add-on PRs, Carbon + Codex judge, Fable / rotating trusted-three merges green checks.`',
-  '- `Starter kit MCP ("kit"): cmd.exe /d /c node "%USERPROFILE%\\antigravity\\DREAM-Engine-runner\\ops\\kit\\server.mjs" (tools: map_search, map_section, memory_search, memory_add, role_get, method_get).`',
-  '- `First read: the house index, https://github.com/Trollz1004/dream-online/blob/main/docs/house/INDEX.md, then the newest rulings in the claude.ai project Ai-Dream-Team as the index describes.`',
-  '- `Funding comes first and game work is paused (ruled 2026-11-13).`',
-  '- `The wheel: tickets in the .fable-kitchen inbox on the Alienware; runner ops/router/inbox-runner.ts in dream-online; lane rules in orders/RULES.md in the kitchen.`',
-  '- `Merging (ruled 2026-11-16): nothing merges with a failing required check; platform and marketing changes need the checks plus one trusted review; game and engine work keeps two offerings and two judges; whoever merges looks at the files and leaves a one-line verdict.`',
-  '- `Public text passes the go gate: the product does what the text says, stop-slop plus a humanizer pass, only what is true, every outside fact links the exact page.`',
-  '- `Marketing team log: https://github.com/Trollz1004/ANTIGRAVITY/tree/main/marketing/team (public; nothing private goes in).`',
-  '<!-- TROLLZ1004-SPINE:END -->',
-].join('\n');
-
-test('CLAUDE.md, AGENTS.md, and GEMINI.md carry the same rendered spine block as dream-online (apart from the repo name line) and have no duplicate block lines or dead file pointers above the block', () => {
+test('AGENTS.md, CLAUDE.md and GEMINI.md are made by house-sync: the notice first, one house block in AGENTS.md, the other two import it, no older block and no dead file pointers', () => {
   const deadPointers = [
     'ops/node/restore-full-context-backups.mjs',
     'src/ui/UnifiedAntigravityWorkspaceShell.tsx',
@@ -296,35 +298,42 @@ test('CLAUDE.md, AGENTS.md, and GEMINI.md carry the same rendered spine block as
     'ops/node/boot-alienware-services.vbs',
     'ops/node/',
   ];
-  const spineLines = EXPECTED_ANTIGRAVITY_SPINE_BLOCK.split('\n').slice(1, -1);
 
-  for (const rel of ['CLAUDE.md', 'AGENTS.md', 'GEMINI.md']) {
+  for (const rel of HOUSE_SYNC_ROOT_FILES) {
     const raw = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
-    const startMarker = '<!-- TROLLZ1004-SPINE:START -->';
-    const endMarker = '<!-- TROLLZ1004-SPINE:END -->';
-    const startIdx = raw.indexOf(startMarker);
-    const endIdx = raw.indexOf(endMarker);
-    assert.ok(startIdx !== -1 && endIdx !== -1 && endIdx > startIdx, `${rel}: missing spine block markers`);
-
-    const block = raw.slice(startIdx, endIdx + endMarker.length);
-    assert.equal(block, EXPECTED_ANTIGRAVITY_SPINE_BLOCK, `${rel}: spine block does not match canonical block`);
-
-    const above = raw.slice(0, startIdx);
-    for (const line of spineLines) {
-      assert.equal(above.includes(line), false, `${rel}: hand-written section repeats spine block line: ${line}`);
-    }
+    assert.ok(raw.split('\n')[0].startsWith(HOUSE_SYNC_NOTICE), `${rel}: first line must start with the house-sync notice`);
+    assert.equal(raw.includes('TROLLZ1004-SPINE'), false, `${rel}: still carries the older TROLLZ1004-SPINE block`);
     for (const dead of deadPointers) {
-      assert.equal(above.includes(dead), false, `${rel}: hand-written section references non-existent file "${dead}"`);
+      assert.equal(raw.includes(dead), false, `${rel}: references non-existent file "${dead}"`);
     }
+    const starts = raw.split('<!-- HOUSE:START -->').length - 1;
+    const ends = raw.split('<!-- HOUSE:END -->').length - 1;
+    if (rel === 'AGENTS.md') {
+      assert.equal(starts, 1, `${rel}: expected exactly one HOUSE:START`);
+      assert.equal(ends, 1, `${rel}: expected exactly one HOUSE:END`);
+      assert.ok(raw.indexOf('<!-- HOUSE:START -->') < raw.indexOf('<!-- HOUSE:END -->'), `${rel}: HOUSE:START must come before HOUSE:END`);
+    } else {
+      assert.ok(/^@AGENTS\.md$/m.test(raw), `${rel}: must import AGENTS.md on a line of its own`);
+      assert.equal(starts + ends, 0, `${rel}: must not carry its own HOUSE block`);
+    }
+  }
+});
+
+test('every file made by house-sync matches its recorded SHA-256, so a hand edit fails here', () => {
+  const recorded = loadVendoredSkillsFixture(path.join(REPO_ROOT, HOUSE_SYNC_HASH_FILE));
+  for (const needed of [...HOUSE_SYNC_ROOT_FILES, HOUSE_SKILL_PATH, '.claude/skills/house/SKILL.md']) {
+    assert.ok(recorded.has(needed), `${HOUSE_SYNC_HASH_FILE} does not list ${needed}`);
+  }
+  for (const [rel, expectedSha] of recorded) {
+    const fullPath = path.join(REPO_ROOT, rel);
+    assert.ok(fs.existsSync(fullPath), `Missing house-sync file: ${rel}`);
+    const actualSha = computeNormalizedSha256(fs.readFileSync(fullPath, 'utf8'));
     assert.equal(
-      above.includes('Merges & Disagreements'),
-      false,
-      `${rel}: hand-written section repeats merging rule from spine block`,
-    );
-    assert.equal(
-      above.includes('Merges go through Josh or the signed-in Claude judge lane'),
-      false,
-      `${rel}: hand-written section repeats merging rule from spine block`,
+      actualSha,
+      expectedSha,
+      `${rel} was edited by hand (SHA-256 ${actualSha}, recorded ${expectedSha}). Render again from dream-online with house-sync.mjs; never edit this file.`,
     );
   }
+  const agents = fs.readFileSync(path.join(REPO_ROOT, 'AGENTS.md'), 'utf8');
+  assert.notEqual(computeNormalizedSha256(agents + ' '), recorded.get('AGENTS.md'));
 });
