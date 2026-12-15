@@ -55,3 +55,9 @@ This matches prior blocked audits on the same boundary (`docs/reports/2026-11-26
 ## 4. What Would Unblock This Post
 
 If Josh wants OnlineRecycle.net to publish a guide for security cameras and DVR recorders, add those device types to the accepted equipment list in `domains/onlinerecycle.net/site/index.html` (and `domains/onlinerecycle.net/site/service-areas.html`) first, then re-run this blog post ticket.
+
+## 5. Re-Queue Template Verification (2026-12-14)
+
+- Re-verified `origin/main` (`Already up to date.` at `c7b3bf3ff3`), all 161 existing post files under `domains/onlinerecycle.net/site/blog/`, open pull requests, and `domains/onlinerecycle.net/site/*.html` (`camera|dvr|nvr|cctv|surveil|recorder|alarm` returns 0 matches; `video` matches only video game discs and video games).
+- No new blog HTML page was added, and no browser was opened during this re-queue run per ticket rules.
+- Inspected the four already-captured desktop (1440px) and phone (412px) screenshots and JSON outputs in `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\` for two existing OnlineRecycle device posts (`/blog/how-to-recycle-computer-monitors-in-central-florida.html` and `/blog/how-to-recycle-phones-and-tablets-in-central-florida.html`) and wrote the visual template check report to `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-idle-recycle-howto-20261214-2006-PASS.md`.
