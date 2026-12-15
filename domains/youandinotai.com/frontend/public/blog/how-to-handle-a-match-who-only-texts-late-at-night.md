@@ -40,7 +40,7 @@ Some fake profiles and scam accounts message late at night on purpose. People ar
 3. They ask for money, gift cards, or help with a sudden emergency.
 4. They refuse a short daytime call or public meetup.
 
-If a match asks for money or sends you to another site, stop replying. Use the app's block and report tools. You can also report what happened at ReportFraud.ftc.gov.
+If a match asks for money or sends you to another site, stop replying. Use the app's block and report tools. You can also report what happened at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
 
 ## Decide when to stop replying
 
