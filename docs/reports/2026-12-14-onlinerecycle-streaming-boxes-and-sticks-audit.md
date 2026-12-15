@@ -68,3 +68,10 @@ This matches prior blocked audits on the same boundary (`docs/reports/2026-11-26
 ## 5. What Would Unblock This Post
 
 If Josh wants OnlineRecycle.net to publish a guide for streaming boxes and sticks, add those device types to the accepted equipment list in `domains/onlinerecycle.net/site/index.html` (and `domains/onlinerecycle.net/site/service-areas.html`) first, then re-run this blog post ticket.
+
+## 6. Re-Queue Visual Template Check (Eyes Gate)
+
+- No new blog page was added by PR #1088, and no browser was opened per ticket instructions.
+- On re-queue, inspected the four already-captured desktop (1440px) and phone (412px) screenshots and both JSON capture files in `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\` for two existing OnlineRecycle device posts (`/blog/how-to-recycle-computer-monitors-in-central-florida.html` and `/blog/how-to-recycle-phones-and-tablets-in-central-florida.html`).
+- Both captures report `scrollsSideways: false`, `desktopScrollsSideways: false`, `phoneScrollsSideways: false`, and `pageErrors: []`. CSS tokens in `domains/onlinerecycle.net/site/styles.css` confirm `#f4f1ea` text on `#0a0b0d` background (~17.3:1) and `#ffd21e` accent on `#1a1e25` elevated panel (~11.30:1).
+- Wrote the self-judged Eyes gate report with full limits documented to `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-idle-recycle-howto-20261214-2048-PASS.md`.
