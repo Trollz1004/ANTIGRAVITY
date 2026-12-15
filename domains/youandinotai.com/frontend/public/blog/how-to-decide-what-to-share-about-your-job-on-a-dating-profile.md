@@ -36,8 +36,8 @@ Once you match with someone, you can share a little more context without giving 
 1. Talk about the parts of your day that you find interesting or funny.
 2. Mention your general industry if it connects to a shared hobby or interest.
 3. Ask your match what they enjoy about their own daily routine.
-4. If someone pushes for your exact employer or work address right away, treat it as a warning sign.
-5. Report any account that asks for money, gift cards, or financial favors, and report scams at ReportFraud.ftc.gov.
+4. If someone pushes for your exact employer or work address right away, treat it as a warning sign. See [how to handle a match who asks too many personal questions](https://youandinotai.com/blog/how-to-handle-a-match-who-asks-too-many-personal-questions/).
+5. Report any account that asks for money, gift cards, or financial favors, and report scams at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
 
 ## Account features on YouAndINotAI
 
