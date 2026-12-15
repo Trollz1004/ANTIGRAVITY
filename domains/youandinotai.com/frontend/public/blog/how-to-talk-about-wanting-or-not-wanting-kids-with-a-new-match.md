@@ -45,7 +45,7 @@ A real match usually knows where they stand, even if they are still thinking it 
 2. They refuse to answer at all while pushing to get personal fast.
 3. They turn a talk about family plans into a request for money, gift cards, or help with a bill.
 
-If a match asks you for money, stop replying and use block and report. You can also report what happened at ReportFraud.ftc.gov.
+If a match asks you for money, stop replying and use block and report. You can also report what happened at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
 
 ## Where this sits on youandinotai.com
 
