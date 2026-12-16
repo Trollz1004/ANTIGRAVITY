@@ -387,8 +387,8 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  padding: 36px 0;
-  scroll-margin-top: var(--header-clearance, 96px);
+  padding: 24px 0;
+  scroll-margin-top: 0;
 }
 
 /* First 7 Seconds: 3D Object, Headline, One Line Under It, Drop-Off & Pickup Buttons */
@@ -640,7 +640,6 @@ h3 {
   color: var(--text);
   line-height: 1.12;
   letter-spacing: -0.02em;
-  scroll-margin-top: var(--header-clearance, 96px);
 }
 
 h1 {
@@ -942,7 +941,7 @@ p {
 
 .booking-form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 14px;
   margin-top: 10px;
 }
@@ -1529,14 +1528,7 @@ p {
 
 @media (max-width: 1120px) {
   html {
-    scroll-padding-top: var(--header-clearance, 136px);
-  }
-
-  .stage-stop,
-  h1,
-  h2,
-  h3 {
-    scroll-margin-top: var(--header-clearance, 136px);
+    scroll-padding-top: var(--header-clearance, 132px);
   }
 
   .site-header {
@@ -1691,8 +1683,7 @@ p {
   }
 
   .stage-stop {
-    padding: 20px 0;
-    scroll-margin-top: var(--header-clearance, 136px);
+    padding: 16px 0;
   }
 
   #overview.stage-stop {

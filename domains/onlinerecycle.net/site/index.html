@@ -435,7 +435,7 @@
                 <div class="form-field">
                   <label for="bf-wipe">Data Handling Preference</label>
                   <select id="bf-wipe" name="notes" aria-describedby="bf-wipe-help">
-                    <option value="Standard intake & storage wipe/destruction">Standard wipe / destruction</option>
+                    <option value="Standard intake & storage wipe/destruction">Standard wipe</option>
                     <option value="Includes laptops/PCs/drives needing priority data wipe">Priority data wipe</option>
                     <option value="No storage media (monitors, printers, cables, peripherals)">No storage media</option>
                   </select>
@@ -1873,7 +1873,7 @@
           }
           hdrHeightCss = headerEl ? headerEl.offsetHeight : 64;
           if (document.documentElement && document.documentElement.style) {
-            document.documentElement.style.setProperty('--header-clearance', hdrHeightCss + 24 + 'px');
+            document.documentElement.style.setProperty('--header-clearance', hdrHeightCss + 16 + 'px');
           }
           coldCardTopCss =
             vw <= 760
