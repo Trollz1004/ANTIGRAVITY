@@ -38,6 +38,28 @@ That post is the device post for this search. A second post would repeat it.
 
 No post file written. `blog/index.html`, `sitemap.xml`, and `tests/onlinerecycle-blog.test.mjs` left untouched, as the ticket requires. Blog test not run, because no post was added and the claims check had nothing new to judge.
 
+## Eyes gate
+
+Re-queued after judge check failed: missing Eyes gate PASS report for design-visual task. No new page was added, so the covering post was shot instead.
+
+`node ops/eyes/shoot-page.mjs --site onlinerecycle.net --route "//blog/how-to-recycle-nas-units-and-external-drives-in-central-florida.html"`
+
+```json
+{
+  "finalPath": "//blog/how-to-recycle-nas-units-and-external-drives-in-central-florida.html",
+  "scrollsSideways": false,
+  "desktopScrollsSideways": false,
+  "phoneScrollsSideways": false,
+  "pageErrors": [],
+  "desktopPicture": "%USERPROFILE%\\antigravity\\.fable-kitchen\\for-josh\\eyes-blog-how-to-recycle-nas-units-and-external-drives-in-central-florida-DESKTOP.png",
+  "phonePicture": "%USERPROFILE%\\antigravity\\.fable-kitchen\\for-josh\\eyes-blog-how-to-recycle-nas-units-and-external-drives-in-central-florida-PHONE.png"
+}
+```
+
+PASS report: `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-idle-recycle-device-20261216-1449-PASS.md`
+
+Desktop 1440px and phone 412px both show the existing covering post: sticky header, boxed yellow-accent hero (`WHERE TO RECYCLE NAS UNITS AND EXTERNAL DRIVES IN CENTRAL FLORIDA`), three step cards, one yellow booking button (`Schedule Drop-Off or Free Pickup`), quiet footer. No sideways scroll. Console errors 0.
+
 ## Roles
 
 Lead: Content Creator (marketing-content-creator). Companion: SEO Specialist (marketing-seo-specialist).
