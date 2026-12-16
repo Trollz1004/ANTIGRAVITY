@@ -10,7 +10,9 @@ it('offers free registration before verification in the hero', () => {
       <LandingPage />
     </MemoryRouter>
   );
-  const hero = container.querySelector<HTMLElement>('[data-stage-card="about"]')!;
+  const hero = container.querySelector<HTMLElement>(
+    '[data-stage-card="about"]'
+  )!;
   const [first, second] = within(hero).getAllByRole('link');
   expect(first.textContent).toContain('Create Free Account');
   expect(first.getAttribute('href')).toBe('/register');
