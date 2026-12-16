@@ -157,7 +157,7 @@ export function Register() {
     <div className="min-h-screen bg-[#0A0B0D] text-[#F4F1EA] flex flex-col justify-between px-4 py-8 md:px-8">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between border-b border-[#3A3F45] pb-4 mb-8">
         <Link to="/" className="flex items-center gap-3 text-left no-underline">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#3A3F45] bg-[#12151A] font-display text-sm font-bold text-[#FFD21E]">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#3A3F45] bg-[#12151A] font-display text-xl font-bold text-[#FFD21E]">
             Y&amp;I
           </span>
           <div>
@@ -171,7 +171,7 @@ export function Register() {
       <div className="mx-auto grid w-full max-w-6xl gap-8 md:grid-cols-2 my-auto">
         <section className="hidden md:flex flex-col justify-between rounded-xl border border-[#3A3F45] bg-[#12151A] p-10">
           <div>
-            <div className="inline-block px-3 py-1 mb-6 rounded border border-[#3A3F45] bg-[#1A1E25] font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#FFD21E]">
+            <div className="inline-block px-3 py-1 mb-6 rounded border border-[#3A3F45] bg-[#1A1E25] font-mono text-base font-medium uppercase tracking-[0.14em] text-[#FFD21E]">
               Join YouAndINotAI · 18+ Venue
             </div>
             <h1 className="font-display text-5xl font-bold tracking-tight text-[#F4F1EA] mb-6 leading-[1.08]">
@@ -179,17 +179,17 @@ export function Register() {
               <br />
               <span className="text-[#FFD21E]">Verified next.</span>
             </h1>
-            <p className="text-lg text-[#C9CBCE] max-w-md leading-relaxed">
+            <p className="text-xl text-[#C9CBCE] max-w-md leading-relaxed">
               Create the account first, then finish profile setup, matching, and
               Bot-Shield verification in the right order.
             </p>
           </div>
 
           <div className="mt-12 rounded-xl border border-[#3A3F45] bg-[#1A1E25] p-6">
-            <div className="font-mono text-xs font-medium text-[#FFD21E] uppercase tracking-[0.14em] mb-4">
+            <div className="font-mono text-xl font-medium text-[#FFD21E] uppercase tracking-[0.14em] mb-4">
               Before matching
             </div>
-            <div className="space-y-4 text-sm font-medium text-[#C9CBCE]">
+            <div className="space-y-4 text-xl font-medium text-[#C9CBCE]">
               <div className="flex items-start gap-3">
                 <ShieldCheck
                   size={20}
@@ -218,13 +218,13 @@ export function Register() {
         <section className="flex items-center justify-center w-full">
           <div className="w-full max-w-md rounded-xl border border-[#3A3F45] bg-[#12151A] p-8">
             <div className="mb-8">
-              <div className="md:hidden inline-block px-3 py-1 mb-4 rounded border border-[#3A3F45] bg-[#1A1E25] font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#FFD21E]">
+              <div className="md:hidden inline-block px-3 py-1 mb-4 rounded border border-[#3A3F45] bg-[#1A1E25] font-mono text-base font-medium uppercase tracking-[0.14em] text-[#FFD21E]">
                 Create Account · 18+
               </div>
               <h2 className="font-display text-3xl font-bold text-[#F4F1EA] mb-2">
                 Join the platform.
               </h2>
-              <p className="text-sm text-[#C9CBCE]">
+              <p className="text-xl text-[#C9CBCE]">
                 Set up the account, confirm the required policies, and move into
                 your profile flow.
               </p>
@@ -237,7 +237,7 @@ export function Register() {
                     initial={{ opacity: 0, height: 0 }}
                     animate={{ opacity: 1, height: 'auto' }}
                     exit={{ opacity: 0, height: 0 }}
-                    className="rounded-lg border border-[#FF6B6B] bg-[#1A1E25] px-4 py-3 text-sm font-medium text-[#FF6B6B] overflow-hidden"
+                    className="rounded-lg border border-[#FF6B6B] bg-[#1A1E25] px-4 py-3 text-xl font-medium text-[#FFAAAA] overflow-hidden"
                   >
                     <div>{error}</div>
                     {duplicateEmailConflict && (
@@ -253,11 +253,11 @@ export function Register() {
                 )}
               </AnimatePresence>
 
-              <div className="grid gap-4 md:grid-cols-2">
-                <label className="relative block md:col-span-2 group">
+              <div className="grid gap-4">
+                <label className="relative block group">
                   <User
                     size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9DA3AA]"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#C9CBCE]"
                   />
                   <input
                     type="text"
@@ -266,14 +266,14 @@ export function Register() {
                     onChange={e => setDisplayName(e.target.value)}
                     placeholder="Display name"
                     maxLength={100}
-                    className="w-full rounded-lg border border-[#3A3F45] bg-[#0A0B0D] py-3 pl-12 pr-4 text-sm text-[#F4F1EA] placeholder-[#9DA3AA] outline-none focus:border-[#FFD21E]"
+                    className="w-full rounded-lg border border-[#3A3F45] bg-[#0A0B0D] py-3 pl-12 pr-4 text-xl text-[#F4F1EA] placeholder-[#C9CBCE] outline-none focus:border-[#FFD21E]"
                   />
                 </label>
 
                 <label className="relative block group">
                   <Mail
                     size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9DA3AA]"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#C9CBCE]"
                   />
                   <input
                     type="email"
@@ -281,33 +281,38 @@ export function Register() {
                     value={email}
                     onChange={e => setEmail(e.target.value)}
                     placeholder="Email"
-                    className="w-full rounded-lg border border-[#3A3F45] bg-[#0A0B0D] py-3 pl-12 pr-4 text-sm text-[#F4F1EA] placeholder-[#9DA3AA] outline-none focus:border-[#FFD21E]"
+                    className="w-full rounded-lg border border-[#3A3F45] bg-[#0A0B0D] py-3 pl-12 pr-4 text-xl text-[#F4F1EA] placeholder-[#C9CBCE] outline-none focus:border-[#FFD21E]"
                   />
                 </label>
 
                 <label className="relative block group">
-                  <CalendarDays
-                    size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9DA3AA]"
-                  />
-                  <input
-                    type="text"
-                    required
-                    value={dateOfBirth}
-                    onChange={e =>
-                      setDateOfBirth(formatDateInput(e.target.value))
-                    }
-                    inputMode="numeric"
-                    maxLength={14}
-                    placeholder="MM / DD / YYYY"
-                    className="w-full rounded-lg border border-[#3A3F45] bg-[#0A0B0D] py-3 pl-12 pr-4 text-sm text-[#F4F1EA] placeholder-[#9DA3AA] outline-none focus:border-[#FFD21E]"
-                  />
+                  <span className="mb-2 block text-xl font-semibold">
+                    Date of birth (18+)
+                  </span>
+                  <span className="relative block">
+                    <CalendarDays
+                      size={18}
+                      className="absolute left-4 top-1/2 -translate-y-1/2 text-[#C9CBCE]"
+                    />
+                    <input
+                      type="text"
+                      required
+                      value={dateOfBirth}
+                      onChange={e =>
+                        setDateOfBirth(formatDateInput(e.target.value))
+                      }
+                      inputMode="numeric"
+                      maxLength={14}
+                      placeholder="MM / DD / YYYY"
+                      className="w-full rounded-lg border border-[#3A3F45] bg-[#0A0B0D] py-3 pl-12 pr-4 text-xl text-[#F4F1EA] placeholder-[#C9CBCE] outline-none focus:border-[#FFD21E]"
+                    />
+                  </span>
                 </label>
 
-                <label className="relative block md:col-span-2 group">
+                <label className="relative block group">
                   <Lock
                     size={18}
-                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#9DA3AA]"
+                    className="absolute left-4 top-1/2 -translate-y-1/2 text-[#C9CBCE]"
                   />
                   <input
                     type="password"
@@ -316,16 +321,16 @@ export function Register() {
                     onChange={e => setPassword(e.target.value)}
                     placeholder="Password (8+ characters)"
                     minLength={8}
-                    className="w-full rounded-lg border border-[#3A3F45] bg-[#0A0B0D] py-3 pl-12 pr-4 text-sm text-[#F4F1EA] placeholder-[#9DA3AA] outline-none focus:border-[#FFD21E]"
+                    className="w-full rounded-lg border border-[#3A3F45] bg-[#0A0B0D] py-3 pl-12 pr-4 text-xl text-[#F4F1EA] placeholder-[#C9CBCE] outline-none focus:border-[#FFD21E]"
                   />
                 </label>
               </div>
 
               <div className="rounded-xl border border-[#3A3F45] bg-[#1A1E25] p-5">
-                <div className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-[#FFD21E] mb-4">
+                <h3 className="font-mono text-xl font-semibold uppercase tracking-wide text-[#FFD21E] mb-4">
                   Required Consents
-                </div>
-                <div className="space-y-3 text-sm text-[#C9CBCE]">
+                </h3>
+                <div className="space-y-3 text-xl text-[#C9CBCE]">
                   <label className="flex items-start gap-3 cursor-pointer">
                     <div className="relative flex items-start pt-0.5">
                       <input
@@ -336,9 +341,9 @@ export function Register() {
                         }
                         className="peer sr-only"
                       />
-                      <div className="h-5 w-5 rounded border border-[#3A3F45] bg-[#0A0B0D] transition-all peer-checked:border-[#FFD21E] peer-checked:bg-[#FFD21E] flex items-center justify-center">
+                      <div className="h-5 w-5 rounded border-2 border-[#C9CBCE] bg-[#0A0B0D] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-[#FFD21E] peer-checked:border-[#FFD21E] peer-checked:bg-[#FFD21E] peer-checked:[&>svg]:opacity-100 flex items-center justify-center">
                         <svg
-                          className="w-3.5 h-3.5 text-[#0A0B0D] opacity-0 peer-checked:opacity-100"
+                          className="w-3.5 h-3.5 text-[#0A0B0D] opacity-0"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -373,9 +378,9 @@ export function Register() {
                         onChange={e => setAcceptedTerms(e.target.checked)}
                         className="peer sr-only"
                       />
-                      <div className="h-5 w-5 rounded border border-[#3A3F45] bg-[#0A0B0D] transition-all peer-checked:border-[#FFD21E] peer-checked:bg-[#FFD21E] flex items-center justify-center">
+                      <div className="h-5 w-5 rounded border-2 border-[#C9CBCE] bg-[#0A0B0D] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-[#FFD21E] peer-checked:border-[#FFD21E] peer-checked:bg-[#FFD21E] peer-checked:[&>svg]:opacity-100 flex items-center justify-center">
                         <svg
-                          className="w-3.5 h-3.5 text-[#0A0B0D] opacity-0 peer-checked:opacity-100"
+                          className="w-3.5 h-3.5 text-[#0A0B0D] opacity-0"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -410,9 +415,9 @@ export function Register() {
                         onChange={e => setConfirmedOver18(e.target.checked)}
                         className="peer sr-only"
                       />
-                      <div className="h-5 w-5 rounded border border-[#3A3F45] bg-[#0A0B0D] transition-all peer-checked:border-[#FFD21E] peer-checked:bg-[#FFD21E] flex items-center justify-center">
+                      <div className="h-5 w-5 rounded border-2 border-[#C9CBCE] bg-[#0A0B0D] peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-[#FFD21E] peer-checked:border-[#FFD21E] peer-checked:bg-[#FFD21E] peer-checked:[&>svg]:opacity-100 flex items-center justify-center">
                         <svg
-                          className="w-3.5 h-3.5 text-[#0A0B0D] opacity-0 peer-checked:opacity-100"
+                          className="w-3.5 h-3.5 text-[#0A0B0D] opacity-0"
                           fill="none"
                           viewBox="0 0 24 24"
                           stroke="currentColor"
@@ -444,7 +449,7 @@ export function Register() {
               <button
                 type="submit"
                 disabled={loading}
-                className="ds-btn-signal w-full flex items-center justify-center gap-2 px-5 py-3.5 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                className="ds-btn-signal w-full flex items-center justify-center gap-2 px-5 py-3.5 text-xl disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <span>Creating Account...</span>
@@ -456,7 +461,7 @@ export function Register() {
               </button>
             </form>
 
-            <p className="mt-8 text-center text-sm text-[#C9CBCE]">
+            <p className="mt-8 text-center text-xl text-[#C9CBCE]">
               Already have an account?{' '}
               <Link
                 to={`/login?next=${encodeURIComponent(nextPath)}`}
@@ -469,7 +474,7 @@ export function Register() {
             <div className="mt-6 text-center">
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 text-xs font-semibold text-[#C9CBCE] transition-colors hover:text-[#F4F1EA]"
+                className="inline-flex items-center gap-2 text-base font-semibold text-[#C9CBCE] transition-colors hover:text-[#F4F1EA]"
               >
                 <Heart size={14} className="text-[#FFD21E]" />
                 Back to YouAndINotAI
@@ -479,7 +484,7 @@ export function Register() {
         </section>
       </div>
 
-      <footer className="mx-auto mt-10 flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-[#3A3F45] pt-4 text-xs text-[#9DA3AA]">
+      <footer className="mx-auto mt-10 flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 border-t border-[#3A3F45] pt-4 text-base text-[#C9CBCE]">
         <span>youandinotai.com is for adults 18 and over.</span>
       </footer>
     </div>
