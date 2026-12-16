@@ -461,10 +461,18 @@
 
               <div
                 id="booking-error"
-                style="display: none; margin-top: 14px; color: #ffd21e; font-weight: 700; font-size: 0.92rem"
+                style="display: none; margin-top: 14px; color: #ffd21e; font-weight: 700; font-size: 1rem"
               ></div>
 
-              <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+              <p
+                id="booking-selection-summary"
+                class="booking-selection-summary"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              ></p>
+
+              <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
                 <button type="submit" class="btn btn-primary" id="bf-submit-btn">
                   <svg
                     width="18"
@@ -2403,6 +2411,7 @@
         const cityField = document.getElementById('pickup-city-field');
         const selectedDateDisplay = document.getElementById('selected-date-display');
         const selectedSlotDisplay = document.getElementById('selected-slot-display');
+        const selectionSummary = document.getElementById('booking-selection-summary');
         const submitBtn = document.getElementById('bf-submit-btn');
         const embedContainer = document.getElementById('gcal-embed-container');
         const embedIframe = document.getElementById('gcal-schedule-iframe');
@@ -2575,6 +2584,17 @@
           } catch (e) {}
         }
 
+        function updateSelectionSummary() {
+          if (!selectionSummary) return;
+          const serviceName = serviceType === 'pickup' ? 'Central FL Pickup' : 'Sorrento Drop-Off';
+          const activeDay = upcomingDays.find(function (x) {
+            return x.iso === selectedDate;
+          });
+          const dayText = activeDay ? activeDay.dow + ', ' + activeDay.dom : selectedDate;
+          const slotText = selectedSlotLabel || 'No windows left on this day';
+          selectionSummary.textContent = 'Selected: ' + serviceName + ' · ' + dayText + ' · ' + slotText;
+        }
+
         function renderDates() {
           dateStrip.innerHTML = '';
           const visibleDays = upcomingDays.slice(datePageOffset, datePageOffset + 7);
@@ -2608,6 +2628,7 @@
             return x.iso === selectedDate;
           });
           if (activeDay) selectedDateDisplay.textContent = activeDay.dow + ', ' + activeDay.dom;
+          updateSelectionSummary();
         }
 
         if (datePageToggle) {
@@ -2665,6 +2686,7 @@
             slotLabelInput.value = '';
             selectedSlotDisplay.textContent = 'No windows left on this day — choose another date';
             submitBtn.disabled = true;
+            updateSelectionSummary();
             return;
           }
           if (
@@ -2702,6 +2724,7 @@
             ? selectedSlotLabel
             : 'No windows left on this day — choose another date';
           submitBtn.disabled = !selectedSlotCode;
+          updateSelectionSummary();
         }
 
         function setServiceType(nextType) {
