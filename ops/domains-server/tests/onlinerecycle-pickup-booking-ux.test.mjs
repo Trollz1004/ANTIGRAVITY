@@ -319,13 +319,10 @@ test('Eyes gate honesty: every data:image/svg+xml <img> in index.html decodes to
   const html = readIndex();
   const svgSrcMatches = [...html.matchAll(/src="(data:image\/svg\+xml,[^"]+)"/gi)];
   assert.ok(svgSrcMatches.length >= 3, 'expected at least 3 inline SVG data-URI plates in index.html');
+  const HTML_ENTITIES = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"' };
   for (const [, rawAttr] of svgSrcMatches) {
-    // HTML attribute decoding turns &amp; into a literal & before the browser reads the data URI.
-    const attrDecoded = rawAttr
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"');
+    // HTML attribute decoding turns &amp; into a literal & in a single pass before the browser reads the data URI.
+    const attrDecoded = rawAttr.replace(/&(?:amp|lt|gt|quot);/g, (entity) => HTML_ENTITIES[entity]);
     const svgXml = decodeURIComponent(attrDecoded.slice('data:image/svg+xml,'.length));
     assert.doesNotMatch(
       svgXml,
