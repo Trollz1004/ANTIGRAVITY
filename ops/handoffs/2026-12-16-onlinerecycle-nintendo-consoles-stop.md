@@ -29,7 +29,11 @@ Related posts already in the same folder, not a second Nintendo post:
 
 ## Open pull requests
 
-gh pr list was refused by the permission check in this session, twice. Open pull requests that add a Nintendo post were not listed here. The existing file is already on this branch, which tracks origin/main at 57dc8f320a.
+`gh pr list --state open --limit 50` on 2026-12-16. Open pull requests that add an onlinerecycle.net blog file: 1181, 1180, 1178, 1177, 1175, 1174, 1172, 1168, 1165, 1164, 1161. None of those files is a Nintendo post. 1180 adds how-to-recycle-xbox-consoles-in-central-florida.html. 1177 adds how-to-recycle-playstation-consoles-in-central-florida.html. No open pull request adds a Nintendo consoles post. The covering file is already on origin/main (f573c6742a); this branch contains that commit.
+
+## Eyes gate
+
+Judge re-queued this ticket: "missing Eyes gate PASS report for design-visual task." This ticket adds no page and changes no screen. docs/house/HOUSE-MOTION-RULE.md rule 7 is the Eyes gate: a seven-second cold-load capture of a built page, scored against the reference. There is no page to capture. ops/eyes/shoot-page.mjs renders a youandinotai.com frontend route, not an onlinerecycle.net blog file, and no blog file was added. Eyes gate: not applicable. No picture. Not a design-visual change.
 
 ## Not changed
 
