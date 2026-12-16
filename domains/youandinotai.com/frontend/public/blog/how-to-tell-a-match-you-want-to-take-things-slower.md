@@ -43,6 +43,6 @@ You never owe anyone your time or your private information.
 3. Use block and report if they harass you or ask for money.
 4. Report suspected scams to [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
 
-## Account features on YouAndINotAI
+Members get the Bot-Shield badge after passing the $1 human check.
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
+You can join on the [member sign-up page](https://youandinotai.com/register).
