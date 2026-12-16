@@ -423,31 +423,27 @@
 
                 <div class="form-field">
                   <label for="bf-count">Estimated Device Count *</label>
-                  <select id="bf-count" name="deviceCount">
-                    <option value="1-5 items">1–5 items (Household drop-off / small batch)</option>
-                    <option value="6-15 items">6–15 items (Home office / garage cleanout)</option>
-                    <option value="16-50 items">16–50 items (Small business / IT cleanout)</option>
-                    <option value="50+ items">50+ items (Commercial pallet / office load)</option>
+                  <select id="bf-count" name="deviceCount" aria-describedby="bf-count-help">
+                    <option value="1-5 items">1–5 items</option>
+                    <option value="6-15 items">6–15 items</option>
+                    <option value="16-50 items">16–50 items</option>
+                    <option value="50+ items">50+ items</option>
                   </select>
+                  <p id="bf-count-help" class="field-help">Household drop-off or small batch.</p>
                 </div>
 
                 <div class="form-field">
                   <label for="bf-wipe">Data Handling Preference</label>
-                  <select id="bf-wipe" name="notes">
-                    <option value="Standard intake & storage wipe/destruction">
-                      Standard intake &amp; storage wipe/destruction
-                    </option>
-                    <option value="Includes laptops/PCs/drives needing priority data wipe">
-                      Includes laptops/PCs/drives needing priority data wipe
-                    </option>
-                    <option value="No storage media (monitors, printers, cables, peripherals)">
-                      No storage media (monitors, printers, cables, peripherals)
-                    </option>
+                  <select id="bf-wipe" name="notes" aria-describedby="bf-wipe-help">
+                    <option value="Standard intake & storage wipe/destruction">Standard wipe / destruction</option>
+                    <option value="Includes laptops/PCs/drives needing priority data wipe">Priority data wipe</option>
+                    <option value="No storage media (monitors, printers, cables, peripherals)">No storage media</option>
                   </select>
+                  <p id="bf-wipe-help" class="field-help">Standard intake and storage wipe or destruction.</p>
                 </div>
 
                 <div class="form-field full-width">
-                  <label for="bf-devices">What electronics are you dropping off or scheduling for pickup? *</label>
+                  <label for="bf-devices" id="bf-devices-label">What electronics are you dropping off? *</label>
                   <textarea
                     id="bf-devices"
                     name="deviceList"
@@ -2412,6 +2408,11 @@
         const selectedDateDisplay = document.getElementById('selected-date-display');
         const selectedSlotDisplay = document.getElementById('selected-slot-display');
         const selectionSummary = document.getElementById('booking-selection-summary');
+        const countSelect = document.getElementById('bf-count');
+        const countHelp = document.getElementById('bf-count-help');
+        const wipeSelect = document.getElementById('bf-wipe');
+        const wipeHelp = document.getElementById('bf-wipe-help');
+        const devicesLabel = document.getElementById('bf-devices-label');
         const submitBtn = document.getElementById('bf-submit-btn');
         const embedContainer = document.getElementById('gcal-embed-container');
         const embedIframe = document.getElementById('gcal-schedule-iframe');
@@ -2559,6 +2560,7 @@
             if (draft.serviceType === 'pickup' || draft.serviceType === 'dropoff') {
               setServiceType(draft.serviceType);
             }
+            updateFieldHelp();
             if (typeof draft.date === 'string' && draft.date) {
               const dayIdx = upcomingDays.findIndex(function (d) {
                 return d.iso === draft.date;
@@ -2582,6 +2584,39 @@
             }
             renderSlots();
           } catch (e) {}
+        }
+
+        function updateFieldHelp() {
+          if (countHelp && countSelect) {
+            const countVal = countSelect.value || '1-5 items';
+            const countDescriptions = {
+              '1-5 items':
+                serviceType === 'pickup'
+                  ? 'Household pickup or small batch.'
+                  : 'Household drop-off or small batch.',
+              '6-15 items': 'Home office or garage cleanout.',
+              '16-50 items': 'Small business or IT cleanout.',
+              '50+ items': 'Commercial pallet or office load.'
+            };
+            countHelp.textContent = countDescriptions[countVal] || countDescriptions['1-5 items'];
+          }
+          if (wipeHelp && wipeSelect) {
+            const wipeVal = wipeSelect.value || 'Standard intake & storage wipe/destruction';
+            const wipeDescriptions = {
+              'Standard intake & storage wipe/destruction': 'Standard intake and storage wipe or destruction.',
+              'Includes laptops/PCs/drives needing priority data wipe':
+                'Includes laptops, PCs, or drives needing priority data wipe.',
+              'No storage media (monitors, printers, cables, peripherals)':
+                'No storage media (monitors, printers, cables, peripherals).'
+            };
+            wipeHelp.textContent = wipeDescriptions[wipeVal] || wipeVal;
+          }
+          if (devicesLabel) {
+            devicesLabel.textContent =
+              serviceType === 'pickup'
+                ? 'What electronics are you scheduling for pickup? *'
+                : 'What electronics are you dropping off? *';
+          }
         }
 
         function updateSelectionSummary() {
@@ -2744,6 +2779,7 @@
           const cityInput = document.getElementById('bf-city');
           if (addressInput) addressInput.required = serviceType === 'pickup';
           if (cityInput) cityInput.required = serviceType === 'pickup';
+          updateFieldHelp();
           updateGcalEmbed();
           renderSlots();
           saveDraft();
@@ -2851,6 +2887,8 @@
           el.addEventListener('input', saveDraft);
           el.addEventListener('change', saveDraft);
         });
+        if (countSelect) countSelect.addEventListener('change', updateFieldHelp);
+        if (wipeSelect) wipeSelect.addEventListener('change', updateFieldHelp);
         if (typeof window.addEventListener === 'function') {
           window.addEventListener('hashchange', function () {
             const nextService = serviceTypeFromLocation();
