@@ -699,16 +699,22 @@ export function LandingPage() {
 
                 <div className="flex flex-col items-start gap-3 lg:col-span-5 lg:items-end">
                   <div className="flex flex-col items-stretch gap-3">
-                    <Link to="/register" className="ds-btn-signal justify-center">
+                    <Link
+                      to="/register"
+                      className="ds-btn-signal justify-center"
+                    >
                       Create Free Account <ArrowRight size={18} />
                     </Link>
-                    <Link to="/app/verify" className="ds-btn-ghost justify-center">
+                    <Link
+                      to="/app/verify"
+                      className="ds-btn-ghost justify-center"
+                    >
                       Get Verified — $1 Bot-Shield
                     </Link>
                   </div>
                   <p className="max-w-[36ch] text-xl leading-snug text-[#F4F1EA] lg:text-right">
-                    Sign-up is free. The $1 check comes before you browse profiles,
-                    message or post.
+                    Sign-up is free. The $1 check comes before you browse
+                    profiles, message or post.
                   </p>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
                     <a
