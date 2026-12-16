@@ -1077,7 +1077,7 @@ export function JourneyProgressBar({
                   aria-current={isCurrent ? 'step' : undefined}
                   data-stop-id={stop.id}
                   data-filled={isFilled ? 'true' : 'false'}
-                  className={`group flex h-11 min-h-[44px] min-w-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border px-1 font-mono text-[14px] font-bold uppercase tracking-[0.04em] transition-colors sm:px-2.5 ${
+                  className={`group flex h-11 min-h-[44px] min-w-[44px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-[4px] border px-1 font-mono text-base font-bold uppercase tracking-[0.04em] transition-colors sm:px-2.5 ${
                     isFilled
                       ? 'border-[#FFD21E] bg-[#FFD21E] text-[#0A0B0D]'
                       : 'border-[#3A3F45] bg-[#12151A] text-[#F4F1EA] hover:border-[#FFD21E]'
@@ -1098,7 +1098,7 @@ export function JourneyProgressBar({
                 {hoveredIdx === idx && (
                   <div
                     role="tooltip"
-                    className={`pointer-events-none absolute bottom-full mb-2 whitespace-nowrap rounded-[4px] border border-[#FFD21E] bg-[#0A0B0D] px-2.5 py-1 font-mono text-[14px] font-bold uppercase tracking-[0.06em] text-[#FFD21E] ${
+                    className={`pointer-events-none absolute bottom-full mb-2 whitespace-nowrap rounded-[4px] border border-[#FFD21E] bg-[#0A0B0D] px-2.5 py-1 font-mono text-base font-bold uppercase tracking-[0.06em] text-[#FFD21E] ${
                       idx === 0
                         ? 'left-0'
                         : idx === SECTION_STOPS.length - 1
@@ -1114,7 +1114,7 @@ export function JourneyProgressBar({
           })}
         </div>
 
-        <div className="hidden shrink-0 items-center gap-2 rounded-[4px] border border-[#3A3F45] bg-[#12151A] px-3 py-1.5 font-mono text-[14px] font-bold uppercase tracking-[0.06em] text-[#F4F1EA] sm:flex">
+        <div className="hidden shrink-0 items-center gap-2 rounded-[4px] border border-[#3A3F45] bg-[#12151A] px-3 py-1.5 font-mono text-base font-bold uppercase tracking-[0.06em] text-[#F4F1EA] sm:flex">
           <span className="text-[#FFD21E]">
             {activeSectionIndex + 1}/{SECTION_STOPS.length}
           </span>
