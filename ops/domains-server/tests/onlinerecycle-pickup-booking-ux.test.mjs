@@ -314,3 +314,25 @@ test('Step 5: mobile header puts Call / Text on its own line, body is 20px, no s
   assert.match(mediaTail, /\.header-inner\s*\{[^}]*flex-wrap:\s*wrap\b/s, 'mobile header-inner must wrap onto a second line');
   assert.match(mediaTail, /\.header-right\s*\{[^}]*(?:flex:\s*0\s+0\s+100%|width:\s*100%)/s, 'mobile header-right must take its own full line');
 });
+
+test('Eyes gate honesty: every data:image/svg+xml <img> in index.html decodes to valid XML with explicit width and height', () => {
+  const html = readIndex();
+  const svgSrcMatches = [...html.matchAll(/src="(data:image\/svg\+xml,[^"]+)"/gi)];
+  assert.ok(svgSrcMatches.length >= 3, 'expected at least 3 inline SVG data-URI plates in index.html');
+  for (const [, rawAttr] of svgSrcMatches) {
+    // HTML attribute decoding turns &amp; into a literal & before the browser reads the data URI.
+    const attrDecoded = rawAttr
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"');
+    const svgXml = decodeURIComponent(attrDecoded.slice('data:image/svg+xml,'.length));
+    assert.doesNotMatch(
+      svgXml,
+      /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[0-9a-f]+;)/i,
+      `SVG data URI has unescaped ampersand that breaks XML parsing: ${svgXml.slice(0, 120)}`,
+    );
+    assert.match(svgXml, /<svg\b[^>]*\bwidth=['"]\d+['"]/i, 'SVG data URI must declare explicit width');
+    assert.match(svgXml, /<svg\b[^>]*\bheight=['"]\d+['"]/i, 'SVG data URI must declare explicit height');
+  }
+});
