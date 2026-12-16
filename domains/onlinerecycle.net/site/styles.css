@@ -23,7 +23,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 76px;
+  scroll-padding-top: var(--header-clearance, 96px);
   scroll-padding-bottom: 76px;
   background-color: var(--bg);
   background-image:
@@ -57,6 +57,7 @@ body {
   background-color: transparent;
   color: var(--text);
   font-family: 'IBM Plex Sans', Inter, 'Segoe UI', Arial, sans-serif;
+  font-size: 20px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   padding-bottom: 84px;
@@ -135,7 +136,7 @@ body {
   background: var(--accent);
   color: var(--bg);
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: 1rem;
   border-radius: 8px;
   text-decoration: none;
   border: 2px solid var(--bg);
@@ -211,7 +212,7 @@ body {
 }
 
 .brand-title-prefix {
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--text);
   letter-spacing: 0.01em;
@@ -236,7 +237,7 @@ body {
   border: 1px solid var(--accent);
   background: var(--panel);
   padding: 2px 10px;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--accent);
   letter-spacing: 0.02em;
@@ -284,11 +285,11 @@ body {
   justify-content: center;
   min-height: 44px;
   min-width: 44px;
-  padding: 0 10px;
+  padding: 0 8px;
   color: var(--text);
   text-decoration: none;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 1rem;
   transition: color 150ms ease;
 }
 
@@ -314,7 +315,7 @@ body {
   background: var(--panel);
   padding: 5px 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--text);
   text-transform: uppercase;
@@ -331,11 +332,11 @@ body {
 }
 
 .contact-info {
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 600;
   color: var(--text);
   text-align: right;
-  line-height: 1.2;
+  line-height: 1.25;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -349,6 +350,7 @@ body {
   padding: 0 6px;
   color: var(--accent);
   text-decoration: none;
+  font-size: 1rem;
   font-weight: 800;
 }
 
@@ -358,7 +360,7 @@ body {
 
 .contact-subline {
   display: none;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 500;
   color: var(--muted);
 }
@@ -386,10 +388,10 @@ body {
   flex-direction: column;
   justify-content: flex-start;
   padding: 36px 0;
-  scroll-margin-top: 76px;
+  scroll-margin-top: var(--header-clearance, 96px);
 }
 
-/* First 7 Seconds: Only 3D Object, One Headline, One Line Under It, One Button */
+/* First 7 Seconds: 3D Object, Headline, One Line Under It, Drop-Off & Pickup Buttons */
 #overview.stage-stop {
   min-height: calc(100vh - 68px);
   justify-content: flex-end;
@@ -399,7 +401,7 @@ body {
 }
 
 .hero-first-screen {
-  max-width: 680px;
+  max-width: 760px;
   background: rgba(18, 21, 26, 0.88);
   border: 1px solid var(--line);
   border-left: 3px solid var(--accent);
@@ -421,16 +423,24 @@ body {
 }
 
 .hero-first-screen .hero-subline {
-  font-size: clamp(0.98rem, 1.35vw, 1.12rem);
+  font-size: 1.25rem;
   color: var(--muted);
   margin: 0 0 16px;
   line-height: 1.45;
   max-width: 60ch;
 }
 
+.hero-first-screen .hero-cta-row {
+  gap: 12px;
+}
+
 .hero-first-screen .hero-cta-btn {
   min-height: 48px;
-  padding: 12px 26px;
+  padding: 12px 22px;
+}
+
+.hero-first-screen .btn-secondary {
+  border-color: var(--accent);
 }
 
 /* One-Card-at-a-Time Pop-Up Book 3D Spin & Flight Stage */
@@ -443,8 +453,8 @@ body {
 }
 
 .spin-card-stage.stage-scheduler-slot {
-  min-height: 108vh;
-  padding: 18vh 0 24vh;
+  min-height: auto;
+  padding: 28px 0 18vh;
   margin-bottom: 18vh;
 }
 
@@ -494,10 +504,10 @@ body {
   align-items: center;
   gap: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.78rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--muted);
   background: var(--bg);
   border: 1px solid var(--line);
@@ -563,7 +573,7 @@ body {
   background: var(--panel-elevated);
   color: var(--accent);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -588,7 +598,7 @@ body {
 
 .spec-list li {
   margin-bottom: 8px;
-  font-size: 0.96rem;
+  font-size: 1.25rem;
   line-height: 1.5;
 }
 
@@ -607,19 +617,19 @@ body {
 
 .stop-kicker {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.84rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--accent);
 }
 
 .stop-telemetry {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.82rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--text);
 }
 
@@ -630,6 +640,7 @@ h3 {
   color: var(--text);
   line-height: 1.12;
   letter-spacing: -0.02em;
+  scroll-margin-top: var(--header-clearance, 96px);
 }
 
 h1 {
@@ -652,17 +663,17 @@ h3 {
 p {
   color: var(--text);
   margin: 0 0 16px;
-  font-size: 1.02rem;
+  font-size: 1.25rem;
   max-width: 64ch;
   text-wrap: pretty;
 }
 
 .metric-label {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.84rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--accent);
 }
 
@@ -689,7 +700,7 @@ p {
   padding: 12px 22px;
   text-decoration: none;
   font-weight: 700;
-  font-size: 0.98rem;
+  font-size: 1.0625rem;
   border: 1px solid transparent;
   cursor: pointer;
   transition:
@@ -746,10 +757,10 @@ p {
   align-items: center;
   gap: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.84rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--accent);
   background: var(--panel-elevated);
   border: 1px solid var(--accent);
@@ -780,7 +791,7 @@ p {
   background: transparent;
   color: var(--text);
   font-weight: 700;
-  font-size: 0.92rem;
+  font-size: 1rem;
   padding: 10px 16px;
   border-radius: 8px;
   cursor: pointer;
@@ -794,7 +805,7 @@ p {
 }
 
 .calendar-grid-label {
-  font-size: 0.9rem;
+  font-size: 1.0625rem;
   font-weight: 700;
   color: var(--text);
   margin: 16px 0 10px;
@@ -825,7 +836,7 @@ p {
   background: var(--panel-elevated);
   color: var(--accent);
   font-family: inherit;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   transition:
@@ -842,13 +853,13 @@ p {
 
 .date-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(114px, 1fr));
   gap: 8px;
   margin-bottom: 18px;
 }
 
 .date-pill {
-  min-height: 44px;
+  min-height: 48px;
   min-width: 44px;
   border: 1px solid var(--line);
   background: var(--bg);
@@ -872,15 +883,15 @@ p {
 
 .date-pill .dow {
   display: block;
-  font-size: 0.82rem;
+  font-size: 1rem;
   font-weight: 700;
-  text-transform: uppercase;
+  line-height: 1.25;
   color: var(--accent);
 }
 
 .date-pill .dom {
   display: block;
-  font-size: 0.96rem;
+  font-size: 1.0625rem;
   font-weight: 800;
   color: var(--text);
   margin-top: 2px;
@@ -888,7 +899,7 @@ p {
 
 .slot-strip {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: 8px;
   margin-bottom: 20px;
 }
@@ -904,7 +915,7 @@ p {
   border-radius: 8px;
   padding: 10px 12px;
   font-weight: 700;
-  font-size: 0.86rem;
+  font-size: 1rem;
   color: var(--text);
   cursor: pointer;
   transition: all 150ms ease;
@@ -921,7 +932,10 @@ p {
 }
 
 .slot-btn:disabled {
-  opacity: 0.4;
+  opacity: 1;
+  color: #b5bcc4;
+  background: #101318;
+  border-color: var(--line);
   cursor: not-allowed;
   text-decoration: line-through;
 }
@@ -944,7 +958,7 @@ p {
 }
 
 .form-field label {
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--text);
 }
@@ -952,11 +966,13 @@ p {
 .form-field input,
 .form-field select,
 .form-field textarea {
-  min-height: 44px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 46px;
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  font-size: 0.95rem;
+  font-size: 1.0625rem;
   font-family: inherit;
   color: var(--text);
   background: var(--bg);
@@ -964,15 +980,38 @@ p {
 
 .form-field input::placeholder,
 .form-field textarea::placeholder {
-  color: #9da3aa;
+  color: #b5bcc4;
   opacity: 1;
 }
 
 .form-field input:focus,
 .form-field select:focus,
 .form-field textarea:focus {
-  outline: none;
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
   border-color: var(--accent);
+}
+
+.field-help {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: none;
+}
+
+.booking-selection-summary {
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  background: var(--panel-elevated);
+  border: 1px solid var(--accent);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  color: var(--text);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.45;
+  max-width: none;
 }
 
 .booking-confirm-box {
@@ -1020,12 +1059,12 @@ p {
 }
 
 .category-chip h3 {
-  font-size: 1rem;
+  font-size: 1.125rem;
   margin: 4px 0 4px;
 }
 
 .category-chip p {
-  font-size: 0.88rem;
+  font-size: 1rem;
   color: var(--muted);
   margin: 0;
   line-height: 1.4;
@@ -1071,7 +1110,7 @@ p {
   justify-content: space-between;
   padding: 10px 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.78rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--accent);
   background: linear-gradient(
@@ -1102,7 +1141,7 @@ p {
   background: var(--bg);
   color: var(--text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.82rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
   cursor: pointer;
@@ -1149,7 +1188,7 @@ p {
 
 .telemetry-meter-unit {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.82rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
   color: var(--text);
@@ -1174,7 +1213,7 @@ p {
 }
 
 .telemetry-meter-caption {
-  font-size: 0.86rem;
+  font-size: 1rem;
   color: var(--muted);
   margin: 0;
   line-height: 1.35;
@@ -1193,14 +1232,14 @@ p {
 
 .faq-question {
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
   color: var(--accent);
   margin-bottom: 6px;
 }
 
 .faq-answer p {
   color: var(--text);
-  font-size: 0.94rem;
+  font-size: 1.25rem;
   margin-bottom: 0;
 }
 
@@ -1234,7 +1273,7 @@ p {
 
 .footer p {
   margin-bottom: 8px;
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .footer a[href^='tel:'] {
@@ -1247,7 +1286,7 @@ p {
 
 .disclaimer {
   color: var(--muted);
-  font-size: 0.88rem;
+  font-size: 1rem;
   line-height: 1.6;
 }
 
@@ -1304,7 +1343,7 @@ p {
   background: var(--panel);
   color: var(--text);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -1336,7 +1375,7 @@ p {
   background: var(--panel);
   padding: 6px 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -1360,7 +1399,7 @@ p {
   border-top: 1px solid var(--line);
   padding: 10px 16px;
   z-index: var(--z-cookie-banner);
-  font-size: 0.88rem;
+  font-size: 1rem;
   line-height: 1.45;
 }
 
@@ -1386,7 +1425,7 @@ p {
 #cookie-banner .cb-copy {
   color: var(--text);
   margin: 0;
-  font-size: 0.92rem;
+  font-size: 1rem;
 }
 
 #cookie-banner .cb-text a {
@@ -1411,7 +1450,7 @@ p {
   min-height: 44px;
   min-width: 44px;
   gap: 6px;
-  font-size: 0.88rem;
+  font-size: 1rem;
   color: var(--text);
   cursor: pointer;
 }
@@ -1439,7 +1478,7 @@ p {
   min-width: 44px;
   padding: 10px 18px;
   border-radius: 6px;
-  font-size: 0.88rem;
+  font-size: 1rem;
   font-weight: 700;
   cursor: pointer;
   border: 1px solid transparent;
@@ -1489,34 +1528,45 @@ p {
 }
 
 @media (max-width: 1120px) {
+  html {
+    scroll-padding-top: var(--header-clearance, 136px);
+  }
+
+  .stage-stop,
+  h1,
+  h2,
+  h3 {
+    scroll-margin-top: var(--header-clearance, 136px);
+  }
+
   .site-header {
-    max-height: 68px;
+    max-height: none;
   }
 
   .header-inner {
     position: relative;
-    padding: 8px 12px;
-    height: 60px;
-    max-height: 60px;
-    min-height: 60px;
+    padding: 8px 14px;
+    height: auto;
+    max-height: none;
+    min-height: 56px;
     flex-direction: row;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 4px 10px;
   }
 
   .brand-group {
     order: 1;
-    gap: 6px;
+    gap: 8px;
     flex: 1 1 auto;
     min-width: 0;
     flex-wrap: nowrap;
   }
 
   .header-mark {
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
   }
 
   .brand {
@@ -1526,7 +1576,7 @@ p {
     justify-content: center;
     gap: 1px;
     min-width: 0;
-    line-height: 1.1;
+    line-height: 1.15;
   }
 
   .brand-dot {
@@ -1534,28 +1584,38 @@ p {
   }
 
   .brand-title-prefix {
-    font-size: 0.88rem;
-    line-height: 1.1;
+    font-size: 1rem;
+    line-height: 1.15;
   }
 
   .brand-name {
-    font-size: 0.94rem;
+    font-size: 1.125rem;
     line-height: 1.15;
   }
 
   .tribute-pill {
-    font-size: 0.88rem;
+    font-size: 1rem;
     padding: 2px 6px;
     letter-spacing: -0.02em;
     flex-shrink: 0;
   }
 
-  .header-right {
+  .mobile-menu-btn {
     order: 2;
     display: inline-flex;
+  }
+
+  .header-right {
+    order: 3;
+    flex: 0 0 100%;
+    width: 100%;
+    display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 6px;
-    flex-shrink: 0;
+    padding-top: 2px;
+    border-top: 1px solid var(--line);
+    white-space: normal;
   }
 
   .header-right .status-pill,
@@ -1565,12 +1625,14 @@ p {
 
   .contact-info {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
-    font-size: 0.76rem;
+    gap: 4px 6px;
+    font-size: 1rem;
     font-weight: 700;
-    line-height: 1.1;
-    white-space: nowrap;
+    line-height: 1.3;
+    white-space: normal;
+    text-align: left;
   }
 
   .contact-info a {
@@ -1579,12 +1641,7 @@ p {
     min-height: 44px;
     min-width: 44px;
     padding: 0 4px;
-    font-size: 0.78rem;
-  }
-
-  .mobile-menu-btn {
-    order: 3;
-    display: inline-flex;
+    font-size: 1rem;
   }
 
   .site-header:not(.menu-open) .top-nav {
@@ -1595,13 +1652,13 @@ p {
     display: flex;
     flex-direction: column;
     align-items: stretch;
-    position: fixed;
-    top: 64px;
+    position: absolute;
+    top: 100%;
     left: 0;
     right: 0;
     background: var(--panel);
-    border-bottom: 1px solid var(--line);
-    padding: 12px 16px 136px;
+    border-bottom: 1px solid var(--accent);
+    padding: 12px 16px 20px;
     gap: 4px;
     z-index: var(--z-nav);
   }
@@ -1612,23 +1669,6 @@ p {
     min-height: 44px;
     padding: 0 12px;
     border-radius: 6px;
-  }
-
-  .site-header.menu-open .header-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    white-space: normal;
-    position: fixed;
-    top: calc(64px + 396px);
-    left: 0;
-    right: 0;
-    background: var(--panel-elevated);
-    border-bottom: 1px solid var(--accent);
-    padding: 12px 16px;
-    gap: 8px;
-    z-index: var(--z-nav);
   }
 
   .site-header.menu-open .contact-info {
@@ -1652,12 +1692,12 @@ p {
 
   .stage-stop {
     padding: 20px 0;
-    scroll-margin-top: 72px;
+    scroll-margin-top: var(--header-clearance, 136px);
   }
 
   #overview.stage-stop {
-    min-height: calc(100vh - 64px);
-    padding-top: var(--stop01-pad-top, 420px);
+    min-height: calc(100vh - 112px);
+    padding-top: var(--stop01-pad-top, 340px);
     padding-bottom: 84px;
     margin-bottom: 42vh;
   }
@@ -1668,19 +1708,24 @@ p {
 
   .hero-first-screen h1 {
     font-size: 1.55rem;
-    line-height: 1.08;
-    margin-bottom: 6px;
+    line-height: 1.1;
+    margin-bottom: 8px;
   }
 
   .hero-first-screen .hero-subline {
-    font-size: 0.94rem;
-    margin-bottom: 12px;
+    font-size: 1.25rem;
+    margin-bottom: 14px;
   }
 
   .spin-card-stage {
     min-height: 112vh;
     padding: 20vh 0;
     margin-bottom: 18vh;
+  }
+
+  .spin-card-stage.stage-scheduler-slot {
+    min-height: auto;
+    padding: 16px 0 16vh;
   }
 
   .spin-card,
@@ -1714,7 +1759,7 @@ p {
     border: 1px solid var(--accent);
     border-radius: 4px;
     padding: 2px 8px;
-    font-size: 0.88rem;
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1.2;
     white-space: nowrap;
@@ -1760,7 +1805,7 @@ p {
 }
 
 .legal-page .meta {
-  font-size: 0.95rem;
+  font-size: 1rem;
 }
 
 .legal-stop {
@@ -1821,10 +1866,10 @@ p {
 
 .legal-panel .section-sub {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.84rem;
+  font-size: 1rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   color: var(--accent);
   margin-bottom: 10px;
 }
@@ -1853,7 +1898,7 @@ p {
 }
 
 .legal-panel .card p {
-  font-size: 0.95rem;
+  font-size: 1rem;
   margin: 0;
 }
 
@@ -1883,7 +1928,7 @@ p {
   width: 100%;
   border-collapse: collapse;
   margin: 16px 0;
-  font-size: 0.98rem;
+  font-size: 1rem;
 }
 
 .legal-panel th,
