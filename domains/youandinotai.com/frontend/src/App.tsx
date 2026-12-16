@@ -674,10 +674,10 @@ export function LandingPage() {
               className="mx-auto w-full max-w-[1280px] rounded-[12px] border border-[#3A3F45] border-t-2 border-t-[#FFD21E] bg-[#0A0B0D] px-4 py-3.5 sm:px-8 sm:py-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD21E] bg-[#12151A] px-3.5 py-1 font-display text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD21E] bg-[#12151A] px-3.5 py-1 font-display text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   18+ VERIFIED DATING
                 </span>
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   STOP 01 / 08 · SCROLL TO FLY IN
                 </span>
               </div>
@@ -689,7 +689,7 @@ export function LandingPage() {
                     <br />
                     REAL CONNECTION.
                   </h1>
-                  <p className="mt-2 max-w-[60ch] text-[14px] leading-[1.45] text-[#F4F1EA] text-pretty sm:text-[18px]">
+                  <p className="mt-2 max-w-[60ch] text-xl leading-[1.45] text-[#F4F1EA] text-pretty">
                     Meet verified adults in discovery, topic boards, and the USA
                     group chat. Before anyone can message, swipe, or post, every
                     member completes a short timed question and a $1 Bot-Shield
@@ -698,24 +698,28 @@ export function LandingPage() {
                 </div>
 
                 <div className="flex flex-col items-start gap-3 lg:col-span-5 lg:items-end">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Link to="/app/verify" className="ds-btn-signal">
-                      Get Verified — $1 Bot-Shield <ArrowRight size={18} />
+                  <div className="flex flex-col items-stretch gap-3">
+                    <Link to="/register" className="ds-btn-signal justify-center">
+                      Create Free Account <ArrowRight size={18} />
                     </Link>
-                    <Link to="/register" className="ds-btn-ghost">
-                      Create Free Account
+                    <Link to="/app/verify" className="ds-btn-ghost justify-center">
+                      Get Verified — $1 Bot-Shield
                     </Link>
                   </div>
+                  <p className="max-w-[36ch] text-xl leading-snug text-[#F4F1EA] lg:text-right">
+                    Sign-up is free. The $1 check comes before you browse profiles,
+                    message or post.
+                  </p>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
                     <a
                       href="#pricing"
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center py-2 font-mono text-[14px] font-bold uppercase tracking-[0.06em] text-[#FFD21E] underline underline-offset-4"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center py-2 font-mono text-base font-bold uppercase tracking-[0.06em] text-[#FFD21E] underline underline-offset-4"
                     >
                       Explore Founder Tiers
                     </a>
                     <Link
                       to="/login"
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center py-2 font-mono text-[14px] font-bold uppercase tracking-[0.06em] text-[#F4F1EA] underline decoration-[#FFD21E] underline-offset-4"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center py-2 font-mono text-base font-bold uppercase tracking-[0.06em] text-[#F4F1EA] underline decoration-[#FFD21E] underline-offset-4"
                     >
                       Member Sign In &rarr;
                     </Link>
