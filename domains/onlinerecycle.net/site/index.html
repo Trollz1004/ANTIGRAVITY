@@ -154,25 +154,44 @@
           <p class="hero-subline">
             Free drop-off in Sorrento and scheduled route pickup across Lake, Orange, and Seminole Counties.
           </p>
-          <a class="btn btn-primary hero-cta-btn" href="#book" data-select-service="dropoff">
-            <svg
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <span>Book a Drop-Off or Pickup Slot</span>
-          </a>
+          <div class="cta-row hero-cta-row">
+            <a class="btn btn-primary hero-cta-btn" href="#book" data-select-service="dropoff">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              <span>Book Sorrento Drop-Off</span>
+            </a>
+            <a class="btn btn-secondary hero-cta-btn" href="#book" data-select-service="pickup">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="1" y="3" width="15" height="13"></rect>
+                <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                <circle cx="18.5" cy="18.5" r="2.5"></circle>
+              </svg>
+              <span>Book Central FL Pickup</span>
+            </a>
+          </div>
         </div>
       </section>
 
@@ -212,7 +231,7 @@
                   <span>Live appointment scheduler</span>
                 </div>
                 <h2 style="margin-bottom: 6px">Schedule Your Drop-Off or Free Pickup</h2>
-                <p style="margin-bottom: 0; font-size: 0.96rem">
+                <p style="margin-bottom: 0; font-size: 1.25rem">
                   Pick a convenient date and time window below. Your appointment is logged immediately with a booking
                   reference ID and a downloadable .ICS calendar&nbsp;file.
                 </p>
@@ -305,7 +324,7 @@
               <div class="calendar-grid-label">
                 <span>1. Select a Day (Mon–Sun · Eastern Time)</span>
                 <div class="calendar-date-controls">
-                  <span id="selected-date-display" style="color: var(--accent); font-size: 0.88rem"></span>
+                  <span id="selected-date-display" style="color: var(--accent); font-size: 1rem"></span>
                   <button
                     type="button"
                     class="date-page-toggle"
@@ -334,7 +353,7 @@
 
               <div class="calendar-grid-label">
                 <span id="slot-heading-text">2. Select a 30-Minute Sorrento Drop-Off Window</span>
-                <span id="selected-slot-display" style="color: var(--accent); font-size: 0.88rem"></span>
+                <span id="selected-slot-display" style="color: var(--accent); font-size: 1rem"></span>
               </div>
               <div class="slot-strip" id="slot-strip" role="listbox" aria-label="Available time windows"></div>
 
@@ -404,31 +423,27 @@
 
                 <div class="form-field">
                   <label for="bf-count">Estimated Device Count *</label>
-                  <select id="bf-count" name="deviceCount">
-                    <option value="1-5 items">1–5 items (Household drop-off / small batch)</option>
-                    <option value="6-15 items">6–15 items (Home office / garage cleanout)</option>
-                    <option value="16-50 items">16–50 items (Small business / IT cleanout)</option>
-                    <option value="50+ items">50+ items (Commercial pallet / office load)</option>
+                  <select id="bf-count" name="deviceCount" aria-describedby="bf-count-help">
+                    <option value="1-5 items">1–5 items</option>
+                    <option value="6-15 items">6–15 items</option>
+                    <option value="16-50 items">16–50 items</option>
+                    <option value="50+ items">50+ items</option>
                   </select>
+                  <p id="bf-count-help" class="field-help">Household drop-off or small batch.</p>
                 </div>
 
                 <div class="form-field">
                   <label for="bf-wipe">Data Handling Preference</label>
-                  <select id="bf-wipe" name="notes">
-                    <option value="Standard intake & storage wipe/destruction">
-                      Standard intake &amp; storage wipe/destruction
-                    </option>
-                    <option value="Includes laptops/PCs/drives needing priority data wipe">
-                      Includes laptops/PCs/drives needing priority data wipe
-                    </option>
-                    <option value="No storage media (monitors, printers, cables, peripherals)">
-                      No storage media (monitors, printers, cables, peripherals)
-                    </option>
+                  <select id="bf-wipe" name="notes" aria-describedby="bf-wipe-help">
+                    <option value="Standard intake & storage wipe/destruction">Standard wipe</option>
+                    <option value="Includes laptops/PCs/drives needing priority data wipe">Priority data wipe</option>
+                    <option value="No storage media (monitors, printers, cables, peripherals)">No storage media</option>
                   </select>
+                  <p id="bf-wipe-help" class="field-help">Standard intake and storage wipe or destruction.</p>
                 </div>
 
                 <div class="form-field full-width">
-                  <label for="bf-devices">What electronics are you dropping off or scheduling for pickup? *</label>
+                  <label for="bf-devices" id="bf-devices-label">What electronics are you dropping off? *</label>
                   <textarea
                     id="bf-devices"
                     name="deviceList"
@@ -442,10 +457,18 @@
 
               <div
                 id="booking-error"
-                style="display: none; margin-top: 14px; color: #ffd21e; font-weight: 700; font-size: 0.92rem"
+                style="display: none; margin-top: 14px; color: #ffd21e; font-weight: 700; font-size: 1rem"
               ></div>
 
-              <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+              <p
+                id="booking-selection-summary"
+                class="booking-selection-summary"
+                role="status"
+                aria-live="polite"
+                aria-atomic="true"
+              ></p>
+
+              <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
                 <button type="submit" class="btn btn-primary" id="bf-submit-btn">
                   <svg
                     width="18"
@@ -465,9 +488,9 @@
                 </button>
                 <a
                   href="sms:+13213962008"
-                  style="color: var(--accent); font-size: 0.9rem; font-weight: 600; text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px"
+                  style="color: var(--accent); font-size: 1rem; font-weight: 600; text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px"
                 >Or text us instead</a>
-                <span style="font-size: 0.86rem; color: var(--muted)">
+                <span style="font-size: 1rem; color: var(--muted)">
                   Free intake service · Instant booking ID &amp; .ICS calendar download
                 </span>
               </div>
@@ -475,7 +498,7 @@
 
             <div class="booking-confirm-box" id="booking-confirm-box" role="status" aria-live="polite">
               <h3 id="confirm-title">Appointment Scheduled!</h3>
-              <p id="confirm-summary" style="color: var(--text); font-size: 0.96rem; margin-bottom: 16px">
+              <p id="confirm-summary" style="color: var(--text); font-size: 1.25rem; margin-bottom: 16px">
                 Call or text (321) 396-2008 to confirm or update your appointment.
               </p>
               <div style="display: flex; flex-wrap: wrap; gap: 12px">
@@ -555,29 +578,29 @@
             <div class="booking-header">
               <div>
                 <h2 style="margin-bottom: 8px">Mail-In Electronics Recycling</h2>
-                <p style="margin-bottom: 10px; font-size: 0.96rem">
+                <p style="margin-bottom: 10px; font-size: 1.25rem">
                   Mail-in is for phones, tablets, laptops and small electronics from anywhere in the United States. You
                   pay the postage. We do not pay for mailed devices.
                 </p>
-                <p style="margin-bottom: 10px; font-size: 0.96rem">
+                <p style="margin-bottom: 10px; font-size: 1.25rem">
                   How: fill in the short form, get a reference and the mailing address, write the reference inside the
                   box.
                 </p>
-                <p style="margin-bottom: 10px; font-size: 0.96rem">
+                <p style="margin-bottom: 10px; font-size: 1.25rem">
                   Packing, from USPS Publication 52 section 349: a used device with a lithium battery goes by ground
                   only, never air. Use a rigid box, cushion each device so it cannot move, switch it off. Two devices
                   per box at most. Write 'Restricted Electronic Device' and 'Surface Transportation Only' on the
                   address side.
                 </p>
-                <p style="margin-bottom: 10px; font-size: 0.96rem">
+                <p style="margin-bottom: 10px; font-size: 1.25rem">
                   Do not mail a device with a swollen, leaking or punctured battery. USPS does not allow it. Use
                   drop-off or pickup for those.
                 </p>
-                <p style="margin-bottom: 10px; font-size: 0.96rem">
+                <p style="margin-bottom: 10px; font-size: 1.25rem">
                   What happens to it: storage wiped or destroyed with reasonable effort; working gear reused, the rest
                   recycled. Nothing is mailed back.
                 </p>
-                <p style="margin-bottom: 0; font-size: 0.96rem">
+                <p style="margin-bottom: 0; font-size: 1.25rem">
                   <a
                     href="https://www.usps.com/ship/"
                     target="_blank"
@@ -660,7 +683,7 @@
               <div
                 id="mailin-error"
                 role="alert"
-                style="display: none; margin-top: 14px; color: #ffd21e; font-weight: 700; font-size: 0.92rem"
+                style="display: none; margin-top: 14px; color: #ffd21e; font-weight: 700; font-size: 1rem"
               ></div>
 
               <div style="margin-top: 20px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
@@ -672,12 +695,12 @@
 
             <div class="booking-confirm-box" id="mailin-confirm-box" role="status" aria-live="polite">
               <h3 id="mailin-confirm-title">Mail-In Reference Issued</h3>
-              <p id="mailin-confirm-ref" style="color: var(--text); font-size: 0.96rem; margin-bottom: 8px"></p>
+              <p id="mailin-confirm-ref" style="color: var(--text); font-size: 1.25rem; margin-bottom: 8px"></p>
               <p
                 id="mailin-confirm-address"
-                style="color: var(--accent); font-weight: 700; font-size: 1rem; margin-bottom: 8px"
+                style="color: var(--accent); font-weight: 700; font-size: 1.125rem; margin-bottom: 8px"
               ></p>
-              <p id="mailin-confirm-note" style="color: var(--text); font-size: 0.94rem; margin-bottom: 0">
+              <p id="mailin-confirm-note" style="color: var(--text); font-size: 1.25rem; margin-bottom: 0">
                 Write this reference inside the box. Write 'Restricted Electronic Device' and 'Surface Transportation
                 Only' on the address side.
               </p>
@@ -961,21 +984,21 @@
                 id="pz-plate-0"
                 data-plate-index="0"
                 alt="Central Florida tri-county pickup map showing Sorrento hub and Lake, Orange, and Seminole Counties"
-                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 420'%3E%3Crect width='800' height='420' fill='%230a0b0d'/%3E%3Cg stroke='%23232832' stroke-width='1'%3E%3Cpath d='M0 70h800M0 140h800M0 210h800M0 280h800M0 350h800M100 0v420M200 0v420M300 0v420M400 0v420M500 0v420M600 0v420M700 0v420'/%3E%3C/g%3E%3Cpolygon points='150,70 370,60 390,260 170,290' fill='%2312151a' stroke='%23ffd21e' stroke-width='2.5'/%3E%3Cpolygon points='390,110 640,95 670,240 390,260' fill='%23161a22' stroke='%23f4f1ea' stroke-width='2'/%3E%3Cpolygon points='370,260 660,240 690,375 340,385' fill='%2312151a' stroke='%23ffd21e' stroke-width='2'/%3E%3Ccircle cx='355' cy='145' r='11' fill='%23ffd21e'/%3E%3Ccircle cx='355' cy='145' r='26' fill='none' stroke='%23ffd21e' stroke-width='2' stroke-dasharray='5 4'/%3E%3Cpath d='M355 145 L510 175 L520 315 L260 210 Z' fill='none' stroke='%23ffd21e' stroke-width='1.8' stroke-dasharray='6 4'/%3E%3Ctext x='190' y='125' fill='%23f4f1ea' font-family='monospace' font-size='18' font-weight='bold'%3ELAKE COUNTY%3C/text%3E%3Ctext x='440' y='155' fill='%23f4f1ea' font-family='monospace' font-size='18' font-weight='bold'%3ESEMINOLE COUNTY%3C/text%3E%3Ctext x='430' y='330' fill='%23f4f1ea' font-family='monospace' font-size='18' font-weight='bold'%3EORANGE COUNTY%3C/text%3E%3Ctext x='375' y='138' fill='%23ffd21e' font-family='monospace' font-size='15' font-weight='bold'%3ESORRENTO HUB (32776)%3C/text%3E%3C/svg%3E"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='420' viewBox='0 0 800 420'%3E%3Crect width='800' height='420' fill='%230a0b0d'/%3E%3Cg stroke='%23232832' stroke-width='1'%3E%3Cpath d='M0 70h800M0 140h800M0 210h800M0 280h800M0 350h800M100 0v420M200 0v420M300 0v420M400 0v420M500 0v420M600 0v420M700 0v420'/%3E%3C/g%3E%3Cpolygon points='150,70 370,60 390,260 170,290' fill='%2312151a' stroke='%23ffd21e' stroke-width='2.5'/%3E%3Cpolygon points='390,110 640,95 670,240 390,260' fill='%23161a22' stroke='%23f4f1ea' stroke-width='2'/%3E%3Cpolygon points='370,260 660,240 690,375 340,385' fill='%2312151a' stroke='%23ffd21e' stroke-width='2'/%3E%3Ccircle cx='355' cy='145' r='11' fill='%23ffd21e'/%3E%3Ccircle cx='355' cy='145' r='26' fill='none' stroke='%23ffd21e' stroke-width='2' stroke-dasharray='5 4'/%3E%3Cpath d='M355 145 L510 175 L520 315 L260 210 Z' fill='none' stroke='%23ffd21e' stroke-width='1.8' stroke-dasharray='6 4'/%3E%3Ctext x='190' y='125' fill='%23f4f1ea' font-family='monospace' font-size='18' font-weight='bold'%3ELAKE COUNTY%3C/text%3E%3Ctext x='440' y='155' fill='%23f4f1ea' font-family='monospace' font-size='18' font-weight='bold'%3ESEMINOLE COUNTY%3C/text%3E%3Ctext x='430' y='330' fill='%23f4f1ea' font-family='monospace' font-size='18' font-weight='bold'%3EORANGE COUNTY%3C/text%3E%3Ctext x='375' y='138' fill='%23ffd21e' font-family='monospace' font-size='15' font-weight='bold'%3ESORRENTO HUB (32776)%3C/text%3E%3C/svg%3E"
               />
               <img
                 class="pan-zoom-plate"
                 id="pz-plate-1"
                 data-plate-index="1"
                 alt="Enterprise server rack and workstation motherboard media sanitization schematic"
-                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 420'%3E%3Crect width='800' height='420' fill='%230a0b0d'/%3E%3Cg stroke='%23232832' stroke-width='1'%3E%3Cpath d='M0 60h800M0 120h800M0 180h800M0 240h800M0 300h800M0 360h800M120 0v420M240 0v420M360 0v420M480 0v420M600 0v420M720 0v420'/%3E%3C/g%3E%3Crect x='90' y='55' width='260' height='310' rx='8' fill='%2312151a' stroke='%23ffd21e' stroke-width='2.5'/%3E%3Crect x='115' y='85' width='210' height='45' fill='%231a1e25' stroke='%23f4f1ea' stroke-width='1.5'/%3E%3Crect x='115' y='145' width='210' height='45' fill='%231a1e25' stroke='%23ffd21e' stroke-width='1.5'/%3E%3Crect x='115' y='205' width='210' height='45' fill='%231a1e25' stroke='%23f4f1ea' stroke-width='1.5'/%3E%3Crect x='430' y='75' width='280' height='270' rx='8' fill='%2312151a' stroke='%23f4f1ea' stroke-width='2'/%3E%3Ccircle cx='570' cy='210' r='68' fill='none' stroke='%23ffd21e' stroke-width='3'/%3E%3Ccircle cx='570' cy='210' r='24' fill='%23ffd21e'/%3E%3Ctext x='115' y='305' fill='%23ffd21e' font-family='monospace' font-size='16' font-weight='bold'%3ERACK &amp; PC INTAKE%3C/text%3E%3Ctext x='465' y='115' fill='%23f4f1ea' font-family='monospace' font-size='16' font-weight='bold'%3ESSD / HDD WIPE BAY%3C/text%3E%3C/svg%3E"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='420' viewBox='0 0 800 420'%3E%3Crect width='800' height='420' fill='%230a0b0d'/%3E%3Cg stroke='%23232832' stroke-width='1'%3E%3Cpath d='M0 60h800M0 120h800M0 180h800M0 240h800M0 300h800M0 360h800M120 0v420M240 0v420M360 0v420M480 0v420M600 0v420M720 0v420'/%3E%3C/g%3E%3Crect x='90' y='55' width='260' height='310' rx='8' fill='%2312151a' stroke='%23ffd21e' stroke-width='2.5'/%3E%3Crect x='115' y='85' width='210' height='45' fill='%231a1e25' stroke='%23f4f1ea' stroke-width='1.5'/%3E%3Crect x='115' y='145' width='210' height='45' fill='%231a1e25' stroke='%23ffd21e' stroke-width='1.5'/%3E%3Crect x='115' y='205' width='210' height='45' fill='%231a1e25' stroke='%23f4f1ea' stroke-width='1.5'/%3E%3Crect x='430' y='75' width='280' height='270' rx='8' fill='%2312151a' stroke='%23f4f1ea' stroke-width='2'/%3E%3Ccircle cx='570' cy='210' r='68' fill='none' stroke='%23ffd21e' stroke-width='3'/%3E%3Ccircle cx='570' cy='210' r='24' fill='%23ffd21e'/%3E%3Ctext x='115' y='305' fill='%23ffd21e' font-family='monospace' font-size='16' font-weight='bold'%3ERACK %26amp; PC INTAKE%3C/text%3E%3Ctext x='465' y='115' fill='%23f4f1ea' font-family='monospace' font-size='16' font-weight='bold'%3ESSD / HDD WIPE BAY%3C/text%3E%3C/svg%3E"
               />
               <img
                 class="pan-zoom-plate"
                 id="pz-plate-2"
                 data-plate-index="2"
                 alt="Game systems, optical disc media, and home and car stereo receiver inspection diagram"
-                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 420'%3E%3Crect width='800' height='420' fill='%230a0b0d'/%3E%3Cg stroke='%23232832' stroke-width='1'%3E%3Cpath d='M0 70h800M0 140h800M0 210h800M0 280h800M0 350h800M130 0v420M260 0v420M390 0v420M520 0v420M650 0v420'/%3E%3C/g%3E%3Ccircle cx='210' cy='210' r='95' fill='%2312151a' stroke='%23ffd21e' stroke-width='3'/%3E%3Ccircle cx='210' cy='210' r='28' fill='%230a0b0d' stroke='%23f4f1ea' stroke-width='2'/%3E%3Crect x='370' y='95' width='340' height='100' rx='8' fill='%2312151a' stroke='%23f4f1ea' stroke-width='2'/%3E%3Crect x='370' y='225' width='340' height='100' rx='8' fill='%2312151a' stroke='%23ffd21e' stroke-width='2.5'/%3E%3Ccircle cx='430' cy='275' r='26' fill='none' stroke='%23ffd21e' stroke-width='2.5'/%3E%3Ccircle cx='650' cy='275' r='26' fill='none' stroke='%23ffd21e' stroke-width='2.5'/%3E%3Ctext x='125' y='345' fill='%23ffd21e' font-family='monospace' font-size='16' font-weight='bold'%3EDVD / BLU-RAY / GAME DISCS%3C/text%3E%3Ctext x='395' y='150' fill='%23f4f1ea' font-family='monospace' font-size='16' font-weight='bold'%3ECONSOLES &amp; HANDHELDS%3C/text%3E%3Ctext x='475' y='280' fill='%23ffd21e' font-family='monospace' font-size='16' font-weight='bold'%3EHOME &amp; CAR STEREO%3C/text%3E%3C/svg%3E"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='420' viewBox='0 0 800 420'%3E%3Crect width='800' height='420' fill='%230a0b0d'/%3E%3Cg stroke='%23232832' stroke-width='1'%3E%3Cpath d='M0 70h800M0 140h800M0 210h800M0 280h800M0 350h800M130 0v420M260 0v420M390 0v420M520 0v420M650 0v420'/%3E%3C/g%3E%3Ccircle cx='210' cy='210' r='95' fill='%2312151a' stroke='%23ffd21e' stroke-width='3'/%3E%3Ccircle cx='210' cy='210' r='28' fill='%230a0b0d' stroke='%23f4f1ea' stroke-width='2'/%3E%3Crect x='370' y='95' width='340' height='100' rx='8' fill='%2312151a' stroke='%23f4f1ea' stroke-width='2'/%3E%3Crect x='370' y='225' width='340' height='100' rx='8' fill='%2312151a' stroke='%23ffd21e' stroke-width='2.5'/%3E%3Ccircle cx='430' cy='275' r='26' fill='none' stroke='%23ffd21e' stroke-width='2.5'/%3E%3Ccircle cx='650' cy='275' r='26' fill='none' stroke='%23ffd21e' stroke-width='2.5'/%3E%3Ctext x='125' y='345' fill='%23ffd21e' font-family='monospace' font-size='16' font-weight='bold'%3EDVD / BLU-RAY / GAME DISCS%3C/text%3E%3Ctext x='395' y='150' fill='%23f4f1ea' font-family='monospace' font-size='16' font-weight='bold'%3ECONSOLES %26amp; HANDHELDS%3C/text%3E%3Ctext x='475' y='280' fill='%23ffd21e' font-family='monospace' font-size='16' font-weight='bold'%3EHOME %26amp; CAR STEREO%3C/text%3E%3C/svg%3E"
               />
               <div class="pan-zoom-hud-overlay">
                 <span id="pz-readout-top">BAND 01 / CENTRAL FL TRI-COUNTY ROUTE GRID</span>
@@ -1849,12 +1872,15 @@
             lineCanvas.height = 4;
           }
           hdrHeightCss = headerEl ? headerEl.offsetHeight : 64;
+          if (document.documentElement && document.documentElement.style) {
+            document.documentElement.style.setProperty('--header-clearance', hdrHeightCss + 16 + 'px');
+          }
           coldCardTopCss =
             vw <= 760
-              ? Math.round(Math.max(vh * 0.56, hdrHeightCss + 250))
-              : Math.round(vh * 0.62);
+              ? Math.round(Math.max(vh * 0.44, hdrHeightCss + 170))
+              : Math.round(vh * 0.56);
           if (overviewEl) {
-            const padTop = Math.max(coldCardTopCss - hdrHeightCss, 200);
+            const padTop = Math.max(coldCardTopCss - hdrHeightCss, 160);
             overviewEl.style.setProperty('--stop01-pad-top', padTop + 'px');
           }
         }
@@ -2384,6 +2410,12 @@
         const cityField = document.getElementById('pickup-city-field');
         const selectedDateDisplay = document.getElementById('selected-date-display');
         const selectedSlotDisplay = document.getElementById('selected-slot-display');
+        const selectionSummary = document.getElementById('booking-selection-summary');
+        const countSelect = document.getElementById('bf-count');
+        const countHelp = document.getElementById('bf-count-help');
+        const wipeSelect = document.getElementById('bf-wipe');
+        const wipeHelp = document.getElementById('bf-wipe-help');
+        const devicesLabel = document.getElementById('bf-devices-label');
         const submitBtn = document.getElementById('bf-submit-btn');
         const embedContainer = document.getElementById('gcal-embed-container');
         const embedIframe = document.getElementById('gcal-schedule-iframe');
@@ -2531,6 +2563,7 @@
             if (draft.serviceType === 'pickup' || draft.serviceType === 'dropoff') {
               setServiceType(draft.serviceType);
             }
+            updateFieldHelp();
             if (typeof draft.date === 'string' && draft.date) {
               const dayIdx = upcomingDays.findIndex(function (d) {
                 return d.iso === draft.date;
@@ -2554,6 +2587,50 @@
             }
             renderSlots();
           } catch (e) {}
+        }
+
+        function updateFieldHelp() {
+          if (countHelp && countSelect) {
+            const countVal = countSelect.value || '1-5 items';
+            const countDescriptions = {
+              '1-5 items':
+                serviceType === 'pickup'
+                  ? 'Household pickup or small batch.'
+                  : 'Household drop-off or small batch.',
+              '6-15 items': 'Home office or garage cleanout.',
+              '16-50 items': 'Small business or IT cleanout.',
+              '50+ items': 'Commercial pallet or office load.'
+            };
+            countHelp.textContent = countDescriptions[countVal] || countDescriptions['1-5 items'];
+          }
+          if (wipeHelp && wipeSelect) {
+            const wipeVal = wipeSelect.value || 'Standard intake & storage wipe/destruction';
+            const wipeDescriptions = {
+              'Standard intake & storage wipe/destruction': 'Standard intake and storage wipe or destruction.',
+              'Includes laptops/PCs/drives needing priority data wipe':
+                'Includes laptops, PCs, or drives needing priority data wipe.',
+              'No storage media (monitors, printers, cables, peripherals)':
+                'No storage media (monitors, printers, cables, peripherals).'
+            };
+            wipeHelp.textContent = wipeDescriptions[wipeVal] || wipeVal;
+          }
+          if (devicesLabel) {
+            devicesLabel.textContent =
+              serviceType === 'pickup'
+                ? 'What electronics are you scheduling for pickup? *'
+                : 'What electronics are you dropping off? *';
+          }
+        }
+
+        function updateSelectionSummary() {
+          if (!selectionSummary) return;
+          const serviceName = serviceType === 'pickup' ? 'Central FL Pickup' : 'Sorrento Drop-Off';
+          const activeDay = upcomingDays.find(function (x) {
+            return x.iso === selectedDate;
+          });
+          const dayText = activeDay ? activeDay.dow + ', ' + activeDay.dom : selectedDate;
+          const slotText = selectedSlotLabel || 'No windows left on this day';
+          selectionSummary.textContent = 'Selected: ' + serviceName + ' · ' + dayText + ' · ' + slotText;
         }
 
         function renderDates() {
@@ -2589,6 +2666,7 @@
             return x.iso === selectedDate;
           });
           if (activeDay) selectedDateDisplay.textContent = activeDay.dow + ', ' + activeDay.dom;
+          updateSelectionSummary();
         }
 
         if (datePageToggle) {
@@ -2646,6 +2724,7 @@
             slotLabelInput.value = '';
             selectedSlotDisplay.textContent = 'No windows left on this day — choose another date';
             submitBtn.disabled = true;
+            updateSelectionSummary();
             return;
           }
           if (
@@ -2683,6 +2762,7 @@
             ? selectedSlotLabel
             : 'No windows left on this day — choose another date';
           submitBtn.disabled = !selectedSlotCode;
+          updateSelectionSummary();
         }
 
         function setServiceType(nextType) {
@@ -2702,6 +2782,7 @@
           const cityInput = document.getElementById('bf-city');
           if (addressInput) addressInput.required = serviceType === 'pickup';
           if (cityInput) cityInput.required = serviceType === 'pickup';
+          updateFieldHelp();
           updateGcalEmbed();
           renderSlots();
           saveDraft();
@@ -2809,6 +2890,8 @@
           el.addEventListener('input', saveDraft);
           el.addEventListener('change', saveDraft);
         });
+        if (countSelect) countSelect.addEventListener('change', updateFieldHelp);
+        if (wipeSelect) wipeSelect.addEventListener('change', updateFieldHelp);
         if (typeof window.addEventListener === 'function') {
           window.addEventListener('hashchange', function () {
             const nextService = serviceTypeFromLocation();
