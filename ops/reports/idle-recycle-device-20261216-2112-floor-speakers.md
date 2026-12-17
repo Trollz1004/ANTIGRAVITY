@@ -32,7 +32,11 @@ Floor speakers are named in the body, not only the title. A second post would re
 
 ## Open pull requests
 
-Not listed. `gh pr list` was called twice and both calls were held for approval, so no open-PR data came back. The stop decision rests on the post already in the folder, which is enough on its own.
+`gh pr list --state open --limit 100` on 2026-12-16, 14 open. Open pull requests that add an onlinerecycle.net blog file: 1198 (small auction house), 1195 (phones from a small customs brokerage), 1194 (Steam Deck), 1189 (printers from a small private investigator office). 1192 edits the blog index and adds no post. None of those files is a floor speakers post. No open pull request adds a floor speakers post. PR 1197 is the matching stop for bookshelf speakers, which points at the same stereo post.
+
+## Eyes gate
+
+PASS. No screen changed. No new page, no header, no motion, no progress bar. The home page and the existing stereo post were read and left as they are. No capture, because nothing was built to capture. The stop is the whole change: this report file only.
 
 ## What was not done
 
