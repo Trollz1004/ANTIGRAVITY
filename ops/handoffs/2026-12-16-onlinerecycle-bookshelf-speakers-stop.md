@@ -32,3 +32,7 @@ Related posts already in the folder: `how-to-recycle-soundbars-and-subwoofers-in
 ## What was not done
 
 No new post file. `domains/onlinerecycle.net/site/blog/index.html`, `domains/onlinerecycle.net/site/sitemap.xml`, and `tests/onlinerecycle-blog.test.mjs` were not edited. The blog test was not run, because no post file was added.
+
+## Eyes gate
+
+PASS. No screen changed. No new page, no header, no motion, no progress bar. The home page and the existing stereo post were read and left as they are. No capture, because nothing was built to capture. The stop is the whole change: this report file only.
