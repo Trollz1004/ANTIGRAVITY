@@ -157,7 +157,8 @@ def test_register_success_returns_tokens(client):
     assert decode_token(data["refresh_token"])["type"] == "refresh"
 
 
-def test_login_success_and_invalid_credentials(client):
+@patch("asyncio.to_thread", wraps=asyncio.to_thread)
+def test_login_success_and_invalid_credentials(to_thread, client):
     client.post(
         "/api/v1/auth/register",
         json=_register_payload("login-user@example.com", password="Password123!"),
@@ -179,6 +180,13 @@ def test_login_success_and_invalid_credentials(client):
         json={"email": "ghost@example.com", "password": "Password123!"},
     )
     assert resp.status_code == 401
+
+    checks = [
+        call.args[1]
+        for call in to_thread.await_args_list
+        if call.args[0] is auth_router.verify_password
+    ]
+    assert checks == ["Password123!", "WrongPass999!"]
 
 
 def test_google_login_creates_and_reuses_account(client, db_session_factory):

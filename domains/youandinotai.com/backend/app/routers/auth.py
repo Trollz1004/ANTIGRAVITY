@@ -1,5 +1,6 @@
 """Authentication router - register, login, refresh, me."""
 
+import asyncio
 import hashlib
 import hmac
 import logging
@@ -163,7 +164,7 @@ async def register(
     user = User(
         id=uuid.uuid4(),
         email=payload.email.lower(),
-        password_hash=hash_password(payload.password),
+        password_hash=await asyncio.to_thread(hash_password, payload.password),
         display_name=payload.display_name.strip(),
         date_of_birth=payload.date_of_birth,
         adult_verified_at=datetime.now(timezone.utc),
@@ -250,7 +251,9 @@ async def login(
         window_seconds=settings.redis_rate_limit_window,
     )
     user = await db.scalar(select(User).where(User.email == payload.email.lower()))
-    if not user or not verify_password(payload.password, user.password_hash):
+    if not user or not await asyncio.to_thread(
+        verify_password, payload.password, user.password_hash
+    ):
         raise unauthorized(message="Invalid email or password")
     ensure_active_user(user)
 
@@ -293,7 +296,9 @@ async def google_login(
         user = User(
             id=uuid.uuid4(),
             email=email.lower(),
-            password_hash=hash_password(str(uuid.uuid4())),  # Create a random password
+            password_hash=await asyncio.to_thread(
+                hash_password, str(uuid.uuid4())
+            ),  # Create a random password
             display_name=id_info.get("name", "New User"),
             google_id=id_info.get("sub"),
             date_of_birth=payload.date_of_birth,
@@ -371,8 +376,8 @@ async def beta_access(
         user = User(
             id=uuid.uuid4(),
             email=email,
-            password_hash=_beta_password_hash(
-                password_seed, settings.jwt_secret, normalized_code
+            password_hash=await asyncio.to_thread(
+                _beta_password_hash, password_seed, settings.jwt_secret, normalized_code
             ),
             display_name=display_name,
             date_of_birth=payload.date_of_birth,

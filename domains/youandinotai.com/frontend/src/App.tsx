@@ -505,11 +505,11 @@ export function LandingPage() {
 
           <nav
             aria-label="Primary section navigation"
-            className="hidden lg:flex items-center gap-1 whitespace-nowrap xl:gap-1.5"
+            className="hidden xl:flex items-center gap-1 whitespace-nowrap xl:gap-1.5"
           >
             {navLinks.map(link => {
               const isCurrent = journeyState.activeSectionId === link.id;
-              const className = `inline-flex min-h-[44px] min-w-[44px] items-center justify-center whitespace-nowrap border-b-2 px-1.5 py-2 text-[14px] font-medium no-underline transition-colors xl:px-2 xl:text-[15px] ${
+              const className = `inline-flex min-h-[44px] min-w-[44px] items-center justify-center whitespace-nowrap border-b-2 px-1.5 py-2 text-base font-medium no-underline transition-colors xl:px-2 ${
                 isCurrent
                   ? 'border-[#FFD21E] text-[#FFD21E]'
                   : 'border-transparent text-[#F4F1EA] hover:border-[#FFD21E] hover:text-[#FFD21E]'
@@ -526,29 +526,29 @@ export function LandingPage() {
             })}
           </nav>
 
-          <div className="hidden lg:flex items-center gap-2.5 shrink-0 whitespace-nowrap">
-            <span className="ds-status-pill whitespace-nowrap">
+          <div className="hidden xl:flex items-center gap-2.5 shrink-0 whitespace-nowrap">
+            <span className="ds-status-pill whitespace-nowrap text-base!">
               <span className="ds-status-dot bg-[#FFD21E]" />
               <span>API Live</span>
             </span>
             {user ? (
               <Link
                 to="/app"
-                className="ds-btn-ghost whitespace-nowrap px-3.5 py-2 text-[15px]"
+                className="ds-btn-ghost whitespace-nowrap px-3.5 py-2 text-base"
               >
                 Open App
               </Link>
             ) : (
               <Link
                 to="/login"
-                className="ds-btn-ghost whitespace-nowrap px-3.5 py-2 text-[15px]"
+                className="ds-btn-ghost whitespace-nowrap px-3.5 py-2 text-base"
               >
                 Sign In
               </Link>
             )}
             <Link
               to="/app/verify"
-              className="ds-btn-signal whitespace-nowrap px-4 py-2 text-[15px]"
+              className="ds-btn-ghost whitespace-nowrap px-4 py-2 text-base"
             >
               Get Verified
             </Link>
@@ -561,7 +561,7 @@ export function LandingPage() {
             }
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen(prev => !prev)}
-            className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[10px] border border-[#3A3F45] bg-[#12151A] text-[#F4F1EA] lg:hidden"
+            className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] shrink-0 items-center justify-center rounded-[10px] border border-[#3A3F45] bg-[#12151A] text-[#F4F1EA] xl:hidden"
           >
             {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
@@ -574,9 +574,9 @@ export function LandingPage() {
         />
 
         {mobileMenuOpen && (
-          <div className="border-b border-[#3A3F45] bg-[#12151A] px-4 py-5 lg:hidden">
+          <div className="border-b border-[#3A3F45] bg-[#12151A] px-4 py-5 xl:hidden">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#3A3F45] pb-3">
-              <span className="ds-status-pill">
+              <span className="ds-status-pill text-base!">
                 <span className="ds-status-dot bg-[#FFD21E]" />
                 <span>API Live</span>
               </span>
@@ -615,7 +615,7 @@ export function LandingPage() {
               <Link
                 to="/app/verify"
                 onClick={() => setMobileMenuOpen(false)}
-                className="ds-btn-signal w-full"
+                className="ds-btn-ghost w-full"
               >
                 Get Verified
               </Link>
@@ -644,25 +644,25 @@ export function LandingPage() {
             {/* Upper Orbital Stage Frame — Open view for DreamSpaceStage orbit at top */}
             <div className="mx-auto flex w-full max-w-[1440px] flex-1 items-center justify-between pointer-events-none">
               <div className="hidden lg:block rounded-[8px] border border-[#3A3F45] border-l-[3px] border-l-[#FFD21E] bg-[#0A0B0D] px-5 py-4">
-                <div className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <div className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   01 · HUMAN CHECK
                 </div>
                 <div className="mt-1 font-display text-[28px] font-bold uppercase leading-none text-[#F4F1EA]">
                   VERIFY
                 </div>
-                <div className="mt-1.5 text-[14px] font-medium text-[#F4F1EA]">
+                <div className="mt-1.5 text-base font-medium text-[#F4F1EA]">
                   Timed Question &amp; $1 Check
                 </div>
               </div>
 
               <div className="hidden lg:block rounded-[8px] border border-[#3A3F45] border-r-[3px] border-r-[#FFD21E] bg-[#0A0B0D] px-5 py-4 text-right">
-                <div className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <div className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   02 · LIVE COMMUNITY
                 </div>
                 <div className="mt-1 font-display text-[28px] font-bold uppercase leading-none text-[#F4F1EA]">
                   CONNECT
                 </div>
-                <div className="mt-1.5 text-[14px] font-medium text-[#F4F1EA]">
+                <div className="mt-1.5 text-base font-medium text-[#F4F1EA]">
                   Topic Boards &amp; USA Group Chat
                 </div>
               </div>
@@ -674,10 +674,10 @@ export function LandingPage() {
               className="mx-auto w-full max-w-[1280px] rounded-[12px] border border-[#3A3F45] border-t-2 border-t-[#FFD21E] bg-[#0A0B0D] px-4 py-3.5 sm:px-8 sm:py-6"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD21E] bg-[#12151A] px-3.5 py-1 font-display text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD21E] bg-[#12151A] px-3.5 py-1 font-display text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   18+ VERIFIED DATING
                 </span>
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   STOP 01 / 08 · SCROLL TO FLY IN
                 </span>
               </div>
@@ -689,7 +689,7 @@ export function LandingPage() {
                     <br />
                     REAL CONNECTION.
                   </h1>
-                  <p className="mt-2 max-w-[60ch] text-[14px] leading-[1.45] text-[#F4F1EA] text-pretty sm:text-[18px]">
+                  <p className="mt-2 max-w-[60ch] text-xl leading-[1.45] text-[#F4F1EA] text-pretty">
                     Meet verified adults in discovery, topic boards, and the USA
                     group chat. Before anyone can message, swipe, or post, every
                     member completes a short timed question and a $1 Bot-Shield
@@ -698,24 +698,34 @@ export function LandingPage() {
                 </div>
 
                 <div className="flex flex-col items-start gap-3 lg:col-span-5 lg:items-end">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Link to="/app/verify" className="ds-btn-signal">
-                      Get Verified — $1 Bot-Shield <ArrowRight size={18} />
+                  <div className="flex flex-col items-stretch gap-3">
+                    <Link
+                      to="/register"
+                      className="ds-btn-signal justify-center"
+                    >
+                      Create Free Account <ArrowRight size={18} />
                     </Link>
-                    <Link to="/register" className="ds-btn-ghost">
-                      Create Free Account
+                    <Link
+                      to="/app/verify"
+                      className="ds-btn-ghost justify-center"
+                    >
+                      Get Verified — $1 Bot-Shield
                     </Link>
                   </div>
+                  <p className="max-w-[36ch] text-xl leading-snug text-[#F4F1EA] lg:text-right">
+                    Sign-up is free. The $1 check comes before you browse
+                    profiles, message or post.
+                  </p>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5">
                     <a
                       href="#pricing"
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center py-2 font-mono text-[14px] font-bold uppercase tracking-[0.06em] text-[#FFD21E] underline underline-offset-4"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center py-2 font-mono text-base font-bold uppercase tracking-[0.06em] text-[#FFD21E] underline underline-offset-4"
                     >
                       Explore Founder Tiers
                     </a>
                     <Link
                       to="/login"
-                      className="inline-flex min-h-[44px] min-w-[44px] items-center py-2 font-mono text-[14px] font-bold uppercase tracking-[0.06em] text-[#F4F1EA] underline decoration-[#FFD21E] underline-offset-4"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center py-2 font-mono text-base font-bold uppercase tracking-[0.06em] text-[#F4F1EA] underline decoration-[#FFD21E] underline-offset-4"
                     >
                       Member Sign In &rarr;
                     </Link>
@@ -738,10 +748,10 @@ export function LandingPage() {
               className="mx-auto w-full max-w-[1280px] rounded-[12px] border border-[#3A3F45] border-t-2 border-t-[#FFD21E] bg-[#0A0B0D] p-6 sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   02 / PLATFORM CAPABILITIES
                 </span>
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
                   STOP 02 / 08 · EQUATORIAL ORBIT
                 </span>
               </div>
@@ -752,14 +762,14 @@ export function LandingPage() {
 
               <div className="mt-6 grid gap-6 border-t border-[#3A3F45] pt-6 md:grid-cols-3">
                 <div className="border-l-2 border-[#FFD21E] pl-4">
-                  <div className="flex items-center gap-2 font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                  <div className="flex items-center gap-2 font-mono text-base font-bold uppercase text-[#FFD21E]">
                     <UserCheck size={18} />
                     <span>01 · Intentional Discovery</span>
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
                     Verified Human Profiles
                   </h3>
-                  <p className="mt-2 text-[16px] leading-[1.5] text-[#F4F1EA]">
+                  <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                     Profiles in discovery pass our short timed question and $1
                     Bot-Shield check via Square checkout, and surface clear
                     relationship goals, openers, and first-date comfort
@@ -768,14 +778,14 @@ export function LandingPage() {
                 </div>
 
                 <div className="border-l-2 border-[#FFD21E] pl-4">
-                  <div className="flex items-center gap-2 font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                  <div className="flex items-center gap-2 font-mono text-base font-bold uppercase text-[#FFD21E]">
                     <Shield size={18} />
                     <span>02 · Mutual-Match Messaging</span>
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
                     Direct Member Chat
                   </h3>
-                  <p className="mt-2 text-[16px] leading-[1.5] text-[#F4F1EA]">
+                  <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                     When two verified members like each other in discovery, a
                     direct message thread opens with built-in block and report
                     controls.
@@ -783,14 +793,14 @@ export function LandingPage() {
                 </div>
 
                 <div className="border-l-2 border-[#FFD21E] pl-4">
-                  <div className="flex items-center gap-2 font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                  <div className="flex items-center gap-2 font-mono text-base font-bold uppercase text-[#FFD21E]">
                     <Users size={18} />
                     <span>03 · Community Rooms</span>
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
                     Topic Boards &amp; USA Group Chat
                   </h3>
-                  <p className="mt-2 text-[16px] leading-[1.5] text-[#F4F1EA]">
+                  <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                     Verified members post and comment across six topic boards
                     and talk countrywide in the live USA group chat room.
                   </p>
@@ -820,10 +830,10 @@ export function LandingPage() {
               className="mx-auto w-full max-w-[1280px] rounded-[12px] border border-[#3A3F45] border-t-2 border-t-[#FFD21E] bg-[#0A0B0D] p-6 sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   03 / VERIFICATION PROTOCOL
                 </span>
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
                   STOP 03 / 08 · CORE LOCK
                 </span>
               </div>
@@ -834,39 +844,39 @@ export function LandingPage() {
 
               <div className="mt-6 grid gap-6 border-t border-[#3A3F45] pt-6 md:grid-cols-3">
                 <div className="border-l-2 border-[#FFD21E] pl-4">
-                  <div className="font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                  <div className="font-mono text-base font-bold uppercase text-[#FFD21E]">
                     STEP 01 · TIMED QUESTION
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
                     Short Human Check
                   </h3>
-                  <p className="mt-2 text-[16px] leading-[1.5] text-[#F4F1EA]">
+                  <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                     Answer a short timed question in your browser before moving
                     to the $1 Square checkout step.
                   </p>
                 </div>
 
                 <div className="border-l-2 border-[#FFD21E] pl-4">
-                  <div className="font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                  <div className="font-mono text-base font-bold uppercase text-[#FFD21E]">
                     STEP 02 · $1 BOT-SHIELD
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
                     $1 Checkout Through Square
                   </h3>
-                  <p className="mt-2 text-[16px] leading-[1.5] text-[#F4F1EA]">
+                  <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                     Pay the one-time $1 Bot-Shield check through Square. The
                     payment is tied to your signed-in account.
                   </p>
                 </div>
 
                 <div className="border-l-2 border-[#FFD21E] pl-4">
-                  <div className="font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                  <div className="font-mono text-base font-bold uppercase text-[#FFD21E]">
                     STEP 03 · VERIFIED BADGE
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
                     Verified Human Badge
                   </h3>
-                  <p className="mt-2 text-[16px] leading-[1.5] text-[#F4F1EA]">
+                  <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                     Your profile receives the Verified Human badge and unlocks
                     full discovery, inbox messaging, topic boards, and the USA
                     group chat.
@@ -898,10 +908,10 @@ export function LandingPage() {
               className="mx-auto w-full max-w-[1280px] rounded-[12px] border border-[#3A3F45] border-t-2 border-t-[#FFD21E] bg-[#0A0B0D] p-6 sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   04 / TRUST, SAFETY &amp; PRIVACY
                 </span>
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
                   STOP 04 / 08 · SHIELD INCLINATION
                 </span>
               </div>
@@ -913,14 +923,14 @@ export function LandingPage() {
               <div className="mt-6 grid gap-6 border-t border-[#3A3F45] pt-6 md:grid-cols-2 lg:grid-cols-4">
                 <div className="flex flex-col justify-between border-l-2 border-[#FFD21E] pl-4">
                   <div>
-                    <div className="flex items-center gap-2 font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                    <div className="flex items-center gap-2 font-mono text-base font-bold uppercase text-[#FFD21E]">
                       <ShieldCheck size={16} />
                       <span>18+ Eligibility</span>
                     </div>
                     <h3 className="mt-2 font-display text-[20px] font-bold text-[#F4F1EA]">
                       Adult Community Standards
                     </h3>
-                    <p className="mt-2 text-[15px] leading-[1.5] text-[#F4F1EA]">
+                    <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                       Mandatory 18+ age verification at registration and clear
                       conduct standards across the platform.
                     </p>
@@ -938,14 +948,14 @@ export function LandingPage() {
 
                 <div className="flex flex-col justify-between border-l-2 border-[#FFD21E] pl-4">
                   <div>
-                    <div className="flex items-center gap-2 font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                    <div className="flex items-center gap-2 font-mono text-base font-bold uppercase text-[#FFD21E]">
                       <Shield size={16} />
                       <span>Safety Tools</span>
                     </div>
                     <h3 className="mt-2 font-display text-[20px] font-bold text-[#F4F1EA]">
                       Direct Safety Controls
                     </h3>
-                    <p className="mt-2 text-[15px] leading-[1.5] text-[#F4F1EA]">
+                    <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                       One-tap block and report controls across discovery
                       profiles, direct message threads, topic boards, and the
                       USA group chat.
@@ -960,14 +970,14 @@ export function LandingPage() {
 
                 <div className="flex flex-col justify-between border-l-2 border-[#FFD21E] pl-4">
                   <div>
-                    <div className="flex items-center gap-2 font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                    <div className="flex items-center gap-2 font-mono text-base font-bold uppercase text-[#FFD21E]">
                       <Lock size={16} />
                       <span>Data Ownership</span>
                     </div>
                     <h3 className="mt-2 font-display text-[20px] font-bold text-[#F4F1EA]">
                       Data Copy &amp; 30-Day Deletion
                     </h3>
-                    <p className="mt-2 text-[15px] leading-[1.5] text-[#F4F1EA]">
+                    <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                       Request a copy of your account data (the founder sends it
                       on request), manage location sharing, or schedule full
                       30-day account deletion anytime.
@@ -992,14 +1002,14 @@ export function LandingPage() {
 
                 <div className="flex flex-col justify-between border-l-2 border-[#FFD21E] pl-4">
                   <div>
-                    <div className="flex items-center gap-2 font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                    <div className="flex items-center gap-2 font-mono text-base font-bold uppercase text-[#FFD21E]">
                       <Check size={16} />
                       <span>Account Billing</span>
                     </div>
                     <h3 className="mt-2 font-display text-[20px] font-bold text-[#F4F1EA]">
                       Checkout Tied to Your Account
                     </h3>
-                    <p className="mt-2 text-[15px] leading-[1.5] text-[#F4F1EA]">
+                    <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                       Every Square checkout session is generated for your
                       signed-in account so your tier and badge stay linked to
                       your profile.
@@ -1031,10 +1041,10 @@ export function LandingPage() {
               className="mx-auto w-full max-w-[1280px] rounded-[12px] border border-[#3A3F45] border-t-2 border-t-[#FFD21E] bg-[#0A0B0D] p-6 sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   05 / MEMBERSHIP &amp; FOUNDER TIERS
                 </span>
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
                   STOP 05 / 08 · FOUNDER SHOWCASE
                 </span>
               </div>
@@ -1054,7 +1064,7 @@ export function LandingPage() {
                     }`}
                   >
                     <div>
-                      <div className="font-mono text-[14px] font-bold uppercase tracking-[0.06em] text-[#FFD21E]">
+                      <div className="font-mono text-base font-bold uppercase tracking-[0.06em] text-[#FFD21E]">
                         {tier.badge}
                       </div>
                       <h3 className="mt-2 font-display text-[20px] font-bold text-[#F4F1EA]">
@@ -1064,11 +1074,11 @@ export function LandingPage() {
                         <span className="font-display text-[28px] font-bold text-[#FFD21E]">
                           {tier.price}
                         </span>
-                        <span className="text-[14px] font-medium text-[#F4F1EA]">
+                        <span className="text-base font-medium text-[#F4F1EA]">
                           {tier.period}
                         </span>
                       </div>
-                      <p className="mt-2.5 text-[14px] leading-[1.45] text-[#F4F1EA] text-pretty">
+                      <p className="mt-2.5 text-xl leading-[1.45] text-[#F4F1EA] text-pretty">
                         {tier.summary}
                       </p>
                     </div>
@@ -1104,10 +1114,10 @@ export function LandingPage() {
               className="mx-auto w-full max-w-[1280px] rounded-[12px] border border-[#3A3F45] border-t-2 border-t-[#FFD21E] bg-[#0A0B0D] p-6 sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   06 / MEMBER SUPPORT
                 </span>
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
                   STOP 06 / 08 · STARBOARD RELAY
                 </span>
               </div>
@@ -1118,14 +1128,14 @@ export function LandingPage() {
 
               <div className="mt-6 grid gap-6 border-t border-[#3A3F45] pt-6 md:grid-cols-2">
                 <div className="border-l-2 border-[#FFD21E] pl-4">
-                  <div className="flex items-center gap-2 font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                  <div className="flex items-center gap-2 font-mono text-base font-bold uppercase text-[#FFD21E]">
                     <MessageSquare size={18} />
                     <span>01 · Tracked Support Tickets</span>
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
                     In-App Support Desk
                   </h3>
-                  <p className="mt-2 text-[16px] leading-[1.5] text-[#F4F1EA]">
+                  <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                     Signed-in members open{' '}
                     <code className="font-mono text-[#FFD21E]">
                       /app/support
@@ -1137,14 +1147,14 @@ export function LandingPage() {
                 </div>
 
                 <div className="border-l-2 border-[#FFD21E] pl-4">
-                  <div className="flex items-center gap-2 font-mono text-[14px] font-bold uppercase text-[#FFD21E]">
+                  <div className="flex items-center gap-2 font-mono text-base font-bold uppercase text-[#FFD21E]">
                     <Mail size={18} />
                     <span>02 · Direct Email &amp; Privacy Help</span>
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
                     Account Recovery, Billing &amp; Privacy
                   </h3>
-                  <p className="mt-2 text-[16px] leading-[1.5] text-[#F4F1EA]">
+                  <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                     Need account recovery or have a question before signing up?
                     Visit our public support guide at{' '}
                     <code className="font-mono text-[#FFD21E]">/support</code>{' '}
@@ -1197,10 +1207,10 @@ export function LandingPage() {
               className="mx-auto w-full max-w-[1280px] rounded-[12px] border border-[#3A3F45] border-t-2 border-t-[#FFD21E] bg-[#0A0B0D] p-6 sm:p-8"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
                   07 / START TONIGHT
                 </span>
-                <span className="font-mono text-[14px] font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
+                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#F4F1EA]">
                   STOP 07 / 08 · START
                 </span>
               </div>
@@ -1251,13 +1261,13 @@ export function LandingPage() {
               <div className="mt-1 font-display text-[24px] font-bold tracking-[-0.02em] text-[#F4F1EA]">
                 YouAndINotAI
               </div>
-              <p className="mt-4 max-w-[44ch] text-[16px] leading-[1.55] text-[#F4F1EA]">
+              <p className="mt-4 max-w-[44ch] text-xl leading-[1.55] text-[#F4F1EA]">
                 18+ verified-human dating with a timed question and $1
                 Bot-Shield check before messaging, topic boards, the USA group
                 chat, and account-bound Square checkout. Operated by Trash Or
                 Treasure Online Recycler LLC.
               </p>
-              <p className="mt-3 text-[14px] font-medium text-[#FFD21E]">
+              <p className="mt-3 text-xl font-medium text-[#FFD21E]">
                 youandinotai.com is for adults 18 and over.
               </p>
             </div>
@@ -1490,10 +1500,10 @@ export function LandingPage() {
           </div>
 
           <div className="mt-6 flex flex-col items-start justify-between gap-4 border-t border-[#3A3F45] pt-6 sm:flex-row sm:items-center">
-            <p className="text-[14px] font-medium text-[#F4F1EA]">
+            <p className="text-xl font-medium text-[#F4F1EA]">
               &copy; 2026 Trash Or Treasure Online Recycler LLC.
             </p>
-            <span className="ds-status-pill">
+            <span className="ds-status-pill text-base!">
               <span className="ds-status-dot bg-[#FFD21E]" />
               <span>All Systems Operational</span>
             </span>
@@ -1522,7 +1532,7 @@ export function LandingPage() {
           >
             <div className="flex items-start justify-between gap-4 border-b border-[#3A3F45] pb-4">
               <div>
-                <div className="font-mono text-[14px] text-[#FFD21E]">
+                <div className="font-mono text-base text-[#FFD21E]">
                   {LEGAL_DOCS[activeLegalDoc].updated}
                 </div>
                 <h2
@@ -1555,7 +1565,7 @@ export function LandingPage() {
                   key={key}
                   type="button"
                   onClick={() => setActiveLegalDoc(key)}
-                  className={`inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border px-3.5 py-2 text-[14px] font-medium cursor-pointer ${
+                  className={`inline-flex min-h-[44px] min-w-[44px] items-center rounded-full border px-3.5 py-2 text-base font-medium cursor-pointer ${
                     activeLegalDoc === key
                       ? 'border-[#FFD21E] bg-[#1A1E25] text-[#FFD21E]'
                       : 'border-[#3A3F45] bg-[#0A0B0D] text-[#F4F1EA]'
@@ -1572,7 +1582,7 @@ export function LandingPage() {
                   <h3 className="font-display text-[18px] font-bold text-[#FFD21E]">
                     {sec.h}
                   </h3>
-                  <p className="mt-1.5 text-[16px] leading-[1.55] text-[#F4F1EA]">
+                  <p className="mt-1.5 text-xl leading-[1.55] text-[#F4F1EA]">
                     {sec.p}
                   </p>
                 </div>

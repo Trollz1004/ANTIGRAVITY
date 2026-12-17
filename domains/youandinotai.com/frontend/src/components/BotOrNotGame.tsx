@@ -455,10 +455,10 @@ export function BotOrNotGame() {
       >
         {/* Header Bar */}
         <div className="flex flex-wrap items-center justify-between gap-1.5">
-          <span className="font-mono text-[12px] font-bold uppercase tracking-[0.05em] text-[#FFD21E] sm:text-[14px]">
+          <span className="font-mono text-base font-bold uppercase tracking-[0.05em] text-[#FFD21E]">
             BOT OR NOT · TROLL THE FOUNDER
           </span>
-          <span className="font-mono text-[12px] font-bold uppercase tracking-[0.05em] text-[#F4F1EA] sm:text-[14px]">
+          <span className="font-mono text-base font-bold uppercase tracking-[0.05em] text-[#F4F1EA]">
             CARD {card.indexLabel} · SCORE {score.correct}/{score.total}
           </span>
         </div>
@@ -468,7 +468,7 @@ export function BotOrNotGame() {
             <h2 className="font-display text-[21px] font-bold uppercase leading-[1.06] tracking-[-0.02em] text-[#F4F1EA] sm:text-[34px]">
               BOT OR NOT? SPOT FOUNDER JOSH.
             </h2>
-            <p className="mt-0.5 text-[14px] leading-[1.35] text-[#F4F1EA] sm:mt-1 sm:text-[16px]">
+            <p className="mt-0.5 text-xl leading-[1.35] text-[#F4F1EA] sm:mt-1">
               Humans here are only Josh. Bots are illustrated tin cans. Tap{' '}
               <strong className="text-[#FFD21E]">Bot</strong> or{' '}
               <strong className="text-[#FFD21E]">Not</strong> to flip the card.
@@ -508,13 +508,13 @@ export function BotOrNotGame() {
 
               <div className="flex flex-col justify-between gap-2.5 sm:gap-4 lg:col-span-7">
                 <div>
-                  <div className="inline-flex items-center gap-2 rounded-full border border-[#3A3F45] bg-[#0A0B0D] px-2.5 py-0.5 font-mono text-[12px] font-bold uppercase tracking-[0.06em] text-[#FFD21E] sm:px-3 sm:py-1 sm:text-[14px]">
+                  <div className="inline-flex items-center gap-2 rounded-full border border-[#3A3F45] bg-[#0A0B0D] px-2.5 py-0.5 font-mono text-base font-bold uppercase tracking-[0.06em] text-[#FFD21E] sm:px-3 sm:py-1">
                     {card.subtitle}
                   </div>
                   <h3 className="mt-1.5 font-display text-[19px] font-bold text-[#F4F1EA] sm:mt-2 sm:text-[26px]">
                     {card.title}
                   </h3>
-                  <p className="mt-1 text-[14px] leading-[1.35] text-[#F4F1EA] sm:mt-1.5 sm:text-[15px] sm:leading-[1.45]">
+                  <p className="mt-1 text-xl leading-[1.35] text-[#F4F1EA] sm:mt-1.5 sm:leading-[1.45]">
                     One card at a time. Make the call: is this an illustrated
                     tin-can bot, or Founder Josh running on 3 AM espresso?
                   </p>
@@ -556,7 +556,7 @@ export function BotOrNotGame() {
                     <RobotIllustration variant={card.botVariant || 'tin-can'} />
                   </div>
                 )}
-                <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#FFD21E] bg-[#12151A] px-2.5 py-0.5 font-mono text-[12px] font-bold uppercase text-[#FFD21E] sm:mt-2 sm:px-3 sm:text-[14px]">
+                <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full border border-[#FFD21E] bg-[#12151A] px-2.5 py-0.5 font-mono text-base font-bold uppercase text-[#FFD21E] sm:mt-2 sm:px-3">
                   <Check size={14} aria-hidden="true" />
                   <span>
                     {card.kind === 'human'
@@ -569,12 +569,12 @@ export function BotOrNotGame() {
               <div className="flex flex-col justify-between gap-2 sm:gap-3 lg:col-span-7">
                 <div>
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    <span className="rounded-full bg-[#FFD21E] px-2.5 py-0.5 font-mono text-[12px] font-bold uppercase tracking-[0.06em] text-[#0A0B0D] sm:px-3 sm:py-1 sm:text-[14px]">
+                    <span className="rounded-full bg-[#FFD21E] px-2.5 py-0.5 font-mono text-base font-bold uppercase tracking-[0.06em] text-[#0A0B0D] sm:px-3 sm:py-1">
                       {card.kind === 'human'
                         ? 'ANSWER: NOT A BOT (HUMAN)'
                         : 'ANSWER: 100% BOT'}
                     </span>
-                    <span className="rounded-full border border-[#3A3F45] bg-[#0A0B0D] px-2.5 py-0.5 font-mono text-[12px] font-bold uppercase text-[#F4F1EA] sm:px-3 sm:py-1 sm:text-[14px]">
+                    <span className="rounded-full border border-[#3A3F45] bg-[#0A0B0D] px-2.5 py-0.5 font-mono text-base font-bold uppercase text-[#F4F1EA] sm:px-3 sm:py-1">
                       {lastGuess === null
                         ? 'CARD FLIPPED'
                         : isGuessCorrect
@@ -622,13 +622,13 @@ export function BotOrNotGame() {
 
         {/* Single Concluding Button Wired to Existing Verification Route (/app/verify) */}
         <div className="mt-3 flex flex-col items-stretch justify-between gap-2 border-t border-[#3A3F45] pt-3 sm:mt-4 sm:flex-row sm:items-center sm:gap-3 sm:pt-4">
-          <span className="hidden font-mono text-[14px] font-bold uppercase tracking-[0.06em] text-[#F4F1EA] sm:inline">
+          <span className="hidden font-mono text-base font-bold uppercase tracking-[0.06em] text-[#F4F1EA] sm:inline">
             REAL HUMANS ONLY · NO AI FACES · NO MEMBER PHOTOS
           </span>
           <Link
             to="/app/verify"
             data-testid="bot-or-not-verify-cta"
-            className="ds-btn-signal min-h-[44px] min-w-[44px] justify-center px-3 py-2 text-center text-[14px] font-bold sm:px-5 sm:py-3 sm:text-[16px]"
+            className="ds-btn-signal min-h-[44px] min-w-[44px] justify-center px-3 py-2 text-center text-base font-bold sm:px-5 sm:py-3"
           >
             <ShieldCheck size={18} aria-hidden="true" />
             <span>Prove you&apos;re not a bot: Get Verified for $1</span>
