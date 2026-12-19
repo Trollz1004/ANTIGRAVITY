@@ -53,7 +53,22 @@ None of the open pull requests adds an apartment or condo summer-break guide.
 
 Writing a new guide for "getting rid of old electronics from your apartment or condo before summer break makes space for new gifts" would combine and rephrase those four existing residential guides rather than providing at least one-third distinct, topic-specific coverage.
 
-## 4. Files Touched
+## 4. Re-Queue Verification & Eyes Gate Rule Conflict (2026-12-18 21:46 ET)
 
-- Added: `docs/reports/2026-12-18-onlinerecycle-apartment-condo-summer-break-howto-duplicate.md`
+This ticket was re-queued by the wheel with:
+
+`Judge check failed: missing Eyes gate PASS report for design-visual task.`
+
+Re-checked against `origin/main` (`git fetch origin main` showed `origin/main` has 0 commits ahead of `HEAD`), all 235 published posts under `domains/onlinerecycle.net/site/blog/`, all 14 open pull requests on `Trollz1004/ANTIGRAVITY` (including PR `#1279`), and `domains/onlinerecycle.net/site/index.html`. The duplicate-topic finding is unchanged.
+
+This run is **blocked** from producing an Eyes gate PASS report for two reasons:
+
+1. **Not a visual or screen change:** No HTML, CSS, JS, or UI file was added or edited in this pull request. Only this Markdown audit report file was added.
+2. **Explicit no-browser rule:** The ticket instructs: "Do not open a browser, do not use computer use, and do not search the web." Running `ops/eyes` launches headless Edge via Playwright, which violates the no-browser rule, and fabricating an Eyes gate PASS report without running the tool violates `AGENTS.md` and kitchen rules.
+
+Per `AGENTS.md` ("When a rule blocks you, stop and say so in your pull request or report. Never work around it"), work stops here for head chef / judge review to close PR `#1279` without merging and clear this duplicate ticket from the wheel queue.
+
+## 5. Files Touched
+
+- Added/Updated: `docs/reports/2026-12-18-onlinerecycle-apartment-condo-summer-break-howto-duplicate.md`
 - Untouched: `domains/onlinerecycle.net/site/blog/`, `domains/onlinerecycle.net/site/blog/index.html`, `domains/onlinerecycle.net/site/sitemap.xml`, and `tests/onlinerecycle-blog.test.mjs`.
