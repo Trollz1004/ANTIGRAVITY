@@ -35,6 +35,33 @@ Stopped without adding a new blog post under `domains/onlinerecycle.net/site/blo
 - The ticket also requires at least one third of the guide to be specific to a kind of business (which home-page-listed items it usually has, where they pile up, and when they get replaced) and directs to stop if that cannot be written.
 - "where to drop off old electronics in winter park" is a city/location query already covered by `towns-we-pick-up-from.html`, not a kind of business.
 
-## 5. Recommendation
+## 5. Eyes gate (existing covering page)
+
+Re-queued after the judge check failed for a missing Eyes gate PASS report. No new page was added. The capture is the existing covering post.
+
+Command: `node ops/eyes/shoot-page.mjs --site onlinerecycle.net --route "//blog/towns-we-pick-up-from.html" --out "%USERPROFILE%/antigravity/.fable-kitchen/for-josh" --name eyes-winter-park-towns-pickup`
+
+PASS · Eyes gate v1.1 · average 5.00 of 5 (lowest contrast 11.30:1, console errors 0, placeholders 0) · lowest 5 (Layout match) · idle-recycle-howto-20261220-0353
+
+Desktop (1440px): dark carbon-fibre chrome, gold borders, h1 "Towns We Pick Up From in Central Florida", Orange County list includes Winter Park (32789), yellow "Schedule Drop-Off or Free Pickup" button, footer STOP 06 / 06. Phone (412px): cards stack, Winter Park still listed, no sideways scroll, not a 404.
+
+```json
+{
+  "route": "//blog/towns-we-pick-up-from.html",
+  "finalPath": "//blog/towns-we-pick-up-from.html",
+  "phoneFinalPath": "//blog/towns-we-pick-up-from.html",
+  "selector": "main",
+  "scrollsSideways": false,
+  "desktopScrollsSideways": false,
+  "phoneScrollsSideways": false,
+  "pageErrors": [],
+  "desktopPicture": "%USERPROFILE%\\antigravity\\.fable-kitchen\\for-josh\\eyes-winter-park-towns-pickup-DESKTOP.png",
+  "phonePicture": "%USERPROFILE%\\antigravity\\.fable-kitchen\\for-josh\\eyes-winter-park-towns-pickup-PHONE.png"
+}
+```
+
+Full PASS report: `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-idle-recycle-howto-20261220-0353-PASS.md`.
+
+## 6. Recommendation
 
 Close this pull request without merging and skip per-town Winter Park drop-off prompts in the queue so PR `#571`'s town-post consolidation stays intact.
