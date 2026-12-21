@@ -78,6 +78,7 @@ c. Mission OS and 3D: earlier designs, what was tried and dropped, and why. Avat
 d. Date app front page: earlier designs and copy rulings. What Josh rejected, and his words for why.
 e. Dangling pointers: any path a current repo doc points at that no longer exists in git. Give the path and what it was.
 f. Conflicts: any older ruling that disagrees with funding first (2026-11-13), the merge rule (2026-11-16), public claims (2026-12-20) or the heart mark (2026-12-20).
+g. AI Studio work. Claude has not seen it. What was built there, for which product, its state today, the project and file names, and anything in it that changes the planned work above. This one first.
 
 ## First reply wanted from you
 
