@@ -1,9 +1,9 @@
 ---
-title: "What dating app verification should actually check"
-description: "What effective dating app verification must require before messaging, why optional badges fail, and how a timed question plus $1 check stops bots."
+title: 'What dating app verification should actually check'
+description: 'What effective dating app verification must require before messaging, why optional badges fail, and how a timed question plus $1 check stops bots.'
 date: 2026-09-30
-keyword: "dating app verification"
-canonical: "https://youandinotai.com/blog/dating-app-identity-verification/"
+keyword: 'dating app verification'
+canonical: 'https://youandinotai.com/blog/dating-app-identity-verification/'
 ---
 
 # What dating app verification should actually check

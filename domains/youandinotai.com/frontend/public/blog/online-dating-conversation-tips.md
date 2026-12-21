@@ -1,9 +1,9 @@
 ---
-title: "Online dating conversation tips that lead to a real date"
-description: "Practical online dating conversation tips that keep momentum steady, avoid endless texting traps, and turn a good match into a local coffee date."
+title: 'Online dating conversation tips that lead to a real date'
+description: 'Practical online dating conversation tips that keep momentum steady, avoid endless texting traps, and turn a good match into a local coffee date.'
 date: 2026-10-01
-keyword: "online dating conversation tips"
-canonical: "https://youandinotai.com/blog/online-dating-conversation-tips/"
+keyword: 'online dating conversation tips'
+canonical: 'https://youandinotai.com/blog/online-dating-conversation-tips/'
 ---
 
 # Online dating conversation tips that lead to a real date
