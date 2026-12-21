@@ -1,9 +1,9 @@
 ---
-title: "Dating app profile tips that get replies from real people"
-description: "Actionable dating app profile tips for photos, bios, and profile answers that spark easy conversations with verified singles."
+title: 'Dating app profile tips that get replies from real people'
+description: 'Actionable dating app profile tips for photos, bios, and profile answers that spark easy conversations with verified singles.'
 date: 2026-09-30
-keyword: "dating app profile tips"
-canonical: "https://youandinotai.com/blog/dating-app-profile-tips/"
+keyword: 'dating app profile tips'
+canonical: 'https://youandinotai.com/blog/dating-app-profile-tips/'
 ---
 
 # Dating app profile tips that get replies from real people

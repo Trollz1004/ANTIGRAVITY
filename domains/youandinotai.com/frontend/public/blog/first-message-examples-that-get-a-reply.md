@@ -1,9 +1,9 @@
 ---
-title: "First message examples that get a reply on dating apps"
-description: "Practical first message examples that get a reply on dating apps, plus how verified members connect on YouAndINotAI and in the /app/usa group chat."
+title: 'First message examples that get a reply on dating apps'
+description: 'Practical first message examples that get a reply on dating apps, plus how verified members connect on YouAndINotAI and in the /app/usa group chat.'
 date: 2026-11-20
-keyword: "first message examples that get a reply"
-canonical: "https://youandinotai.com/blog/first-message-examples-that-get-a-reply/"
+keyword: 'first message examples that get a reply'
+canonical: 'https://youandinotai.com/blog/first-message-examples-that-get-a-reply/'
 ---
 
 # First message examples that get a reply on dating apps

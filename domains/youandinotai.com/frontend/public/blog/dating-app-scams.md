@@ -1,9 +1,9 @@
 ---
-title: "How to spot a dating app scam before you waste a week"
-description: "How to spot dating app scams in the first three messages, protect your personal contact info, and use verified platforms that block scam rings."
+title: 'How to spot a dating app scam before you waste a week'
+description: 'How to spot dating app scams in the first three messages, protect your personal contact info, and use verified platforms that block scam rings.'
 date: 2026-09-25
-keyword: "dating app scams"
-canonical: "https://youandinotai.com/blog/dating-app-scams/"
+keyword: 'dating app scams'
+canonical: 'https://youandinotai.com/blog/dating-app-scams/'
 ---
 
 # How to spot a dating app scam before you waste a week

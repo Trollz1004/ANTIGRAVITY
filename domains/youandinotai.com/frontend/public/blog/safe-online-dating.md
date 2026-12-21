@@ -1,9 +1,9 @@
 ---
-title: "Safe online dating starts with a human check before messaging"
-description: "Essential safe online dating habits for protecting your privacy, planning public first dates, and choosing platforms that verify members upfront."
+title: 'Safe online dating starts with a human check before messaging'
+description: 'Essential safe online dating habits for protecting your privacy, planning public first dates, and choosing platforms that verify members upfront.'
 date: 2026-09-30
-keyword: "safe online dating"
-canonical: "https://youandinotai.com/blog/safe-online-dating/"
+keyword: 'safe online dating'
+canonical: 'https://youandinotai.com/blog/safe-online-dating/'
 ---
 
 # Safe online dating starts with a human check before messaging

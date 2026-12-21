@@ -1,9 +1,9 @@
 ---
-title: "Dating after divorce over 40 without wading through fake profiles"
-description: "A practical guide to dating after divorce over 40, setting clear boundaries, and meeting verified adults without sorting through fake accounts."
+title: 'Dating after divorce over 40 without wading through fake profiles'
+description: 'A practical guide to dating after divorce over 40, setting clear boundaries, and meeting verified adults without sorting through fake accounts.'
 date: 2026-10-01
-keyword: "dating after divorce over 40"
-canonical: "https://youandinotai.com/blog/dating-after-divorce-over-40/"
+keyword: 'dating after divorce over 40'
+canonical: 'https://youandinotai.com/blog/dating-after-divorce-over-40/'
 ---
 
 # Dating after divorce over 40 without wading through fake profiles
