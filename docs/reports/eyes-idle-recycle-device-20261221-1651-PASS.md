@@ -16,12 +16,18 @@ PASS · Eyes gate v1.1 · average 5.00 of 5 (lowest contrast 11.30:1, console er
   Originality: 5
   Tribute: 5
 
+Pictures in this pull request:
+
+![Desktop crop of the computing accepted card](./eyes-idle-recycle-device-20261221-1651-DESKTOP.png)
+
+![Phone crop of the computing accepted card](./eyes-idle-recycle-device-20261221-1651-PHONE.png)
+
 ```json
 {
   "route": "/#accepted",
   "selector": "#card-gear-computing",
   "pageErrors": [],
-  "desktopPicture": "%USERPROFILE%\\antigravity\\.fable-kitchen\\for-josh\\eyes-accepted-computing-surge-20261221-DESKTOP.png",
+  "desktopPicture": "docs/reports/eyes-idle-recycle-device-20261221-1651-DESKTOP.png",
   "desktopBox": {
     "x": 730.584228515625,
     "y": -51.27861022949219,
@@ -30,7 +36,7 @@ PASS · Eyes gate v1.1 · average 5.00 of 5 (lowest contrast 11.30:1, console er
   },
   "visibleText": "04.1 / COMPUTING, MOBILE & STORAGE SECURITY\nSTOP 04 / 06 · DEVICES\nEQUIPMENT WE ACCEPT & MEDIA SECURITY\n\nFrom single household laptops to multi-pallet office cleanouts, we process computing, networking, and peripheral hardware with strict storage media separation.\n\nCOMPUTING & SERVERS\nPCs, Laptops & Rack Gear\n\nDesktop towers, workstations, MacBooks, notebooks, rackmount servers, NAS units, motherboards, GPUs, RAM, and processors.\n\nMOBILE & OFFICE\nPhones, Tablets & Peripherals\n\nSmartphones, tablets, enterprise switches, routers, firewalls, monitors, docking stations, printers, cables, and UPS battery backups.\n\nSTORAGE SECURITY\nSSD / HDD Wipe & Destruction\n\nSolid-state and magnetic drives are separated at intake for multi-pass erasure or physical destruction before any chassis refurbishment.\n\nFLIP FOR SPEC CHECKLIST\nSchedule a Drop-Off",
   "desktopScrollsSideways": false,
-  "phonePicture": "%USERPROFILE%\\antigravity\\.fable-kitchen\\for-josh\\eyes-accepted-computing-surge-20261221-PHONE.png",
+  "phonePicture": "docs/reports/eyes-idle-recycle-device-20261221-1651-PHONE.png",
   "phoneBox": {
     "x": 13.300899505615234,
     "y": 28.374252319335938,
@@ -60,7 +66,7 @@ On screen, phone (computing card, 384px wide):
 
 Limits: one desktop and one phone crop of the computing card, not a seven-second cold-load motion capture; cookie banner hidden because the capture script accepts cookie consent; self-judged; no new post page exists.
 
-Pictures (kitchen, not in git):
-- `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-accepted-computing-surge-20261221-DESKTOP.png`
-- `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-accepted-computing-surge-20261221-PHONE.png`
-- `%USERPROFILE%\antigravity\.fable-kitchen\for-josh\eyes-accepted-computing-surge-20261221.json`
+Pictures in git:
+- `docs/reports/eyes-idle-recycle-device-20261221-1651-DESKTOP.png`
+- `docs/reports/eyes-idle-recycle-device-20261221-1651-PHONE.png`
+- `docs/reports/eyes-idle-recycle-device-20261221-1651.json`
