@@ -15,3 +15,5 @@ tests/onlinerecycle-blog.test.mjs treats an item absent from index.html and abou
 Blog filenames: no projector file. Open pull requests 1419, 1418 and 1417 are stop reports for other unnamed devices. None adds a projector post.
 
 Ticket step 1 says stop when the topic is not on the accepted list. Ticket step 3 says never name a device the home page does not list.
+
+Re-queued for a missing Eyes gate PASS. No post page exists, so the capture is the existing computing card. Report: docs/reports/eyes-idle-recycle-device-20261221-1635-PASS.md. Pictures live under %USERPROFILE%\antigravity\.fable-kitchen\for-josh\ and are not in git.
