@@ -38,5 +38,8 @@ None adds a 3D printers post.
 ## Funding
 A post on the live site would count. The accepted-list stop overrides writing it.
 
+## Re-queue
+Judge check failed: missing Eyes gate PASS report for a design-visual task. Recropped `#card-gear-computing` to `docs/reports/eyes-idle-recycle-device-20261221-1725-DESKTOP.png` and `-PHONE.png`. Those files are in this pull request. No post was added.
+
 ## What was not done
 No new post file. Blog index, sitemap, and blog test were not edited.
