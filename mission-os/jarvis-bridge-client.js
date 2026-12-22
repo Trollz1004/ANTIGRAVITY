@@ -1,8 +1,8 @@
 /**
- * Mission Agent OS (JARVIS / OPSIS) — Live Official Auth-Bridge Client
+ * Mission Agent OS (JARVIS / Claudia) — Live Official Auth-Bridge Client
  * Serves inside C:\ANTIGRAVITY\mission-os on :3130.
  *
- * Connects the Mission Control dashboard and JARVIS/OPSIS dropdown to the real
+ * Connects the Mission Control dashboard and JARVIS/Claudia dropdown to the real
  * official login-authenticated CLIs / ACP / A2A / MCP bridges on T5500:
  *   - gemini : agy CLI (ops/paperclip/agy-gemini.cmd) -> Google AI Studio / Gemini Ultra OAuth
  *   - claude : claude.exe -> Official Anthropic Claude OAuth Login (never an API key)
@@ -136,7 +136,7 @@
       jarvisLink.className =
         'flex items-center justify-between px-3 py-2 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all group';
       jarvisLink.innerHTML =
-        '<div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span><span class="font-medium truncate text-cyan-300">JARVIS / OPSIS</span></div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-cyan-500/30 text-cyan-300 text-[10px] font-mono">LIVE</kbd>';
+        '<div class="flex items-center gap-2 min-w-0"><span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span><span class="font-medium truncate text-cyan-300">JARVIS / Claudia</span></div><kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-cyan-500/30 text-cyan-300 text-[10px] font-mono">LIVE</kbd>';
       if (overviewLink && overviewLink.nextSibling) {
         nav.insertBefore(jarvisLink, overviewLink.nextSibling);
       } else {
@@ -145,7 +145,7 @@
     }
   }
 
-  // 3. Inject & sync the Top-Bar JARVIS / OPSIS Brain Dropdown + Quick Console Drawer
+  // 3. Inject & sync the Top-Bar JARVIS / Claudia Brain Dropdown + Quick Console Drawer
   function mountJarvisDropdownAndConsole() {
     const oldTrigger = document.getElementById('trigger-jarvis-modal');
 
@@ -157,8 +157,8 @@
         'display:flex;align-items:center;gap:6px;background:#071324;border:1px solid rgba(34,211,238,0.45);border-radius:10px;padding:3px 9px;box-shadow:0 0 14px -3px rgba(34,211,238,0.35);z-index:60;white-space:nowrap;flex-shrink:0;';
       bar.innerHTML = `
         <span style="width:8px;height:8px;border-radius:999px;background:#22d3ee;display:inline-block;box-shadow:0 0 8px #22d3ee;flex-shrink:0" id="mos-jarvis-dot"></span>
-        <span style="font:700 11px JetBrains Mono,monospace;color:#8aebff;letter-spacing:0.03em;white-space:nowrap">JARVIS / OPSIS:</span>
-        <select id="mos-jarvis-select" title="Select Official Authenticated Brain for JARVIS / OPSIS" style="background:#000f21;color:#d3e4fe;border:1px solid rgba(34,211,238,0.4);border-radius:6px;padding:2px 6px;font:600 11px JetBrains Mono,monospace;cursor:pointer;outline:none;white-space:nowrap">
+        <span style="font:700 11px JetBrains Mono,monospace;color:#8aebff;letter-spacing:0.03em;white-space:nowrap">JARVIS / Claudia:</span>
+        <select id="mos-jarvis-select" title="Select Official Authenticated Brain for JARVIS / Claudia" style="background:#000f21;color:#d3e4fe;border:1px solid rgba(34,211,238,0.4);border-radius:6px;padding:2px 6px;font:600 11px JetBrains Mono,monospace;cursor:pointer;outline:none;white-space:nowrap">
           ${BRAINS.map((b) => `<option value="${b.id}" ${b.id === activeBrain ? 'selected' : ''}>${b.label}</option>`).join('')}
         </select>
         <span id="mos-jarvis-auth-pill" style="font:700 10px JetBrains Mono,monospace;background:rgba(34,197,94,0.18);color:#4ade80;border:1px solid rgba(34,197,94,0.45);padding:2px 7px;border-radius:999px;white-space:nowrap">OAUTH OK</span>
@@ -274,7 +274,7 @@
         <div id="mos-drawer-header" style="background:#1b2b3f;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border-radius:12px 12px 0 0;user-select:none">
           <div style="display:flex;align-items:center;gap:8px">
             <span style="width:8px;height:8px;border-radius:999px;background:#22d3ee;display:inline-block"></span>
-            <span style="font:700 12px Inter,sans-serif;letter-spacing:0.03em">JARVIS / OPSIS LIVE BRIDGE</span>
+            <span style="font:700 12px Inter,sans-serif;letter-spacing:0.03em">JARVIS / Claudia LIVE BRIDGE</span>
             <span id="mos-drawer-brain-tag" style="font:600 10px JetBrains Mono,monospace;color:#8aebff;background:#000f21;padding:2px 6px;border-radius:4px">[${escHtml(getBrainMeta(activeBrain).short)}]</span>
           </div>
           <span style="font:600 11px JetBrains Mono,monospace;color:#8aebff">Ctrl+J ▴</span>
@@ -396,7 +396,7 @@
 
     const mainInput = document.getElementById('input-jarvis-prompt');
     if (mainInput) {
-      mainInput.placeholder = `Instruct JARVIS / OPSIS via ${meta.label} (${meta.cmdHint})...`;
+      mainInput.placeholder = `Instruct JARVIS / Claudia via ${meta.label} (${meta.cmdHint})...`;
     }
 
     const drawerTag = document.getElementById('mos-drawer-brain-tag');
@@ -447,7 +447,7 @@
       botEl.innerHTML = `
         <div class="flex items-center gap-2 pl-1 flex-wrap">
           <span style="width:8px;height:8px;border-radius:999px;background:${meta.dotColor};display:inline-block"></span>
-          <span class="font-label-code-sm text-label-code-sm font-semibold text-primary">OPSIS / JARVIS [${escHtml(meta.label)}]</span>
+          <span class="font-label-code-sm text-label-code-sm font-semibold text-primary">Claudia / JARVIS [${escHtml(meta.label)}]</span>
           <span class="font-label-code-sm text-label-code-sm text-primary bg-primary/10 px-1.5 py-0.5 rounded border border-primary/30">${escHtml(meta.protocol)}</span>
         </div>
         <div class="bg-surface-container-low text-on-surface p-3.5 rounded-xl w-full shadow-md border border-primary/30 font-body-md text-body-md whitespace-pre-wrap" data-reply-body="1">Dispatching live to ${escHtml(meta.short)} (${escHtml(meta.cmdHint)})...</div>
@@ -599,7 +599,7 @@
             <div class="flex items-center gap-2">
               <span class="material-symbols-outlined text-primary text-xl">verified</span>
               <div>
-                <span class="font-headline-sm text-headline-sm font-semibold text-on-surface">All 6 Official JARVIS / OPSIS Brains Verified Online (T5500)</span>
+                <span class="font-headline-sm text-headline-sm font-semibold text-on-surface">All 6 Official JARVIS / Claudia Brains Verified Online (T5500)</span>
                 <div class="font-label-code-sm text-label-code-sm text-on-surface-variant">Gemini Ultra (agy 1.4.0) · Claude Code (2.1.278) · OpenAI Codex (0.162.0) · xAI Grok (1.0.50 ACP/CLI) · Nous Hermes (0.21.7 :8643) · Local Fable (RTX 3070 8GB).</div>
               </div>
             </div>
