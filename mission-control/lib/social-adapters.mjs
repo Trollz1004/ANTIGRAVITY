@@ -69,7 +69,10 @@ export function validateBrand(brand) {
     return { ok: true, brand: DATEAPP_BRAND, key: BRAND_KEYS[DATEAPP_BRAND] };
   }
   if (!ALLOWED_BRANDS.includes(b)) {
-    return { ok: false, error: `brand must be one of: DREAM Online, AI Solutions, ${DATEAPP_BRAND} (aliases: ${DATEAPP_ALIASES.join(', ')})` };
+    return {
+      ok: false,
+      error: `brand must be one of: DREAM Online, AI Solutions, ${DATEAPP_BRAND} (aliases: ${DATEAPP_ALIASES.join(', ')})`,
+    };
   }
   return { ok: true, brand: b, key: BRAND_KEYS[b] };
 }
@@ -80,10 +83,12 @@ export function validateBrand(brand) {
 // they only ever gate marketing copy headed for the approval inbox.
 
 // Copy must never target or reference anyone who could be a minor.
-const MINOR_TERMS = /\b(teen|teens|teenager|teenagers|minor|minors|underage|under-age|kid|kids|child|children|schools?|students?)\b/i;
+const MINOR_TERMS =
+  /\b(teen|teens|teenager|teenagers|minor|minors|underage|under-age|kid|kids|child|children|schools?|students?)\b/i;
 
 // Copy must state or clearly imply an 18-and-over audience.
-const ADULT_HINTS = /\b(18\s*\+|18\s*and\s*(?:over|up|older)|18-and-over|adults?[\s-]?only|must\s+be\s+18|ages?\s+18\s*\+|21\s*\+)\b/i;
+const ADULT_HINTS =
+  /\b(18\s*\+|18\s*and\s*(?:over|up|older)|18-and-over|adults?[\s-]?only|must\s+be\s+18|ages?\s+18\s*\+|21\s*\+)\b/i;
 
 /**
  * 18-and-over venue check. Rejects any minors-adjacent term outright (even
@@ -95,17 +100,20 @@ export function checkAdultVenue(text) {
   const t = String(text || '');
   const minorHit = MINOR_TERMS.exec(t);
   if (minorHit) return { pass: false, reason: 'copy mentions a disallowed minors-adjacent term: ' + minorHit[0] };
-  if (!ADULT_HINTS.test(t)) return { pass: false, reason: 'copy does not state or clearly imply an adults-only (18+) product' };
+  if (!ADULT_HINTS.test(t))
+    return { pass: false, reason: 'copy does not state or clearly imply an adults-only (18+) product' };
   return { pass: true, reason: null };
 }
 
 // Internal governance / doctrine language that must never reach customer copy.
 // Node names stay banned after a node retires: the old name (sabretooth, also
 // spelled sabertooth) is kept next to the current ones (t5500, STUDIO-4070TI).
-const GOVERNANCE_TERMS = /\b(judge\s+lane|paperclip|doctrine|mission\s+control|jarvis|founder\s+token|omniroute|s1\s+lift|hermes\s+lane|sabretooth|sabertooth|t5500|studio[-\s]?4070\s?ti)\b/i;
+const GOVERNANCE_TERMS =
+  /\b(judge\s+lane|paperclip|doctrine|mission\s+control|jarvis|founder\s+token|omniroute|s1\s+lift|hermes\s+lane|sabretooth|sabertooth|t5500|studio[-\s]?4070\s?ti)\b/i;
 
 // The sale/listing must never be mentioned in customer-facing copy either.
-const SALE_TERMS = /\b(for\s+sale|for-sale|sale\s+listing|listed\s+for\s+sale|listing\s+is\s+live|acquire\s+(?:this|the)\s+(?:app|brand|domain)|buy\s+(?:this|the)\s+(?:app|brand|domain)|frozen\s+for\s+(?:features|feature))\b/i;
+const SALE_TERMS =
+  /\b(for\s+sale|for-sale|sale\s+listing|listed\s+for\s+sale|listing\s+is\s+live|acquire\s+(?:this|the)\s+(?:app|brand|domain)|buy\s+(?:this|the)\s+(?:app|brand|domain)|frozen\s+for\s+(?:features|feature))\b/i;
 
 /** Business-only check: no internal governance words, no mention of the sale or the listing. */
 export function checkBusinessOnly(text) {
@@ -124,7 +132,13 @@ const SYNDICATION = {
   wordpress: { name: 'WordPress', envNames: (B) => [`SEO_${B}_WORDPRESS_TOKEN`, `SEO_${B}_WORDPRESS_SITE`] },
   tumblr: {
     name: 'Tumblr',
-    envNames: (B) => [`SEO_${B}_TUMBLR_CONSUMER_KEY`, `SEO_${B}_TUMBLR_CONSUMER_SECRET`, `SEO_${B}_TUMBLR_TOKEN`, `SEO_${B}_TUMBLR_TOKEN_SECRET`, `SEO_${B}_TUMBLR_BLOG_ID`],
+    envNames: (B) => [
+      `SEO_${B}_TUMBLR_CONSUMER_KEY`,
+      `SEO_${B}_TUMBLR_CONSUMER_SECRET`,
+      `SEO_${B}_TUMBLR_TOKEN`,
+      `SEO_${B}_TUMBLR_TOKEN_SECRET`,
+      `SEO_${B}_TUMBLR_BLOG_ID`,
+    ],
   },
   blogger: { name: 'Blogger', envNames: (B) => [`SEO_${B}_BLOGGER_TOKEN`, `SEO_${B}_BLOGGER_BLOG_ID`] },
 };
@@ -145,7 +159,8 @@ export function listPlatforms({ envValue }) {
   for (const [id, def] of Object.entries(SYNDICATION)) {
     const envVarNames = ALLOWED_BRANDS.flatMap((brand) => def.envNames(BRAND_KEYS[brand]));
     const configuredByBrand = ALLOWED_BRANDS.some((brand) =>
-      def.envNames(BRAND_KEYS[brand]).every((n) => Boolean(envValue(n))));
+      def.envNames(BRAND_KEYS[brand]).every((n) => Boolean(envValue(n))),
+    );
     out.push({ id, name: def.name, brandScope: ALLOWED_BRANDS, configured: configuredByBrand, envVarNames });
   }
   for (const [id, def] of Object.entries(MANUAL)) {
@@ -154,8 +169,12 @@ export function listPlatforms({ envValue }) {
   return out;
 }
 
-export function isSyndicationPlatform(id) { return Object.prototype.hasOwnProperty.call(SYNDICATION, id); }
-export function isManualPlatform(id) { return Object.prototype.hasOwnProperty.call(MANUAL, id); }
+export function isSyndicationPlatform(id) {
+  return Object.prototype.hasOwnProperty.call(SYNDICATION, id);
+}
+export function isManualPlatform(id) {
+  return Object.prototype.hasOwnProperty.call(MANUAL, id);
+}
 
 /**
  * Execute a manual-handoff adapter: write the approved copy to
@@ -173,7 +192,8 @@ export function executeManualHandoff({ inboxDir, platform, id, title, body, bran
     writeFileSync(full, md, 'utf8');
     return { ok: true, path: full, fileName };
   } catch (e) {
-    const msg = e && typeof e.message === 'string' ? e.message.split(/\r?\n/)[0].slice(0, 240) : 'Manual handoff failed';
+    const msg =
+      e && typeof e.message === 'string' ? e.message.split(/\r?\n/)[0].slice(0, 240) : 'Manual handoff failed';
     return { ok: false, error: msg };
   }
 }

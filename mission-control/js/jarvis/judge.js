@@ -16,14 +16,41 @@ const LANE_NAME_KEY = 'jarvis_judge_lane_name';
 
 function escapeHtml(s) {
   return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
-function getLaneToken() { try { return sessionStorage.getItem(LANE_TOKEN_KEY) || ''; } catch { return ''; } }
-function setLaneToken(v) { try { sessionStorage.setItem(LANE_TOKEN_KEY, v); } catch { /* private window: tab still works this session */ } }
-function getLaneName() { try { return sessionStorage.getItem(LANE_NAME_KEY) || 'claude'; } catch { return 'claude'; } }
-function setLaneName(v) { try { sessionStorage.setItem(LANE_NAME_KEY, v); } catch { /* best effort */ } }
+function getLaneToken() {
+  try {
+    return sessionStorage.getItem(LANE_TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+function setLaneToken(v) {
+  try {
+    sessionStorage.setItem(LANE_TOKEN_KEY, v);
+  } catch {
+    /* private window: tab still works this session */
+  }
+}
+function getLaneName() {
+  try {
+    return sessionStorage.getItem(LANE_NAME_KEY) || 'claude';
+  } catch {
+    return 'claude';
+  }
+}
+function setLaneName(v) {
+  try {
+    sessionStorage.setItem(LANE_NAME_KEY, v);
+  } catch {
+    /* best effort */
+  }
+}
 
 async function fetchJson(url, opts, fetchImpl = fetch) {
   const r = await fetchImpl(url, { headers: { accept: 'application/json' }, ...opts });
@@ -87,19 +114,31 @@ async function createReview(fetchImpl = fetch) {
   const repo = document.getElementById('judge-repo')?.value || 'antigravity';
   const range = document.getElementById('judge-range')?.value || '';
   const title = document.getElementById('judge-title')?.value || '';
-  if (!range) { if (status) status.textContent = 'range is required'; return; }
-  const r = await fetchJson('/api/judge/reviews', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ repo, range, title }) }, fetchImpl);
-  if (status) status.textContent = r.ok ? 'created' : ((r.body && r.body.error) || 'HTTP ' + r.status);
+  if (!range) {
+    if (status) status.textContent = 'range is required';
+    return;
+  }
+  const r = await fetchJson(
+    '/api/judge/reviews',
+    { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ repo, range, title }) },
+    fetchImpl,
+  );
+  if (status) status.textContent = r.ok ? 'created' : (r.body && r.body.error) || 'HTTP ' + r.status;
   await loadFeed(fetchImpl);
 }
 
 async function postVerdict(id, verdict, fetchImpl = fetch) {
   const lane = getLaneName();
   const token = getLaneToken();
-  const r = await fetchJson(`/api/judge/${encodeURIComponent(id)}/verdict`, {
-    method: 'POST', headers: { 'content-type': 'application/json', 'x-judge-token': token },
-    body: JSON.stringify({ lane, verdict }),
-  }, fetchImpl);
+  const r = await fetchJson(
+    `/api/judge/${encodeURIComponent(id)}/verdict`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-judge-token': token },
+      body: JSON.stringify({ lane, verdict }),
+    },
+    fetchImpl,
+  );
   return r;
 }
 
@@ -109,17 +148,22 @@ function initLaneRow() {
   const save = document.getElementById('judge-lane-save');
   if (laneSelect) laneSelect.value = getLaneName();
   if (tokenInput) tokenInput.value = getLaneToken();
-  if (save) save.addEventListener('click', () => {
-    setLaneName(laneSelect ? laneSelect.value : 'claude');
-    setLaneToken(tokenInput ? tokenInput.value : '');
-    const status = document.getElementById('judge-lane-status');
-    if (status) status.textContent = 'saved for this tab only';
-  });
+  if (save)
+    save.addEventListener('click', () => {
+      setLaneName(laneSelect ? laneSelect.value : 'claude');
+      setLaneToken(tokenInput ? tokenInput.value : '');
+      const status = document.getElementById('judge-lane-status');
+      if (status) status.textContent = 'saved for this tab only';
+    });
 }
 
 function initActions() {
   const form = document.getElementById('judge-form');
-  if (form) form.addEventListener('submit', (ev) => { ev.preventDefault(); createReview(); });
+  if (form)
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      createReview();
+    });
   const feed = document.getElementById('judge-feed');
   if (!feed) return;
   feed.addEventListener('click', async (ev) => {
@@ -127,7 +171,7 @@ function initActions() {
     if (verdictBtn) {
       verdictBtn.disabled = true;
       const r = await postVerdict(verdictBtn.dataset.id, verdictBtn.dataset.verdict);
-      if (!r.ok) alert((r.body && r.body.error) || ('HTTP ' + r.status)); // eslint-disable-line no-alert
+      if (!r.ok) alert((r.body && r.body.error) || 'HTTP ' + r.status); // eslint-disable-line no-alert
       await loadFeed();
       return;
     }
@@ -135,7 +179,7 @@ function initActions() {
     if (execBtn) {
       execBtn.disabled = true;
       const r = await inboxPerformAction(execBtn.dataset.execute, 'approve');
-      if (!r.ok) alert((r.body && r.body.error) || ('HTTP ' + r.status)); // eslint-disable-line no-alert
+      if (!r.ok) alert((r.body && r.body.error) || 'HTTP ' + r.status); // eslint-disable-line no-alert
       await loadFeed();
     }
   });
@@ -147,7 +191,10 @@ function initJudge() {
   let loaded = false;
   document.querySelectorAll('.nav-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
-      if (tab.dataset && tab.dataset.tab === 'judge' && !loaded) { loaded = true; loadFeed(); }
+      if (tab.dataset && tab.dataset.tab === 'judge' && !loaded) {
+        loaded = true;
+        loadFeed();
+      }
     });
   });
 }
@@ -157,6 +204,15 @@ if (typeof document !== 'undefined') {
 }
 
 export {
-  escapeHtml, getLaneToken, setLaneToken, getLaneName, setLaneName, verdictPill,
-  loadFeed, createReview, postVerdict, initJudge, getFounderToken,
+  escapeHtml,
+  getLaneToken,
+  setLaneToken,
+  getLaneName,
+  setLaneName,
+  verdictPill,
+  loadFeed,
+  createReview,
+  postVerdict,
+  initJudge,
+  getFounderToken,
 };

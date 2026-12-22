@@ -12,11 +12,11 @@ The paper has one job: prove the claim is true. The video has a different job: m
 
 Before anything, decide the audience:
 
-| Audience | Prerequisites | Pacing | Depth |
-|----------|--------------|--------|-------|
-| General public | None | Slow, many analogies | Intuition only, skip proofs |
-| Undergrad students | Basic math/CS | Medium, some formalism | Key equations, skip derivations |
-| Grad students / researchers | Domain knowledge | Faster, more notation | Full equations, sketch proofs |
+| Audience                    | Prerequisites    | Pacing                 | Depth                           |
+| --------------------------- | ---------------- | ---------------------- | ------------------------------- |
+| General public              | None             | Slow, many analogies   | Intuition only, skip proofs     |
+| Undergrad students          | Basic math/CS    | Medium, some formalism | Key equations, skip derivations |
+| Grad students / researchers | Domain knowledge | Faster, more notation  | Full equations, sketch proofs   |
 
 This determines everything: vocabulary, pacing, which sections to animate, how much math to show.
 
@@ -24,14 +24,14 @@ This determines everything: vocabulary, pacing, which sections to animate, how m
 
 Most paper explainers fit this structure (scale times proportionally for longer videos):
 
-| Section | Duration | Purpose |
-|---------|----------|---------|
-| **Hook** | 0:00-0:30 | Surprising result or provocative question |
-| **Problem** | 0:30-1:30 | What was broken/missing before this paper |
-| **Key insight** | 1:30-3:00 | The core idea, explained visually |
-| **How it works** | 3:00-4:00 | Method/algorithm, simplified |
-| **Evidence** | 4:00-4:30 | Key result that proves it works |
-| **Implications** | 4:30-5:00 | Why it matters, what it enables |
+| Section          | Duration  | Purpose                                   |
+| ---------------- | --------- | ----------------------------------------- |
+| **Hook**         | 0:00-0:30 | Surprising result or provocative question |
+| **Problem**      | 0:30-1:30 | What was broken/missing before this paper |
+| **Key insight**  | 1:30-3:00 | The core idea, explained visually         |
+| **How it works** | 3:00-4:00 | Method/algorithm, simplified              |
+| **Evidence**     | 4:00-4:30 | Key result that proves it works           |
+| **Implications** | 4:30-5:00 | Why it matters, what it enables           |
 
 ### What to skip
 
@@ -55,10 +55,12 @@ Write the full narration before any code. Every sentence maps to a visual beat. 
 
 ```markdown
 ## Hook (30s)
+
 "What if I told you that a model with 7 billion parameters can outperform
 one with 70 billion — if you train it on the right data?"
 
 ## Problem (60s)
+
 "The standard approach is to scale up. More parameters, more compute.
 [VISUAL: bar chart showing model sizes growing exponentially]
 But Chinchilla showed us that most models are undertrained..."
@@ -228,6 +230,7 @@ self.play(tracker.animate.set_value(10), run_time=5, rate_func=linear)
 ## Domain-specific patterns
 
 ### ML papers
+
 - Show data flow through the model (animated pipeline)
 - Training curves with `ValueTracker`
 - Attention heatmaps as colored grids
@@ -235,12 +238,14 @@ self.play(tracker.animate.set_value(10), run_time=5, rate_func=linear)
 - Loss landscape as 3D surface with gradient descent dot
 
 ### Physics/math papers
+
 - Use `LinearTransformationScene` for linear algebra
 - Vector fields with `ArrowVectorField` / `StreamLines`
 - Phase spaces with `NumberPlane` + trajectories
 - Wave equations with time-parameterized plots
 
 ### Systems/architecture papers
+
 - Pipeline diagrams built progressively
 - `ShowPassingFlash` for data flow along arrows
 - `ZoomedScene` for zooming into components

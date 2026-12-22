@@ -10,53 +10,53 @@ re-run the check rather than believing either one.
 ## There is one node
 
 `192.168.0.8` resolves to **SABRETOOTH — this machine.** That matters because
-`briefings/BRIEFING.md` §3 still says *"T5500 (192.168.0.8) runs everything"*.
+`briefings/BRIEFING.md` §3 still says _"T5500 (192.168.0.8) runs everything"_.
 That IP is not a second box; it is this box. There is no live T5500 and no live
 Aurora/Alienware on this LAN. Other ARP neighbours exist (`.4 .6 .7 .9 .12 .20
 .28`) but none answer ICMP or NetBIOS, so none is identified as a project node.
 
 Plan for one node until a second one is physically standing up.
 
-**But separate the ROLE from the MACHINE.** The T5500 *node role* is dead — there
-is no live T5500 on this LAN and `192.168.0.8` is Sabretooth. The T5500 *machine*
+**But separate the ROLE from the MACHINE.** The T5500 _node role_ is dead — there
+is no live T5500 on this LAN and `192.168.0.8` is Sabretooth. The T5500 _machine_
 is real and owned: dual-Xeon / i7-4960X class, 32 GB RAM, AMD RX 6800 16 GB,
 device name `DESKTOP-TQD7EIT`. Joshua has earmarked it as the **DREAM Online
-MMORPG server**, gated behind four things working *and tested* first: Mission
+MMORPG server**, gated behind four things working _and tested_ first: Mission
 Control, Date App, customer support, marketing.
 
 Saying "there is no T5500" is wrong and was said repeatedly in this repo. Say
-instead: *T5500 is not a live node; it is reserved hardware behind a gate.* When
+instead: _T5500 is not a live node; it is reserved hardware behind a gate._ When
 it comes online, Unreal Engine and its in-editor MCP server go there and Hermes
 points at that remote URL.
 
 ## What is bound right now — 15 services on one box
 
-| Port | Process | Service |
-|---|---|---|
-| 3001 | node | CRM frontend (`crm/frontend`) |
-| 3100 | node | **Paperclip — Mission Control.** Identity verified: `/api/openapi.json` → `"Paperclip API"` |
-| 3140 | node | Buffy CEO bridge (`paperclip-freebuff-ceo-bridge`) |
-| 3151 | node | mission-control-v5 |
-| 3200 | node | Date app frontend (youandinotai.com) |
-| 5432 | postgres | Date app database |
-| 6379 | redis-server | Date app cache |
-| **8000** | python3.13 | **Date app backend API** (FastAPI, `backend/fastapi-app`) |
-| 8001 | python3.13 | CRM backend |
-| 8787 | python3.13 | mission-control-v6 (uptime watchdog) |
-| 9119 | python | Hermes |
-| **8642** | python | **ox-alpha Hermes gateway.** Serves `/health`, **not** `/api/health` — a check written against `/api/health` reports it down while it runs. Restarted 2026-08-26; nothing supervises it, so it dies on reboot. |
-| **9134** | node | **official-vote-service** — council ballots, carved out of MC5 so that app can be retired. Parity with `:3151` proven byte-identical. Loopback only: governance, not a public surface. Also unsupervised. |
-| 11434 | ollama | Ollama (fail-safe route only) |
-| 20128 | node | OmniRoute gateway |
-| 27017 | mongod | CRM database |
-| 54329 | postgres | Paperclip's embedded database |
+| Port     | Process      | Service                                                                                                                                                                                                        |
+| -------- | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 3001     | node         | CRM frontend (`crm/frontend`)                                                                                                                                                                                  |
+| 3100     | node         | **Paperclip — Mission Control.** Identity verified: `/api/openapi.json` → `"Paperclip API"`                                                                                                                    |
+| 3140     | node         | Buffy CEO bridge (`paperclip-freebuff-ceo-bridge`)                                                                                                                                                             |
+| 3151     | node         | mission-control-v5                                                                                                                                                                                             |
+| 3200     | node         | Date app frontend (youandinotai.com)                                                                                                                                                                           |
+| 5432     | postgres     | Date app database                                                                                                                                                                                              |
+| 6379     | redis-server | Date app cache                                                                                                                                                                                                 |
+| **8000** | python3.13   | **Date app backend API** (FastAPI, `backend/fastapi-app`)                                                                                                                                                      |
+| 8001     | python3.13   | CRM backend                                                                                                                                                                                                    |
+| 8787     | python3.13   | mission-control-v6 (uptime watchdog)                                                                                                                                                                           |
+| 9119     | python       | Hermes                                                                                                                                                                                                         |
+| **8642** | python       | **ox-alpha Hermes gateway.** Serves `/health`, **not** `/api/health` — a check written against `/api/health` reports it down while it runs. Restarted 2026-08-26; nothing supervises it, so it dies on reboot. |
+| **9134** | node         | **official-vote-service** — council ballots, carved out of MC5 so that app can be retired. Parity with `:3151` proven byte-identical. Loopback only: governance, not a public surface. Also unsupervised.      |
+| 11434    | ollama       | Ollama (fail-safe route only)                                                                                                                                                                                  |
+| 20128    | node         | OmniRoute gateway                                                                                                                                                                                              |
+| 27017    | mongod       | CRM database                                                                                                                                                                                                   |
+| 54329    | postgres     | Paperclip's embedded database                                                                                                                                                                                  |
 
-This is why `.agents/harness-config/hermes.yaml` says *"this node runs hot with
-Hermes + the stack alone."* It is not an estimate.
+This is why `.agents/harness-config/hermes.yaml` says _"this node runs hot with
+Hermes + the stack alone."_ It is not an estimate.
 
 ## The Unreal / backend-API question, settled
 
-The standing belief was *"hermes mcp for unreal engine is same as back end api."*
+The standing belief was _"hermes mcp for unreal engine is same as back end api."_
 **They are not the same. They are two unrelated things that want the same port,**
 which is exactly why they look identical from the outside:
 
@@ -71,7 +71,7 @@ Three further facts worth having before planning Unreal work:
 1. **Unreal Engine is not installed** on this machine. No `.uproject` exists
    anywhere. Port 30010 (Unreal Remote Control) is not listening.
 2. **Epic's Unreal MCP server runs inside the Unreal Editor process.** Hermes is
-   only ever a *client* of it. There is no Hermes-side Unreal server to host, so
+   only ever a _client_ of it. There is no Hermes-side Unreal server to host, so
    "moving the Unreal MCP" is not a thing that can be done — it lives wherever
    the editor lives.
 3. **There are no Unreal skills.** `.agents/skills/README.md` claimed a Game
@@ -86,7 +86,7 @@ collision is Unreal's default MCP port versus the date-app backend, and Hermes i
 not a party to it.
 
 That collision resolves itself when the DREAM box arrives, because Unreal will run
-*there*:
+_there_:
 
 ```
 Sabretooth                          DREAM box (when it exists)
@@ -96,19 +96,21 @@ Sabretooth                          DREAM box (when it exists)
 
 `.agents/harness-config/hermes.yaml` already records this as the plan. Follow it:
 when the box is live, re-point `mcp_servers.unreal-engine.url` at that machine and
-set the port in *Editor Preferences → Model Context Protocol* if the default is
+set the port in _Editor Preferences → Model Context Protocol_ if the default is
 taken. Do not enable the entry on Sabretooth.
 
 ## DREAM box readiness
 
 Ready now, no action needed:
+
 - The remote-MCP plan is written down and correct.
 - Nothing on Sabretooth needs to move or stop to make room.
 
 Blocking, and none of it is fixed by hardware:
+
 - Unreal Engine is not installed and the project file has never been created.
 - `docs/planning/first-playable-risk-register.md` already carries this as
-  *"Engine missing | Open | High"*.
+  _"Engine missing | Open | High"_.
 - The DREAM repo today is documentation, data contracts, and two dependency-free
   Node prototypes (`dreamops-bridge` :9133, `live-npc-lab` :9127), neither running.
 
@@ -127,12 +129,12 @@ the machine actually running the Editor.
 
 Shortlist, in install order, first-party first:
 
-| Skill | Source | Why |
-|---|---|---|
-| `unreal-mcp` | `epicgames/unreal-engine-skills-for-claude-code-plugin` | **Official Epic.** Pairs with the MCP server that runs inside Unreal Editor — the piece this whole question hinges on. |
-| `unreal-skill` | `epicgames/…-plugin` | Official companion to the above. |
-| `unreal-mcp` | `nousresearch/hermes-agent` | Hermes' own. Counterpart to `optional-mcps/unreal-engine/manifest.yaml`, already present in the Hermes install. |
-| `ue-project-context`, `ue-gameplay-framework`, `ue-networking-replication` | `quodsoler/unreal-engine-skills` | The three that matter for an open-world MMO. That publisher has ~30 `ue-*` skills; take these first, not the set. |
+| Skill                                                                      | Source                                                  | Why                                                                                                                    |
+| -------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `unreal-mcp`                                                               | `epicgames/unreal-engine-skills-for-claude-code-plugin` | **Official Epic.** Pairs with the MCP server that runs inside Unreal Editor — the piece this whole question hinges on. |
+| `unreal-skill`                                                             | `epicgames/…-plugin`                                    | Official companion to the above.                                                                                       |
+| `unreal-mcp`                                                               | `nousresearch/hermes-agent`                             | Hermes' own. Counterpart to `optional-mcps/unreal-engine/manifest.yaml`, already present in the Hermes install.        |
+| `ue-project-context`, `ue-gameplay-framework`, `ue-networking-replication` | `quodsoler/unreal-engine-skills`                        | The three that matter for an open-world MMO. That publisher has ~30 `ue-*` skills; take these first, not the set.      |
 
 Neither `epicgames/…` nor `quodsoler/…` nor `nousresearch/hermes-agent` is a
 registered marketplace on this machine — only `claude-plugins-official` and
@@ -154,11 +156,11 @@ Checked before the DREAM box gets built on it, because a shortlist is an
 inventory and this repo has burned a full session on inventories nobody checked.
 All three publishers exist and every named skill is really there:
 
-| Source | Verified |
-|---|---|
-| `epicgames/unreal-engine-skills-for-claude-code-plugin` | exists (231 stars, pushed 2026-07-22). Ships exactly three skills: **`unreal-mcp`**, **`unreal-skill`**, `create-toolset`. Both named skills confirmed. |
-| `nousresearch/hermes-agent` | exists. Carries `optional-skills/creative/unreal-mcp/SKILL.md` **and** `optional-mcps/unreal-engine/manifest.yaml` — the same manifest already sitting parked in the local Hermes install, so the two halves line up. |
-| `quodsoler/unreal-engine-skills` | exists (322 stars). **27** `ue-*` skills, not ~30. `ue-project-context`, `ue-gameplay-framework`, `ue-networking-replication` all confirmed present. |
+| Source                                                  | Verified                                                                                                                                                                                                              |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `epicgames/unreal-engine-skills-for-claude-code-plugin` | exists (231 stars, pushed 2026-07-22). Ships exactly three skills: **`unreal-mcp`**, **`unreal-skill`**, `create-toolset`. Both named skills confirmed.                                                               |
+| `nousresearch/hermes-agent`                             | exists. Carries `optional-skills/creative/unreal-mcp/SKILL.md` **and** `optional-mcps/unreal-engine/manifest.yaml` — the same manifest already sitting parked in the local Hermes install, so the two halves line up. |
+| `quodsoler/unreal-engine-skills`                        | exists (322 stars). **27** `ue-*` skills, not ~30. `ue-project-context`, `ue-gameplay-framework`, `ue-networking-replication` all confirmed present.                                                                  |
 
 **Add a fourth from quodsoler: `ue-mass-entity`.** It covers Mass Entity — UE5's
 ECS for large-scale entity simulation, MassCrowd, MassProcessor, MassSpawner,

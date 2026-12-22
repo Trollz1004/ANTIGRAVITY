@@ -33,30 +33,55 @@ async function loadPlatforms(fetchImpl = fetch) {
 }
 
 function renderPlatformOptions(select, platforms) {
-  if (!platforms.length) { select.innerHTML = '<option value="">no platforms configured</option>'; return; }
-  select.innerHTML = platforms.map((p) =>
-    `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}${p.configured ? '' : ' (not configured)'}</option>`
-  ).join('');
+  if (!platforms.length) {
+    select.innerHTML = '<option value="">no platforms configured</option>';
+    return;
+  }
+  select.innerHTML = platforms
+    .map(
+      (p) =>
+        `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)}${p.configured ? '' : ' (not configured)'}</option>`,
+    )
+    .join('');
 }
 
 function renderCheckResult(el, checks) {
   if (!el) return;
-  if (!checks) { el.innerHTML = ''; return; }
+  if (!checks) {
+    el.innerHTML = '';
+    return;
+  }
   const c = checks.compliance || {};
   const s = checks.copyScore || {};
   const compliancePill = c.pass
     ? '<span class="check-pill pass">compliance: pass</span>'
     : `<span class="check-pill fail">compliance: fail — ${escapeHtml(c.matched || 'rule ' + c.ruleIndex)}</span>`;
-  const scorePill = typeof s.score === 'number'
-    ? `<span class="check-pill ${s.score === 5 ? 'pass' : 'fail'}">copy score: ${s.score}/5${(s.tripped || []).length ? ' — ' + escapeHtml(s.tripped.map((t) => t.rule).slice(0, 2).join(', ')) : ''}</span>`
-    : '';
+  const scorePill =
+    typeof s.score === 'number'
+      ? `<span class="check-pill ${s.score === 5 ? 'pass' : 'fail'}">copy score: ${s.score}/5${
+          (s.tripped || []).length
+            ? ' — ' +
+              escapeHtml(
+                s.tripped
+                  .map((t) => t.rule)
+                  .slice(0, 2)
+                  .join(', '),
+              )
+            : ''
+        }</span>`
+      : '';
   el.innerHTML = compliancePill + scorePill;
 }
 
 function renderProposals(el, proposals) {
   if (!el) return;
-  if (!proposals.length) { el.innerHTML = '<p class="placeholder">No proposals yet.</p>'; return; }
-  el.innerHTML = proposals.map((p) => `
+  if (!proposals.length) {
+    el.innerHTML = '<p class="placeholder">No proposals yet.</p>';
+    return;
+  }
+  el.innerHTML = proposals
+    .map(
+      (p) => `
     <div class="proposal-row">
       <div class="proposal-row-head">
         <b>${escapeHtml(p.platform)}</b>
@@ -65,7 +90,9 @@ function renderProposals(el, proposals) {
       </div>
       <div class="inbox-row-body">${escapeHtml(p.title)}</div>
     </div>
-  `).join('');
+  `,
+    )
+    .join('');
 }
 
 async function loadProposals(fetchImpl = fetch) {
@@ -80,17 +107,29 @@ async function loadProposals(fetchImpl = fetch) {
 }
 
 async function submitProposal(payload, fetchImpl = fetch) {
-  return fetchJson('/api/social/proposals', {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
-  }, fetchImpl);
+  return fetchJson(
+    '/api/social/proposals',
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+    fetchImpl,
+  );
 }
 
 // Drafts one post in Hermes voice (youandinotai brand only). Never
 // creates a proposal; the caller decides what to do with the draft.
 async function draftWithFable(payload, fetchImpl = fetch) {
-  return fetchJson('/api/social/draft', {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(payload),
-  }, fetchImpl);
+  return fetchJson(
+    '/api/social/draft',
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    },
+    fetchImpl,
+  );
 }
 
 function initSocial() {
@@ -148,4 +187,15 @@ if (typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', initSocial);
 }
 
-export { escapeHtml, fetchJson, loadPlatforms, renderPlatformOptions, renderCheckResult, loadProposals, renderProposals, submitProposal, draftWithFable, initSocial };
+export {
+  escapeHtml,
+  fetchJson,
+  loadPlatforms,
+  renderPlatformOptions,
+  renderCheckResult,
+  loadProposals,
+  renderProposals,
+  submitProposal,
+  draftWithFable,
+  initSocial,
+};

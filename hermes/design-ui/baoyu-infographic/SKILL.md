@@ -1,6 +1,6 @@
 ---
 name: baoyu-infographic
-description: "Infographics: 21 layouts x 21 styles (信息图, 可视化)."
+description: 'Infographics: 21 layouts x 21 styles (信息图, 可视化).'
 version: 1.56.1
 author: 宝玉 (JimLiu)
 license: MIT
@@ -23,90 +23,90 @@ Trigger this skill when the user asks to create an infographic, visual summary, 
 
 ## Options
 
-| Option | Values |
-|--------|--------|
-| Layout | 21 options (see Layout Gallery), default: bento-grid |
-| Style | 21 options (see Style Gallery), default: craft-handmade |
-| Aspect | Named: landscape (16:9), portrait (9:16), square (1:1). Custom: any W:H ratio (e.g., 3:4, 4:3, 2.35:1) |
-| Language | en, zh, ja, etc. |
+| Option   | Values                                                                                                 |
+| -------- | ------------------------------------------------------------------------------------------------------ |
+| Layout   | 21 options (see Layout Gallery), default: bento-grid                                                   |
+| Style    | 21 options (see Style Gallery), default: craft-handmade                                                |
+| Aspect   | Named: landscape (16:9), portrait (9:16), square (1:1). Custom: any W:H ratio (e.g., 3:4, 4:3, 2.35:1) |
+| Language | en, zh, ja, etc.                                                                                       |
 
 ## Layout Gallery
 
-| Layout | Best For |
-|--------|----------|
-| `linear-progression` | Timelines, processes, tutorials |
-| `binary-comparison` | A vs B, before-after, pros-cons |
-| `comparison-matrix` | Multi-factor comparisons |
-| `hierarchical-layers` | Pyramids, priority levels |
-| `tree-branching` | Categories, taxonomies |
-| `hub-spoke` | Central concept with related items |
-| `structural-breakdown` | Exploded views, cross-sections |
-| `bento-grid` | Multiple topics, overview (default) |
-| `iceberg` | Surface vs hidden aspects |
-| `bridge` | Problem-solution |
-| `funnel` | Conversion, filtering |
-| `isometric-map` | Spatial relationships |
-| `dashboard` | Metrics, KPIs |
-| `periodic-table` | Categorized collections |
-| `comic-strip` | Narratives, sequences |
-| `story-mountain` | Plot structure, tension arcs |
-| `jigsaw` | Interconnected parts |
-| `venn-diagram` | Overlapping concepts |
-| `winding-roadmap` | Journey, milestones |
-| `circular-flow` | Cycles, recurring processes |
-| `dense-modules` | High-density modules, data-rich guides |
+| Layout                 | Best For                               |
+| ---------------------- | -------------------------------------- |
+| `linear-progression`   | Timelines, processes, tutorials        |
+| `binary-comparison`    | A vs B, before-after, pros-cons        |
+| `comparison-matrix`    | Multi-factor comparisons               |
+| `hierarchical-layers`  | Pyramids, priority levels              |
+| `tree-branching`       | Categories, taxonomies                 |
+| `hub-spoke`            | Central concept with related items     |
+| `structural-breakdown` | Exploded views, cross-sections         |
+| `bento-grid`           | Multiple topics, overview (default)    |
+| `iceberg`              | Surface vs hidden aspects              |
+| `bridge`               | Problem-solution                       |
+| `funnel`               | Conversion, filtering                  |
+| `isometric-map`        | Spatial relationships                  |
+| `dashboard`            | Metrics, KPIs                          |
+| `periodic-table`       | Categorized collections                |
+| `comic-strip`          | Narratives, sequences                  |
+| `story-mountain`       | Plot structure, tension arcs           |
+| `jigsaw`               | Interconnected parts                   |
+| `venn-diagram`         | Overlapping concepts                   |
+| `winding-roadmap`      | Journey, milestones                    |
+| `circular-flow`        | Cycles, recurring processes            |
+| `dense-modules`        | High-density modules, data-rich guides |
 
 Full definitions: `references/layouts/<layout>.md`
 
 ## Style Gallery
 
-| Style | Description |
-|-------|-------------|
-| `craft-handmade` | Hand-drawn, paper craft (default) |
-| `claymation` | 3D clay figures, stop-motion |
-| `kawaii` | Japanese cute, pastels |
-| `storybook-watercolor` | Soft painted, whimsical |
-| `chalkboard` | Chalk on black board |
-| `cyberpunk-neon` | Neon glow, futuristic |
-| `bold-graphic` | Comic style, halftone |
-| `aged-academia` | Vintage science, sepia |
-| `corporate-memphis` | Flat vector, vibrant |
-| `technical-schematic` | Blueprint, engineering |
-| `origami` | Folded paper, geometric |
-| `pixel-art` | Retro 8-bit |
-| `ui-wireframe` | Grayscale interface mockup |
-| `subway-map` | Transit diagram |
-| `ikea-manual` | Minimal line art |
-| `knolling` | Organized flat-lay |
-| `lego-brick` | Toy brick construction |
-| `pop-laboratory` | Blueprint grid, coordinate markers, lab precision |
-| `morandi-journal` | Hand-drawn doodle, warm Morandi tones |
-| `retro-pop-grid` | 1970s retro pop art, Swiss grid, thick outlines |
-| `hand-drawn-edu` | Macaron pastels, hand-drawn wobble, stick figures |
+| Style                  | Description                                       |
+| ---------------------- | ------------------------------------------------- |
+| `craft-handmade`       | Hand-drawn, paper craft (default)                 |
+| `claymation`           | 3D clay figures, stop-motion                      |
+| `kawaii`               | Japanese cute, pastels                            |
+| `storybook-watercolor` | Soft painted, whimsical                           |
+| `chalkboard`           | Chalk on black board                              |
+| `cyberpunk-neon`       | Neon glow, futuristic                             |
+| `bold-graphic`         | Comic style, halftone                             |
+| `aged-academia`        | Vintage science, sepia                            |
+| `corporate-memphis`    | Flat vector, vibrant                              |
+| `technical-schematic`  | Blueprint, engineering                            |
+| `origami`              | Folded paper, geometric                           |
+| `pixel-art`            | Retro 8-bit                                       |
+| `ui-wireframe`         | Grayscale interface mockup                        |
+| `subway-map`           | Transit diagram                                   |
+| `ikea-manual`          | Minimal line art                                  |
+| `knolling`             | Organized flat-lay                                |
+| `lego-brick`           | Toy brick construction                            |
+| `pop-laboratory`       | Blueprint grid, coordinate markers, lab precision |
+| `morandi-journal`      | Hand-drawn doodle, warm Morandi tones             |
+| `retro-pop-grid`       | 1970s retro pop art, Swiss grid, thick outlines   |
+| `hand-drawn-edu`       | Macaron pastels, hand-drawn wobble, stick figures |
 
 Full definitions: `references/styles/<style>.md`
 
 ## Recommended Combinations
 
-| Content Type | Layout + Style |
-|--------------|----------------|
-| Timeline/History | `linear-progression` + `craft-handmade` |
-| Step-by-step | `linear-progression` + `ikea-manual` |
-| A vs B | `binary-comparison` + `corporate-memphis` |
-| Hierarchy | `hierarchical-layers` + `craft-handmade` |
-| Overlap | `venn-diagram` + `craft-handmade` |
-| Conversion | `funnel` + `corporate-memphis` |
-| Cycles | `circular-flow` + `craft-handmade` |
-| Technical | `structural-breakdown` + `technical-schematic` |
-| Metrics | `dashboard` + `corporate-memphis` |
-| Educational | `bento-grid` + `chalkboard` |
-| Journey | `winding-roadmap` + `storybook-watercolor` |
-| Categories | `periodic-table` + `bold-graphic` |
-| Product Guide | `dense-modules` + `morandi-journal` |
-| Technical Guide | `dense-modules` + `pop-laboratory` |
-| Trendy Guide | `dense-modules` + `retro-pop-grid` |
-| Educational Diagram | `hub-spoke` + `hand-drawn-edu` |
-| Process Tutorial | `linear-progression` + `hand-drawn-edu` |
+| Content Type        | Layout + Style                                 |
+| ------------------- | ---------------------------------------------- |
+| Timeline/History    | `linear-progression` + `craft-handmade`        |
+| Step-by-step        | `linear-progression` + `ikea-manual`           |
+| A vs B              | `binary-comparison` + `corporate-memphis`      |
+| Hierarchy           | `hierarchical-layers` + `craft-handmade`       |
+| Overlap             | `venn-diagram` + `craft-handmade`              |
+| Conversion          | `funnel` + `corporate-memphis`                 |
+| Cycles              | `circular-flow` + `craft-handmade`             |
+| Technical           | `structural-breakdown` + `technical-schematic` |
+| Metrics             | `dashboard` + `corporate-memphis`              |
+| Educational         | `bento-grid` + `chalkboard`                    |
+| Journey             | `winding-roadmap` + `storybook-watercolor`     |
+| Categories          | `periodic-table` + `bold-graphic`              |
+| Product Guide       | `dense-modules` + `morandi-journal`            |
+| Technical Guide     | `dense-modules` + `pop-laboratory`             |
+| Trendy Guide        | `dense-modules` + `retro-pop-grid`             |
+| Educational Diagram | `hub-spoke` + `hand-drawn-edu`                 |
+| Process Tutorial    | `linear-progression` + `hand-drawn-edu`        |
 
 Default: `bento-grid` + `craft-handmade`
 
@@ -116,10 +116,10 @@ When user input contains these keywords, **auto-select** the associated layout a
 
 If a shortcut has **Prompt Notes**, append them to the generated prompt (Step 5) as additional style instructions.
 
-| User Keyword | Layout | Recommended Styles | Default Aspect | Prompt Notes |
-|--------------|--------|--------------------|----------------|--------------|
-| 高密度信息大图 / high-density-info | `dense-modules` | `morandi-journal`, `pop-laboratory`, `retro-pop-grid` | portrait | — |
-| 信息图 / infographic | `bento-grid` | `craft-handmade` | landscape | Minimalist: clean canvas, ample whitespace, no complex background textures. Simple cartoon elements and icons only. |
+| User Keyword                       | Layout          | Recommended Styles                                    | Default Aspect | Prompt Notes                                                                                                        |
+| ---------------------------------- | --------------- | ----------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 高密度信息大图 / high-density-info | `dense-modules` | `morandi-journal`, `pop-laboratory`, `retro-pop-grid` | portrait       | —                                                                                                                   |
+| 信息图 / infographic               | `bento-grid`    | `craft-handmade`                                      | landscape      | Minimalist: clean canvas, ample whitespace, no complex background textures. Simple cartoon elements and icons only. |
 
 ## Output Structure
 
@@ -159,6 +159,7 @@ See `references/analysis-framework.md` for detailed format.
 ### Step 2: Generate Structured Content → `structured-content.md`
 
 Transform content into infographic structure:
+
 1. Title and learning objectives
 2. Sections with: key concept, content (verbatim), visual element, text labels
 3. Data points (all statistics/quotes copied exactly)
@@ -173,6 +174,7 @@ See `references/structured-content-template.md` for detailed format.
 **3.1 Check Keyword Shortcuts first**: If user input matches a keyword from the **Keyword Shortcuts** table, auto-select the associated layout and prioritize associated styles as top recommendations. Skip content-based layout inference.
 
 **3.2 Otherwise**, recommend 3-5 layout×style combinations based on:
+
 - Data structure → matching layout
 - Content tone → matching style
 - Audience expectations
@@ -195,6 +197,7 @@ Use the `clarify` tool to confirm options with the user. Since `clarify` handles
 **Load references**: Read the selected layout from `references/layouts/<layout>.md` and style from `references/styles/<style>.md`.
 
 Combine:
+
 1. Layout definition from `references/layouts/<layout>.md`
 2. Style definition from `references/styles/<style>.md`
 3. Base template from `references/base-prompt.md`
@@ -202,6 +205,7 @@ Combine:
 5. All text in confirmed language
 
 **Aspect ratio resolution** for `{{ASPECT_RATIO}}`:
+
 - Named presets → ratio string: landscape→`16:9`, portrait→`9:16`, square→`1:1`
 - Custom W:H ratios → use as-is (e.g., `3:4`, `4:3`, `2.35:1`)
 
@@ -237,6 +241,7 @@ Report: topic, layout, style, aspect, language, output path, files created.
 5. **image_generate aspect ratios** — the tool only supports `landscape`, `portrait`, and `square`. Custom ratios like `3:4` should map to the nearest option (portrait in that case).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

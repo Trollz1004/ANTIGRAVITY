@@ -123,12 +123,26 @@ async function call(name, args) {
     const mcVerdict = m.status === 200 ? 'UP' : m.status === 0 ? 'DOWN' : 'REACHABLE but not serving the queue';
     const envLight = buildHealthEnvLight({ manifestDir: HERE });
     return text(
-      'date-app backend ' + API + '\n  status: ' + a.status + '\n  identity: ' + ident +
-      '\n  verdict: ' + backendVerdict + '\n\nmission control ' + MC +
-      '\n  /api/marketing/queue: ' + m.status + '\n  verdict: ' + mcVerdict +
-      '\n\nenvLight: ' + envLight.nodeLight +
-      '\n  missingEnv: ' + (envLight.missingEnv.join(', ') || 'none') +
-      '\n  driftedCount: ' + envLight.driftedCount
+      'date-app backend ' +
+        API +
+        '\n  status: ' +
+        a.status +
+        '\n  identity: ' +
+        ident +
+        '\n  verdict: ' +
+        backendVerdict +
+        '\n\nmission control ' +
+        MC +
+        '\n  /api/marketing/queue: ' +
+        m.status +
+        '\n  verdict: ' +
+        mcVerdict +
+        '\n\nenvLight: ' +
+        envLight.nodeLight +
+        '\n  missingEnv: ' +
+        (envLight.missingEnv.join(', ') || 'none') +
+        '\n  driftedCount: ' +
+        envLight.driftedCount,
     );
   }
 
@@ -137,8 +151,10 @@ async function call(name, args) {
     if (r.status === 0) return text('BLOCKED: date-app backend unreachable at ' + API + '. ' + r.body);
     if (r.status === 401 || r.status === 403) {
       return text(
-        'AUTH REJECTED (' + r.status + '). The operator queue requires an authenticated operator session; ' +
-        'this server holds no credentials by design.'
+        'AUTH REJECTED (' +
+          r.status +
+          '). The operator queue requires an authenticated operator session; ' +
+          'this server holds no credentials by design.',
       );
     }
     return text('HTTP ' + r.status + '\n' + r.body.slice(0, 4000));
@@ -164,18 +180,20 @@ async function call(name, args) {
     const re = bannedPattern();
     if (!re) {
       return text(
-        'BLOCKED: could not read the canonical word list from ' + GUARD + '.\n' +
-        'Failing closed rather than submitting unscreened customer copy.'
+        'BLOCKED: could not read the canonical word list from ' +
+          GUARD +
+          '.\n' +
+          'Failing closed rather than submitting unscreened customer copy.',
       );
     }
     const hit = (title + '\n' + body).match(re);
     if (hit) {
       return text(
         'REJECTED by the compliance wall: customer-facing copy must not use that framing.\n' +
-        'This is a Florida compliance wall, not style. A sentence DENYING it still trips -- ' +
-        'rephrasing around it does not help; the words simply never appear.\n' +
-        'Load the product-copy-business-only skill and rewrite. The authoritative list is in ' +
-        '.githooks/pre-commit-canonical.'
+          'This is a Florida compliance wall, not style. A sentence DENYING it still trips -- ' +
+          'rephrasing around it does not help; the words simply never appear.\n' +
+          'Load the product-copy-business-only skill and rewrite. The authoritative list is in ' +
+          '.githooks/pre-commit-canonical.',
       );
     }
 
@@ -188,10 +206,14 @@ async function call(name, args) {
     writeFileSync(file, JSON.stringify(payload, null, 2), 'utf8');
 
     return text(
-      'QUEUED FOR APPROVAL — not sent, not published.\n  file: ' + file +
-      '\n  kind: ' + kind + '  platform: ' + platform +
-      '\n\nJoshua approves or denies it. Read the verdict with approval_queue. ' +
-      'This server has no publish or send tool.'
+      'QUEUED FOR APPROVAL — not sent, not published.\n  file: ' +
+        file +
+        '\n  kind: ' +
+        kind +
+        '  platform: ' +
+        platform +
+        '\n\nJoshua approves or denies it. Read the verdict with approval_queue. ' +
+        'This server has no publish or send tool.',
     );
   }
 

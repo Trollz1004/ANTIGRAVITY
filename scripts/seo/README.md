@@ -20,20 +20,20 @@ node scripts/seo/post.mjs --brand dre|ais|ant --platform <platform> --all-new [-
 
 Tokens come from `process.env` first, falling back to parsing
 `C:\ANTIGRAVITY\.env` at runtime. Values are never logged, in dry-run or
-otherwise — dry-run prints only the env var *names* it will need.
+otherwise — dry-run prints only the env var _names_ it will need.
 
 ### Exit codes
 
-| Code | Meaning |
-|---|---|
-| 0 | Success (or a clean dry-run) |
-| 1 | Usage error (bad/missing arguments) |
-| 2 | File error (draft not found, no frontmatter, missing slug, schedule file missing) |
-| 3 | `AUTH MISSING <VAR>` — a required env var is unset or empty |
-| 4 | `BANNED CONTENT` — the draft body matched a word/phrase from `.githooks/pre-commit-canonical` |
-| 5 | `MISSING CANONICAL` — frontmatter has no `canonical:` field |
-| 6 | `DUPLICATE` — this brand+platform+slug is already in `docs/seo/published.jsonl` (only fatal in single-`--file` mode; `--all-new` just skips it) |
-| 7 | `API_ERROR` — network failure or non-2xx response from the platform |
+| Code | Meaning                                                                                                                                         |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Success (or a clean dry-run)                                                                                                                    |
+| 1    | Usage error (bad/missing arguments)                                                                                                             |
+| 2    | File error (draft not found, no frontmatter, missing slug, schedule file missing)                                                               |
+| 3    | `AUTH MISSING <VAR>` — a required env var is unset or empty                                                                                     |
+| 4    | `BANNED CONTENT` — the draft body matched a word/phrase from `.githooks/pre-commit-canonical`                                                   |
+| 5    | `MISSING CANONICAL` — frontmatter has no `canonical:` field                                                                                     |
+| 6    | `DUPLICATE` — this brand+platform+slug is already in `docs/seo/published.jsonl` (only fatal in single-`--file` mode; `--all-new` just skips it) |
+| 7    | `API_ERROR` — network failure or non-2xx response from the platform                                                                             |
 
 ### What "done" looks like
 
@@ -41,7 +41,13 @@ A successful (non-dry-run) call appends one line to
 `docs/seo/published.jsonl`:
 
 ```json
-{"brand":"dre","platform":"devto","slug":"mmorpg-built-in-the-open","url":"https://dev.to/...","timestamp":"2026-09-03T18:40:00.000Z"}
+{
+  "brand": "dre",
+  "platform": "devto",
+  "slug": "mmorpg-built-in-the-open",
+  "url": "https://dev.to/...",
+  "timestamp": "2026-09-03T18:40:00.000Z"
+}
 ```
 
 ## schedule.mjs

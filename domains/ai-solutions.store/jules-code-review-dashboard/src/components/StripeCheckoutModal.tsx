@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  X,
-  CreditCard,
-  Lock,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  Sparkles,
-  ShieldCheck,
-} from 'lucide-react';
+import { X, CreditCard, Lock, CheckCircle2, AlertCircle, Loader2, Sparkles, ShieldCheck } from 'lucide-react';
 import { processStripeSubscription, StripeCheckoutPayload } from '../lib/checkout';
 import { LicenseRecord } from '../types';
 
@@ -19,12 +10,7 @@ interface StripeCheckoutModalProps {
   onSuccess: (license: LicenseRecord) => void;
 }
 
-export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
-  isOpen,
-  tier,
-  onClose,
-  onSuccess,
-}) => {
+export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({ isOpen, tier, onClose, onSuccess }) => {
   const [name, setName] = useState('Joshua Coleman');
   const [email, setEmail] = useState('joshlcoleman@gmail.com');
   const [cardNumber, setCardNumber] = useState('4242 •••• •••• 4242');
@@ -95,9 +81,7 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
                 {price}/mo
               </span>
             </h3>
-            <p className="text-xs text-[#64748b]">
-              Encrypted 256-bit checkout powered by Stripe Elements
-            </p>
+            <p className="text-xs text-[#64748b]">Encrypted 256-bit checkout powered by Stripe Elements</p>
           </div>
         </div>
 

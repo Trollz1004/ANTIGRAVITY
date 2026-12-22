@@ -13,7 +13,10 @@ const onWindows = process.platform === 'win32';
 const wingetLinks = process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Microsoft', 'WinGet', 'Links') : '';
 const rcloneFound =
   onWindows &&
-  spawnSync('rclone', ['version'], { env: { ...process.env, PATH: `${wingetLinks};${process.env.PATH}` }, windowsHide: true }).status === 0;
+  spawnSync('rclone', ['version'], {
+    env: { ...process.env, PATH: `${wingetLinks};${process.env.PATH}` },
+    windowsHide: true,
+  }).status === 0;
 
 function fixtureRepo() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cold-tier-'));
@@ -40,7 +43,11 @@ function runRunner(fx, args) {
 
 function lastLog(fx) {
   const dir = path.join(fx.repo, 'ops', 'backups', 'cold-tier', 'logs');
-  const name = fs.readdirSync(dir).filter((f) => f.endsWith('.log')).sort().pop();
+  const name = fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.log'))
+    .sort()
+    .pop();
   return fs.readFileSync(path.join(dir, name), 'utf8');
 }
 
@@ -75,21 +82,31 @@ test('the register script changes the machine only with -Apply, and checks for a
   assert.doesNotMatch(printOnly, /\$env:USERNAME/, 'the print-only run names the account, never expands it');
 });
 
-test('without -Apply the register script prints the task it would make and creates nothing', { skip: !onWindows }, () => {
-  const res = runRegister(['-Time', '02:30']);
-  assert.equal(res.status, 0, res.stdout + res.stderr);
-  assert.match(res.stdout, /Mode: DRY-RUN/);
-  assert.match(res.stdout, new RegExp(`task:\\s+${FAKE_TASK}`));
-  assert.match(res.stdout, /trigger:\s+daily at 02:30/);
-  assert.match(res.stdout, /command:\s+powershell\.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ".*run-cold-tier\.ps1"/);
-  assert.match(res.stdout, /principal:\s+%USERDOMAIN%\\%USERNAME% \(S4U/);
-  assert.match(res.stdout, new RegExp(`Would register scheduled task: ${FAKE_TASK}`));
-  if (process.env.USERNAME) {
-    assert.ok(!res.stdout.toLowerCase().includes(`\\${process.env.USERNAME.toLowerCase()}`), 'no account or user folder name is printed');
-  }
-  const probe = spawnSync('schtasks.exe', ['/Query', '/TN', FAKE_TASK], { encoding: 'utf8', windowsHide: true });
-  assert.notEqual(probe.status, 0, 'no scheduled task was created');
-});
+test(
+  'without -Apply the register script prints the task it would make and creates nothing',
+  { skip: !onWindows },
+  () => {
+    const res = runRegister(['-Time', '02:30']);
+    assert.equal(res.status, 0, res.stdout + res.stderr);
+    assert.match(res.stdout, /Mode: DRY-RUN/);
+    assert.match(res.stdout, new RegExp(`task:\\s+${FAKE_TASK}`));
+    assert.match(res.stdout, /trigger:\s+daily at 02:30/);
+    assert.match(
+      res.stdout,
+      /command:\s+powershell\.exe -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File ".*run-cold-tier\.ps1"/,
+    );
+    assert.match(res.stdout, /principal:\s+%USERDOMAIN%\\%USERNAME% \(S4U/);
+    assert.match(res.stdout, new RegExp(`Would register scheduled task: ${FAKE_TASK}`));
+    if (process.env.USERNAME) {
+      assert.ok(
+        !res.stdout.toLowerCase().includes(`\\${process.env.USERNAME.toLowerCase()}`),
+        'no account or user folder name is printed',
+      );
+    }
+    const probe = spawnSync('schtasks.exe', ['/Query', '/TN', FAKE_TASK], { encoding: 'utf8', windowsHide: true });
+    assert.notEqual(probe.status, 0, 'no scheduled task was created');
+  },
+);
 
 test('-Unregister without -Apply only says what it would remove', { skip: !onWindows }, () => {
   const res = runRegister(['-Unregister']);
@@ -100,41 +117,53 @@ test('-Unregister without -Apply only says what it would remove', { skip: !onWin
 
 test('native programs never end the run through stderr: every git, tar and rclone call goes through Invoke-Native', () => {
   const src = fs.readFileSync(RUNNER, 'utf8');
-  assert.doesNotMatch(src, /^\s*& (?:git|tar|rclone)\b/m, 'no direct native call left under ErrorActionPreference Stop');
+  assert.doesNotMatch(
+    src,
+    /^\s*& (?:git|tar|rclone)\b/m,
+    'no direct native call left under ErrorActionPreference Stop',
+  );
   assert.match(src, /function Invoke-Native/);
   assert.match(src, /\$ErrorActionPreference = 'Continue'/);
   assert.match(src, /trap \{\r?\n\s+Write-Step \("FAILED: "/);
 });
 
-test('with -SkipRemote a small repo is bundled, verified and logged to the end, and an unfinished bundle from an earlier run is removed', { skip: !onWindows }, () => {
-  const fx = fixtureRepo();
-  try {
-    const bundles = path.join(fx.repo, 'ops', 'backups', 'cold-tier', 'bundles');
-    fs.mkdirSync(bundles, { recursive: true });
-    fs.writeFileSync(path.join(bundles, 'repo-2000-01-01.bundle.tmp'), 'half written');
-    const res = runRunner(fx, ['-SkipRemote']);
-    assert.equal(res.status, 0, res.stdout + res.stderr);
-    const log = lastLog(fx);
-    assert.match(log, /removing unfinished bundle from an earlier run: repo-2000-01-01\.bundle\.tmp/);
-    assert.match(log, /verify: .*okay|verify: The bundle contains/);
-    assert.match(log, /\[step 1\] bundle ready/);
-    assert.match(log, /SkipRemote set/);
-    assert.ok(!fs.existsSync(path.join(bundles, 'repo-2000-01-01.bundle.tmp')));
-  } finally {
-    fs.rmSync(fx.root, { recursive: true, force: true });
-  }
-});
+test(
+  'with -SkipRemote a small repo is bundled, verified and logged to the end, and an unfinished bundle from an earlier run is removed',
+  { skip: !onWindows },
+  () => {
+    const fx = fixtureRepo();
+    try {
+      const bundles = path.join(fx.repo, 'ops', 'backups', 'cold-tier', 'bundles');
+      fs.mkdirSync(bundles, { recursive: true });
+      fs.writeFileSync(path.join(bundles, 'repo-2000-01-01.bundle.tmp'), 'half written');
+      const res = runRunner(fx, ['-SkipRemote']);
+      assert.equal(res.status, 0, res.stdout + res.stderr);
+      const log = lastLog(fx);
+      assert.match(log, /removing unfinished bundle from an earlier run: repo-2000-01-01\.bundle\.tmp/);
+      assert.match(log, /verify: .*okay|verify: The bundle contains/);
+      assert.match(log, /\[step 1\] bundle ready/);
+      assert.match(log, /SkipRemote set/);
+      assert.ok(!fs.existsSync(path.join(bundles, 'repo-2000-01-01.bundle.tmp')));
+    } finally {
+      fs.rmSync(fx.root, { recursive: true, force: true });
+    }
+  },
+);
 
-test('an rclone failure is logged with rclone\'s own words and a FAILED line, instead of ending the run on its first stderr line', { skip: !rcloneFound }, () => {
-  const fx = fixtureRepo();
-  try {
-    const res = runRunner(fx, ['-Remote', 'nosuchremote']);
-    assert.equal(res.status, 1, res.stdout + res.stderr);
-    const log = lastLog(fx);
-    assert.match(log, /\[step 3\] rclone copy bundles -> nosuchremote:antigravity\/bundles\//);
-    assert.match(log, /rclone\(bundles\): .+/, 'rclone\'s stderr lines are in the log');
-    assert.match(log, /FAILED: rclone copy bundles failed with exit code [1-9]/);
-  } finally {
-    fs.rmSync(fx.root, { recursive: true, force: true });
-  }
-});
+test(
+  "an rclone failure is logged with rclone's own words and a FAILED line, instead of ending the run on its first stderr line",
+  { skip: !rcloneFound },
+  () => {
+    const fx = fixtureRepo();
+    try {
+      const res = runRunner(fx, ['-Remote', 'nosuchremote']);
+      assert.equal(res.status, 1, res.stdout + res.stderr);
+      const log = lastLog(fx);
+      assert.match(log, /\[step 3\] rclone copy bundles -> nosuchremote:antigravity\/bundles\//);
+      assert.match(log, /rclone\(bundles\): .+/, "rclone's stderr lines are in the log");
+      assert.match(log, /FAILED: rclone copy bundles failed with exit code [1-9]/);
+    } finally {
+      fs.rmSync(fx.root, { recursive: true, force: true });
+    }
+  },
+);

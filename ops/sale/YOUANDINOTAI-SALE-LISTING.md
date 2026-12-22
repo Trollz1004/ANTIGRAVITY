@@ -22,16 +22,16 @@ The app is the bonus. It exists, it runs, it takes payment. Ship it as is, gut i
 
 ## Facts a buyer will ask for
 
-| Item | Recorded |
-|---|---|
-| Domains | youandinotai.com, youandinotai.online |
-| Live site | youandinotai.com returns 200, app running |
-| Users | 3 accounts, all owner test accounts |
-| Revenue | Pre-revenue. Checkout validated with owner test charges and a refund through Square-hosted checkout |
-| Stack | FastAPI, React, Postgres, Redis, Square |
-| Age policy | 18+ product |
-| Included | Domains, code, brand, social handles where registered, handover notes |
-| Not included | Owner's other domains, other products, any hosting accounts |
+| Item         | Recorded                                                                                            |
+| ------------ | --------------------------------------------------------------------------------------------------- |
+| Domains      | youandinotai.com, youandinotai.online                                                               |
+| Live site    | youandinotai.com returns 200, app running                                                           |
+| Users        | 3 accounts, all owner test accounts                                                                 |
+| Revenue      | Pre-revenue. Checkout validated with owner test charges and a refund through Square-hosted checkout |
+| Stack        | FastAPI, React, Postgres, Redis, Square                                                             |
+| Age policy   | 18+ product                                                                                         |
+| Included     | Domains, code, brand, social handles where registered, handover notes                               |
+| Not included | Owner's other domains, other products, any hosting accounts                                         |
 
 ## Where it lists
 

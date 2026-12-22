@@ -1,7 +1,7 @@
 ---
-title: "Buy vs. Build: When to Buy a Business Automation Instead of Building One Yourself"
+title: 'Buy vs. Build: When to Buy a Business Automation Instead of Building One Yourself'
 slug: buy-vs-build-automations
-description: "A practical way to decide whether to buy a prebuilt business automation or build your own, based on how repeatable the task actually is."
+description: 'A practical way to decide whether to buy a prebuilt business automation or build your own, based on how repeatable the task actually is.'
 keywords:
   - buy vs build automation
   - build vs buy software
@@ -51,7 +51,7 @@ If the "same" task looks meaningfully different every time you do it, you're not
 
 There's a third option that often gets skipped: start from an existing, open implementation instead of buying a closed product or writing everything from zero. Because the automations behind [Ai-Solutions.Store](https://ai-solutions.store) are published in the open at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store), you can read exactly how a given automation handles its guardrails and edge cases, then either use it directly or adapt it for the parts of your workflow that genuinely are different. You get the head start of proven logic without being locked into a version that doesn't fit.
 
-This is worth doing whenever your task is *close* to a repeatable pattern but not identical to it — close enough that starting from working code beats a blank file, different enough that a closed, unmodifiable product won't quite fit.
+This is worth doing whenever your task is _close_ to a repeatable pattern but not identical to it — close enough that starting from working code beats a blank file, different enough that a closed, unmodifiable product won't quite fit.
 
 ## A short checklist before you decide
 

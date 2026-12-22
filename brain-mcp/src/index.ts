@@ -22,7 +22,7 @@ type BrainEnvHelpers = {
   logStartupEnvCheck: (
     manifestOrDir: string,
     env?: Record<string, string | undefined>,
-    warn?: (msg: string) => void
+    warn?: (msg: string) => void,
   ) => unknown;
   buildHealthEnvLight: (opts: {
     manifestDir: string;
@@ -37,9 +37,7 @@ type BrainEnvHelpers = {
 };
 
 function findBrainManifestDir(baseDir: string): string {
-  return fs.existsSync(path.join(baseDir, 'env.required.json'))
-    ? baseDir
-    : path.resolve(baseDir, '..');
+  return fs.existsSync(path.join(baseDir, 'env.required.json')) ? baseDir : path.resolve(baseDir, '..');
 }
 
 function loadBrainEnvHelpers(): BrainEnvHelpers {
@@ -49,10 +47,7 @@ function loadBrainEnvHelpers(): BrainEnvHelpers {
     const nodeLight = path.join(dir, 'ops', 'agents', 'node-light.cjs');
     if (fs.existsSync(envReq) && fs.existsSync(nodeLight)) {
       const { logStartupEnvCheck } = require(envReq) as Pick<BrainEnvHelpers, 'logStartupEnvCheck'>;
-      const { buildHealthEnvLight } = require(nodeLight) as Pick<
-        BrainEnvHelpers,
-        'buildHealthEnvLight'
-      >;
+      const { buildHealthEnvLight } = require(nodeLight) as Pick<BrainEnvHelpers, 'buildHealthEnvLight'>;
       return { logStartupEnvCheck, buildHealthEnvLight };
     }
     const parent = path.dirname(dir);

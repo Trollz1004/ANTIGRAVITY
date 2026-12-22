@@ -20,6 +20,7 @@ No agent can guarantee that ChatGPT or any provider will never apply plan-specif
 ## Minimal-context request contract
 
 Every model request should include only:
+
 - objective and acceptance criteria;
 - relevant source/diff or evidence excerpt;
 - hard constraints and known decisions;
@@ -31,6 +32,7 @@ Prefer compact structured input. Reuse stable project instructions by reference 
 ## OpenAI QA output contract
 
 For compliance/factual-drift reviews, return only:
+
 1. **Verdict:** PASS / PASS WITH CONDITIONS / FAIL / INSUFFICIENT EVIDENCE.
 2. **Findings:** material issues only, each with evidence and severity.
 3. **Required correction:** smallest actionable change.

@@ -739,7 +739,7 @@ export function createNodeWatchdog({
 
         statusNodes.push({
           id: nodeId,
-          name: nodeInfo.name || ({ t5500: 'T5500', alienware: 'Alienware' })[nodeId] || nodeId.toUpperCase(),
+          name: nodeInfo.name || { t5500: 'T5500', alienware: 'Alienware' }[nodeId] || nodeId.toUpperCase(),
           host: nodeInfo.host || nodeInfo.ip,
           up: nodeUp,
           light,

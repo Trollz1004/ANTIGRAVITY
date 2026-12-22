@@ -15,6 +15,7 @@ openai-canonical-record / galaxy-studio pages: title tag, meta description, H1, 
 and whether a given page ranks-relevant to the keyword intent.
 
 **Daily execution step (run by: memory/system agent with `agent-reach` + `growth-marketer`):**
+
 1. Pull the day's 3 keywords from `.freebuff/agent-workflow-graphy.json` → `seo.keywordQueue`.
 2. Fetch each live URL with `agent-reach`; extract title/meta/H1/alt.
 3. Score each against a 5-point on-page checklist; log pass/fail to the Obsidian vault note `SEO-Audit-Log`.
@@ -34,6 +35,7 @@ folder, applying social-growth-engineer hook formulas (first-3-seconds hook, str
 captions) before dropping it to the approval queue.
 
 **Daily execution step (run by: Hermes lane with `hermes-youtube-faceless-news` + `social-growth-engineer`):**
+
 1. Read `content/yesterday-news/` newest day folder → `metadata.json` + `script.txt`.
 2. Draft the 3-second hook as 3 variants; pick the best with the social-growth-engineer hook checklist.
 3. Render the short (existing avatar/faceless pipeline); validate the file exists and is non-empty.
@@ -52,6 +54,7 @@ avatar live stack: avatar renderer up, audio input live, stream key valid, safet
 (Hermes kill-switch / "safe life stream" hook) armed.
 
 **Daily execution step (run by: Hermes/ops agent with `hermes-youtube-avatar-head` + `system-connector`):**
+
 1. Probe the avatar-head renderer and audio source with real calls (identity, not port sniffing).
 2. Verify stream key/health against YouTube live API; confirm the lifeline endpoint answers.
 3. Log state to the vault `Live-Readiness-Log` as **UP** / **DOWN** / **NEEDS-FIX** with exact evidence.
@@ -71,6 +74,7 @@ retention, referral K-factor, or revenue LTV:CAC) against the live property, the
 experiment idea and append it to the experiment backlog.
 
 **Daily execution step (run by: OpenClaw/xmarketing with `growth-marketer` + `supabase`):**
+
 1. Rotate through the AARRR stages (Mon=Acquisition … Sun=Revenue); pick today's metric.
 2. Measure it from live site analytics / Supabase with a real query; record the number.
 3. Write one hypothesis in growth-marketer format ("If we [change], then [metric] will [direction]
@@ -91,6 +95,7 @@ STATE.md, and trims its own heartbeat/state file to LOCATIONS-ONLY to prevent co
 and hallucinations.
 
 **Daily execution step (run by: every agent, driven by `self-improving-system` skill):**
+
 1. Run `find-skills {role-topic}`; pick one candidate skill relevant to today's role task.
 2. Load it and prove it with a real tool call (capability baseline rule — "configured" is not proof).
 3. Record in STATE.md: skill name, what it proved, keep or reject (1 line each).
@@ -106,13 +111,13 @@ bloat the CEO flagged.
 
 ## Execution ownership
 
-| # | Idea | Daily owner | Skills |
-|---|------|-------------|--------|
-| 1 | SEO keyword-gap audit | memory/system agent | agent-reach, growth-marketer |
-| 2 | Faceless short pipeline | Hermes | hermes-youtube-faceless-news, social-growth-engineer |
-| 3 | Avatar live-readiness | Hermes/ops | hermes-youtube-avatar-head, system-connector |
-| 4 | Funnel metric + experiment | OpenClaw/xmarketing | growth-marketer, supabase |
-| 5 | Skill research + context trim | all agents | self-improving-system, find-skills |
+| #   | Idea                          | Daily owner         | Skills                                               |
+| --- | ----------------------------- | ------------------- | ---------------------------------------------------- |
+| 1   | SEO keyword-gap audit         | memory/system agent | agent-reach, growth-marketer                         |
+| 2   | Faceless short pipeline       | Hermes              | hermes-youtube-faceless-news, social-growth-engineer |
+| 3   | Avatar live-readiness         | Hermes/ops          | hermes-youtube-avatar-head, system-connector         |
+| 4   | Funnel metric + experiment    | OpenClaw/xmarketing | growth-marketer, supabase                            |
+| 5   | Skill research + context trim | all agents          | self-improving-system, find-skills                   |
 
 All five are wired into `.freebuff/agent-workflow-graphy.json` → `dailyRoutine` so the daily
 routine executes them. Evidence lands in the Obsidian vault (`defe808dbc475855`) via

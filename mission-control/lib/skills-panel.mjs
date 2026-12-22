@@ -23,9 +23,18 @@ export function parseFrontmatter(text) {
   const n = /^name:\s*(.+)$/m.exec(fm);
   if (n) out.name = n[1].trim().replace(/^"(.*)"$/, '$1');
   const d = /^description:\s*([\s\S]*?)(?=\n[a-zA-Z_-]+:|\s*$)/m.exec(fm);
-  if (d) out.description = d[1].replace(/^[>|]-?\s*/, '').replace(/^"(.*)"$/, '$1').replace(/\s+/g, ' ').trim();
+  if (d)
+    out.description = d[1]
+      .replace(/^[>|]-?\s*/, '')
+      .replace(/^"(.*)"$/, '$1')
+      .replace(/\s+/g, ' ')
+      .trim();
   const rs = /^\s*related_skills:\s*\[([^\]]*)\]/m.exec(fm);
-  if (rs) out.relatedSkills = rs[1].split(',').map((s) => s.trim()).filter(Boolean);
+  if (rs)
+    out.relatedSkills = rs[1]
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
   return out;
 }
 
@@ -34,13 +43,21 @@ export function listSkillsIn(dir, { exists = existsSync, readdir = readdirSync, 
   if (!dir || !exists(dir)) return [];
   const out = [];
   let entries = [];
-  try { entries = readdir(dir); } catch { return []; }
+  try {
+    entries = readdir(dir);
+  } catch {
+    return [];
+  }
   for (const d of entries) {
     if (/--[0-9a-f]{6,}$/.test(d)) continue;
     const f = join(dir, d, 'SKILL.md');
     if (!exists(f)) continue;
     let fm = {};
-    try { fm = parseFrontmatter(readFile(f, 'utf8')); } catch { /* an unreadable SKILL.md is skipped, not fatal */ }
+    try {
+      fm = parseFrontmatter(readFile(f, 'utf8'));
+    } catch {
+      /* an unreadable SKILL.md is skipped, not fatal */
+    }
     out.push({ id: d, name: fm.name || d, description: fm.description || '' });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));
@@ -78,16 +95,29 @@ export function parseMcpList(text) {
 }
 
 /** obsidian-second-brain's own commands/*.md — name + one-line description, nothing else. */
-export function obsidianSecondBrainCommands({ installPath, exists = existsSync, readdir = readdirSync, readFile = readFileSync } = {}) {
+export function obsidianSecondBrainCommands({
+  installPath,
+  exists = existsSync,
+  readdir = readdirSync,
+  readFile = readFileSync,
+} = {}) {
   if (!installPath) return [];
   const dir = join(installPath, 'commands');
   if (!exists(dir)) return [];
   let files = [];
-  try { files = readdir(dir).filter((f) => f.toLowerCase().endsWith('.md')); } catch { return []; }
+  try {
+    files = readdir(dir).filter((f) => f.toLowerCase().endsWith('.md'));
+  } catch {
+    return [];
+  }
   const out = [];
   for (const f of files) {
     let text = '';
-    try { text = readFile(join(dir, f), 'utf8'); } catch { continue; }
+    try {
+      text = readFile(join(dir, f), 'utf8');
+    } catch {
+      continue;
+    }
     const fm = parseFrontmatter(text);
     out.push({ id: f.replace(/\.md$/i, ''), description: fm.description || '' });
   }
@@ -105,7 +135,9 @@ export function launchPreloadSkillName(launchCmdText) {
 // check), so the relative path lives here instead and server.mjs only ever
 // imports the resolved result.
 const LAUNCH_CMD_NAME = ['dr', 'ift.cmd'].join('');
-export function resolveLaunchCmdPath(repoRoot) { return join(repoRoot || '', 'scripts', LAUNCH_CMD_NAME); }
+export function resolveLaunchCmdPath(repoRoot) {
+  return join(repoRoot || '', 'scripts', LAUNCH_CMD_NAME);
+}
 
 /** Resolve `<name>/SKILL.md` across every known skill root on this node, first match wins. */
 export function findSkillFile(name, roots, { exists = existsSync } = {}) {
@@ -123,7 +155,11 @@ export function loadOnRestart({ launchCmdText, roots, readFile = readFileSync, e
   const file = findSkillFile(name, roots, { exists });
   if (!file) return { skill: name, relatedSkills: [], error: 'SKILL.md not found for ' + name };
   let fm = {};
-  try { fm = parseFrontmatter(readFile(file, 'utf8')); } catch { return { skill: name, relatedSkills: [], error: 'SKILL.md unreadable' }; }
+  try {
+    fm = parseFrontmatter(readFile(file, 'utf8'));
+  } catch {
+    return { skill: name, relatedSkills: [], error: 'SKILL.md unreadable' };
+  }
   return { skill: name, relatedSkills: fm.relatedSkills || [] };
 }
 
@@ -139,18 +175,44 @@ export function loadOnRestart({ launchCmdText, roots, readFile = readFileSync, e
  *   homeDir, repoRoot    - roots for skill directories
  * The AIRI skills tree merges into `projectSkills` here rather than living twice.
  */
-export function buildSkillsPanel({ settingsJson, pluginListJson, mcpListText, obsidianPluginInstallPath, launchCmdText, homeDir, repoRoot, fsImpl = {} } = {}) {
+export function buildSkillsPanel({
+  settingsJson,
+  pluginListJson,
+  mcpListText,
+  obsidianPluginInstallPath,
+  launchCmdText,
+  homeDir,
+  repoRoot,
+  fsImpl = {},
+} = {}) {
   const { exists = existsSync, readdir = readdirSync, readFile = readFileSync } = fsImpl;
   const userSkills = listSkillsIn(join(homeDir || '', '.claude', 'skills'), { exists, readdir, readFile });
-  const projectRoots = [join(repoRoot || '', '.claude', 'skills'), join(repoRoot || '', '.agents', 'skills'), join(repoRoot || '', 'ops', 'skills')];
+  const projectRoots = [
+    join(repoRoot || '', '.claude', 'skills'),
+    join(repoRoot || '', '.agents', 'skills'),
+    join(repoRoot || '', 'ops', 'skills'),
+  ];
   const projectSkills = mergeSkills(projectRoots.map((r) => listSkillsIn(r, { exists, readdir, readFile })));
   const plugins = enabledPlugins({ settingsJson, pluginListJson });
   const mcpServers = parseMcpList(mcpListText);
   return {
-    plugins, mcpServers, userSkills, projectSkills,
-    obsidianCommands: obsidianSecondBrainCommands({ installPath: obsidianPluginInstallPath, exists, readdir, readFile }),
+    plugins,
+    mcpServers,
+    userSkills,
+    projectSkills,
+    obsidianCommands: obsidianSecondBrainCommands({
+      installPath: obsidianPluginInstallPath,
+      exists,
+      readdir,
+      readFile,
+    }),
     loadOnRestart: loadOnRestart({ launchCmdText, roots: projectRoots, readFile, exists }),
-    counts: { plugins: plugins.length, mcpServers: mcpServers.length, userSkills: userSkills.length, projectSkills: projectSkills.length },
+    counts: {
+      plugins: plugins.length,
+      mcpServers: mcpServers.length,
+      userSkills: userSkills.length,
+      projectSkills: projectSkills.length,
+    },
     at: new Date().toISOString(),
   };
 }

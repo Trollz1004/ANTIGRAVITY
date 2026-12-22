@@ -8,18 +8,18 @@ Regenerate with `python ops/hermes/_voice/make_samples.py`.
 
 ## Listen in this order
 
-| # | file | what it is | seconds |
-|---|---|---|---|
-| 1 | `sapi-BASELINE.wav` | the robotic fallback, for contrast | 22.356 |
-| 2 | `edge-christopher-DEFAULT.wav` | **what ships today** | 21.648 |
-| 3 | `edge-andrew-NEW.wav` | Microsoft's newer conversational voice | 19.512 |
-| 4 | `edge-brian-NEW.wav` | newer, warmer read | 20.616 |
-| 5 | `edge-guy.wav` | classic news-anchor read | 20.856 |
-| 6 | `edge-eric.wav` | | 21.984 |
-| 7 | `edge-steffan.wav` | | 22.056 |
-| 8 | `edge-roger.wav` | slowest of the set | 23.184 |
-| 9 | `edge-aria.wav` | female, news-styled | 22.056 |
-| 10 | `edge-michelle.wav` | female, warmer | 20.784 |
+| #   | file                           | what it is                             | seconds |
+| --- | ------------------------------ | -------------------------------------- | ------- |
+| 1   | `sapi-BASELINE.wav`            | the robotic fallback, for contrast     | 22.356  |
+| 2   | `edge-christopher-DEFAULT.wav` | **what ships today**                   | 21.648  |
+| 3   | `edge-andrew-NEW.wav`          | Microsoft's newer conversational voice | 19.512  |
+| 4   | `edge-brian-NEW.wav`           | newer, warmer read                     | 20.616  |
+| 5   | `edge-guy.wav`                 | classic news-anchor read               | 20.856  |
+| 6   | `edge-eric.wav`                |                                        | 21.984  |
+| 7   | `edge-steffan.wav`             |                                        | 22.056  |
+| 8   | `edge-roger.wav`               | slowest of the set                     | 23.184  |
+| 9   | `edge-aria.wav`                | female, news-styled                    | 22.056  |
+| 10  | `edge-michelle.wav`            | female, warmer                         | 20.784  |
 
 Durations are `ffprobe` readings, recorded in `manifest.json`. #1 vs #2 is the
 comparison the issue actually asked for; #3 and #4 are the free upgrade worth

@@ -5,13 +5,12 @@
   <sub><i>Nothing stops the wheel like the plan.</i> #TeamClaudeForLife · #OfficiallyUnOfficial<br/>Unofficial fan tribute. Not affiliated with or endorsed by Anthropic, Google, xAI or OpenAI.</sub>
 </p>
 
-
 OpenAI-compatible loopback front for the **1min.ai** proprietary API, so OmniRoute
 can route to the lifetime-prepaid 1min.ai account like any other provider.
 
 **Why this exists (verified 2026-08-19):** 1min.ai has **no** OpenAI-compatible
-endpoint — `/v1/*` paths all 404. Its docs advertise an *OpenAPI* (Swagger) spec,
-which is not *OpenAI* compatibility. The only chat endpoint is
+endpoint — `/v1/*` paths all 404. Its docs advertise an _OpenAPI_ (Swagger) spec,
+which is not _OpenAI_ compatibility. The only chat endpoint is
 `POST https://api.1min.ai/api/chat-with-ai` speaking `UNIFY_CHAT_WITH_AI` with a
 `promptObject`. This shim translates both directions, including SSE streaming.
 
@@ -41,7 +40,7 @@ Health check: `GET http://192.168.0.15:20130/health`
 2. OmniRoute dashboard → **Providers → New connection** → custom
    **OpenAI-compatible** type:
    - Base URL: `http://192.168.0.15:20130/v1`
-   - API key: *paste the 1min.ai API key* (from app.1min.ai → API)
+   - API key: _paste the 1min.ai API key_ (from app.1min.ai → API)
 3. **Test** the connection, then place it high in the fallback chain / combos —
    it is prepaid lifetime capacity, so it should absorb bulk work before any
    metered API. It will cap itself out on heavy jobs (credit-limited, not

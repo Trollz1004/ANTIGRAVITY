@@ -1,9 +1,9 @@
 ---
-title: "Dating in San Diego without bots"
-description: "Dating in San Diego without bots. Complete one timed question and a $1 Bot-Shield check on YouAndINotAI to unlock messaging and the USA group chat."
+title: 'Dating in San Diego without bots'
+description: 'Dating in San Diego without bots. Complete one timed question and a $1 Bot-Shield check on YouAndINotAI to unlock messaging and the USA group chat.'
 date: 2026-10-01
-city: "San Diego"
-canonical: "https://youandinotai.com/cities/san-diego/"
+city: 'San Diego'
+canonical: 'https://youandinotai.com/cities/san-diego/'
 ---
 
 # Dating in San Diego without bots

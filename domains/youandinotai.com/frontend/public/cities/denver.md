@@ -1,9 +1,9 @@
 ---
-title: "Dating in Denver without bots"
-description: "Dating in Denver without bots on YouAndINotAI. Every verified adult completes one timed question and a $1 check before topic boards or the USA group chat."
+title: 'Dating in Denver without bots'
+description: 'Dating in Denver without bots on YouAndINotAI. Every verified adult completes one timed question and a $1 check before topic boards or the USA group chat.'
 date: 2026-10-01
-city: "Denver"
-canonical: "https://youandinotai.com/cities/denver/"
+city: 'Denver'
+canonical: 'https://youandinotai.com/cities/denver/'
 ---
 
 # Dating in Denver without bots

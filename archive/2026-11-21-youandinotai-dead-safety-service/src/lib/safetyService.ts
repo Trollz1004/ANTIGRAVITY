@@ -74,11 +74,7 @@ class SafetyService {
 
     for (const action of actionsToProcess) {
       try {
-        await this.executeSafetyAction(
-          action.action,
-          action.targetUserId,
-          action.data
-        );
+        await this.executeSafetyAction(action.action, action.targetUserId, action.data);
       } catch (error) {
         console.error(`Failed to process offline action ${action.id}:`, error);
         // Re-queue failed actions
@@ -88,11 +84,7 @@ class SafetyService {
   }
 
   // Execute safety action with retry mechanism
-  async executeSafetyAction(
-    action: SafetyAction,
-    targetUserId: string,
-    data: any
-  ): Promise<any> {
+  async executeSafetyAction(action: SafetyAction, targetUserId: string, data: any): Promise<any> {
     const MAX_RETRIES = 3;
     let retries = 0;
 
@@ -102,10 +94,7 @@ class SafetyService {
           case 'mute':
             return await api.post(`/safety/users/${targetUserId}/mute`, data);
           case 'restrict':
-            return await api.post(
-              `/safety/users/${targetUserId}/restrict`,
-              data
-            );
+            return await api.post(`/safety/users/${targetUserId}/restrict`, data);
           case 'freeze':
             return await api.post(`/safety/users/${targetUserId}/freeze`, data);
           case 'block':
@@ -125,17 +114,13 @@ class SafetyService {
           throw error;
         }
         // Wait before retry
-        await new Promise(resolve => setTimeout(resolve, 1000 * retries));
+        await new Promise((resolve) => setTimeout(resolve, 1000 * retries));
       }
     }
   }
 
   // Queue action for offline processing
-  private queueOfflineAction(
-    action: SafetyAction,
-    targetUserId: string,
-    data: any
-  ) {
+  private queueOfflineAction(action: SafetyAction, targetUserId: string, data: any) {
     const offlineAction: OfflineAction = {
       id: Math.random().toString(36).substring(2, 15),
       action,
@@ -145,10 +130,7 @@ class SafetyService {
     };
 
     this.offlineActions.push(offlineAction);
-    localStorage.setItem(
-      'offlineSafetyActions',
-      JSON.stringify(this.offlineActions)
-    );
+    localStorage.setItem('offlineSafetyActions', JSON.stringify(this.offlineActions));
   }
 
   // Load offline actions from localStorage
@@ -168,11 +150,7 @@ class SafetyService {
   }
 
   // Audit logging for safety actions
-  async logSafetyAction(
-    action: SafetyAction,
-    targetUserId: string,
-    details: any
-  ) {
+  async logSafetyAction(action: SafetyAction, targetUserId: string, details: any) {
     try {
       await api.post('/safety/audit', {
         action,
@@ -190,13 +168,13 @@ class SafetyService {
   subscribe(listener: (event: SafetyEvent) => void) {
     this.listeners.push(listener);
     return () => {
-      this.listeners = this.listeners.filter(l => l !== listener);
+      this.listeners = this.listeners.filter((l) => l !== listener);
     };
   }
 
   // Notify all listeners of a safety event
   private notifyListeners(event: SafetyEvent) {
-    this.listeners.forEach(listener => listener(event));
+    this.listeners.forEach((listener) => listener(event));
   }
 
   // Cleanup

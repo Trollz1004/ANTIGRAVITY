@@ -39,8 +39,11 @@ export const SYSTEM_PROMPT = [
 ].join(' ');
 
 function toolCallArgs(call) {
-  try { return JSON.parse((call && call.function && call.function.arguments) || '{}'); }
-  catch { return {}; }
+  try {
+    return JSON.parse((call && call.function && call.function.arguments) || '{}');
+  } catch {
+    return {};
+  }
 }
 
 /**
@@ -50,17 +53,38 @@ function toolCallArgs(call) {
  * SSE frames; tests just collect them into an array.
  */
 export async function runAskAgent({
-  question, model, tools, fetchImpl = globalThis.fetch, base, key,
-  maxRounds = MAX_ROUNDS, budgetMs = TOTAL_BUDGET_MS, onEvent = () => {},
-  auditDir, now = () => new Date(), recordEvidence,
+  question,
+  model,
+  tools,
+  fetchImpl = globalThis.fetch,
+  base,
+  key,
+  maxRounds = MAX_ROUNDS,
+  budgetMs = TOTAL_BUDGET_MS,
+  onEvent = () => {},
+  auditDir,
+  now = () => new Date(),
+  recordEvidence,
 } = {}) {
-  if (!key) { const body = { error: 'AUTH MISSING: OMNI_ROUTE_API_KEY not configured' }; onEvent('error', { message: body.error }); return { status: 503, body }; }
+  if (!key) {
+    const body = { error: 'AUTH MISSING: OMNI_ROUTE_API_KEY not configured' };
+    onEvent('error', { message: body.error });
+    return { status: 503, body };
+  }
   const q = String(question || '').trim();
-  if (!q) { const body = { error: 'question is required' }; onEvent('error', { message: body.error }); return { status: 400, body }; }
-  if (!tools || !tools.handlers || !tools.schemas) throw new Error('runAskAgent requires { tools } from createAgentTools');
+  if (!q) {
+    const body = { error: 'question is required' };
+    onEvent('error', { message: body.error });
+    return { status: 400, body };
+  }
+  if (!tools || !tools.handlers || !tools.schemas)
+    throw new Error('runAskAgent requires { tools } from createAgentTools');
 
   const usedModel = model || DEFAULT_MODEL;
-  const messages = [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: q }];
+  const messages = [
+    { role: 'system', content: SYSTEM_PROMPT },
+    { role: 'user', content: q },
+  ];
   const trace = [];
   const filedProposals = [];
   const deadline = Date.now() + budgetMs;
@@ -68,14 +92,18 @@ export async function runAskAgent({
 
   for (let round = 0; round < maxRounds; round++) {
     const remaining = deadline - Date.now();
-    if (remaining <= 0) { finalText = finalText || 'Ran out of time before finishing this — try a narrower question.'; break; }
+    if (remaining <= 0) {
+      finalText = finalText || 'Ran out of time before finishing this — try a narrower question.';
+      break;
+    }
 
     const c = new AbortController();
     const t = setTimeout(() => c.abort(), Math.max(1000, remaining));
     let resp;
     try {
       resp = await fetchImpl(String(base).replace(/\/$/, '') + '/chat/completions', {
-        method: 'POST', signal: c.signal,
+        method: 'POST',
+        signal: c.signal,
         headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
         body: JSON.stringify({ model: usedModel, messages, tools: tools.schemas, tool_choice: 'auto' }),
       });
@@ -102,8 +130,15 @@ export async function runAskAgent({
     }
 
     const toolCalls = Array.isArray(msg.tool_calls) ? msg.tool_calls : [];
-    if (msg.content) { finalText = msg.content; onEvent('delta', { text: msg.content }); }
-    messages.push({ role: 'assistant', content: msg.content || '', ...(toolCalls.length ? { tool_calls: toolCalls } : {}) });
+    if (msg.content) {
+      finalText = msg.content;
+      onEvent('delta', { text: msg.content });
+    }
+    messages.push({
+      role: 'assistant',
+      content: msg.content || '',
+      ...(toolCalls.length ? { tool_calls: toolCalls } : {}),
+    });
 
     if (!toolCalls.length) break; // model is done — no more tools requested
 
@@ -126,7 +161,8 @@ export async function runAskAgent({
       if (ok && (name === 'create_proposal' || name === 'request_bridge_run') && result && result.proposalId) {
         filedProposals.push(result.proposalId);
       }
-      if (auditDir) appendAudit({ dir: auditDir, record: { kind: 'ask-agent.tool', tool: name, argsSummary, ok, ms }, now });
+      if (auditDir)
+        appendAudit({ dir: auditDir, record: { kind: 'ask-agent.tool', tool: name, argsSummary, ok, ms }, now });
       messages.push({
         role: 'tool',
         tool_call_id: call.id || name,
@@ -143,15 +179,34 @@ export async function runAskAgent({
 // ── Model picker (GET /api/ask/models) ─────────────────────────────────────
 
 /** A tiny, cheap tool-call capability test: does this model call a tool when told `tool_choice: "required"`? */
-export async function probeModelAgentic({ model, base, key, fetchImpl = globalThis.fetch, timeoutMs = PROBE_TIMEOUT_MS }) {
-  const probeTool = { type: 'function', function: { name: 'ping', description: 'Call this to confirm you can use tools.', parameters: { type: 'object', properties: { echo: { type: 'string' } }, required: ['echo'] } } };
+export async function probeModelAgentic({
+  model,
+  base,
+  key,
+  fetchImpl = globalThis.fetch,
+  timeoutMs = PROBE_TIMEOUT_MS,
+}) {
+  const probeTool = {
+    type: 'function',
+    function: {
+      name: 'ping',
+      description: 'Call this to confirm you can use tools.',
+      parameters: { type: 'object', properties: { echo: { type: 'string' } }, required: ['echo'] },
+    },
+  };
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), timeoutMs);
   try {
     const r = await fetchImpl(String(base).replace(/\/$/, '') + '/chat/completions', {
-      method: 'POST', signal: c.signal,
+      method: 'POST',
+      signal: c.signal,
       headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json' },
-      body: JSON.stringify({ model, messages: [{ role: 'user', content: 'Call the ping tool with echo set to "ok".' }], tools: [probeTool], tool_choice: 'required' }),
+      body: JSON.stringify({
+        model,
+        messages: [{ role: 'user', content: 'Call the ping tool with echo set to "ok".' }],
+        tools: [probeTool],
+        tool_choice: 'required',
+      }),
     });
     const j = await r.json().catch(() => null);
     if (!r.ok || !j) return { model, agentic: false, reason: 'HTTP ' + r.status };
@@ -160,7 +215,9 @@ export async function probeModelAgentic({ model, base, key, fetchImpl = globalTh
     return { model, agentic: called, reason: called ? undefined : 'answered without a tool call' };
   } catch (e) {
     return { model, agentic: false, reason: e && e.name === 'AbortError' ? 'timeout' : String((e && e.message) || e) };
-  } finally { clearTimeout(t); }
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 /** auto/* combos first (cheapest, router-picked), then whatever else the catalog listed, capped. */
@@ -192,8 +249,14 @@ async function mapLimited(items, limit, fn) {
  * disk; production passes JSON-file-backed versions bound to data/ (gitignored).
  */
 export async function refreshAskModels({
-  base, key, fetchImpl = globalThis.fetch, now = () => Date.now(),
-  readCache = () => null, writeCache = () => {}, force = false, concurrency = 4,
+  base,
+  key,
+  fetchImpl = globalThis.fetch,
+  now = () => Date.now(),
+  readCache = () => null,
+  writeCache = () => {},
+  force = false,
+  concurrency = 4,
 } = {}) {
   const cached = force ? null : readCache();
   if (cached && typeof cached.at === 'number' && now() - cached.at < MODEL_CACHE_TTL_MS) {
@@ -205,13 +268,19 @@ export async function refreshAskModels({
   }
   let listed = [];
   try {
-    const r = await fetchImpl(String(base).replace(/\/$/, '') + '/models', { headers: { authorization: 'Bearer ' + key } });
+    const r = await fetchImpl(String(base).replace(/\/$/, '') + '/models', {
+      headers: { authorization: 'Bearer ' + key },
+    });
     const j = await r.json().catch(() => null);
     listed = r.ok && j && Array.isArray(j.data) ? j.data.map((m) => m.id).filter(Boolean) : [];
-  } catch { listed = []; }
+  } catch {
+    listed = [];
+  }
 
   const candidates = pickCandidateModels(listed);
-  const probes = await mapLimited(candidates, concurrency, (m) => probeModelAgentic({ model: m, base, key, fetchImpl }));
+  const probes = await mapLimited(candidates, concurrency, (m) =>
+    probeModelAgentic({ model: m, base, key, fetchImpl }),
+  );
   const kept = probes.filter((p) => p.agentic).map((p) => p.model);
   const dropped = probes.filter((p) => !p.agentic).map((p) => ({ model: p.model, reason: p.reason }));
   const result = { at: now(), listedCount: listed.length, candidateCount: candidates.length, kept, dropped };
@@ -234,7 +303,9 @@ export function readAgenticEvidence(path, { readFile, exists } = {}) {
   try {
     if (exists && !exists(path)) return {};
     return JSON.parse(readFile(path, 'utf8')) || {};
-  } catch { return {}; }
+  } catch {
+    return {};
+  }
 }
 
 /** Merge one model's latest evidence timestamp into the map and write it back. */
@@ -244,12 +315,17 @@ export function recordAgenticEvidenceEntry(path, model, at, { readFile, writeFil
   try {
     if (mkdir && dirname) mkdir(dirname(path), { recursive: true });
     writeFile(path, JSON.stringify(current), 'utf8');
-  } catch { /* evidence is a nice-to-have; never crash a live request over it */ }
+  } catch {
+    /* evidence is a nice-to-have; never crash a live request over it */
+  }
   return current;
 }
 
 /** Which models in `evidence` have a real tool call in the last 24h? Pure. */
-export function agenticModelsFromEvidence(evidence, { now = () => Date.now(), windowMs = AGENTIC_EVIDENCE_WINDOW_MS } = {}) {
+export function agenticModelsFromEvidence(
+  evidence,
+  { now = () => Date.now(), windowMs = AGENTIC_EVIDENCE_WINDOW_MS } = {},
+) {
   return Object.entries(evidence || {})
     .filter(([, at]) => isRecentEvidence(at, { now, windowMs }))
     .map(([model]) => model);
@@ -265,10 +341,9 @@ export function agenticModelsFromEvidence(evidence, { now = () => Date.now(), wi
  */
 export function buildModelPicker({ evidence, probeCache, now = () => Date.now(), defaults = PICKER_DEFAULTS } = {}) {
   const agentic = agenticModelsFromEvidence(evidence, { now });
-  const cachedKept = (probeCache && Array.isArray(probeCache.kept)) ? probeCache.kept : [];
+  const cachedKept = probeCache && Array.isArray(probeCache.kept) ? probeCache.kept : [];
   const kept = [...new Set([...defaults, ...agentic, ...cachedKept])];
-  const dropped = (probeCache && Array.isArray(probeCache.dropped))
-    ? probeCache.dropped.filter((d) => !kept.includes(d.model))
-    : [];
+  const dropped =
+    probeCache && Array.isArray(probeCache.dropped) ? probeCache.dropped.filter((d) => !kept.includes(d.model)) : [];
   return { kept, dropped, at: new Date(now()).toISOString() };
 }

@@ -19,7 +19,7 @@ describing a visual identity to coding agents. One file combines:
 - **YAML front matter** — machine-readable design tokens (normative values)
 - **Markdown body** — human-readable rationale, organized into canonical sections
 
-Tokens give exact values. Prose tells agents *why* those values exist and how to
+Tokens give exact values. Prose tells agents _why_ those values exist and how to
 apply them. The CLI (`npx @google/design.md`) lints structure + WCAG contrast,
 diffs versions for regressions, and exports to Tailwind or W3C DTCG JSON.
 
@@ -32,9 +32,9 @@ diffs versions for regressions, and exports to Tailwind or W3C DTCG JSON.
 - User wants contrast / WCAG accessibility validation on their color palette
 
 For purely visual inspiration or layout examples, use `popular-web-designs`
-instead. For *process and taste* when designing a one-off HTML artifact
+instead. For _process and taste_ when designing a one-off HTML artifact
 from scratch (prototype, deck, landing page, component lab), use
-`claude-design`. This skill is for the *formal spec file* itself.
+`claude-design`. This skill is for the _formal spec file_ itself.
 
 ## File anatomy
 
@@ -44,17 +44,17 @@ version: alpha
 name: Heritage
 description: Architectural minimalism meets journalistic gravitas.
 colors:
-  primary: "#1A1C1E"
-  secondary: "#6C7278"
-  tertiary: "#B8422E"
-  neutral: "#F7F5F2"
+  primary: '#1A1C1E'
+  secondary: '#6C7278'
+  tertiary: '#B8422E'
+  neutral: '#F7F5F2'
 typography:
   h1:
     fontFamily: Public Sans
     fontSize: 3rem
     fontWeight: 700
     lineHeight: 1.1
-    letterSpacing: "-0.02em"
+    letterSpacing: '-0.02em'
   body-md:
     fontFamily: Public Sans
     fontSize: 1rem
@@ -68,12 +68,12 @@ spacing:
   lg: 24px
 components:
   button-primary:
-    backgroundColor: "{colors.tertiary}"
-    textColor: "#FFFFFF"
-    rounded: "{rounded.sm}"
+    backgroundColor: '{colors.tertiary}'
+    textColor: '#FFFFFF'
+    rounded: '{rounded.sm}'
     padding: 12px
   button-primary-hover:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: '{colors.primary}'
 ---
 
 ## Overview
@@ -96,12 +96,12 @@ Public Sans for everything except small all-caps labels...
 
 ## Token types
 
-| Type | Format | Example |
-|------|--------|---------|
-| Color | any CSS color (hex, `rgb()`, `oklch()`, named) | `"#1A1C1E"`, `"oklch(62% 0.18 250)"` |
-| Dimension | number + unit (`px`, `em`, `rem`) | `48px`, `-0.02em` |
-| Token reference | `{path.to.token}` | `{colors.primary}` |
-| Typography | object with `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `fontFeature`, `fontVariation` | see above |
+| Type            | Format                                                                                                            | Example                              |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Color           | any CSS color (hex, `rgb()`, `oklch()`, named)                                                                    | `"#1A1C1E"`, `"oklch(62% 0.18 250)"` |
+| Dimension       | number + unit (`px`, `em`, `rem`)                                                                                 | `48px`, `-0.02em`                    |
+| Token reference | `{path.to.token}`                                                                                                 | `{colors.primary}`                   |
+| Typography      | object with `fontFamily`, `fontSize`, `fontWeight`, `lineHeight`, `letterSpacing`, `fontFeature`, `fontVariation` | see above                            |
 
 Component property whitelist: `backgroundColor`, `textColor`, `typography`,
 `rounded`, `padding`, `size`, `height`, `width`. Variants (hover, active,
@@ -220,6 +220,7 @@ summary — WCAG findings are the most load-bearing reason to use the CLI.
   the spec itself is Apache-2.0.
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

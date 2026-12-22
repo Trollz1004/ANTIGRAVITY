@@ -52,7 +52,11 @@
   "avatar": {
     "still_workflow": "scripts/fable/workflows/avatar.json (npm run fable -- workflow avatar)",
     "offline_fallback": "ops/avatar/comfyui/",
-    "vrm": { "supported_formats": ["vrm"], "on_disk": false, "note": "No .vrm exists in the repo; the viewer loads one from a file input only." }
+    "vrm": {
+      "supported_formats": ["vrm"],
+      "on_disk": false,
+      "note": "No .vrm exists in the repo; the viewer loads one from a file input only."
+    }
   },
   "integrations": {
     "vscode_plugin": "@proj-airi/airi-plugin-vscode (upstream, not cloned)",

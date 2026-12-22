@@ -1,9 +1,9 @@
 ---
-title: "Dating in Portland without bots"
-description: "Dating in Portland without bots on YouAndINotAI. Every member passes one timed question and a $1 check before messaging, topic boards, or the USA group chat."
+title: 'Dating in Portland without bots'
+description: 'Dating in Portland without bots on YouAndINotAI. Every member passes one timed question and a $1 check before messaging, topic boards, or the USA group chat.'
 date: 2026-10-01
-city: "Portland"
-canonical: "https://youandinotai.com/cities/portland/"
+city: 'Portland'
+canonical: 'https://youandinotai.com/cities/portland/'
 ---
 
 # Dating in Portland without bots

@@ -15,7 +15,9 @@ if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 function readJSON(file, fallback) {
   try {
     if (fs.existsSync(file)) return JSON.parse(fs.readFileSync(file, 'utf8'));
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    /* ignore */
+  }
   return fallback;
 }
 
@@ -30,22 +32,24 @@ let workerHealthLastFetch = 0;
 function fetchWorkerHealth() {
   return new Promise((resolve) => {
     const now = Date.now();
-    if (workerHealth && (now - workerHealthLastFetch) < 30000) {
+    if (workerHealth && now - workerHealthLastFetch < 30000) {
       return resolve(workerHealth);
     }
-    http.get('http://127.0.0.1:8391/health', (res) => {
-      let body = '';
-      res.on('data', (c) => body += c);
-      res.on('end', () => {
-        try {
-          workerHealth = JSON.parse(body);
-          workerHealthLastFetch = now;
-          resolve(workerHealth);
-        } catch (e) {
-          resolve(null);
-        }
-      });
-    }).on('error', () => resolve(null));
+    http
+      .get('http://127.0.0.1:8391/health', (res) => {
+        let body = '';
+        res.on('data', (c) => (body += c));
+        res.on('end', () => {
+          try {
+            workerHealth = JSON.parse(body);
+            workerHealthLastFetch = now;
+            resolve(workerHealth);
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      })
+      .on('error', () => resolve(null));
   });
 }
 
@@ -77,8 +81,8 @@ function createWindow() {
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
-      nodeIntegration: false
-    }
+      nodeIntegration: false,
+    },
   });
   win.loadURL('http://127.0.0.1:8392/');
   win.once('ready-to-show', () => {
@@ -112,25 +116,40 @@ ipcMain.handle('worker:health', async () => fetchWorkerHealth());
 
 // IPC: Cards
 ipcMain.handle('cards:load', () => readJSON(CARDS_FILE, []));
-ipcMain.handle('cards:save', (_e, cards) => { writeJSON(CARDS_FILE, cards); return true; });
+ipcMain.handle('cards:save', (_e, cards) => {
+  writeJSON(CARDS_FILE, cards);
+  return true;
+});
 
 // IPC: Publish log
 ipcMain.handle('publish:load', () => readJSON(PUBLISH_LOG, []));
-ipcMain.handle('publish:save', (_e, log) => { writeJSON(PUBLISH_LOG, log); return true; });
+ipcMain.handle('publish:save', (_e, log) => {
+  writeJSON(PUBLISH_LOG, log);
+  return true;
+});
 
 // IPC: Stats
-ipcMain.handle('stats:load', () => readJSON(STATS_FILE, {
-  emailsSent: 0, replies: 0, revenue: 0, revenueTarget: 10000,
-  shortsToday: 0, shortsTodayDate: new Date().toDateString()
-}));
-ipcMain.handle('stats:save', (_e, stats) => { writeJSON(STATS_FILE, stats); return true; });
+ipcMain.handle('stats:load', () =>
+  readJSON(STATS_FILE, {
+    emailsSent: 0,
+    replies: 0,
+    revenue: 0,
+    revenueTarget: 10000,
+    shortsToday: 0,
+    shortsTodayDate: new Date().toDateString(),
+  }),
+);
+ipcMain.handle('stats:save', (_e, stats) => {
+  writeJSON(STATS_FILE, stats);
+  return true;
+});
 
 // IPC: File dialog for MP4 preview
 const approvedDialogPaths = new Set();
 ipcMain.handle('dialog:openFile', async () => {
   const result = await dialog.showOpenDialog({
     properties: ['openFile'],
-    filters: [{ name: 'Video', extensions: ['mp4', 'mov', 'mkv', 'webm'] }]
+    filters: [{ name: 'Video', extensions: ['mp4', 'mov', 'mkv', 'webm'] }],
   });
   if (result.canceled || !result.filePaths[0]) return null;
   const chosen = path.resolve(result.filePaths[0]);
@@ -145,27 +164,31 @@ ipcMain.handle('omniroute:chat', async (_e, { model, messages }) => {
     const postData = JSON.stringify({
       model: model || 'gemini-4-high-reasoning',
       messages: messages || [],
-      temperature: 0.7
+      temperature: 0.7,
     });
-    const req = http.request(`http://${T5500_HOST}:20128/v1/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(postData)
-      }
-    }, (res) => {
-      let body = '';
-      res.on('data', (c) => body += c);
-      res.on('end', () => {
-        try {
-          const json = JSON.parse(body);
-          const content = json.choices?.[0]?.message?.content || '';
-          resolve({ ok: true, content, raw: json });
-        } catch (e) {
-          resolve({ ok: false, error: e.message, raw: body });
-        }
-      });
-    });
+    const req = http.request(
+      `http://${T5500_HOST}:20128/v1/chat/completions`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Content-Length': Buffer.byteLength(postData),
+        },
+      },
+      (res) => {
+        let body = '';
+        res.on('data', (c) => (body += c));
+        res.on('end', () => {
+          try {
+            const json = JSON.parse(body);
+            const content = json.choices?.[0]?.message?.content || '';
+            resolve({ ok: true, content, raw: json });
+          } catch (e) {
+            resolve({ ok: false, error: e.message, raw: body });
+          }
+        });
+      },
+    );
     req.on('error', (e) => resolve({ ok: false, error: e.message }));
     req.write(postData);
     req.end();
@@ -177,14 +200,19 @@ ipcMain.handle('missioncontrol:live', async () => {
   const base = missionOsBaseUrl();
   if (!base) return { ok: false, error: 'Mission OS address not found in ops/fleet/fleet-map.json' };
   return new Promise((resolve) => {
-    http.get(`${base}/live`, (res) => {
-      let body = '';
-      res.on('data', (c) => body += c);
-      res.on('end', () => {
-        try { resolve({ ok: true, data: JSON.parse(body) }); }
-        catch (e) { resolve({ ok: false, error: e.message, raw: body }); }
-      });
-    }).on('error', (e) => resolve({ ok: false, error: e.message }));
+    http
+      .get(`${base}/live`, (res) => {
+        let body = '';
+        res.on('data', (c) => (body += c));
+        res.on('end', () => {
+          try {
+            resolve({ ok: true, data: JSON.parse(body) });
+          } catch (e) {
+            resolve({ ok: false, error: e.message, raw: body });
+          }
+        });
+      })
+      .on('error', (e) => resolve({ ok: false, error: e.message }));
   });
 });
 

@@ -44,109 +44,121 @@ test('resolveVoteBind defaults to 127.0.0.1 with warning when token is unset, fa
   assert.equal(isLoopbackRemote('192.168.0.40'), false);
 });
 
-test('official-vote-service HTTP server binds 127.0.0.1 with warning when token unset, serves loopback GET/POST without 503 token block, and enforces token when set', {
-  skip: !HAS_EXPRESS || !fs.existsSync(DIST_SERVER) ? 'requires built dist/server.js and express installed' : false,
-}, async () => {
-  const { app, requireVoteToken } = await import('./dist/server.js');
-  const prevVote = process.env.OFFICIAL_VOTE_TOKEN;
-  const prevMos = process.env.MISSION_OS_TOKEN;
-  const prevFleet = process.env.FLEET_SHARED_TOKEN;
-  delete process.env.OFFICIAL_VOTE_TOKEN;
-  delete process.env.MISSION_OS_TOKEN;
-  delete process.env.FLEET_SHARED_TOKEN;
+test(
+  'official-vote-service HTTP server binds 127.0.0.1 with warning when token unset, serves loopback GET/POST without 503 token block, and enforces token when set',
+  {
+    skip: !HAS_EXPRESS || !fs.existsSync(DIST_SERVER) ? 'requires built dist/server.js and express installed' : false,
+  },
+  async () => {
+    const { app, requireVoteToken } = await import('./dist/server.js');
+    const prevVote = process.env.OFFICIAL_VOTE_TOKEN;
+    const prevMos = process.env.MISSION_OS_TOKEN;
+    const prevFleet = process.env.FLEET_SHARED_TOKEN;
+    delete process.env.OFFICIAL_VOTE_TOKEN;
+    delete process.env.MISSION_OS_TOKEN;
+    delete process.env.FLEET_SHARED_TOKEN;
 
-  const port = await getFreePort();
-  const spawnEnv = { ...process.env, OFFICIAL_VOTE_PORT: String(port) };
-  delete spawnEnv.OFFICIAL_VOTE_HOST;
-  const child = spawn(process.execPath, [DIST_SERVER], {
-    env: spawnEnv,
-    stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  let logs = '';
-  child.stdout.on('data', (c) => { logs += String(c); });
-  child.stderr.on('data', (c) => { logs += String(c); });
-
-  try {
-    await new Promise((resolve, reject) => {
-      const deadline = setTimeout(() => reject(new Error(`vote service did not start; logs=${logs}`)), 8000);
-      const check = () => {
-        if (logs.includes(`http://${LOOPBACK}:${port}`)) {
-          clearTimeout(deadline);
-          resolve();
-        }
-      };
-      child.stdout.on('data', check);
-      child.stderr.on('data', check);
+    const port = await getFreePort();
+    const spawnEnv = { ...process.env, OFFICIAL_VOTE_PORT: String(port) };
+    delete spawnEnv.OFFICIAL_VOTE_HOST;
+    const child = spawn(process.execPath, [DIST_SERVER], {
+      env: spawnEnv,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let logs = '';
+    child.stdout.on('data', (c) => {
+      logs += String(c);
+    });
+    child.stderr.on('data', (c) => {
+      logs += String(c);
     });
 
-    assert.match(logs, /WARNING: OFFICIAL_VOTE_TOKEN \/ MISSION_OS_TOKEN is not set/);
-    assert.match(logs, /Startup env check: missing required setting names: OFFICIAL_VOTE_TOKEN/);
+    try {
+      await new Promise((resolve, reject) => {
+        const deadline = setTimeout(() => reject(new Error(`vote service did not start; logs=${logs}`)), 8000);
+        const check = () => {
+          if (logs.includes(`http://${LOOPBACK}:${port}`)) {
+            clearTimeout(deadline);
+            resolve();
+          }
+        };
+        child.stdout.on('data', check);
+        child.stderr.on('data', check);
+      });
 
-    const health = await fetch(`http://${LOOPBACK}:${port}/health`);
-    assert.equal(health.status, 200);
-    const healthBody = await health.json();
-    assert.deepEqual(healthBody.missingEnv, ['OFFICIAL_VOTE_TOKEN']);
-    assert.equal(healthBody.nodeLight, 'amber');
+      assert.match(logs, /WARNING: OFFICIAL_VOTE_TOKEN \/ MISSION_OS_TOKEN is not set/);
+      assert.match(logs, /Startup env check: missing required setting names: OFFICIAL_VOTE_TOKEN/);
 
-    const statusRes = await fetch(`http://${LOOPBACK}:${port}/api/official-votes/status`);
-    assert.equal(statusRes.status, 200);
+      const health = await fetch(`http://${LOOPBACK}:${port}/health`);
+      assert.equal(health.status, 200);
+      const healthBody = await health.json();
+      assert.deepEqual(healthBody.missingEnv, ['OFFICIAL_VOTE_TOKEN']);
+      assert.equal(healthBody.nodeLight, 'amber');
 
-    const postNoToken = await fetch(`http://${LOOPBACK}:${port}/api/official-votes`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ platform: 'claude', subject: 's1', decision: 'approve' }),
-    });
-    const postBody = await postNoToken.json();
-    assert.notEqual(postNoToken.status, 401);
-    assert.notEqual(postBody.error, 'OFFICIAL_VOTE_TOKEN / MISSION_OS_TOKEN not configured');
-  } finally {
-    child.kill();
-  }
+      const statusRes = await fetch(`http://${LOOPBACK}:${port}/api/official-votes/status`);
+      assert.equal(statusRes.status, 200);
 
-  // Verify non-loopback no-token returns 503, and token-set enforces 401 / accepts valid tokens
-  let lanStatus = 0;
-  let lanBody = null;
-  requireVoteToken(
-    { headers: {}, method: 'GET', socket: { remoteAddress: '192.168.0.40' } },
-    {
-      status(code) {
-        lanStatus = code;
-        return { json(body) { lanBody = body; } };
+      const postNoToken = await fetch(`http://${LOOPBACK}:${port}/api/official-votes`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ platform: 'claude', subject: 's1', decision: 'approve' }),
+      });
+      const postBody = await postNoToken.json();
+      assert.notEqual(postNoToken.status, 401);
+      assert.notEqual(postBody.error, 'OFFICIAL_VOTE_TOKEN / MISSION_OS_TOKEN not configured');
+    } finally {
+      child.kill();
+    }
+
+    // Verify non-loopback no-token returns 503, and token-set enforces 401 / accepts valid tokens
+    let lanStatus = 0;
+    let lanBody = null;
+    requireVoteToken(
+      { headers: {}, method: 'GET', socket: { remoteAddress: '192.168.0.40' } },
+      {
+        status(code) {
+          lanStatus = code;
+          return {
+            json(body) {
+              lanBody = body;
+            },
+          };
+        },
       },
-    },
-    () => {}
-  );
-  assert.equal(lanStatus, 503);
-  assert.match(lanBody.error, /not configured/);
+      () => {},
+    );
+    assert.equal(lanStatus, 503);
+    assert.match(lanBody.error, /not configured/);
 
-  process.env.OFFICIAL_VOTE_TOKEN = 'vote-secret-2026';
-  const srv = http.createServer(app);
-  await new Promise((r) => srv.listen(0, LOOPBACK, r));
-  const addrPort = srv.address().port;
-  try {
-    const denied = await fetch(`http://${LOOPBACK}:${addrPort}/api/official-votes`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({}),
-    });
-    assert.equal(denied.status, 401);
+    process.env.OFFICIAL_VOTE_TOKEN = 'vote-secret-2026';
+    const srv = http.createServer(app);
+    await new Promise((r) => srv.listen(0, LOOPBACK, r));
+    const addrPort = srv.address().port;
+    try {
+      const denied = await fetch(`http://${LOOPBACK}:${addrPort}/api/official-votes`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      assert.equal(denied.status, 401);
 
-    const allowed = await fetch(`http://${LOOPBACK}:${addrPort}/api/official-votes`, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        authorization: 'Bearer vote-secret-2026',
-      },
-      body: JSON.stringify({ platform: 'claude', subject: 's1', decision: 'approve' }),
-    });
-    assert.notEqual(allowed.status, 401);
-  } finally {
-    await new Promise((r) => srv.close(r));
-    if (prevVote === undefined) delete process.env.OFFICIAL_VOTE_TOKEN;
-    else process.env.OFFICIAL_VOTE_TOKEN = prevVote;
-    if (prevMos === undefined) delete process.env.MISSION_OS_TOKEN;
-    else process.env.MISSION_OS_TOKEN = prevMos;
-    if (prevFleet === undefined) delete process.env.FLEET_SHARED_TOKEN;
-    else process.env.FLEET_SHARED_TOKEN = prevFleet;
-  }
-});
+      const allowed = await fetch(`http://${LOOPBACK}:${addrPort}/api/official-votes`, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          authorization: 'Bearer vote-secret-2026',
+        },
+        body: JSON.stringify({ platform: 'claude', subject: 's1', decision: 'approve' }),
+      });
+      assert.notEqual(allowed.status, 401);
+    } finally {
+      await new Promise((r) => srv.close(r));
+      if (prevVote === undefined) delete process.env.OFFICIAL_VOTE_TOKEN;
+      else process.env.OFFICIAL_VOTE_TOKEN = prevVote;
+      if (prevMos === undefined) delete process.env.MISSION_OS_TOKEN;
+      else process.env.MISSION_OS_TOKEN = prevMos;
+      if (prevFleet === undefined) delete process.env.FLEET_SHARED_TOKEN;
+      else process.env.FLEET_SHARED_TOKEN = prevFleet;
+    }
+  },
+);

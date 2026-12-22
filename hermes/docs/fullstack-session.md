@@ -1,6 +1,6 @@
 ---
 name: fullstack-session
-description: "Complete session workflow: skills, MCPs, dashboard, GitHub, bridges."
+description: 'Complete session workflow: skills, MCPs, dashboard, GitHub, bridges.'
 version: 1.0.0
 author: Joshua (joshlcoleman), Hermes Agent
 license: MIT
@@ -120,17 +120,17 @@ metadata:
 
 ### Panels
 
-| Panel | Bridge | Technology |
-|-------|--------|------------|
-| Overview | All | Status cards |
-| Buzz | Slack-like | Chat messages |
-| Obsidian | Local REST API | Notes list |
-| Hermes | Session memory | Memory viewer |
-| Claude Code | Headless CLI | Terminal emulator |
-| Copilot | BYOK endpoint | Config form |
-| Browser | Chrome CDP | iframe |
-| Skills | Skill inventory | Card grid |
-| Settings | Config | Forms |
+| Panel       | Bridge          | Technology        |
+| ----------- | --------------- | ----------------- |
+| Overview    | All             | Status cards      |
+| Buzz        | Slack-like      | Chat messages     |
+| Obsidian    | Local REST API  | Notes list        |
+| Hermes      | Session memory  | Memory viewer     |
+| Claude Code | Headless CLI    | Terminal emulator |
+| Copilot     | BYOK endpoint   | Config form       |
+| Browser     | Chrome CDP      | iframe            |
+| Skills      | Skill inventory | Card grid         |
+| Settings    | Config          | Forms             |
 
 ### Bridge Status
 
@@ -143,7 +143,7 @@ metadata:
 ```javascript
 // Panel switching
 function switchPanel(name) {
-  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach((p) => p.classList.remove('active'));
   document.getElementById('panel-' + name).classList.add('active');
 }
 
@@ -245,14 +245,14 @@ ov status
 
 ```yaml
 agent_name:
-  role: "Description"
-  heartbeatLocation: ".agents/journals/<name>/STATE.md"
-  claudeFile: "CLAUDE.md"
+  role: 'Description'
+  heartbeatLocation: '.agents/journals/<name>/STATE.md'
+  claudeFile: 'CLAUDE.md'
   skillsToLoad:
     - skill-1
     - skill-2
-  tools: "ALL (unlimited access)"
-  dailyResearchArea: "topic, patterns, strategies"
+  tools: 'ALL (unlimited access)'
+  dailyResearchArea: 'topic, patterns, strategies'
 ```
 
 ## Pitfalls
@@ -267,29 +267,34 @@ agent_name:
 ## Verification
 
 ### Session Start
+
 - [ ] memory.md loaded and parsed
 - [ ] Context injected silently
 - [ ] Stale entries noted
 
 ### Skill Creation
+
 - [ ] SKILL.md has valid frontmatter
 - [ ] Description ≤60 chars
 - [ ] All sections present (When to Use, Procedure, Pitfalls, Verification)
 - [ ] Peer skills surveyed (no duplication)
 
 ### Dashboard
+
 - [ ] All panels functional
 - [ ] Bridge status accurate
 - [ ] Responsive layout
 - [ ] No console errors
 
 ### GitHub
+
 - [ ] PAT valid and has correct scopes
 - [ ] No secrets in git history
 - [ ] Rulesets don't block pushes
 - [ ] Single branch (main/master)
 
 ### Session End
+
 - [ ] New session block appended to memory.md
 - [ ] Metadata updated
 - [ ] Obsidian note written if needed

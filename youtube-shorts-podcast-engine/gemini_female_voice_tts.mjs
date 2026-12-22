@@ -55,9 +55,11 @@ export function loadChannelsConfig(configPath = DEFAULT_CONFIG_PATH) {
 export function assertNaturalFemaleVoice({
   engine = 'gemini-2.5-flash-preview-tts',
   voiceName = 'Aoede',
-  config = loadChannelsConfig()
+  config = loadChannelsConfig(),
 } = {}) {
-  const normalizedEngine = String(engine || '').trim().toLowerCase();
+  const normalizedEngine = String(engine || '')
+    .trim()
+    .toLowerCase();
   const banned = (config.voice_policy?.banned_tts_engines || []).map((e) => e.toLowerCase());
 
   if (!normalizedEngine) {
@@ -67,7 +69,7 @@ export function assertNaturalFemaleVoice({
   for (const bannedEngine of banned) {
     if (normalizedEngine === bannedEngine || normalizedEngine.includes(bannedEngine)) {
       throw new Error(
-        `BANNED_ROBOTIC_TTS_ENGINE: "${engine}" is strictly forbidden. Use Google Gemini TTS (gemini-2.5-flash-preview-tts: Aoede/Kore) or local Kokoro-82M (af_heart/af_bella).`
+        `BANNED_ROBOTIC_TTS_ENGINE: "${engine}" is strictly forbidden. Use Google Gemini TTS (gemini-2.5-flash-preview-tts: Aoede/Kore) or local Kokoro-82M (af_heart/af_bella).`,
       );
     }
   }
@@ -78,33 +80,33 @@ export function assertNaturalFemaleVoice({
   if (normalizedEngine === 'gemini-2.5-flash-preview-tts' || normalizedEngine === 'google-gemini-tts') {
     if (!Object.prototype.hasOwnProperty.call(cloudVoices, voiceName)) {
       throw new Error(
-        `UNAPPROVED_GEMINI_VOICE: "${voiceName}" is not an approved natural female Gemini voice. Approved voices: ${Object.keys(cloudVoices).join(', ')}`
+        `UNAPPROVED_GEMINI_VOICE: "${voiceName}" is not an approved natural female Gemini voice. Approved voices: ${Object.keys(cloudVoices).join(', ')}`,
       );
     }
     return {
       provider: 'google-gemini-tts',
       model: 'gemini-2.5-flash-preview-tts',
       voiceName,
-      profile: cloudVoices[voiceName]
+      profile: cloudVoices[voiceName],
     };
   }
 
   if (normalizedEngine === 'kokoro-82m' || normalizedEngine === 'f5-tts' || normalizedEngine === 'chatterbox') {
     if (!Object.prototype.hasOwnProperty.call(localVoices, voiceName)) {
       throw new Error(
-        `UNAPPROVED_LOCAL_VOICE: "${voiceName}" is not an approved natural female local voice. Approved voices: ${Object.keys(localVoices).join(', ')}`
+        `UNAPPROVED_LOCAL_VOICE: "${voiceName}" is not an approved natural female local voice. Approved voices: ${Object.keys(localVoices).join(', ')}`,
       );
     }
     return {
       provider: 'local-gpu',
       model: normalizedEngine,
       voiceName,
-      profile: localVoices[voiceName]
+      profile: localVoices[voiceName],
     };
   }
 
   throw new Error(
-    `UNSUPPORTED_TTS_ENGINE: "${engine}". Allowed engines: gemini-2.5-flash-preview-tts, kokoro-82m, f5-tts, chatterbox.`
+    `UNSUPPORTED_TTS_ENGINE: "${engine}". Allowed engines: gemini-2.5-flash-preview-tts, kokoro-82m, f5-tts, chatterbox.`,
   );
 }
 
@@ -122,7 +124,7 @@ export function buildGeminiTtsPayload({
   text,
   voiceName = 'Aoede',
   multiSpeakerPodcast = false,
-  config = loadChannelsConfig()
+  config = loadChannelsConfig(),
 }) {
   if (!text || typeof text !== 'string' || !text.trim()) {
     throw new Error('EMPTY_SCRIPT_TEXT: Script text must be a non-empty string.');
@@ -131,7 +133,7 @@ export function buildGeminiTtsPayload({
   assertNaturalFemaleVoice({
     engine: 'gemini-2.5-flash-preview-tts',
     voiceName,
-    config
+    config,
   });
 
   if (multiSpeakerPodcast) {
@@ -141,10 +143,10 @@ export function buildGeminiTtsPayload({
         {
           parts: [
             {
-              text: text.trim()
-            }
-          ]
-        }
+              text: text.trim(),
+            },
+          ],
+        },
       ],
       generationConfig: {
         responseModalities: ['AUDIO'],
@@ -155,22 +157,22 @@ export function buildGeminiTtsPayload({
                 speaker: 'Aoede',
                 voiceConfig: {
                   prebuiltVoiceConfig: {
-                    voiceName: 'Aoede'
-                  }
-                }
+                    voiceName: 'Aoede',
+                  },
+                },
               },
               {
                 speaker: 'Kore',
                 voiceConfig: {
                   prebuiltVoiceConfig: {
-                    voiceName: 'Kore'
-                  }
-                }
-              }
-            ]
-          }
-        }
-      }
+                    voiceName: 'Kore',
+                  },
+                },
+              },
+            ],
+          },
+        },
+      },
     };
   }
 
@@ -180,21 +182,21 @@ export function buildGeminiTtsPayload({
       {
         parts: [
           {
-            text: text.trim()
-          }
-        ]
-      }
+            text: text.trim(),
+          },
+        ],
+      },
     ],
     generationConfig: {
       responseModalities: ['AUDIO'],
       speechConfig: {
         voiceConfig: {
           prebuiltVoiceConfig: {
-            voiceName
-          }
-        }
-      }
-    }
+            voiceName,
+          },
+        },
+      },
+    },
   };
 }
 
@@ -218,7 +220,7 @@ export function pcm16ToWavBuffer(pcmBuffer, sampleRate = 24000, numChannels = 1,
   header.write('WAVE', 8, 4, 'ascii');
   header.write('fmt ', 12, 4, 'ascii');
   header.writeUInt32LE(16, 16); // PCM fmt chunk size
-  header.writeUInt16LE(1, 20);  // AudioFormat = 1 (PCM)
+  header.writeUInt16LE(1, 20); // AudioFormat = 1 (PCM)
   header.writeUInt16LE(numChannels, 22);
   header.writeUInt32LE(sampleRate, 24);
   header.writeUInt32LE(byteRate, 28);
@@ -277,20 +279,20 @@ export async function synthesizeGeminiFemaleVoiceWav({
   outputWavPath,
   apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY,
   dryRun = false,
-  dryRunDurationSeconds = 48.0
+  dryRunDurationSeconds = 48.0,
 }) {
   const config = loadChannelsConfig();
   const validatedVoice = assertNaturalFemaleVoice({
     engine: 'gemini-2.5-flash-preview-tts',
     voiceName,
-    config
+    config,
   });
 
   const payload = buildGeminiTtsPayload({
     text,
     voiceName,
     multiSpeakerPodcast,
-    config
+    config,
   });
 
   if (dryRun) {
@@ -308,13 +310,13 @@ export async function synthesizeGeminiFemaleVoiceWav({
       apiKeyMasked: maskSecret(apiKey),
       outputWavPath: outputWavPath || null,
       byteLength: wavBuffer.length,
-      durationSeconds: Number(dryRunDurationSeconds.toFixed(3))
+      durationSeconds: Number(dryRunDurationSeconds.toFixed(3)),
     };
   }
 
   if (!apiKey) {
     throw new Error(
-      'MISSING_GEMINI_API_KEY: Set GEMINI_API_KEY or GOOGLE_API_KEY in environment (key is always masked as XXXX in logs).'
+      'MISSING_GEMINI_API_KEY: Set GEMINI_API_KEY or GOOGLE_API_KEY in environment (key is always masked as XXXX in logs).',
     );
   }
 
@@ -323,15 +325,15 @@ export async function synthesizeGeminiFemaleVoiceWav({
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: {
-      'Content-Type': 'application/json'
+      'Content-Type': 'application/json',
     },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
   });
 
   if (!response.ok) {
     const errText = await response.text();
     throw new Error(
-      `GEMINI_TTS_HTTP_ERROR (${response.status}): Failed with key=${maskSecret(apiKey)}: ${errText.slice(0, 300)}`
+      `GEMINI_TTS_HTTP_ERROR (${response.status}): Failed with key=${maskSecret(apiKey)}: ${errText.slice(0, 300)}`,
     );
   }
 
@@ -346,7 +348,7 @@ export async function synthesizeGeminiFemaleVoiceWav({
   const mimeType = String(inlineData.mimeType || 'audio/L16;rate=24000').toLowerCase();
 
   let wavBuffer;
-  if ( rawAudioBuffer.length >= 12 && rawAudioBuffer.toString('ascii', 0, 4) === 'RIFF' ) {
+  if (rawAudioBuffer.length >= 12 && rawAudioBuffer.toString('ascii', 0, 4) === 'RIFF') {
     wavBuffer = rawAudioBuffer;
   } else {
     const rateMatch = mimeType.match(/rate=(\d+)/);
@@ -371,7 +373,7 @@ export async function synthesizeGeminiFemaleVoiceWav({
     apiKeyMasked: maskSecret(apiKey),
     outputWavPath: outputWavPath || null,
     byteLength: wavBuffer.length,
-    durationSeconds
+    durationSeconds,
   };
 }
 
@@ -387,7 +389,7 @@ export async function runSelfTests() {
     assert.throws(
       () => assertNaturalFemaleVoice({ engine: banned, voiceName: 'Aoede', config }),
       /BANNED_ROBOTIC_TTS_ENGINE/,
-      `Expected banned robotic engine "${banned}" to be rejected`
+      `Expected banned robotic engine "${banned}" to be rejected`,
     );
   }
 
@@ -395,7 +397,7 @@ export async function runSelfTests() {
   assert.throws(
     () => assertNaturalFemaleVoice({ engine: 'gemini-2.5-flash-preview-tts', voiceName: 'RoboticMaleBot1', config }),
     /UNAPPROVED_GEMINI_VOICE/,
-    'Expected unapproved Gemini voice to be rejected'
+    'Expected unapproved Gemini voice to be rejected',
   );
 
   // 3. Verify approved Gemini female voices (Aoede, Kore) and local female voices (af_heart, af_bella) pass
@@ -419,25 +421,21 @@ export async function runSelfTests() {
   const singlePayload = buildGeminiTtsPayload({
     text: 'Welcome to DREAM Online, 100% built with Google Gemini.',
     voiceName: 'Aoede',
-    config
+    config,
   });
   assert.equal(singlePayload.model, 'gemini-2.5-flash-preview-tts');
   assert.deepEqual(singlePayload.generationConfig.responseModalities, ['AUDIO']);
-  assert.equal(
-    singlePayload.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName,
-    'Aoede'
-  );
+  assert.equal(singlePayload.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, 'Aoede');
 
   const podcastPayload = buildGeminiTtsPayload({
     text: 'Aoede: Welcome back to AI Dream Team Studio! Kore: Today we are diving into 16-bit circle-craft morphing in DREAM-Engine.',
     voiceName: 'Aoede',
     multiSpeakerPodcast: true,
-    config
+    config,
   });
-  const speakers =
-    podcastPayload.generationConfig.speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs.map(
-      (s) => s.speaker
-    );
+  const speakers = podcastPayload.generationConfig.speechConfig.multiSpeakerVoiceConfig.speakerVoiceConfigs.map(
+    (s) => s.speaker,
+  );
   assert.deepEqual(speakers, ['Aoede', 'Kore']);
 
   // 5. Verify secret masking always returns XXXX
@@ -449,7 +447,7 @@ export async function runSelfTests() {
     text: 'DREAM Online evolves from modern 3D Day Dreams to Nightmares to 16-bit circle-voxels.',
     voiceName: 'Kore',
     dryRun: true,
-    dryRunDurationSeconds: 2.5
+    dryRunDurationSeconds: 2.5,
   });
   assert.equal(synthResult.ok, true);
   assert.equal(synthResult.voiceName, 'Kore');
@@ -461,7 +459,7 @@ export async function runSelfTests() {
     checks: 6,
     approvedCloudVoices: ['Aoede', 'Kore'],
     approvedLocalVoices: ['af_heart', 'af_bella'],
-    bannedEnginesBlocked: bannedList
+    bannedEnginesBlocked: bannedList,
   };
 }
 

@@ -58,7 +58,7 @@ function hasGatewayCredentials(env: Environment): boolean {
 function hasManusGatewayCredentials(env: Environment): boolean {
   return Boolean(
     firstSet(env.OPENAI_COMPAT_BASE_URL) &&
-      firstSet(env.OPENAI_COMPAT_API_KEY, env.OMNIROUTE_API_KEY, env.BUILT_IN_FORGE_API_KEY),
+    firstSet(env.OPENAI_COMPAT_API_KEY, env.OMNIROUTE_API_KEY, env.BUILT_IN_FORGE_API_KEY),
   );
 }
 
@@ -324,14 +324,7 @@ export async function callProvider(
   if (!directKey) return failure('unavailable', model, providerSlug, 0);
   if (providerSlug === 'gemini') return callGeminiDirect(directKey, model, messages, options);
 
-  return callOpenAiCompatible(
-    directOpenAiBaseUrl(providerSlug),
-    directKey,
-    model,
-    messages,
-    providerSlug,
-    options,
-  );
+  return callOpenAiCompatible(directOpenAiBaseUrl(providerSlug), directKey, model, messages, providerSlug, options);
 }
 
 /**
@@ -350,11 +343,14 @@ export async function callOllamaFailsafe(
 
   const startedAt = now();
   try {
-    const response = await fetchImpl(`${normalizedBaseUrl(env.OLLAMA_FAILSAFE_BASE_URL ?? 'http://127.0.0.1:11434')}/api/chat`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, stream: false }),
-    });
+    const response = await fetchImpl(
+      `${normalizedBaseUrl(env.OLLAMA_FAILSAFE_BASE_URL ?? 'http://127.0.0.1:11434')}/api/chat`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, messages, stream: false }),
+      },
+    );
     const elapsed = now() - startedAt;
     if (!response.ok) return failure('failed', model, 'ollama-failsafe', elapsed);
     const body = asRecord(await response.json().catch(() => null));

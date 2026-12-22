@@ -27,7 +27,9 @@ const UPSTREAM = process.env.ONEMIN_UPSTREAM || 'https://api.1min.ai';
 const TIMEOUT_MS = Number(process.env.ONEMIN_TIMEOUT_MS || 120000);
 
 function isLoopbackBindHost(host) {
-  const h = String(host || '').trim().toLowerCase();
+  const h = String(host || '')
+    .trim()
+    .toLowerCase();
   return h === '127.0.0.1' || h === 'localhost' || h === '::1';
 }
 
@@ -47,14 +49,14 @@ export function resolveShimBind(env = process.env, { port = PORT, warn = console
   if (explicit) {
     if (!token && !isLoopbackBindHost(explicit)) {
       throw new Error(
-        `[onemin-shim] Refusing to bind ${explicit} on port ${port} without ONEMIN_SHIM_TOKEN or FLEET_SHARED_TOKEN configured.`
+        `[onemin-shim] Refusing to bind ${explicit} on port ${port} without ONEMIN_SHIM_TOKEN or FLEET_SHARED_TOKEN configured.`,
       );
     }
     return explicit;
   }
   if (!token) {
     warn?.(
-      `[onemin-shim] WARNING: ONEMIN_SHIM_TOKEN is not set; binding 127.0.0.1 on port ${port} (this machine only).`
+      `[onemin-shim] WARNING: ONEMIN_SHIM_TOKEN is not set; binding 127.0.0.1 on port ${port} (this machine only).`,
     );
     return '127.0.0.1';
   }
@@ -64,10 +66,15 @@ export function resolveShimBind(env = process.env, { port = PORT, warn = console
 // Informative only — the `model` field is forwarded to 1min.ai verbatim, so any
 // id the account supports works even if it is not listed here.
 const KNOWN_MODELS = [
-  'gpt-4o', 'gpt-4o-mini', 'o3-mini',
-  'claude-3-5-sonnet-20240620', 'claude-3-5-haiku-20241022',
-  'gemini-2.0-flash', 'gemini-1.5-pro',
-  'mistral-large-latest', 'meta/meta-llama-3.1-405b-instruct',
+  'gpt-4o',
+  'gpt-4o-mini',
+  'o3-mini',
+  'claude-3-5-sonnet-20240620',
+  'claude-3-5-haiku-20241022',
+  'gemini-2.0-flash',
+  'gemini-1.5-pro',
+  'mistral-large-latest',
+  'meta/meta-llama-3.1-405b-instruct',
 ];
 
 function openaiError(res, status, message, type = 'invalid_request_error') {
@@ -91,12 +98,17 @@ function flattenMessages(messages) {
     let text = '';
     if (typeof m.content === 'string') text = m.content;
     else if (Array.isArray(m.content)) {
-      text = m.content.filter((c) => c && c.type === 'text').map((c) => c.text).join('\n');
+      text = m.content
+        .filter((c) => c && c.type === 'text')
+        .map((c) => c.text)
+        .join('\n');
     }
     if (!text) continue;
-    parts.push(m.role === 'user' && parts.length === 0 && (messages.length === 1)
-      ? text
-      : `${String(m.role || 'user').toUpperCase()}: ${text}`);
+    parts.push(
+      m.role === 'user' && parts.length === 0 && messages.length === 1
+        ? text
+        : `${String(m.role || 'user').toUpperCase()}: ${text}`,
+    );
   }
   return parts.join('\n\n');
 }
@@ -122,10 +134,15 @@ function chatCompletionBody(model, content, promptText) {
 
 async function handleChat(req, res, body) {
   const key = bearerFrom(req);
-  if (!key) return openaiError(res, 401, 'Missing API key: send Authorization: Bearer <1min.ai key>', 'authentication_error');
+  if (!key)
+    return openaiError(res, 401, 'Missing API key: send Authorization: Bearer <1min.ai key>', 'authentication_error');
 
   let parsed;
-  try { parsed = JSON.parse(body); } catch { return openaiError(res, 400, 'Invalid JSON body'); }
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return openaiError(res, 400, 'Invalid JSON body');
+  }
   const { model, messages, stream } = parsed;
   if (!model || !Array.isArray(messages) || messages.length === 0) {
     return openaiError(res, 400, "Body must include 'model' and non-empty 'messages'");
@@ -140,7 +157,7 @@ async function handleChat(req, res, body) {
   const headers = {
     'content-type': 'application/json',
     'API-KEY': key,
-    'authorization': `Bearer ${key}`,
+    authorization: `Bearer ${key}`,
   };
 
   const url = `${UPSTREAM}/api/chat-with-ai${stream ? '?isStreaming=true' : ''}`;
@@ -158,19 +175,25 @@ async function handleChat(req, res, body) {
   if (!upstream.ok) {
     clearTimeout(timer);
     const text = await upstream.text().catch(() => '');
-    return openaiError(res, upstream.status === 401 ? 401 : 502,
-      `1min.ai error ${upstream.status}: ${text.slice(0, 300)}`, 'api_error');
+    return openaiError(
+      res,
+      upstream.status === 401 ? 401 : 502,
+      `1min.ai error ${upstream.status}: ${text.slice(0, 300)}`,
+      'api_error',
+    );
   }
 
   if (!stream) {
     let data;
-    try { data = await upstream.json(); } catch {
+    try {
+      data = await upstream.json();
+    } catch {
       clearTimeout(timer);
       return openaiError(res, 502, '1min.ai returned non-JSON response', 'api_error');
     }
     clearTimeout(timer);
     const result = data?.aiRecord?.aiRecordDetail?.resultObject;
-    const content = Array.isArray(result) ? result.join('') : (typeof result === 'string' ? result : '');
+    const content = Array.isArray(result) ? result.join('') : typeof result === 'string' ? result : '';
     if (!content) {
       // Fail closed like the ballot lesson: empty upstream payload is an error, not a silent ''.
       return openaiError(res, 502, '1min.ai returned an empty result payload', 'api_error');
@@ -187,11 +210,15 @@ async function handleChat(req, res, body) {
   });
   const chunkId = `chatcmpl-onemin-${Date.now().toString(36)}`;
   const sendChunk = (delta, finish = null) => {
-    res.write(`data: ${JSON.stringify({
-      id: chunkId, object: 'chat.completion.chunk',
-      created: Math.floor(Date.now() / 1000), model,
-      choices: [{ index: 0, delta, finish_reason: finish }],
-    })}\n\n`);
+    res.write(
+      `data: ${JSON.stringify({
+        id: chunkId,
+        object: 'chat.completion.chunk',
+        created: Math.floor(Date.now() / 1000),
+        model,
+        choices: [{ index: 0, delta, finish_reason: finish }],
+      })}\n\n`,
+    );
   };
   sendChunk({ role: 'assistant' });
 
@@ -203,21 +230,29 @@ async function handleChat(req, res, body) {
       buf += decoder.decode(raw, { stream: true });
       let idx;
       while ((idx = buf.indexOf('\n\n')) !== -1) {
-        const block = buf.slice(0, idx); buf = buf.slice(idx + 2);
-        let event = 'message', data = '';
+        const block = buf.slice(0, idx);
+        buf = buf.slice(idx + 2);
+        let event = 'message',
+          data = '';
         for (const line of block.split('\n')) {
           if (line.startsWith('event:')) event = line.slice(6).trim();
           else if (line.startsWith('data:')) data += line.slice(5).trim();
         }
         if (event === 'content' && data) {
-          try { sendChunk({ content: JSON.parse(data).content ?? '' }); } catch { /* skip bad chunk */ }
+          try {
+            sendChunk({ content: JSON.parse(data).content ?? '' });
+          } catch {
+            /* skip bad chunk */
+          }
         } else if (event === 'error') {
           sawError = true;
           sendChunk({ content: '' }, 'stop');
         }
       }
     }
-  } catch { sawError = true; }
+  } catch {
+    sawError = true;
+  }
   clearTimeout(timer);
   if (!sawError) sendChunk({}, 'stop');
   res.write('data: [DONE]\n\n');
@@ -248,7 +283,7 @@ export function guardShimToken(req, env = process.env) {
     (Array.isArray(shimHeader) ? shimHeader[0] : shimHeader) ||
       (Array.isArray(fleetHeader) ? fleetHeader[0] : fleetHeader) ||
       bearerFrom(req) ||
-      ''
+      '',
   ).trim();
   if (!candidate) return false;
   return constantTimeEqualSecret(guardTok, candidate);
@@ -264,10 +299,12 @@ export const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && (url === '/v1/models' || url === '/models')) {
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({
-        object: 'list',
-        data: KNOWN_MODELS.map((id) => ({ id, object: 'model', owned_by: '1min.ai' })),
-      }));
+      res.end(
+        JSON.stringify({
+          object: 'list',
+          data: KNOWN_MODELS.map((id) => ({ id, object: 'model', owned_by: '1min.ai' })),
+        }),
+      );
     } else if (req.method === 'GET' && url === '/health') {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(
@@ -280,11 +317,16 @@ export const server = http.createServer(async (req, res) => {
       );
     } else if (req.method === 'POST' && (url === '/v1/chat/completions' || url === '/chat/completions')) {
       let body = '';
-      req.on('data', (c) => { body += c; if (body.length > 10_000_000) req.destroy(); });
-      req.on('end', () => handleChat(req, res, body).catch((e) => {
-        if (!res.headersSent) openaiError(res, 500, e.message, 'api_error');
-        else res.end();
-      }));
+      req.on('data', (c) => {
+        body += c;
+        if (body.length > 10_000_000) req.destroy();
+      });
+      req.on('end', () =>
+        handleChat(req, res, body).catch((e) => {
+          if (!res.headersSent) openaiError(res, 500, e.message, 'api_error');
+          else res.end();
+        }),
+      );
       return;
     } else {
       openaiError(res, 404, `No route: ${req.method} ${url}`);
@@ -297,7 +339,7 @@ export const server = http.createServer(async (req, res) => {
 });
 
 const IS_MAIN_MODULE = Boolean(
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url)),
 );
 
 if (IS_MAIN_MODULE) {

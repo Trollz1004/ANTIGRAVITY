@@ -30,29 +30,29 @@ If the pull fails or diverges, report BLOCKED and stop — do not proceed with a
 
 Check every port below. Report each with an HONEST state — never fabricate, never assume green. States are:
 
-| State | Meaning |
-|-------|---------|
-| UP | Port listening, service identity confirmed (HTTP response, known endpoint) |
-| DOWN | Port not listening |
-| WRONG SERVICE | Port answers but returns unexpected content (wrong API, wrong response) |
-| AUTH MISSING | Port answers but endpoint requires authentication not configured |
-| AUTH REJECTED | Port answers but authentication is failing |
-| NOT CONFIGURED | Service not set up on this machine |
+| State          | Meaning                                                                    |
+| -------------- | -------------------------------------------------------------------------- |
+| UP             | Port listening, service identity confirmed (HTTP response, known endpoint) |
+| DOWN           | Port not listening                                                         |
+| WRONG SERVICE  | Port answers but returns unexpected content (wrong API, wrong response)    |
+| AUTH MISSING   | Port answers but endpoint requires authentication not configured           |
+| AUTH REJECTED  | Port answers but authentication is failing                                 |
+| NOT CONFIGURED | Service not set up on this machine                                         |
 
 Ports to check:
 
-| Port | Service | Expected Check |
-|------|---------|---------------|
-| 3130 | Mission OS (`mission-os/`, T5500 `192.168.0.15`) | `GET http://192.168.0.15:3130/api/mos-state.json` |
-| 20128 | OmniRoute gateway (T5500 `192.168.0.15`) | `http://192.168.0.15:20128/v1/models` |
-| 8643 | Hermes API gateway (T5500 `192.168.0.15`) | `http://192.168.0.15:8643/health` |
-| 9119 | Hermes Dashboard (T5500 `192.168.0.15`) | `http://192.168.0.15:9119/` |
-| 3200 | DateApp frontend (T5500 `192.168.0.15`) | `GET http://192.168.0.15:3200/` |
-| 8000 | DateApp backend (T5500 `192.168.0.15`) | `GET http://192.168.0.15:8000/api/v1/health` |
-| 49374 | Shared `ai-memory` MCP (T5500 `192.168.0.15`) | `http://192.168.0.15:49374` |
-| 8392 | Lead-Gen Studio (Alienware `192.168.0.40`) | `http://192.168.0.40:8392/api/node/status` |
-| 8391 | Media/TTS Worker (Alienware `192.168.0.40`) | `http://192.168.0.40:8391/health` |
-| 9180 | DREAM Engine (Alienware `192.168.0.40`) | `http://192.168.0.40:9180` |
+| Port  | Service                                          | Expected Check                                    |
+| ----- | ------------------------------------------------ | ------------------------------------------------- |
+| 3130  | Mission OS (`mission-os/`, T5500 `192.168.0.15`) | `GET http://192.168.0.15:3130/api/mos-state.json` |
+| 20128 | OmniRoute gateway (T5500 `192.168.0.15`)         | `http://192.168.0.15:20128/v1/models`             |
+| 8643  | Hermes API gateway (T5500 `192.168.0.15`)        | `http://192.168.0.15:8643/health`                 |
+| 9119  | Hermes Dashboard (T5500 `192.168.0.15`)          | `http://192.168.0.15:9119/`                       |
+| 3200  | DateApp frontend (T5500 `192.168.0.15`)          | `GET http://192.168.0.15:3200/`                   |
+| 8000  | DateApp backend (T5500 `192.168.0.15`)           | `GET http://192.168.0.15:8000/api/v1/health`      |
+| 49374 | Shared `ai-memory` MCP (T5500 `192.168.0.15`)    | `http://192.168.0.15:49374`                       |
+| 8392  | Lead-Gen Studio (Alienware `192.168.0.40`)       | `http://192.168.0.40:8392/api/node/status`        |
+| 8391  | Media/TTS Worker (Alienware `192.168.0.40`)      | `http://192.168.0.40:8391/health`                 |
+| 9180  | DREAM Engine (Alienware `192.168.0.40`)          | `http://192.168.0.40:9180`                        |
 
 ## Step 4: Read harness journals
 
@@ -99,6 +99,7 @@ Then stop. Do nothing else until Joshua gives the objective.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

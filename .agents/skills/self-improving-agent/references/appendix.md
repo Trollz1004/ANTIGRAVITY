@@ -11,16 +11,19 @@
 **Scope**: [skill(s) validated]
 
 ### Checks
+
 - [ ] Examples compile or run
 - [ ] Checklists match current repo conventions
 - [ ] External references still valid
 - [ ] No duplicated or conflicting guidance
 
 ### Findings
+
 - [Finding 1]
 - [Finding 2]
 
 ### Actions
+
 - [Action 1]
 - [Action 2]
 ```
@@ -79,19 +82,24 @@ Any Skill Run
 I've learned from our session and updated:
 
 ### Updated Skills
+
 - `debugger`: Added callback verification pattern
 - `prd-planner`: Enhanced UI/UX specification requirements
 
 ### Patterns Extracted
+
 1. **state_monitoring_over_callbacks**: Use usePrevious for state-driven side effects
 2. **ui_ux_specification_granularity**: Explicit visual specs prevent rework
 
 ### Confidence Levels
+
 - New patterns: 0.85 (needs validation)
 - Reinforced patterns: 0.95 (well-established)
 
 ### Your Feedback
+
 Rate these improvements (1-10):
+
 - Were the updates helpful?
 - Should I apply this pattern more broadly?
 - Any corrections needed?
@@ -116,9 +124,9 @@ User Feedback:
 
 ## Templates
 
-| Template | Purpose |
-|----------|---------|
-| `templates/pattern-template.md` | Adding new patterns |
+| Template                           | Purpose                   |
+| ---------------------------------- | ------------------------- |
+| `templates/pattern-template.md`    | Adding new patterns       |
 | `templates/correction-template.md` | Fixing incorrect guidance |
 | `templates/validation-template.md` | Validating skill accuracy |
 

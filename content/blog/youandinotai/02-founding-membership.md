@@ -1,5 +1,5 @@
 ---
-title: "What Founding Membership Actually Means on YouAndINotAI"
+title: 'What Founding Membership Actually Means on YouAndINotAI'
 slug: founding-membership
 description: "Founder pricing, locked rates, and why joining before launch matures gets you something later members won't have."
 keywords:

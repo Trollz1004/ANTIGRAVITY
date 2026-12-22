@@ -28,9 +28,7 @@ export const CompareDiffModal: React.FC<CompareDiffModalProps> = ({
               <GitCompare className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-white tracking-tight">
-                Dual-Agent Diff & Merge Engine
-              </h3>
+              <h3 className="text-lg font-bold text-white tracking-tight">Dual-Agent Diff & Merge Engine</h3>
               <p className="text-xs text-[#64748b]">
                 Compare architectural implementations side-by-side and cherry-pick the optimal build
               </p>
@@ -50,9 +48,7 @@ export const CompareDiffModal: React.FC<CompareDiffModalProps> = ({
           {/* Alpha Card */}
           <div className="flex flex-col rounded-xl border border-[#d97706]/40 bg-[#070c17] overflow-hidden">
             <div className="flex items-center justify-between border-b border-[#1e293b] bg-[#111827] px-3 py-2">
-              <span className="font-bold text-xs text-[#d97706] font-mono">
-                ALPHA &mdash; Claude 3.7 Output
-              </span>
+              <span className="font-bold text-xs text-[#d97706] font-mono">ALPHA &mdash; Claude 3.7 Output</span>
               <button
                 onClick={() => {
                   onSelectWinner(alphaCode);
@@ -72,9 +68,7 @@ export const CompareDiffModal: React.FC<CompareDiffModalProps> = ({
           {/* Beta Card */}
           <div className="flex flex-col rounded-xl border border-[#00d4ff]/40 bg-[#070c17] overflow-hidden">
             <div className="flex items-center justify-between border-b border-[#1e293b] bg-[#111827] px-3 py-2">
-              <span className="font-bold text-xs text-[#00d4ff] font-mono">
-                BETA &mdash; Gemini 2.5 Pro Output
-              </span>
+              <span className="font-bold text-xs text-[#00d4ff] font-mono">BETA &mdash; Gemini 2.5 Pro Output</span>
               <button
                 onClick={() => {
                   onSelectWinner(betaCode);

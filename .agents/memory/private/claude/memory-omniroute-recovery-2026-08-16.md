@@ -1,7 +1,7 @@
 ---
 name: omniroute-recovery-2026-08-16
-description: "OmniRoute providers restored from vault backup — where the backup lives, admin password location, import procedure, current provider state"
-metadata: 
+description: 'OmniRoute providers restored from vault backup — where the backup lives, admin password location, import procedure, current provider state'
+metadata:
   node_type: memory
   type: project
   originSessionId: d12951b0-fb29-465a-a81c-12d09644ffdf

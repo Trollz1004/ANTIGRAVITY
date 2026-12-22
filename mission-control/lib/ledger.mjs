@@ -15,9 +15,13 @@ export function defaultRunner(cwd, timeoutMs) {
       ['run', 'fable', '--', 'ledger', '--tail', '30'],
       { cwd, timeout: timeoutMs, windowsHide: true, shell: true, encoding: 'utf8' },
       (err, stdout, stderr) => {
-        if (err) return resolve({ ok: false, error: String((stderr || err.message || err) || '').trim() || 'ledger command failed' });
+        if (err)
+          return resolve({
+            ok: false,
+            error: String(stderr || err.message || err || '').trim() || 'ledger command failed',
+          });
         resolve({ ok: true, output: stdout });
-      }
+      },
     );
   });
 }
@@ -28,7 +32,13 @@ export function defaultRunner(cwd, timeoutMs) {
  * both successes and failures, so a hung/erroring command is not retried on
  * every page load within the window — the panel just repeats the same error.
  */
-export function createLedgerReader({ cwd, runner = defaultRunner, timeoutMs = 15000, cacheMs = 60000, now = Date.now } = {}) {
+export function createLedgerReader({
+  cwd,
+  runner = defaultRunner,
+  timeoutMs = 15000,
+  cacheMs = 60000,
+  now = Date.now,
+} = {}) {
   let cache = { at: 0, data: null };
   return async function readLedger() {
     const t = now();

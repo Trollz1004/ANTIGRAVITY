@@ -1,9 +1,9 @@
 ---
-title: "Dating in Louisville without bots"
-description: "Dating in Louisville without bots. YouAndINotAI uses one timed question and a $1 Bot-Shield check before discovery, topic boards, or the USA group chat."
+title: 'Dating in Louisville without bots'
+description: 'Dating in Louisville without bots. YouAndINotAI uses one timed question and a $1 Bot-Shield check before discovery, topic boards, or the USA group chat.'
 date: 2026-10-01
-city: "Louisville"
-canonical: "https://youandinotai.com/cities/louisville/"
+city: 'Louisville'
+canonical: 'https://youandinotai.com/cities/louisville/'
 ---
 
 # Dating in Louisville without bots

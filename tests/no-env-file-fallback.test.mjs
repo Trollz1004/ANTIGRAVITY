@@ -40,11 +40,7 @@ test('PR #423 Node/TS runtime servers never read .env files from disk as fallbac
     const abs = path.join(REPO_ROOT, rel);
     const src = fs.readFileSync(abs, 'utf8');
     for (const pat of forbiddenPatterns) {
-      assert.doesNotMatch(
-        src,
-        pat.re,
-        `${rel} still contains forbidden .env file fallback (${pat.name})`
-      );
+      assert.doesNotMatch(src, pat.re, `${rel} still contains forbidden .env file fallback (${pat.name})`);
     }
   }
 

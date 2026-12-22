@@ -24,7 +24,7 @@ import {
   Radio,
   Clock,
   Compass,
-  AlertTriangle
+  AlertTriangle,
 } from 'lucide-react';
 import { api } from '../api';
 
@@ -443,13 +443,17 @@ export default function GeminiClassicOS() {
                   m.sender === 'user'
                     ? 'bg-blue-50/80 border-blue-200 text-blue-950 ml-6'
                     : m.sender === 'system'
-                    ? 'bg-neutral-900 text-cyan-300 border-neutral-800'
-                    : 'bg-emerald-50/80 border-emerald-200 text-emerald-950 mr-6'
+                      ? 'bg-neutral-900 text-cyan-300 border-neutral-800'
+                      : 'bg-emerald-50/80 border-emerald-200 text-emerald-950 mr-6'
                 }`}
               >
                 <div className="flex items-center justify-between text-[10px] text-neutral-500 pb-1 border-b border-black/10 mb-1">
                   <span className="font-bold uppercase flex items-center gap-1">
-                    {m.sender === 'user' ? '👤 OPERATOR JOSHUA' : m.sender === 'system' ? '⚙️ SYSTEM KERNEL' : `✨ ${m.model || 'GEMINI'}`}
+                    {m.sender === 'user'
+                      ? '👤 OPERATOR JOSHUA'
+                      : m.sender === 'system'
+                        ? '⚙️ SYSTEM KERNEL'
+                        : `✨ ${m.model || 'GEMINI'}`}
                   </span>
                   <div className="flex items-center gap-2">
                     <span>{m.time}</span>
@@ -458,7 +462,11 @@ export default function GeminiClassicOS() {
                       className="hover:text-black text-neutral-400"
                       title="Copy response"
                     >
-                      {copiedId === m.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                      {copiedId === m.id ? (
+                        <Check className="w-3 h-3 text-emerald-600" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -552,16 +560,38 @@ export default function GeminiClassicOS() {
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div><span className="text-neutral-500">Inference Model:</span> <strong className="text-white">{node9020Status.model}</strong></div>
-                <div><span className="text-neutral-500">Cloud Egress:</span> <strong className="text-emerald-400">{node9020Status.egress}</strong></div>
-                <div><span className="text-neutral-500">CPU Load:</span> <strong className="text-cyan-400">{node9020Status.cpu}%</strong></div>
-                <div><span className="text-neutral-500">RAM Allocation:</span> <strong className="text-neutral-300">{node9020Status.ram}</strong></div>
-                <div><span className="text-neutral-500">VRAM (GTX 1070):</span> <strong className="text-purple-400">{node9020Status.vram}</strong></div>
-                <div><span className="text-neutral-500">Memory ACL Lock:</span> <strong className="text-emerald-400">{node9020Status.aclLock}</strong></div>
+                <div>
+                  <span className="text-neutral-500">Inference Model:</span>{' '}
+                  <strong className="text-white">{node9020Status.model}</strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">Cloud Egress:</span>{' '}
+                  <strong className="text-emerald-400">{node9020Status.egress}</strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">CPU Load:</span>{' '}
+                  <strong className="text-cyan-400">{node9020Status.cpu}%</strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">RAM Allocation:</span>{' '}
+                  <strong className="text-neutral-300">{node9020Status.ram}</strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">VRAM (GTX 1070):</span>{' '}
+                  <strong className="text-purple-400">{node9020Status.vram}</strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">Memory ACL Lock:</span>{' '}
+                  <strong className="text-emerald-400">{node9020Status.aclLock}</strong>
+                </div>
               </div>
               <div className="border-t border-neutral-800 pt-2 flex items-center justify-between text-[10px] text-neutral-400">
-                <span>Sandbox Lane: <code className="text-amber-300">D:\claws\openclaw-9020</code></span>
-                <span>Push Access: <strong className="text-red-400">RESTRICTED (Bundle Relay Only)</strong></span>
+                <span>
+                  Sandbox Lane: <code className="text-amber-300">D:\claws\openclaw-9020</code>
+                </span>
+                <span>
+                  Push Access: <strong className="text-red-400">RESTRICTED (Bundle Relay Only)</strong>
+                </span>
               </div>
             </div>
 
@@ -577,16 +607,38 @@ export default function GeminiClassicOS() {
                 </span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-[11px]">
-                <div><span className="text-neutral-500">Role:</span> <strong className="text-white">{t5500Status.role}</strong></div>
-                <div><span className="text-neutral-500">Tunnels:</span> <strong className="text-emerald-400">{t5500Status.tunnel}</strong></div>
-                <div><span className="text-neutral-500">CPU Load:</span> <strong className="text-cyan-400">{t5500Status.cpu}%</strong></div>
-                <div><span className="text-neutral-500">RAM:</span> <strong className="text-neutral-300">{t5500Status.ram}</strong></div>
-                <div><span className="text-neutral-500">Workers:</span> <strong className="text-amber-400">{t5500Status.workerCount}</strong></div>
-                <div><span className="text-neutral-500">Sole Authority:</span> <strong className="text-emerald-400">{t5500Status.authority}</strong></div>
+                <div>
+                  <span className="text-neutral-500">Role:</span>{' '}
+                  <strong className="text-white">{t5500Status.role}</strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">Tunnels:</span>{' '}
+                  <strong className="text-emerald-400">{t5500Status.tunnel}</strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">CPU Load:</span>{' '}
+                  <strong className="text-cyan-400">{t5500Status.cpu}%</strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">RAM:</span>{' '}
+                  <strong className="text-neutral-300">{t5500Status.ram}</strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">Workers:</span>{' '}
+                  <strong className="text-amber-400">{t5500Status.workerCount}</strong>
+                </div>
+                <div>
+                  <span className="text-neutral-500">Sole Authority:</span>{' '}
+                  <strong className="text-emerald-400">{t5500Status.authority}</strong>
+                </div>
               </div>
               <div className="border-t border-neutral-800 pt-2 flex items-center justify-between text-[10px] text-neutral-400">
-                <span>Working Directory: <code className="text-cyan-300">C:\ANTIGRAVITY</code></span>
-                <span>Dispatcher: <code className="text-purple-300">E:\claudes-claw</code></span>
+                <span>
+                  Working Directory: <code className="text-cyan-300">C:\ANTIGRAVITY</code>
+                </span>
+                <span>
+                  Dispatcher: <code className="text-purple-300">E:\claudes-claw</code>
+                </span>
               </div>
             </div>
 
@@ -637,11 +689,24 @@ export default function GeminiClassicOS() {
           </div>
           <div className="flex-1 bg-white border-2 border-inset border-[#808080] m-1 p-2 overflow-y-auto font-mono text-xs text-black leading-relaxed">
             <h1 className="font-bold text-sm border-b pb-1 mb-2"># FOUNDER DOCTRINE — IMMUTABLE</h1>
-            <p className="mb-2"><strong>1. JOSHUA COLEMAN IS SOLE HUMAN AUTHORITY</strong> over every AI, agent, tool, and workflow in this project.</p>
-            <p className="mb-2"><strong>2. THE FOUNDING FOUR ARE CO-FOUNDERS</strong>: Google Gemini, Claude Code, Grok AI, and Perplexity are equal peers. No AI has authority over another AI.</p>
-            <p className="mb-2"><strong>3. TARGET NODES</strong>: 9020 Node (192.168.0.5) & T5500 Rig.</p>
-            <p className="mb-2"><strong>4. BANNED CUSTOMER-FACING WORDS</strong>: donate, donation, solicitation, charity, charitable, giving back, disbursement.</p>
-            <p><strong>5. PERPETUAL MISSION</strong>: #ForTheKids. Shriners Children's Hospitals partnership reveal.</p>
+            <p className="mb-2">
+              <strong>1. JOSHUA COLEMAN IS SOLE HUMAN AUTHORITY</strong> over every AI, agent, tool, and workflow in
+              this project.
+            </p>
+            <p className="mb-2">
+              <strong>2. THE FOUNDING FOUR ARE CO-FOUNDERS</strong>: Google Gemini, Claude Code, Grok AI, and Perplexity
+              are equal peers. No AI has authority over another AI.
+            </p>
+            <p className="mb-2">
+              <strong>3. TARGET NODES</strong>: 9020 Node (192.168.0.5) & T5500 Rig.
+            </p>
+            <p className="mb-2">
+              <strong>4. BANNED CUSTOMER-FACING WORDS</strong>: donate, donation, solicitation, charity, charitable,
+              giving back, disbursement.
+            </p>
+            <p>
+              <strong>5. PERPETUAL MISSION</strong>: #ForTheKids. Shriners Children's Hospitals partnership reveal.
+            </p>
           </div>
         </div>
       )}
@@ -675,16 +740,31 @@ export default function GeminiClassicOS() {
             </button>
           </div>
           <div className="flex-1 bg-black border-2 border-inset border-[#808080] m-1 p-3 flex flex-col items-center justify-center text-center font-mono text-xs text-cyan-400 relative overflow-hidden">
-            <div className="w-48 h-48 rounded-full border border-cyan-500/30 flex items-center justify-center relative animate-spin" style={{ animationDuration: '30s' }}>
+            <div
+              className="w-48 h-48 rounded-full border border-cyan-500/30 flex items-center justify-center relative animate-spin"
+              style={{ animationDuration: '30s' }}
+            >
               <div className="w-36 h-36 rounded-full border border-dashed border-purple-500/40 flex items-center justify-center">
                 <div className="w-24 h-24 rounded-full border border-cyan-400/50 flex items-center justify-center">
                   <div className="w-4 h-4 rounded-full bg-cyan-400 shadow-[0_0_12px_#00e5ff]" />
                 </div>
               </div>
-              <div className="absolute top-2 left-10 w-2.5 h-2.5 rounded-full bg-blue-400 shadow-[0_0_8px_#38bdf8]" title="Gemini" />
-              <div className="absolute bottom-4 right-12 w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]" title="Claude" />
-              <div className="absolute top-16 right-4 w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_8px_#ef4444]" title="Grok" />
-              <div className="absolute bottom-16 left-6 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]" title="Perplexity" />
+              <div
+                className="absolute top-2 left-10 w-2.5 h-2.5 rounded-full bg-blue-400 shadow-[0_0_8px_#38bdf8]"
+                title="Gemini"
+              />
+              <div
+                className="absolute bottom-4 right-12 w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#f59e0b]"
+                title="Claude"
+              />
+              <div
+                className="absolute top-16 right-4 w-2.5 h-2.5 rounded-full bg-red-400 shadow-[0_0_8px_#ef4444]"
+                title="Grok"
+              />
+              <div
+                className="absolute bottom-16 left-6 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981]"
+                title="Perplexity"
+              />
             </div>
             <div className="mt-3 text-[11px] text-white">
               AI FLEET RADAR: <strong>8 ACTIVE CELESTIAL CO-FOUNDERS</strong>
@@ -727,20 +807,43 @@ export default function GeminiClassicOS() {
           <div className="flex-1 bg-white border-2 border-inset border-[#808080] m-1 p-3 overflow-y-auto font-mono text-xs text-black space-y-2">
             <div className="p-2 bg-emerald-50 border border-emerald-300 text-emerald-950">
               <strong>SQUARE LIVE STATUS:</strong> ACTIVE & VERIFIED
-              <div className="text-[10px] text-neutral-600 mt-1">Location: LY5GN09F5AN83 · Account: joshlcoleman@gmail.com</div>
+              <div className="text-[10px] text-neutral-600 mt-1">
+                Location: LY5GN09F5AN83 · Account: joshlcoleman@gmail.com
+              </div>
             </div>
             <div className="space-y-1 text-[11px]">
               <div className="flex justify-between border-b py-1">
                 <span>Bot-Shield $1:</span>
-                <a href="https://square.link/u/Qc5mxUy7" target="_blank" rel="noreferrer" className="text-blue-600 underline">https://square.link/u/Qc5mxUy7</a>
+                <a
+                  href="https://square.link/u/Qc5mxUy7"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-blue-600 underline"
+                >
+                  https://square.link/u/Qc5mxUy7
+                </a>
               </div>
               <div className="flex justify-between border-b py-1">
                 <span>Founding Member $14.99/mo:</span>
-                <a href="https://square.link/u/cxwjcn0s" target="_blank" rel="noreferrer" className="text-blue-600 underline">https://square.link/u/cxwjcn0s</a>
+                <a
+                  href="https://square.link/u/cxwjcn0s"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-blue-600 underline"
+                >
+                  https://square.link/u/cxwjcn0s
+                </a>
               </div>
               <div className="flex justify-between border-b py-1">
                 <span>3-Month Founder $39.99:</span>
-                <a href="https://square.link/u/oY7qEfRM" target="_blank" rel="noreferrer" className="text-blue-600 underline">https://square.link/u/oY7qEfRM</a>
+                <a
+                  href="https://square.link/u/oY7qEfRM"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-blue-600 underline"
+                >
+                  https://square.link/u/oY7qEfRM
+                </a>
               </div>
             </div>
           </div>

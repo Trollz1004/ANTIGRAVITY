@@ -1,9 +1,9 @@
 ---
-title: "Dating in New York without bots"
-description: "Dating in New York without bots on YouAndINotAI. One timed question, a $1 Bot-Shield check, and the USA group chat for verified adults 18 and over."
+title: 'Dating in New York without bots'
+description: 'Dating in New York without bots on YouAndINotAI. One timed question, a $1 Bot-Shield check, and the USA group chat for verified adults 18 and over.'
 date: 2026-10-01
-city: "New York"
-canonical: "https://youandinotai.com/cities/new-york/"
+city: 'New York'
+canonical: 'https://youandinotai.com/cities/new-york/'
 ---
 
 # Dating in New York without bots

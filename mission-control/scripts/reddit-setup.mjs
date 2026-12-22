@@ -84,7 +84,13 @@ export function buildEnvUpdate(existingText, values) {
 }
 
 /** Write REDDIT_* into .env without ever printing `values`. */
-export function writeRedditEnv({ envPath = ENV_PATH, values, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync }) {
+export function writeRedditEnv({
+  envPath = ENV_PATH,
+  values,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+}) {
   const existing = exists(envPath) ? readFile(envPath, 'utf8') : '';
   const updated = buildEnvUpdate(existing, values);
   writeFile(envPath, updated, 'utf8');
@@ -92,17 +98,28 @@ export function writeRedditEnv({ envPath = ENV_PATH, values, readFile = readFile
 
 /** Filter every line matching `kind` out of a TRIGGERS.jsonl text. Pure. */
 export function removeTriggerLines(text, kind) {
-  return String(text || '')
-    .split(/\r?\n/)
-    .filter((line) => {
-      if (!line.trim()) return false;
-      try { return JSON.parse(line).kind !== kind; } catch { return true; }
-    })
-    .join('\n') + (String(text || '').trim() ? '\n' : '');
+  return (
+    String(text || '')
+      .split(/\r?\n/)
+      .filter((line) => {
+        if (!line.trim()) return false;
+        try {
+          return JSON.parse(line).kind !== kind;
+        } catch {
+          return true;
+        }
+      })
+      .join('\n') + (String(text || '').trim() ? '\n' : '')
+  );
 }
 
 /** Clear the reddit_api_setup_needed trigger once setup succeeds. No-op if the file doesn't exist. */
-export function clearRedditSetupTrigger({ triggersPath = TRIGGERS_PATH, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function clearRedditSetupTrigger({
+  triggersPath = TRIGGERS_PATH,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   if (!exists(triggersPath)) return { cleared: false };
   const text = readFile(triggersPath, 'utf8');
   const updated = removeTriggerLines(text, REDDIT_SETUP_TRIGGER_KIND);
@@ -123,11 +140,14 @@ export function parseCallback(requestUrl) {
 
 function openBrowser(url) {
   try {
-    if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '""', url], { shell: false, stdio: 'ignore', detached: true });
+    if (process.platform === 'win32')
+      spawn('cmd', ['/c', 'start', '""', url], { shell: false, stdio: 'ignore', detached: true });
     else if (process.platform === 'darwin') spawn('open', [url], { stdio: 'ignore', detached: true });
     else spawn('xdg-open', [url], { stdio: 'ignore', detached: true });
   } catch (e) {
-    console.log('[reddit-setup] could not auto-open a browser (' + String((e && e.message) || e) + ') — open this URL manually:');
+    console.log(
+      '[reddit-setup] could not auto-open a browser (' + String((e && e.message) || e) + ') — open this URL manually:',
+    );
     console.log(url);
   }
 }
@@ -138,14 +158,19 @@ function waitForCallback({ port = CALLBACK_PORT, timeoutMs = 5 * 60 * 1000 } = {
     const server = createServer((req, res) => {
       const { code, state, error } = parseCallback(req.url);
       res.writeHead(200, { 'content-type': 'text/html' });
-      res.end('<html><body><h3>You can close this tab.</h3><p>drift reddit-setup received the callback.</p></body></html>');
+      res.end(
+        '<html><body><h3>You can close this tab.</h3><p>drift reddit-setup received the callback.</p></body></html>',
+      );
       clearTimeout(timer);
       server.close();
       if (error) rejectPromise(new Error('Reddit denied consent: ' + error));
       else if (!code) rejectPromise(new Error('callback had no code'));
       else resolvePromise({ code, state });
     });
-    const timer = setTimeout(() => { server.close(); rejectPromise(new Error('timed out waiting for the Reddit consent callback')); }, timeoutMs);
+    const timer = setTimeout(() => {
+      server.close();
+      rejectPromise(new Error('timed out waiting for the Reddit consent callback'));
+    }, timeoutMs);
     server.listen(port);
   });
 }
@@ -178,7 +203,13 @@ async function main() {
   }
 
   const userAgent = `web:youandinotai-marketing:v1.0 (by /u/joshlcoleman)`;
-  const exchanged = await exchangeCodeForToken({ clientId, clientSecret, code: callback.code, redirectUri: REDIRECT_URI, userAgent });
+  const exchanged = await exchangeCodeForToken({
+    clientId,
+    clientSecret,
+    code: callback.code,
+    redirectUri: REDIRECT_URI,
+    userAgent,
+  });
   if (!exchanged.ok) {
     console.error('[reddit-setup] token exchange failed: ' + exchanged.error);
     process.exitCode = 1;
@@ -194,11 +225,16 @@ async function main() {
     },
   });
   const cleared = clearRedditSetupTrigger();
-  console.log('[reddit-setup] done — REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, REDDIT_REFRESH_TOKEN, REDDIT_USER_AGENT written to .env (values not shown).');
+  console.log(
+    '[reddit-setup] done — REDDIT_CLIENT_ID, REDDIT_CLIENT_SECRET, REDDIT_REFRESH_TOKEN, REDDIT_USER_AGENT written to .env (values not shown).',
+  );
   console.log('[reddit-setup] setup trigger ' + (cleared.cleared ? 'cleared.' : 'was not present (nothing to clear).'));
 }
 
 const isMain = process.argv[1] && /reddit-setup\.mjs$/.test(process.argv[1].replace(/\\/g, '/'));
 if (isMain) {
-  main().catch((e) => { console.error('[reddit-setup] ' + String((e && e.message) || e)); process.exitCode = 1; });
+  main().catch((e) => {
+    console.error('[reddit-setup] ' + String((e && e.message) || e));
+    process.exitCode = 1;
+  });
 }

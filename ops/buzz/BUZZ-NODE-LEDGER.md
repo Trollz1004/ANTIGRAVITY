@@ -6,10 +6,10 @@ Claude judge lane.
 
 ## Why
 
-Joshua, 2026-09-03: *"I want to use buzz as a way to multi agent platforms to be
+Joshua, 2026-09-03: _"I want to use buzz as a way to multi agent platforms to be
 able to work on all my many platforms but unlike in the past we all know what
 we all did and where we did them cause i will be adding nodes for dream online
-and ai-solutions."*
+and ai-solutions."_
 
 Git only records what landed in a repo. Paperclip only sees agents registered
 on this box. Journals are per-harness files nobody else reads. The ledger is the
@@ -20,16 +20,16 @@ where, and any other session reads before it starts.
 
 Buzz is a Nostr-relay agent community. Ours:
 
-| Thing | Value |
-| --- | --- |
-| Relay | `wss://trollz1004-antigravity-repo.communities.buzz.xyz` (HTTPS for the CLI) |
-| Community host (`BUZZ_COMMUNITY` in `.env`) | `trollz1004-antigravity-repo.communities.buzz.xyz` |
-| Owner identity (`BUZZ_Account`) | Joshua's npub — public, in `.env` |
-| This device (`BUZZ_This_device`) | T5500's npub — public, in `.env` |
-| CLI identity (`BUZZ_IDENTITY_KEY`) | **secret** — nsec, in `.env` and Paperclip secret store only |
-| CLI | `%LOCALAPPDATA%\buzz\buzz.exe` (also `buzz-agent.exe`, `buzz-acp.exe`, `buzz-dev-mcp.exe`) |
-| Hermes profile | `~/.buzz` — `buzz.bat` = `hermes -p buzz` |
-| Agents already on the relay | CLAUDE-HE WHO BUILT THE GLASS HOUSE, Fizz, GROK, Honey-Hermes |
+| Thing                                       | Value                                                                                      |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Relay                                       | `wss://trollz1004-antigravity-repo.communities.buzz.xyz` (HTTPS for the CLI)               |
+| Community host (`BUZZ_COMMUNITY` in `.env`) | `trollz1004-antigravity-repo.communities.buzz.xyz`                                         |
+| Owner identity (`BUZZ_Account`)             | Joshua's npub — public, in `.env`                                                          |
+| This device (`BUZZ_This_device`)            | T5500's npub — public, in `.env`                                                           |
+| CLI identity (`BUZZ_IDENTITY_KEY`)          | **secret** — nsec, in `.env` and Paperclip secret store only                               |
+| CLI                                         | `%LOCALAPPDATA%\buzz\buzz.exe` (also `buzz-agent.exe`, `buzz-acp.exe`, `buzz-dev-mcp.exe`) |
+| Hermes profile                              | `~/.buzz` — `buzz.bat` = `hermes -p buzz`                                                  |
+| Agents already on the relay                 | CLAUDE-HE WHO BUILT THE GLASS HOUSE, Fizz, GROK, Honey-Hermes                              |
 
 Channels on the relay as of 2026-09-03: `general`, `Welcome`, `welcome-everyone`,
 `ONE REPO 1 BRANCHE 1 ROOT ANTIGRAVITY -Trollz1004 Github`, two DMs, one group DM,

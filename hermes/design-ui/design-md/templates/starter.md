@@ -3,19 +3,19 @@ version: alpha
 name: MyBrand
 description: One-sentence description of the visual identity.
 colors:
-  primary: "#0F172A"
-  secondary: "#64748B"
-  tertiary: "#2563EB"
-  neutral: "#F8FAFC"
-  on-primary: "#FFFFFF"
-  on-tertiary: "#FFFFFF"
+  primary: '#0F172A'
+  secondary: '#64748B'
+  tertiary: '#2563EB'
+  neutral: '#F8FAFC'
+  on-primary: '#FFFFFF'
+  on-tertiary: '#FFFFFF'
 typography:
   h1:
     fontFamily: Inter
     fontSize: 3rem
     fontWeight: 700
     lineHeight: 1.1
-    letterSpacing: "-0.02em"
+    letterSpacing: '-0.02em'
   h2:
     fontFamily: Inter
     fontSize: 2rem
@@ -29,7 +29,7 @@ typography:
     fontFamily: Inter
     fontSize: 0.75rem
     fontWeight: 600
-    letterSpacing: "0.08em"
+    letterSpacing: '0.08em'
 rounded:
   sm: 4px
   md: 8px
@@ -43,17 +43,17 @@ spacing:
   xl: 48px
 components:
   button-primary:
-    backgroundColor: "{colors.tertiary}"
-    textColor: "{colors.on-tertiary}"
-    rounded: "{rounded.sm}"
+    backgroundColor: '{colors.tertiary}'
+    textColor: '{colors.on-tertiary}'
+    rounded: '{rounded.sm}'
     padding: 12px
   button-primary-hover:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
+    backgroundColor: '{colors.primary}'
+    textColor: '{colors.on-primary}'
   card:
-    backgroundColor: "{colors.neutral}"
-    textColor: "{colors.primary}"
-    rounded: "{rounded.md}"
+    backgroundColor: '{colors.neutral}'
+    textColor: '{colors.primary}'
+    rounded: '{rounded.md}'
     padding: 24px
 ---
 

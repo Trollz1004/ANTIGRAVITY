@@ -1,6 +1,6 @@
 ---
 name: session-memory
-description: "Session start/end memory management with Obsidian integration."
+description: 'Session start/end memory management with Obsidian integration.'
 version: 1.0.0
 author: Joshua (joshlcoleman), Hermes Agent
 license: MIT
@@ -45,6 +45,7 @@ metadata:
 ### Obsidian Integration
 
 If `~/.obsidian-notes/` exists, write a daily note when:
+
 - Model/provider config changes
 - New skills installed
 - Non-trivial code changes completed
@@ -53,19 +54,24 @@ If `~/.obsidian-notes/` exists, write a daily note when:
 Note path: `~/.obsidian-notes/sessions/YYYY-MM-DD.md`
 
 Format:
+
 ```markdown
 # Session: YYYY-MM-DD
 
 ## Decisions
+
 - ...
 
 ## Changes
+
 - ...
 
 ## Lessons
+
 - ...
 
 ## Carry-forward TODOs
+
 - [ ] ...
 ```
 
@@ -78,7 +84,7 @@ total_sessions: 42
 model: gemini-4-carbon
 provider: omniroute
 omniroute: http://192.168.0.15:20128/v1
-node: 
+node:
 tablet: true
 primary_node: Alienware
 ---
@@ -86,6 +92,7 @@ primary_node: Alienware
 # Session Memory Log
 
 ## 2026-09-07
+
 - Configured active fleet routing (`Opus 5.5` / `Fable`, `Gemini 4 Carbon`, `GPT-6 Astra`, `GPT-6.1 Sol`)
 - Connected T5500 OmniRoute (`192.168.0.15:20128/v1`) for sub-agents
 - Installed caveman skills from skills.sh
@@ -104,11 +111,13 @@ primary_node: Alienware
 ## Verification
 
 After session start:
+
 - [ ] memory.md loaded and parsed
 - [ ] Context injected silently
 - [ ] Stale entries noted
 
 After session end:
+
 - [ ] New session block appended
 - [ ] Metadata updated
 - [ ] Obsidian note written if needed
@@ -116,6 +125,7 @@ After session end:
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

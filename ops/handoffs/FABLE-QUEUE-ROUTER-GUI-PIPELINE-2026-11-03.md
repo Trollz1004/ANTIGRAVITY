@@ -19,6 +19,7 @@ Goal: when you start building, nothing of yours or anyone's is waiting, and ever
 Snapshot (read 2026-11-03). ANTIGRAVITY: open PRs #335 (Claude GM #1 review: 30-line router, backups, :8082 isolation, soul sync), #334 (dreamforge site, "de-branded, ToS-compliant"), #331 (sabretooth push source env fix), #327 (dependabot qs/express in services/mission-mcp); no open issues. side-work, mission-control-v5, antigravity-v2: no open PRs. The other repos on the account (dream-online, misses-trollz and the rest) were not visible to the author of this file: inventory them yourself.
 
 Steps:
+
 1. Inventory every open PR and issue on the whole account. Record: repo, number, author, age, checks status, review status, mergeable state.
 2. Sort each item into exactly one class: MERGE, FIX, BLOCKED, CLOSE, ISSUE-ACTION.
 3. MERGE only through the GitHub rule: required checks green, and a required review by someone other than the author. You may review and merge PRs you did not author. You never merge your own. Do not bypass, force-push, loosen a check, or change any repo setting to make something pass.
@@ -51,7 +52,7 @@ Each has its own config, cards, rules, outcome log, router and weekly loop.
 
 a) In-house only. Third-party tools (Panda Code, Panda Router, octoroute, reaatech llm-router) are reference reading only: borrow ideas, not code. Exceptions, both ruled by Joshua: Jev (TypeSafe) is core; OmniRoute is an optional lane under his 2026-10-22 rulings, usable only as 1c allows.
 b) Provider terms are Joshua's terms. Core trusted providers: Anthropic, Google, xAI, OpenAI, Meta, Perplexity. Write TERMS-PROVIDERS.md: nothing altered, no model presented as another, nothing signs as Claude or Opus unless it came from official Claude.
-c) Paths per model card, in order: direct (the provider's own official sign-in: claude, codex, agy, grok, gemini, hermes), then key (env only; never in code, a commit, a log or chat). OmniRoute (192.168.0.15:20128, model-specific ids or auto/*) is an optional third path and is OFF by default: it may be enabled only after TERMS-PROVIDERS.md reports the relay terms and Joshua approves with one yes/no tap in the dashboard. Until he approves, no card may list OmniRoute as an executable path. Read the current terms of Anthropic, Google, xAI, OpenAI, Meta, Perplexity, TypeSafe and OpenRouter on relaying subscription logins and on data retention, and report them with links. Do not decide that for Joshua.
+c) Paths per model card, in order: direct (the provider's own official sign-in: claude, codex, agy, grok, gemini, hermes), then key (env only; never in code, a commit, a log or chat). OmniRoute (192.168.0.15:20128, model-specific ids or auto/\*) is an optional third path and is OFF by default: it may be enabled only after TERMS-PROVIDERS.md reports the relay terms and Joshua approves with one yes/no tap in the dashboard. Until he approves, no card may list OmniRoute as an executable path. Read the current terms of Anthropic, Google, xAI, OpenAI, Meta, Perplexity, TypeSafe and OpenRouter on relaying subscription logins and on data retention, and report them with links. Do not decide that for Joshua.
 d) Plans: Ultra agy tier includes Opus 5.5 and Sonnet officially, no Fable (Joshua-confirmed). Gemini 4 Argon (latest Google model, via agy) has a small usage pool: cards carry a quota note and a fallback to Flash.
 e) Nothing posts without Joshua's approval. PRs only. Merge only by Codex, Gemini, Jules or Claude, through the GitHub rule above. Joshua is the final authority.
 f) Existing repo rules stand: no secrets, business-only public copy, no kids/hospital/mission framing on any outward surface, payments are settled, T5500 is the only production node.
@@ -86,17 +87,19 @@ Model cards: one JSON card per agent: strengths, task types, nodes allowed, prov
 OmniRoute card generation (only after Joshua approves OmniRoute under Part 1c): read the live model list at startup (confirm /api/v1 vs /v1) and generate candidate cards from id, owned_by, parent, context_length, max_input_tokens, effort_tiers and capabilities. Entries with owned_by "combo" (auto/best-coding, auto/smart, auto/claude-opus, auto/claude-sonnet) are opaque: cards on the omniroute path only, never the decider, never counted as official Claude, and the log records the actual answering model when OmniRoute returns it. Direct-path cards have no list to read: define each by hand from the provider's own docs and mark every field VERIFIED or UNVERIFIED. Candidate cards start UNRANKED. Note for Joshua: check whether the model list endpoint is reachable without a login from the LAN.
 
 Ranking evidence:
+
 - Tier 1 (authority): Joshua's append-only outcome log in SQLite: task type, node, agent, path used, verifier result, human override.
 - Tier 2 (starting prior only): documented third-party reviews, each with source, date, method and conflict of interest. A vendor's claim about its own model is never enough alone (two or more independent sources). Tier 2 never overrides Tier 1 once Tier 1 has enough samples (you set the number and show the reasoning).
 - No platform is favored by default.
 
 Weekly research loop (automatic, one per dashboard; Joshua does not track models). Sources, each run:
+
 1. last30days (keyless sources first).
 2. agent-reach: run `agent-reach doctor --json`; name the backend in use and any fallback.
 3. GitHub trending and new-repo search for routers, coding agents and models (no official trending API: verify the fetch method, fall back to `gh search` sorted by recent stars).
 4. Each provider's own model list on every direct path, diffed against the last run, and Jev's own model list for the newest version.
 5. brainstorming and the superpowers skills on the combined findings.
-Decisions are keyed (Jev layer), logged, shadow-mode first, and below threshold = HOLD. Output: a weekly PR, tests first, with the ranking diff and sources. It goes through the same GitHub merge rule as every other PR. A new model enters as UNRANKED, then PROBATION: shadow runs on harmless tasks beside the current best, judged by the pipeline. Every card carries an "as of" date; old data loses weight (you set the decay); the dashboard lists stale cards in words. Hard rules point at a family ("Opus family, latest verified card"), not a version. Parked for Joshua: any change to a hard rule, as one yes/no tap. Starting the weekly schedule on a node is Joshua's call; prepare it, do not start it.
+   Decisions are keyed (Jev layer), logged, shadow-mode first, and below threshold = HOLD. Output: a weekly PR, tests first, with the ranking diff and sources. It goes through the same GitHub merge rule as every other PR. A new model enters as UNRANKED, then PROBATION: shadow runs on harmless tasks beside the current best, judged by the pipeline. Every card carries an "as of" date; old data loses weight (you set the decay); the dashboard lists stale cards in words. Hard rules point at a family ("Opus family, latest verified card"), not a version. Parked for Joshua: any change to a hard rule, as one yes/no tap. Starting the weekly schedule on a node is Joshua's call; prepare it, do not start it.
 
 Dashboard shows in plain words: what was chosen, which rule, fallback order, last result, dataset date, what changed this week, new models on probation, anything waiting for one tap.
 
@@ -126,7 +129,7 @@ Memory graphy: a codename workflow graph per node in docs/memory-layer/, mirrore
 7. Pipeline definition and a first dry run on a harmless task.
 8. Skills report: FOUND or MISSING for each skill in Part 2.
 9. A list of anything not verified, marked VERIFIED / UNVERIFIED / BLOCKED.
-Work on a feature branch. Stop at the PR.
+   Work on a feature branch. Stop at the PR.
 
 ## DECISIONS THAT ARE JOSHUA'S (do not make them for him)
 

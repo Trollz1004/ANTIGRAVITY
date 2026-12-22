@@ -1,6 +1,6 @@
 ---
 name: frontend-react
-description: "React 19 patterns: hooks, state, performance, components, testing."
+description: 'React 19 patterns: hooks, state, performance, components, testing.'
 version: 1.0.0
 author: Joshua (joshlcoleman), Hermes Agent
 license: MIT
@@ -22,14 +22,14 @@ metadata:
 
 ## Quick Reference
 
-| Task | Approach |
-|------|----------|
-| State | useState → useReducer → Zustand/Jotai (only when needed) |
-| Data fetching | TanStack Query / SWR |
-| Forms | React Hook Form + Zod |
-| Styling | Tailwind CSS + cn() utility |
-| Testing | Vitest + Testing Library |
-| Icons | Lucide React |
+| Task          | Approach                                                 |
+| ------------- | -------------------------------------------------------- |
+| State         | useState → useReducer → Zustand/Jotai (only when needed) |
+| Data fetching | TanStack Query / SWR                                     |
+| Forms         | React Hook Form + Zod                                    |
+| Styling       | Tailwind CSS + cn() utility                              |
+| Testing       | Vitest + Testing Library                                 |
+| Icons         | Lucide React                                             |
 
 ## React 19 Patterns
 
@@ -43,7 +43,7 @@ async function UserProfile({ id }: { id: string }) {
 }
 
 // Client Component (interactive parts)
-'use client';
+('use client');
 function LikeButton({ postId }: { postId: string }) {
   const [liked, setLiked] = useState(false);
   return <button onClick={() => setLiked(!liked)}>{liked ? '❤️' : '🤍'}</button>;
@@ -82,14 +82,18 @@ const search = useDebounce(query, 300);
 function Card({ children }: { children: React.ReactNode }) {
   return <div className="card">{children}</div>;
 }
-function CardHeader({ title }: { title: string }) { return <h3>{title}</h3>; }
-function CardBody({ children }: { children: React.ReactNode }) { return <div>{children}</div>; }
+function CardHeader({ title }: { title: string }) {
+  return <h3>{title}</h3>;
+}
+function CardBody({ children }: { children: React.ReactNode }) {
+  return <div>{children}</div>;
+}
 
 // Usage
 <Card>
   <CardHeader title="Hello" />
   <CardBody>Content here</CardBody>
-</Card>
+</Card>;
 ```
 
 ## Pitfalls
@@ -109,6 +113,7 @@ function CardBody({ children }: { children: React.ReactNode }) { return <div>{ch
 - [ ] Accessible (keyboard nav, screen readers)
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

@@ -18,55 +18,55 @@ This card is for the clean revenue-first lane.
 
 ## Clean Repos And Roots
 
-| Surface | Path / Repo | Role |
-|---|---|---|
-| Clean product repo | `https://github.com/Ai-Solutions-Store/revenue-first-products` | Private clean product-sales code |
-| Clean local root | `C:\revenue-first-products` | Working tree for product storefront, license delivery, and clean SKUs |
-| Historical mission vault | `c:\antigravity` | Reference only unless Joshua explicitly selects it |
-| OneDrive CEO reference | `Documents\#UntilNoKidInNeed` | Internal quickrefs and clean-node handoff docs |
+| Surface                  | Path / Repo                                                    | Role                                                                  |
+| ------------------------ | -------------------------------------------------------------- | --------------------------------------------------------------------- |
+| Clean product repo       | `https://github.com/Ai-Solutions-Store/revenue-first-products` | Private clean product-sales code                                      |
+| Clean local root         | `C:\revenue-first-products`                                    | Working tree for product storefront, license delivery, and clean SKUs |
+| Historical mission vault | `c:\antigravity`                                               | Reference only unless Joshua explicitly selects it                    |
+| OneDrive CEO reference   | `Documents\#UntilNoKidInNeed`                                  | Internal quickrefs and clean-node handoff docs                        |
 
 ## Product Catalog Direction
 
 Sell the tools Joshua already built as clean products:
 
-| Product | Public Positioning | Payment Rail |
-|---|---|---|
-| White-label dating app | Deployable private-label dating/social app package | Square invoice or approved dating-safe processor |
-| BotShield checkout guard | Anti-spam and buyer-verification intake layer | Stripe for non-dating, Square for dating |
-| AI marketing automation suite | Clips, captions, campaign loops, content scheduling | Stripe |
-| Ecommerce crosslister | List once, distribute across marketplaces/stores | Stripe |
-| Affiliate/referral kit | Referral links, tracking, partner reporting | Stripe |
-| AI storefront bundle | Product page, checkout buttons, license delivery, support widget | Stripe |
-| Ops automation kit | GitHub/cloud/task/message workflow handoffs | Stripe |
+| Product                       | Public Positioning                                               | Payment Rail                                     |
+| ----------------------------- | ---------------------------------------------------------------- | ------------------------------------------------ |
+| White-label dating app        | Deployable private-label dating/social app package               | Square invoice or approved dating-safe processor |
+| BotShield checkout guard      | Anti-spam and buyer-verification intake layer                    | Stripe for non-dating, Square for dating         |
+| AI marketing automation suite | Clips, captions, campaign loops, content scheduling              | Stripe                                           |
+| Ecommerce crosslister         | List once, distribute across marketplaces/stores                 | Stripe                                           |
+| Affiliate/referral kit        | Referral links, tracking, partner reporting                      | Stripe                                           |
+| AI storefront bundle          | Product page, checkout buttons, license delivery, support widget | Stripe                                           |
+| Ops automation kit            | GitHub/cloud/task/message workflow handoffs                      | Stripe                                           |
 
 Public sales copy must lead with value, deployment, and support. Mission accounting is internal.
 
 ## Payment And Backend Accounting
 
-| Area | Rule |
-|---|---|
-| Dating products | Use Square or an approved dating-safe rail. Do not use Stripe for dating. |
-| Non-dating software/products | Stripe is acceptable. |
-| Wallet/merchant monitoring | Internal backend only. Not public copy. |
-| 10% reserve tracking | Maintained internally in backend/accounting. Do not expose as a customer-facing promise. |
-| Taxes/legal | Do not explain tax mechanics in product copy. Keep records for CPA/legal review. |
+| Area                         | Rule                                                                                     |
+| ---------------------------- | ---------------------------------------------------------------------------------------- |
+| Dating products              | Use Square or an approved dating-safe rail. Do not use Stripe for dating.                |
+| Non-dating software/products | Stripe is acceptable.                                                                    |
+| Wallet/merchant monitoring   | Internal backend only. Not public copy.                                                  |
+| 10% reserve tracking         | Maintained internally in backend/accounting. Do not expose as a customer-facing promise. |
+| Taxes/legal                  | Do not explain tax mechanics in product copy. Keep records for CPA/legal review.         |
 
 ## Current Known Payment Links
 
 These links are for known existing product/payment surfaces. Verify in the processor dashboard before publishing new copy.
 
-| SKU | Link |
-|---|---|
-| Square Bot-Shield | `https://square.link/u/Qc5mxUy7` |
-| Square Founding Member | `https://square.link/u/cxwjcn0s` |
-| Square 3-Month Founder | `https://square.link/u/oY7qEfRM` |
-| Square 12-Month Founder | `https://square.link/u/6GHpbvvl` |
-| Square Royalty Card | `https://square.link/u/CafhorUS` |
+| SKU                             | Link                                             |
+| ------------------------------- | ------------------------------------------------ |
+| Square Bot-Shield               | `https://square.link/u/Qc5mxUy7`                 |
+| Square Founding Member          | `https://square.link/u/cxwjcn0s`                 |
+| Square 3-Month Founder          | `https://square.link/u/oY7qEfRM`                 |
+| Square 12-Month Founder         | `https://square.link/u/6GHpbvvl`                 |
+| Square Royalty Card             | `https://square.link/u/CafhorUS`                 |
 | Stripe BotShield Checkout Guard | `https://buy.stripe.com/3cI3cwcR6c3910p18peEo09` |
-| Stripe Founding Member Stack | `https://buy.stripe.com/00w8wQaIYgjp5gF2cteEo0a` |
-| Stripe 3-Month Pass | `https://buy.stripe.com/dRm7sM5oE3wD7oNaIZeEo0j` |
-| Stripe 12-Month Pass | `https://buy.stripe.com/3cI5kEbN22szgZnaIZeEo0c` |
-| Stripe Royalty Access | `https://buy.stripe.com/dRmcN604kebheRf2cteEo0d` |
+| Stripe Founding Member Stack    | `https://buy.stripe.com/00w8wQaIYgjp5gF2cteEo0a` |
+| Stripe 3-Month Pass             | `https://buy.stripe.com/dRm7sM5oE3wD7oNaIZeEo0j` |
+| Stripe 12-Month Pass            | `https://buy.stripe.com/3cI5kEbN22szgZnaIZeEo0c` |
+| Stripe Royalty Access           | `https://buy.stripe.com/dRmcN604kebheRf2cteEo0d` |
 
 ## Paperclip Role
 

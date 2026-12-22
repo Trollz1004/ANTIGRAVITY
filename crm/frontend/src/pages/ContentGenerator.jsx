@@ -1,36 +1,21 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { 
-  Sparkles, 
-  Hash, 
-  Copy, 
-  Check, 
-  RefreshCw,
-  TrendingUp,
-  Clock,
-  Loader2
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { toast } from "sonner";
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Sparkles, Hash, Copy, Check, RefreshCw, TrendingUp, Clock, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from 'sonner';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-const TONES = ["inspiring", "informative", "urgent", "casual", "professional"];
-const CONTENT_TYPES = ["post", "article", "event_description", "call_to_action"];
+const TONES = ['inspiring', 'informative', 'urgent', 'casual', 'professional'];
+const CONTENT_TYPES = ['post', 'article', 'event_description', 'call_to_action'];
 
 export default function ContentGenerator() {
   const [categories, setCategories] = useState([]);
@@ -38,20 +23,20 @@ export default function ContentGenerator() {
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
   const [generatingHashtags, setGeneratingHashtags] = useState(false);
-  
+
   // Content form
-  const [category, setCategory] = useState("");
-  const [city, setCity] = useState("");
-  const [tone, setTone] = useState("inspiring");
-  const [contentType, setContentType] = useState("post");
+  const [category, setCategory] = useState('');
+  const [city, setCity] = useState('');
+  const [tone, setTone] = useState('inspiring');
+  const [contentType, setContentType] = useState('post');
   const [generatedContent, setGeneratedContent] = useState(null);
-  
+
   // Hashtag form
-  const [hashtagCategory, setHashtagCategory] = useState("");
-  const [hashtagCity, setHashtagCity] = useState("");
+  const [hashtagCategory, setHashtagCategory] = useState('');
+  const [hashtagCity, setHashtagCity] = useState('');
   const [hashtagCount, setHashtagCount] = useState(10);
   const [recommendedHashtags, setRecommendedHashtags] = useState(null);
-  
+
   // History
   const [contentHistory, setContentHistory] = useState([]);
   const [copiedId, setCopiedId] = useState(null);
@@ -67,15 +52,15 @@ export default function ContentGenerator() {
       setCategories(catRes.data.categories);
       setCities(cityRes.data);
       setContentHistory(historyRes.data);
-      
+
       // Set defaults
       if (catRes.data.categories.length > 0) {
         setCategory(catRes.data.categories[0]);
         setHashtagCategory(catRes.data.categories[0]);
       }
     } catch (error) {
-      console.error("Error fetching data:", error);
-      toast.error("Failed to load initial data");
+      console.error('Error fetching data:', error);
+      toast.error('Failed to load initial data');
     } finally {
       setLoading(false);
     }
@@ -87,24 +72,24 @@ export default function ContentGenerator() {
 
   const generateContent = async () => {
     if (!category) {
-      toast.error("Please select a category");
+      toast.error('Please select a category');
       return;
     }
-    
+
     setGenerating(true);
     try {
       const res = await axios.post(`${API}/content/generate`, {
         category,
-        city: city === "all" ? null : city,
+        city: city === 'all' ? null : city,
         tone,
         content_type: contentType,
       });
       setGeneratedContent(res.data);
       setContentHistory((prev) => [res.data, ...prev.slice(0, 19)]);
-      toast.success("Content generated successfully!");
+      toast.success('Content generated successfully!');
     } catch (error) {
-      console.error("Error generating content:", error);
-      toast.error(error.response?.data?.detail || "Failed to generate content");
+      console.error('Error generating content:', error);
+      toast.error(error.response?.data?.detail || 'Failed to generate content');
     } finally {
       setGenerating(false);
     }
@@ -112,22 +97,22 @@ export default function ContentGenerator() {
 
   const generateHashtags = async () => {
     if (!hashtagCategory) {
-      toast.error("Please select a category");
+      toast.error('Please select a category');
       return;
     }
-    
+
     setGeneratingHashtags(true);
     try {
       const res = await axios.post(`${API}/hashtags/recommend`, {
         category: hashtagCategory,
-        city: hashtagCity === "all" ? null : hashtagCity,
+        city: hashtagCity === 'all' ? null : hashtagCity,
         count: hashtagCount,
       });
       setRecommendedHashtags(res.data);
-      toast.success("Hashtags generated successfully!");
+      toast.success('Hashtags generated successfully!');
     } catch (error) {
-      console.error("Error generating hashtags:", error);
-      toast.error(error.response?.data?.detail || "Failed to generate hashtags");
+      console.error('Error generating hashtags:', error);
+      toast.error(error.response?.data?.detail || 'Failed to generate hashtags');
     } finally {
       setGeneratingHashtags(false);
     }
@@ -137,13 +122,13 @@ export default function ContentGenerator() {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
-    toast.success("Copied to clipboard!");
+    toast.success('Copied to clipboard!');
   };
 
   const copyAllHashtags = () => {
     if (recommendedHashtags?.hashtags) {
-      const text = recommendedHashtags.hashtags.map((h) => `#${h.tag}`).join(" ");
-      copyToClipboard(text, "all-hashtags");
+      const text = recommendedHashtags.hashtags.map((h) => `#${h.tag}`).join(' ');
+      copyToClipboard(text, 'all-hashtags');
     }
   };
 
@@ -154,9 +139,7 @@ export default function ContentGenerator() {
         <h1 className="text-3xl md:text-4xl font-heading font-semibold tracking-tight text-foreground">
           AI Content Generator
         </h1>
-        <p className="text-muted-foreground mt-1">
-          Generate engaging posts, hashtags, and content suggestions
-        </p>
+        <p className="text-muted-foreground mt-1">Generate engaging posts, hashtags, and content suggestions</p>
       </div>
 
       <Tabs defaultValue="content" className="w-full">
@@ -247,7 +230,7 @@ export default function ContentGenerator() {
                         <SelectContent>
                           {CONTENT_TYPES.map((ct) => (
                             <SelectItem key={ct} value={ct}>
-                              {ct.replace(/_/g, " ").replace(/\b\w/g, (l) => l.toUpperCase())}
+                              {ct.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
                             </SelectItem>
                           ))}
                         </SelectContent>
@@ -496,13 +479,8 @@ export default function ContentGenerator() {
                   )}
                 </div>
                 {recommendedHashtags && (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={copyAllHashtags}
-                    data-testid="copy-all-hashtags-btn"
-                  >
-                    {copiedId === "all-hashtags" ? (
+                  <Button variant="outline" size="sm" onClick={copyAllHashtags} data-testid="copy-all-hashtags-btn">
+                    {copiedId === 'all-hashtags' ? (
                       <Check className="w-4 h-4 mr-2 text-green-600" />
                     ) : (
                       <Copy className="w-4 h-4 mr-2" />
@@ -526,19 +504,17 @@ export default function ContentGenerator() {
                           <Badge
                             variant="outline"
                             className={`text-xs ${
-                              item.reach === "high"
-                                ? "border-green-500 text-green-600"
-                                : item.reach === "low"
-                                ? "border-red-500 text-red-600"
-                                : "border-yellow-500 text-yellow-600"
+                              item.reach === 'high'
+                                ? 'border-green-500 text-green-600'
+                                : item.reach === 'low'
+                                  ? 'border-red-500 text-red-600'
+                                  : 'border-yellow-500 text-yellow-600'
                             }`}
                           >
                             <TrendingUp className="w-3 h-3 mr-1" />
                             {item.reach}
                           </Badge>
-                          {copiedId === `rec-${index}` && (
-                            <Check className="w-4 h-4 text-green-600" />
-                          )}
+                          {copiedId === `rec-${index}` && <Check className="w-4 h-4 text-green-600" />}
                         </div>
                       </div>
                     ))}

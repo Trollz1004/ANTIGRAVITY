@@ -14,12 +14,13 @@ Loaded when the prompt names a real company or brand to build for ("a page for S
 
 ```markdown
 # Brand spec · <brand> · fetched <date>
+
 source: <URL> (+ CSS files read)
-primary: #635bff        (buttons and links, 41 uses)
+primary: #635bff (buttons and links, 41 uses)
 surface: #ffffff / #f6f9fc
-ink:     #0a2540
-fonts:   sohne-var (declared), fallback ui-sans-serif
-logo:    <official asset page URL>
+ink: #0a2540
+fonts: sohne-var (declared), fallback ui-sans-serif
+logo: <official asset page URL>
 attestation: derived from the fetched sources above, not from memory
 ```
 
@@ -31,7 +32,7 @@ The spec caches like `preflight.json`: re-used on later runs; refresh when the u
 
 ## When fetching is impossible
 
-No fetch tool, blocked site, or the user declines: ask once, in one line: *"I will not guess brand colours from memory. Paste the primary hex (and fonts if you know them), or say 'no brand lock' to build free."* Proceed only on supplied or user-confirmed values; otherwise theme without brand claims (no "brand blue", no company name in the palette comments).
+No fetch tool, blocked site, or the user declines: ask once, in one line: _"I will not guess brand colours from memory. Paste the primary hex (and fonts if you know them), or say 'no brand lock' to build free."_ Proceed only on supplied or user-confirmed values; otherwise theme without brand claims (no "brand blue", no company name in the palette comments).
 
 ## What this protocol never does
 

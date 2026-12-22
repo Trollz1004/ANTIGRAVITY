@@ -18,7 +18,12 @@ body::before {
   transform: translate(-50%, -50%);
   width: 700px;
   height: 350px;
-  background: radial-gradient(ellipse at center, rgba(0, 255, 204, 0.15) 0%, rgba(138, 43, 226, 0.1) 40%, transparent 70%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(0, 255, 204, 0.15) 0%,
+    rgba(138, 43, 226, 0.1) 40%,
+    transparent 70%
+  );
   border-radius: 50%;
   animation: etherealBreathe 8s ease-in-out infinite;
   pointer-events: none;
@@ -34,7 +39,12 @@ body::after {
   transform: translate(-50%, -50%);
   width: 150px;
   height: 400px;
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.1) 0%, rgba(0, 255, 204, 0.2) 20%, transparent 60%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(0, 255, 204, 0.2) 20%,
+    transparent 60%
+  );
   border-radius: 50%;
   animation: etherealPulse 8s ease-in-out infinite;
   pointer-events: none;
@@ -42,15 +52,30 @@ body::after {
 }
 
 @keyframes etherealBreathe {
-  0% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
-  50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
-  100% { transform: translate(-50%, -50%) scale(1); opacity: 0.8; }
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.8;
+  }
 }
 
 @keyframes etherealPulse {
-  0% { transform: translate(-50%, -50%) scale(1); }
-  50% { transform: translate(-50%, -50%) scale(1.05); }
-  100% { transform: translate(-50%, -50%) scale(1); }
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
 }
 
 /* Desktop styles */
@@ -87,17 +112,17 @@ body::after {
   color: white;
   font-size: 0.75rem;
   text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); /* Add text shadow for better visibility */
-  white-space: normal;      /* Allow text wrapping */
-  word-wrap: break-word;    /* Break long words */
-  max-width: 100%;         /* Allow text to use full icon width */
+  white-space: normal; /* Allow text wrapping */
+  word-wrap: break-word; /* Break long words */
+  max-width: 100%; /* Allow text to use full icon width */
   text-align: center;
 }
 
 /* Window styles */
 .window {
-  background-color: #C0C0C0; /* Window background color - Changed to match Win95 better */
-  border-top: 2px solid #FFFFFF;
-  border-left: 2px solid #FFFFFF;
+  background-color: #c0c0c0; /* Window background color - Changed to match Win95 better */
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
   border-right: 2px solid #000000;
   border-bottom: 2px solid #000000;
   box-shadow: 2px 2px 2px rgba(0, 0, 0, 0.4); /* More subtle shadow */
@@ -120,7 +145,7 @@ body::after {
 .window.resizable {
   resize: both; /* Enable resizing in both directions */
   overflow: hidden; /* Hide overflow by default, content area will handle scroll */
-  min-width: 200px;  /* Set minimum width */
+  min-width: 200px; /* Set minimum width */
   min-height: 150px; /* Set minimum height */
 }
 
@@ -144,9 +169,9 @@ body::after {
 .window-title {
   margin-right: auto; /* Push title to the left */
   margin-left: 2px;
-  white-space: nowrap;      /* Prevent text wrapping */
-  overflow: hidden;        /* Hide overflowing text */
-  text-overflow: ellipsis;  /* Add ellipsis (...) if title is too long */
+  white-space: nowrap; /* Prevent text wrapping */
+  overflow: hidden; /* Hide overflowing text */
+  text-overflow: ellipsis; /* Add ellipsis (...) if title is too long */
   max-width: calc(100% - 60px); /* Adjust max-width based on button size */
 }
 
@@ -158,9 +183,9 @@ body::after {
 .window-control-button {
   width: 16px; /* Button size */
   height: 16px;
-  background-color: #C0C0C0; /* Button background */
-  border-top: 1px solid #FFFFFF;
-  border-left: 1px solid #FFFFFF;
+  background-color: #c0c0c0; /* Button background */
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
   border-right: 1px solid #000000;
   border-bottom: 1px solid #000000;
   box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.5); /* Inner highlight */
@@ -168,25 +193,28 @@ body::after {
   justify-content: center;
   align-items: center;
   cursor: pointer;
-  font-family: "Times New Roman", serif; /* More classic font for symbols */
+  font-family: 'Times New Roman', serif; /* More classic font for symbols */
   font-size: 0.8rem; /* Adjust font size as needed */
   font-weight: bold;
-  line-height: 0;      /* Important for vertical centering of symbols */
-  padding: 0;          /* Reset padding */
+  line-height: 0; /* Important for vertical centering of symbols */
+  padding: 0; /* Reset padding */
   color: black;
 }
 
 .window-control-button:active {
   border-top: 1px solid #000000;
   border-left: 1px solid #000000;
-  border-right: 1px solid #FFFFFF;
-  border-bottom: 1px solid #FFFFFF;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
   box-shadow: none; /* Remove shadow on press */
 }
 
-.window-minimize { /* Uses text symbol */ }
-.window-close { /* Uses text symbol */ }
-
+.window-minimize {
+  /* Uses text symbol */
+}
+.window-close {
+  /* Uses text symbol */
+}
 
 .window-content {
   padding: 2px; /* Minimal padding inside window */
@@ -219,7 +247,9 @@ body::after {
   border: none;
   display: block;
 }
-#dosbox-container, #doom-container, #wolf3d-container {
+#dosbox-container,
+#doom-container,
+#wolf3d-container {
   width: 100%;
   height: 100%;
   position: relative;
@@ -237,7 +267,8 @@ body::after {
   object-fit: contain;
 }
 
-#doom .window-content iframe, #wolf3d .window-content iframe {
+#doom .window-content iframe,
+#wolf3d .window-content iframe {
   width: 100%;
   height: 100%;
   border: none;
@@ -246,7 +277,8 @@ body::after {
 }
 
 /* Gemini Chat Styles */
-.gemini-chat-content { /* This is a .window-content */
+.gemini-chat-content {
+  /* This is a .window-content */
   background-color: white;
   box-sizing: border-box;
   padding: 2px;
@@ -278,13 +310,12 @@ body::after {
   font-style: italic;
 }
 
-
 .gemini-chat-input-area {
   display: flex;
   flex-shrink: 0;
   border-top: 1px solid #808080;
   padding-top: 5px;
-  background-color: #C0C0C0; /* Match window chrome */
+  background-color: #c0c0c0; /* Match window chrome */
   padding: 5px; /* Add padding to this area */
   margin: -2px -2px -2px -2px; /* Counteract parent padding to align with window edge */
 }
@@ -300,9 +331,9 @@ body::after {
 }
 
 .gemini-chat-send {
-  background-color: #C0C0C0;
-  border-top: 1px solid #FFFFFF;
-  border-left: 1px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
   border-right: 1px solid #000000;
   border-bottom: 1px solid #000000;
   box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.5);
@@ -314,17 +345,17 @@ body::after {
 .gemini-chat-send:active {
   border-top: 1px solid #000000;
   border-left: 1px solid #000000;
-  border-right: 1px solid #FFFFFF;
-  border-bottom: 1px solid #FFFFFF;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
   box-shadow: none;
   padding: 3px 7px 1px 9px;
 }
 
 /* Start Menu styles */
 .start-menu {
-  background-color: #C0C0C0;
-  border-top: 2px solid #FFFFFF;
-  border-left: 2px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
   border-right: 2px solid #000000;
   border-bottom: 2px solid #000000;
   box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.4);
@@ -358,8 +389,8 @@ body::after {
 
 /* Taskbar styles */
 #taskbar {
-  background-color: #C0C0C0;
-  border-top: 2px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
   position: fixed;
   bottom: 0;
   left: 0;
@@ -373,9 +404,9 @@ body::after {
 }
 
 #start-button {
-  background-color: #C0C0C0;
-  border-top: 2px solid #FFFFFF;
-  border-left: 2px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
   border-right: 2px solid #000000;
   border-bottom: 2px solid #000000;
   padding: 2px 8px;
@@ -391,11 +422,11 @@ body::after {
 }
 
 #start-button:active {
- border-top: 2px solid #000000;
- border-left: 2px solid #000000;
- border-right: 2px solid #FFFFFF;
- border-bottom: 2px solid #FFFFFF;
- padding: 3px 7px 1px 9px;
+  border-top: 2px solid #000000;
+  border-left: 2px solid #000000;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
+  padding: 3px 7px 1px 9px;
 }
 
 #start-button img {
@@ -412,9 +443,9 @@ body::after {
 }
 
 .taskbar-app {
-  background-color: #C0C0C0;
-  border-top: 1px solid #FFFFFF;
-  border-left: 1px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
   border-right: 1px solid #000000;
   border-bottom: 1px solid #000000;
   padding: 2px 6px;
@@ -439,11 +470,12 @@ body::after {
   height: 16px;
 }
 
-.taskbar-app.active, .taskbar-app:active {
+.taskbar-app.active,
+.taskbar-app:active {
   border-top: 1px solid #000000;
   border-left: 1px solid #000000;
-  border-right: 1px solid #FFFFFF;
-  border-bottom: 1px solid #FFFFFF;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
   background-color: #e0e0e0;
   box-shadow: none;
   padding: 3px 5px 1px 7px;
@@ -453,16 +485,16 @@ body::after {
 .notepad-menu {
   display: flex;
   padding: 3px;
-  background-color: #C0C0C0;
+  background-color: #c0c0c0;
   border-bottom: 1px solid #808080;
   height: 30px;
   flex-shrink: 0; /* Prevent shrinking */
 }
 
 .notepad-story-button {
-  background-color: #C0C0C0;
-  border-top: 1px solid #FFFFFF;
-  border-left: 1px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
   border-right: 1px solid #000000;
   border-bottom: 1px solid #000000;
   box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.5);
@@ -475,8 +507,8 @@ body::after {
 .notepad-story-button:active {
   border-top: 1px solid #000000;
   border-left: 1px solid #000000;
-  border-right: 1px solid #FFFFFF;
-  border-bottom: 1px solid #FFFFFF;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
   box-shadow: none;
   padding: 3px 7px 1px 9px;
 }
@@ -495,12 +527,12 @@ body::after {
 
 /* Browser styles */
 #chrome .window-content {
-    padding: 0;
-    margin: 0;
-    border: none;
+  padding: 0;
+  margin: 0;
+  border: none;
 }
 .browser-toolbar {
-  background-color: #C0C0C0;
+  background-color: #c0c0c0;
   padding: 5px;
   border-bottom: 1px solid #808080;
   display: flex;
@@ -526,9 +558,9 @@ body::after {
 }
 
 .browser-go-button {
-  background-color: #C0C0C0;
-  border-top: 1px solid #FFFFFF;
-  border-left: 1px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
   border-right: 1px solid #000000;
   border-bottom: 1px solid #000000;
   box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.5);
@@ -542,8 +574,8 @@ body::after {
 .browser-go-button:active {
   border-top: 1px solid #000000;
   border-left: 1px solid #000000;
-  border-right: 1px solid #FFFFFF;
-  border-bottom: 1px solid #FFFFFF;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
   box-shadow: none;
   padding: 3px 7px 1px 9px;
 }
@@ -561,7 +593,7 @@ body::after {
   left: 0;
   width: 100%;
   height: 100%;
-  background-color: #C0C0C0;
+  background-color: #c0c0c0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -597,7 +629,7 @@ body::after {
 }
 
 .assistant-bubble {
-  background-color: #FFFFE1;
+  background-color: #ffffe1;
   border: 1px solid black;
   padding: 8px 12px;
   border-radius: 5px;
@@ -606,7 +638,7 @@ body::after {
   color: black;
   margin-bottom: 8px;
   position: relative;
-  box-shadow: 2px 2px 3px rgba(0,0,0,0.2);
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.2);
   max-width: 200px;
   word-wrap: break-word;
   text-align: center;
@@ -622,7 +654,7 @@ body::after {
   height: 0;
   border-left: 8px solid transparent;
   border-right: 8px solid transparent;
-  border-top: 8px solid #FFFFE1;
+  border-top: 8px solid #ffffe1;
 }
 
 .assistant-bubble::before {
@@ -641,14 +673,14 @@ body::after {
 
 /* --- Simple Paint App Styles --- */
 #paint .window-content {
-    padding: 0;
-    margin: 0;
-    background-color: #c0c0c0;
-    border: none;
+  padding: 0;
+  margin: 0;
+  background-color: #c0c0c0;
+  border: none;
 }
 
 .paint-toolbar {
-  background-color: #C0C0C0;
+  background-color: #c0c0c0;
   padding: 4px;
   display: flex;
   align-items: center;
@@ -658,7 +690,8 @@ body::after {
   flex-shrink: 0;
 }
 
-.paint-colors, .paint-brush-sizes {
+.paint-colors,
+.paint-brush-sizes {
   display: flex;
   gap: 3px;
   border: 1px inset #808080;
@@ -676,8 +709,8 @@ body::after {
   justify-content: center;
   align-items: center;
   color: black;
-  border-top: 1px solid #FFFFFF;
-  border-left: 1px solid #FFFFFF;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
   border-right: 1px solid #000000;
   border-bottom: 1px solid #000000;
   box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.5);
@@ -686,15 +719,16 @@ body::after {
 .paint-color-swatch.active {
   border-top: 1px solid #000000;
   border-left: 1px solid #000000;
-  border-right: 1px solid #FFFFFF;
-  border-bottom: 1px solid #FFFFFF;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
   box-shadow: none;
 }
 
-.paint-size-button, .paint-clear-button {
-  background-color: #C0C0C0;
-  border-top: 1px solid #FFFFFF;
-  border-left: 1px solid #FFFFFF;
+.paint-size-button,
+.paint-clear-button {
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
   border-right: 1px solid #000000;
   border-bottom: 1px solid #000000;
   box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.5);
@@ -710,8 +744,8 @@ body::after {
 .paint-clear-button:active {
   border-top: 1px solid #000000;
   border-left: 1px solid #000000;
-  border-right: 1px solid #FFFFFF;
-  border-bottom: 1px solid #FFFFFF;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
   box-shadow: none;
   padding: 3px 5px 1px 7px;
 }
@@ -726,10 +760,10 @@ body::after {
 
 /* --- Minesweeper Styles --- */
 #minesweeper .window-content {
-    padding: 0;
-    margin: 0;
-    background-color: #c0c0c0;
-    border: none;
+  padding: 0;
+  margin: 0;
+  background-color: #c0c0c0;
+  border: none;
 }
 
 .minesweeper-controls {
@@ -737,11 +771,11 @@ body::after {
   justify-content: space-between;
   align-items: center;
   padding: 5px;
-  background-color: #C0C0C0;
+  background-color: #c0c0c0;
   border-bottom: 2px solid #808080;
   border-right: 2px solid #808080;
-  border-top: 2px solid #FFFFFF;
-  border-left: 2px solid #FFFFFF;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
   margin: 5px;
   flex-shrink: 0;
 }
@@ -765,9 +799,9 @@ body::after {
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #C0C0C0;
-  border-top: 2px solid #FFFFFF;
-  border-left: 2px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
   border-right: 2px solid #000000;
   border-bottom: 2px solid #000000;
   cursor: pointer;
@@ -776,8 +810,8 @@ body::after {
 .minesweeper-reset-button:active {
   border-top: 2px solid #000000;
   border-left: 2px solid #000000;
-  border-right: 2px solid #FFFFFF;
-  border-bottom: 2px solid #FFFFFF;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
 }
 
 .minesweeper-grid-container {
@@ -789,7 +823,7 @@ body::after {
   border: 2px inset #808080;
   margin: 0 5px 5px 5px;
   overflow: auto;
-  background-color: #C0C0C0;
+  background-color: #c0c0c0;
 }
 
 .minesweeper-grid {
@@ -800,9 +834,9 @@ body::after {
 .minesweeper-cell {
   width: 20px;
   height: 20px;
-  background-color: #C0C0C0;
-  border-top: 2px solid #FFFFFF;
-  border-left: 2px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
   border-right: 2px solid #808080;
   border-bottom: 2px solid #808080;
   display: flex;
@@ -815,38 +849,55 @@ body::after {
 }
 
 .minesweeper-cell.revealed {
-  background-color: #BDBDBD;
+  background-color: #bdbdbd;
   border: 1px solid #808080;
   cursor: default;
 }
 
-.minesweeper-cell.mine { }
+.minesweeper-cell.mine {
+}
 .minesweeper-cell.exploded {
   background-color: red;
 }
 
-.minesweeper-cell[data-number="1"] { color: blue; }
-.minesweeper-cell[data-number="2"] { color: green; }
-.minesweeper-cell[data-number="3"] { color: red; }
-.minesweeper-cell[data-number="4"] { color: #000080; }
-.minesweeper-cell[data-number="5"] { color: #800000; }
-.minesweeper-cell[data-number="6"] { color: #008080; }
-.minesweeper-cell[data-number="7"] { color: black; }
-.minesweeper-cell[data-number="8"] { color: gray; }
+.minesweeper-cell[data-number='1'] {
+  color: blue;
+}
+.minesweeper-cell[data-number='2'] {
+  color: green;
+}
+.minesweeper-cell[data-number='3'] {
+  color: red;
+}
+.minesweeper-cell[data-number='4'] {
+  color: #000080;
+}
+.minesweeper-cell[data-number='5'] {
+  color: #800000;
+}
+.minesweeper-cell[data-number='6'] {
+  color: #008080;
+}
+.minesweeper-cell[data-number='7'] {
+  color: black;
+}
+.minesweeper-cell[data-number='8'] {
+  color: gray;
+}
 
 .minesweeper-hint-area {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 0 8px 5px 8px;
-  background-color: #C0C0C0;
+  background-color: #c0c0c0;
   flex-shrink: 0;
 }
 
 .minesweeper-hint-button {
-  background-color: #C0C0C0;
-  border-top: 1px solid #FFFFFF;
-  border-left: 1px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
   border-right: 1px solid #000000;
   border-bottom: 1px solid #000000;
   box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.5);
@@ -859,8 +910,8 @@ body::after {
 .minesweeper-hint-button:active {
   border-top: 1px solid #000000;
   border-left: 1px solid #000000;
-  border-right: 1px solid #FFFFFF;
-  border-bottom: 1px solid #FFFFFF;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
   box-shadow: none;
   padding: 3px 7px 1px 9px;
 }
@@ -918,37 +969,36 @@ body::after {
 
 /* --- Image Viewer Styles --- */
 #imageViewer .window-content {
-    padding: 0;
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    background-color: #808080;
-    border: none;
-    margin: 0;
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #808080;
+  border: none;
+  margin: 0;
 }
 
 #imageViewer img {
-    max-width: 100%;
-    max-height: 100%;
-    object-fit: contain;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
-
 
 /* --- Media Player (GemPlayer) Styles --- */
 #mediaPlayer .window-content {
-    padding: 0;
-    margin: 0;
-    background-color: #c0c0c0;
-    border: none;
-    display: flex;
-    flex-direction: column;
+  padding: 0;
+  margin: 0;
+  background-color: #c0c0c0;
+  border: none;
+  display: flex;
+  flex-direction: column;
 }
 
 .media-player-url-bar {
   display: flex;
   padding: 5px;
-  background-color: #C0C0C0;
+  background-color: #c0c0c0;
   border-bottom: 1px solid #808080;
   flex-shrink: 0;
 }
@@ -965,9 +1015,9 @@ body::after {
 }
 
 .media-player-load-button {
-  background-color: #C0C0C0;
-  border-top: 1px solid #FFFFFF;
-  border-left: 1px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff;
+  border-left: 1px solid #ffffff;
   border-right: 1px solid #000000;
   border-bottom: 1px solid #000000;
   box-shadow: inset 1px 1px 0px rgba(255, 255, 255, 0.5);
@@ -980,8 +1030,8 @@ body::after {
 .media-player-load-button:active {
   border-top: 1px solid #000000;
   border-left: 1px solid #000000;
-  border-right: 1px solid #FFFFFF;
-  border-bottom: 1px solid #FFFFFF;
+  border-right: 1px solid #ffffff;
+  border-bottom: 1px solid #ffffff;
   box-shadow: none;
   padding: 3px 7px 1px 9px;
 }
@@ -998,23 +1048,22 @@ body::after {
 }
 
 .media-player-status-message {
-  padding:20px;
-  text-align:center;
-  color:#ccc; /* Light gray for dark background */
+  padding: 20px;
+  text-align: center;
+  color: #ccc; /* Light gray for dark background */
   font-size: 0.9rem;
 }
 
-
 #youtube-player-mediaPlayer {
-    width: 100%;
-    height: 100%;
+  width: 100%;
+  height: 100%;
 }
 
 #youtube-player-mediaPlayer iframe {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: none;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
 }
 
 .media-player-controls-panel {
@@ -1022,24 +1071,24 @@ body::after {
   justify-content: space-between; /* Space out button group, progress, volume */
   align-items: center;
   padding: 4px 8px;
-  background-color: #C0C0C0;
-  border-top: 1px solid #FFFFFF; /* Raised effect for panel */
+  background-color: #c0c0c0;
+  border-top: 1px solid #ffffff; /* Raised effect for panel */
   flex-shrink: 0;
   height: 40px; /* Give controls panel a bit more height */
 }
 
 .media-player-buttons-group {
-    display: flex;
-    align-items: center;
+  display: flex;
+  align-items: center;
 }
 
 .media-player-control-button {
-  background-color: #C0C0C0;
-  border-top: 2px solid #FFFFFF;
-  border-left: 2px solid #FFFFFF;
+  background-color: #c0c0c0;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
   border-right: 2px solid #000000;
   border-bottom: 2px solid #000000;
-  font-family: "Segoe UI Symbol", "Symbola", system-ui; /* Better font for symbols if available */
+  font-family: 'Segoe UI Symbol', 'Symbola', system-ui; /* Better font for symbols if available */
   font-size: 0.9rem; /* Adjusted size for symbols */
   color: black;
   width: 30px;
@@ -1056,60 +1105,60 @@ body::after {
 .media-player-control-button:active {
   border-top: 2px solid #000000;
   border-left: 2px solid #000000;
-  border-right: 2px solid #FFFFFF;
-  border-bottom: 2px solid #FFFFFF;
+  border-right: 2px solid #ffffff;
+  border-bottom: 2px solid #ffffff;
   padding: 1px 0 0 1px; /* Slight shift for pressed effect */
 }
 
 .media-player-control-button:disabled {
-    color: #808080; /* Gray out disabled button text/symbols */
-    cursor: default;
-    opacity: 0.7;
+  color: #808080; /* Gray out disabled button text/symbols */
+  cursor: default;
+  opacity: 0.7;
 }
 
 .media-player-progress-bar-container-placeholder {
-    flex-grow: 1;
-    height: 12px;
-    border: 1px inset #808080;
-    background-color: #A0A0A0; /* Darker gray for track */
-    margin: 0 10px;
-    padding: 1px;
+  flex-grow: 1;
+  height: 12px;
+  border: 1px inset #808080;
+  background-color: #a0a0a0; /* Darker gray for track */
+  margin: 0 10px;
+  padding: 1px;
 }
 .media-player-progress-bar-placeholder {
-    width: 30%; /* Just a visual placeholder */
-    height: 100%;
-    background-color: #000080; /* WMP progress color */
-    border-right: 1px solid #0000CL;
+  width: 30%; /* Just a visual placeholder */
+  height: 100%;
+  background-color: #000080; /* WMP progress color */
+  border-right: 1px solid #0000CL;
 }
 
 .media-player-volume-placeholder {
-    display: flex;
-    align-items: center;
-    font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  font-size: 0.9rem;
 }
-.media-player-volume-placeholder span { /* Speaker icon */
-    margin-right: 4px;
+.media-player-volume-placeholder span {
+  /* Speaker icon */
+  margin-right: 4px;
 }
 .media-player-volume-slider-placeholder {
-    width: 60px;
-    height: 8px;
-    background-color: #A0A0A0;
-    border: 1px inset #808080;
+  width: 60px;
+  height: 8px;
+  background-color: #a0a0a0;
+  border: 1px inset #808080;
 }
-
 
 #myComputer .window-content,
 #notepad .window-content,
 #doom .window-content,
 #gemini .window-content,
 #imageViewer .window-content {
-    flex-direction: column;
+  flex-direction: column;
 }
 
 #doom-content {
-    display: flex;
-    flex-grow: 1;
-    background-color: black;
+  display: flex;
+  flex-grow: 1;
+  background-color: black;
 }
 
 #paint .window-content,
@@ -1118,7 +1167,7 @@ body::after {
 #chrome .window-content,
 #doom-content,
 #imageViewer .window-content {
-    padding: 0;
-    margin: 0;
-    border: none;
+  padding: 0;
+  margin: 0;
+  border: none;
 }

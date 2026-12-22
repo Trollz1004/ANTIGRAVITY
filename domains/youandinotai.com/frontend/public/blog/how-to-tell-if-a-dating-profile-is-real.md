@@ -1,9 +1,9 @@
 ---
-title: "How to tell if a dating profile is real before you waste your time"
-description: "Learn how to tell if a dating profile is real with photo, bio, and reply checks, plus how YouAndINotAI gates messaging, swiping, and posting."
+title: 'How to tell if a dating profile is real before you waste your time'
+description: 'Learn how to tell if a dating profile is real with photo, bio, and reply checks, plus how YouAndINotAI gates messaging, swiping, and posting.'
 date: 2026-11-20
-keyword: "how to tell if a dating profile is real"
-canonical: "https://youandinotai.com/blog/how-to-tell-if-a-dating-profile-is-real/"
+keyword: 'how to tell if a dating profile is real'
+canonical: 'https://youandinotai.com/blog/how-to-tell-if-a-dating-profile-is-real/'
 ---
 
 # How to tell if a dating profile is real before you waste your time

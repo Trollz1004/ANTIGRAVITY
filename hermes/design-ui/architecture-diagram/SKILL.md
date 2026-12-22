@@ -1,6 +1,6 @@
 ---
 name: architecture-diagram
-description: "Dark-themed SVG architecture/cloud/infra diagrams as HTML."
+description: 'Dark-themed SVG architecture/cloud/infra diagrams as HTML.'
 version: 1.0.0
 author: Cocoon AI (hello@cocoon-ai.com), ported by Hermes Agent
 license: MIT
@@ -19,6 +19,7 @@ Generate professional, dark-themed technical architecture diagrams as standalone
 ## Scope
 
 **Best suited for:**
+
 - Software system architecture (frontend / backend / database layers)
 - Cloud infrastructure (VPC, regions, subnets, managed services)
 - Microservice / service-mesh topology
@@ -26,6 +27,7 @@ Generate professional, dark-themed technical architecture diagrams as standalone
 - Anything with a tech-infra subject that fits a dark, grid-backed aesthetic
 
 **Look elsewhere first for:**
+
 - Physics, chemistry, math, biology, or other scientific subjects
 - Physical objects (vehicles, hardware, anatomy, cross-sections)
 - Floor plans, narrative journeys, educational / textbook-style visuals
@@ -46,6 +48,7 @@ Based on [Cocoon AI's architecture-diagram-generator](https://github.com/Cocoon-
 ### Output Location
 
 Save diagrams to a user-specified path, or default to the current working directory:
+
 ```
 ./[project-name]-architecture.html
 ```
@@ -53,6 +56,7 @@ Save diagrams to a user-specified path, or default to the current working direct
 ### Preview
 
 After saving, suggest the user open it:
+
 ```bash
 # macOS
 open ./my-architecture.html
@@ -66,17 +70,18 @@ xdg-open ./my-architecture.html
 
 Use specific `rgba` fills and hex strokes to categorize components:
 
-| Component Type | Fill (rgba) | Stroke (Hex) |
-| :--- | :--- | :--- |
-| **Frontend** | `rgba(8, 51, 68, 0.4)` | `#22d3ee` (cyan-400) |
-| **Backend** | `rgba(6, 78, 59, 0.4)` | `#34d399` (emerald-400) |
-| **Database** | `rgba(76, 29, 149, 0.4)` | `#a78bfa` (violet-400) |
-| **AWS/Cloud** | `rgba(120, 53, 15, 0.3)` | `#fbbf24` (amber-400) |
-| **Security** | `rgba(136, 19, 55, 0.4)` | `#fb7185` (rose-400) |
-| **Message Bus** | `rgba(251, 146, 60, 0.3)` | `#fb923c` (orange-400) |
-| **External** | `rgba(30, 41, 59, 0.5)` | `#94a3b8` (slate-400) |
+| Component Type  | Fill (rgba)               | Stroke (Hex)            |
+| :-------------- | :------------------------ | :---------------------- |
+| **Frontend**    | `rgba(8, 51, 68, 0.4)`    | `#22d3ee` (cyan-400)    |
+| **Backend**     | `rgba(6, 78, 59, 0.4)`    | `#34d399` (emerald-400) |
+| **Database**    | `rgba(76, 29, 149, 0.4)`  | `#a78bfa` (violet-400)  |
+| **AWS/Cloud**   | `rgba(120, 53, 15, 0.3)`  | `#fbbf24` (amber-400)   |
+| **Security**    | `rgba(136, 19, 55, 0.4)`  | `#fb7185` (rose-400)    |
+| **Message Bus** | `rgba(251, 146, 60, 0.3)` | `#fb923c` (orange-400)  |
+| **External**    | `rgba(30, 41, 59, 0.5)`   | `#94a3b8` (slate-400)   |
 
 ### Typography & Background
+
 - **Font:** JetBrains Mono (Monospace), loaded from Google Fonts
 - **Sizes:** 12px (Names), 9px (Sublabels), 8px (Annotations), 7px (Tiny labels)
 - **Background:** Slate-950 (`#020617`) with a subtle 40px grid pattern
@@ -91,33 +96,39 @@ Use specific `rgba` fills and hex strokes to categorize components:
 ## Technical Implementation Details
 
 ### Component Rendering
+
 Components are rounded rectangles (`rx="6"`) with 1.5px strokes. To prevent arrows from showing through semi-transparent fills, use a **double-rect masking technique**:
+
 1. Draw an opaque background rect (`#0f172a`)
 2. Draw the semi-transparent styled rect on top
 
 ### Connection Rules
-- **Z-Order:** Draw arrows *early* in the SVG (after the grid) so they render behind component boxes
+
+- **Z-Order:** Draw arrows _early_ in the SVG (after the grid) so they render behind component boxes
 - **Arrowheads:** Defined via SVG markers
 - **Security Flows:** Use dashed lines in rose color (`#fb7185`)
 - **Boundaries:**
-  - *Security Groups:* Dashed (`4,4`), rose color
-  - *Regions:* Large dashed (`8,4`), amber color, `rx="12"`
+  - _Security Groups:_ Dashed (`4,4`), rose color
+  - _Regions:_ Large dashed (`8,4`), amber color, `rx="12"`
 
 ### Spacing & Layout Logic
+
 - **Standard Height:** 60px (Services); 80-120px (Large components)
 - **Vertical Gap:** Minimum 40px between components
-- **Message Buses:** Must be placed *in the gap* between services, not overlapping them
+- **Message Buses:** Must be placed _in the gap_ between services, not overlapping them
 - **Legend Placement:** **CRITICAL.** Must be placed outside all boundary boxes. Calculate the lowest Y-coordinate of all boundaries and place the legend at least 20px below it.
 
 ## Document Structure
 
 The generated HTML file follows a four-part layout:
+
 1. **Header:** Title with a pulsing dot indicator and subtitle
 2. **Main SVG:** The diagram contained within a rounded border card
 3. **Summary Cards:** A grid of three cards below the diagram for high-level details
 4. **Footer:** Minimal metadata
 
 ### Info Card Pattern
+
 ```html
 <div class="card">
   <div class="card-header">
@@ -132,6 +143,7 @@ The generated HTML file follows a four-part layout:
 ```
 
 ## Output Requirements
+
 - **Single File:** One self-contained `.html` file
 - **No External Dependencies:** All CSS and SVG must be inline (except Google Fonts)
 - **No JavaScript:** Use pure CSS for any animations (like pulsing dots)
@@ -148,6 +160,7 @@ skill_view(name="architecture-diagram", file_path="templates/template.html")
 The template contains working examples of every component type (frontend, backend, database, cloud, security), arrow styles (standard, dashed, curved), security groups, region boundaries, and the legend — use it as your structural reference when generating diagrams.
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

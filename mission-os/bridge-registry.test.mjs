@@ -27,12 +27,20 @@ test('decorateFreshness marks old timestamps as STALE and null timestamps as NEV
   assert.equal(unverified.age_seconds, null);
   assert.equal(unverified.freshness, 'NEVER_VERIFIED');
 
-  const fresh = decorateFreshness({ id: 't5500/hermes', status: 'UP', last_verified_at: '2026-10-26T00:29:30.000Z' }, now, 120);
+  const fresh = decorateFreshness(
+    { id: 't5500/hermes', status: 'UP', last_verified_at: '2026-10-26T00:29:30.000Z' },
+    now,
+    120,
+  );
   assert.equal(fresh.stale, false);
   assert.equal(fresh.age_seconds, 30);
   assert.match(fresh.freshness, /^FRESH /);
 
-  const stale = decorateFreshness({ id: 't5500/hermes', status: 'DOWN', last_verified_at: '2026-10-24T12:00:00.000Z' }, now, 120);
+  const stale = decorateFreshness(
+    { id: 't5500/hermes', status: 'DOWN', last_verified_at: '2026-10-24T12:00:00.000Z' },
+    now,
+    120,
+  );
   assert.equal(stale.stale, true);
   assert.ok(stale.age_seconds > 120);
   assert.match(stale.freshness, /^STALE /);
@@ -51,7 +59,10 @@ test('probeSingleEntry judges services by identity string and reports WRONG_SERV
     status: 200,
     text: async () => '<html>some unrelated server</html>',
   });
-  const wrongRes = await probeSingleEntry(entry, { fetchImpl: fakeFetchWrong, nowIso: () => '2026-10-26T00:30:00.000Z' });
+  const wrongRes = await probeSingleEntry(entry, {
+    fetchImpl: fakeFetchWrong,
+    nowIso: () => '2026-10-26T00:30:00.000Z',
+  });
   assert.equal(wrongRes.status, 'WRONG_SERVICE');
   assert.equal(wrongRes.last_verified_at, '2026-10-26T00:30:00.000Z');
 
@@ -66,8 +77,8 @@ test('probeSingleEntry judges services by identity string and reports WRONG_SERV
 test('discoverDynamicTools reads tool lists dynamically at call time and never returns a hardcoded fallback', () => {
   assert.equal(discoverDynamicTools(null), null);
   assert.equal(discoverDynamicTools({ status: 'ok' }), null);
-  assert.deepEqual(
-    discoverDynamicTools({ tools: [{ name: 'node_health' }, { name: 'bridges' }] }),
-    ['node_health', 'bridges']
-  );
+  assert.deepEqual(discoverDynamicTools({ tools: [{ name: 'node_health' }, { name: 'bridges' }] }), [
+    'node_health',
+    'bridges',
+  ]);
 });

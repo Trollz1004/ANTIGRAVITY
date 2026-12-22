@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
-import { 
-  LayoutDashboard, 
-  MapPin, 
-  Sparkles, 
-  Users, 
+import { useState } from 'react';
+import { Link, Outlet, useLocation } from 'react-router-dom';
+import {
+  LayoutDashboard,
+  MapPin,
+  Sparkles,
+  Users,
   UsersRound,
   Menu,
   X,
@@ -13,22 +13,22 @@ import {
   Share2,
   Zap,
   FileText,
-  Globe
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+  Globe,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 
 const navItems = [
-  { path: "/", icon: LayoutDashboard, label: "Dashboard" },
-  { path: "/leads", icon: Users, label: "Lead CRM" },
-  { path: "/campaigns", icon: Mail, label: "Email Campaigns" },
-  { path: "/automation", icon: Zap, label: "Automation" },
-  { path: "/landing-pages", icon: FileText, label: "Landing Pages" },
-  { path: "/platforms", icon: Globe, label: "Platform Hub" },
-  { path: "/social", icon: Share2, label: "Social Capture" },
-  { path: "/cities", icon: MapPin, label: "City Analytics" },
-  { path: "/groups", icon: UsersRound, label: "Groups" },
-  { path: "/content", icon: Sparkles, label: "AI Content" },
+  { path: '/', icon: LayoutDashboard, label: 'Dashboard' },
+  { path: '/leads', icon: Users, label: 'Lead CRM' },
+  { path: '/campaigns', icon: Mail, label: 'Email Campaigns' },
+  { path: '/automation', icon: Zap, label: 'Automation' },
+  { path: '/landing-pages', icon: FileText, label: 'Landing Pages' },
+  { path: '/platforms', icon: Globe, label: 'Platform Hub' },
+  { path: '/social', icon: Share2, label: 'Social Capture' },
+  { path: '/cities', icon: MapPin, label: 'City Analytics' },
+  { path: '/groups', icon: UsersRound, label: 'Groups' },
+  { path: '/content', icon: Sparkles, label: 'AI Content' },
 ];
 
 export default function Layout() {
@@ -50,18 +50,12 @@ export default function Layout() {
 
       {/* Overlay for mobile */}
       {sidebarOpen && (
-        <div 
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
+        <div className="fixed inset-0 bg-black/50 z-30 md:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
       {/* Sidebar */}
-      <aside 
-        className={cn(
-          "sidebar",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-        )}
+      <aside
+        className={cn('sidebar', sidebarOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0')}
         data-testid="sidebar"
       >
         {/* Logo */}
@@ -85,9 +79,9 @@ export default function Layout() {
               <Link
                 key={item.path}
                 to={item.path}
-                className={cn("nav-item", isActive && "active")}
+                className={cn('nav-item', isActive && 'active')}
                 onClick={() => setSidebarOpen(false)}
-                data-testid={`nav-${item.label.toLowerCase().replace(" ", "-")}`}
+                data-testid={`nav-${item.label.toLowerCase().replace(' ', '-')}`}
               >
                 <item.icon className="w-5 h-5" />
                 <span className="font-medium">{item.label}</span>

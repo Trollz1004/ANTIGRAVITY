@@ -18,13 +18,13 @@ logic).
 
 ## The five ways
 
-| id | Way | Platform |
-|----|-----|----------|
-| `seo` | SEO content cluster | Blog / website |
-| `youtube` | Faceless YouTube channel | YouTube (faceless, avatar ok) |
-| `shorts` | Animated / avatar short-form | TikTok / Shorts / Reels |
-| `community` | Community engagement on existing posts | TikTok / Instagram / Reddit comments |
-| `social-proof` | Social proof & story marketing | Instagram / TikTok / X story formats |
+| id             | Way                                    | Platform                             |
+| -------------- | -------------------------------------- | ------------------------------------ |
+| `seo`          | SEO content cluster                    | Blog / website                       |
+| `youtube`      | Faceless YouTube channel               | YouTube (faceless, avatar ok)        |
+| `shorts`       | Animated / avatar short-form           | TikTok / Shorts / Reels              |
+| `community`    | Community engagement on existing posts | TikTok / Instagram / Reddit comments |
+| `social-proof` | Social proof & story marketing         | Instagram / TikTok / X story formats |
 
 Each way has its own 8-item topic pool in `data.js`. Every daily run:
 
@@ -54,12 +54,12 @@ node --test ops/paperclip-growth-engine/engine.test.js
 Five Paperclip routines are registered (one per way, assigned to Buffy/CEO),
 each with an enabled daily schedule trigger (13:00–17:00 UTC, staggered):
 
-| Way | Routine trigger |
-|-----|-----------------|
-| seo | `0 13 * * *` UTC |
-| youtube | `0 14 * * *` UTC |
-| shorts | `0 15 * * *` UTC |
-| community | `0 16 * * *` UTC |
+| Way          | Routine trigger  |
+| ------------ | ---------------- |
+| seo          | `0 13 * * *` UTC |
+| youtube      | `0 14 * * *` UTC |
+| shorts       | `0 15 * * *` UTC |
+| community    | `0 16 * * *` UTC |
 | social-proof | `0 17 * * *` UTC |
 
 Known API gotcha (recorded from wiring this): routine frontmatter triggers

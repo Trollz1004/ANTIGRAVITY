@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  X,
-  KeyRound,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  ShieldCheck,
-  Terminal,
-} from 'lucide-react';
+import { X, KeyRound, CheckCircle2, AlertCircle, Loader2, ShieldCheck, Terminal } from 'lucide-react';
 import { verifyLicenseKey } from '../lib/checkout';
 import { LicenseRecord } from '../types';
 
@@ -17,11 +9,7 @@ interface LicenseVerifyModalProps {
   onActivated?: (license: LicenseRecord) => void;
 }
 
-export const LicenseVerifyModal: React.FC<LicenseVerifyModalProps> = ({
-  isOpen,
-  onClose,
-  onActivated,
-}) => {
+export const LicenseVerifyModal: React.FC<LicenseVerifyModalProps> = ({ isOpen, onClose, onActivated }) => {
   const [inputKey, setInputKey] = useState('OPUS-PRO-DEMO-2026-X99F');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<{
@@ -64,12 +52,8 @@ export const LicenseVerifyModal: React.FC<LicenseVerifyModalProps> = ({
             <KeyRound className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-white tracking-tight">
-              License Verification Engine
-            </h3>
-            <p className="text-xs text-[#64748b] font-mono">
-              POST api.aidoesitall.website/v1/verify-license
-            </p>
+            <h3 className="text-lg font-bold text-white tracking-tight">License Verification Engine</h3>
+            <p className="text-xs text-[#64748b] font-mono">POST api.aidoesitall.website/v1/verify-license</p>
           </div>
         </div>
 

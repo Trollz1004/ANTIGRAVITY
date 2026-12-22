@@ -56,6 +56,7 @@ Please write the integration code for my app.
 ## CODE SNIPPETS FOR EACH PLATFORM
 
 ### Node.js / Express
+
 ```javascript
 const axios = require('axios');
 
@@ -69,9 +70,9 @@ async function sendLeadToCRM(leadData) {
       email: leadData.email,
       city: leadData.city || 'Unknown',
       phone: leadData.phone,
-      interests: leadData.interests || []
+      interests: leadData.interests || [],
     });
-    
+
     console.log('Lead sent to CRM:', response.data.lead_id);
     return response.data;
   } catch (error) {
@@ -83,20 +84,21 @@ async function sendLeadToCRM(leadData) {
 // Usage in your signup/form handler:
 app.post('/signup', async (req, res) => {
   // Your existing signup logic...
-  
+
   // Send to CRM
   await sendLeadToCRM({
     name: req.body.name,
     email: req.body.email,
     city: req.body.city,
-    interests: req.body.interests
+    interests: req.body.interests,
   });
-  
+
   res.json({ success: true });
 });
 ```
 
 ### Python / FastAPI
+
 ```python
 import httpx
 
@@ -122,18 +124,19 @@ async def send_lead_to_crm(lead_data: dict):
 @app.post("/signup")
 async def signup(data: SignupRequest):
     # Your existing signup logic...
-    
+
     # Send to CRM
     result = await send_lead_to_crm({
         "name": data.name,
         "email": data.email,
         "city": data.city
     })
-    
+
     return {"success": True, "crm_lead_id": result["lead_id"]}
 ```
 
 ### cURL (for testing)
+
 ```bash
 curl -X POST "https://civic-marketplace-1.preview.emergentagent.com/api/platforms/ingest?api_key=YOUR_API_KEY" \
   -H "Content-Type: application/json" \
@@ -146,6 +149,7 @@ curl -X POST "https://civic-marketplace-1.preview.emergentagent.com/api/platform
 ```
 
 ### React / Frontend
+
 ```javascript
 const CRM_API = 'https://civic-marketplace-1.preview.emergentagent.com/api/platforms/ingest';
 const API_KEY = 'YOUR_PLATFORM_API_KEY';
@@ -158,10 +162,10 @@ async function submitToCRM(formData) {
       name: formData.name,
       email: formData.email,
       city: formData.city,
-      interests: formData.interests
-    })
+      interests: formData.interests,
+    }),
   });
-  
+
   if (!response.ok) throw new Error('CRM submission failed');
   return response.json();
 }

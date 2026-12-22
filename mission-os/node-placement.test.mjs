@@ -62,11 +62,20 @@ function invoke({ url, host, remoteAddress = LOOPBACK, method = 'GET' }) {
 }
 
 test('Host guard accepts loopback and every fleet node address from the fleet map, never a public hostname or wildcard', () => {
-  assert.deepEqual(ops.allowedHostNames().sort(), [LOOPBACK, '192.168.0.15', '192.168.0.40', STUDIO_IP, 'localhost'].sort());
+  assert.deepEqual(
+    ops.allowedHostNames().sort(),
+    [LOOPBACK, '192.168.0.15', '192.168.0.40', STUDIO_IP, 'localhost'].sort(),
+  );
 
   // Addresses come from the map that is passed in.
-  const customMap = { nodes: { t5500: { id: 't5500', ip: '10.9.0.15' }, lab: { id: 'lab', ip: '10.9.0.99' } }, services: [] };
-  assert.deepEqual(ops.allowedHostNames({ fleetMap: customMap }).sort(), [LOOPBACK, '10.9.0.15', '10.9.0.99', 'localhost'].sort());
+  const customMap = {
+    nodes: { t5500: { id: 't5500', ip: '10.9.0.15' }, lab: { id: 'lab', ip: '10.9.0.99' } },
+    services: [],
+  };
+  assert.deepEqual(
+    ops.allowedHostNames({ fleetMap: customMap }).sort(),
+    [LOOPBACK, '10.9.0.15', '10.9.0.99', 'localhost'].sort(),
+  );
 
   // Mission OS answers to its own LAN address on STUDIO-4070TI.
   assert.equal(ops.guardRequest(guardReq({ host: `${STUDIO_IP}:3130` }), 3130, { env: {} }), 0);
@@ -84,10 +93,15 @@ test('LAN callers to the STUDIO-4070TI address need the token exactly as before'
   const lan = (headers) => guardReq({ host: `${STUDIO_IP}:3130`, ...headers }, 'GET', '192.168.0.15', '/live');
   assert.equal(ops.guardRequest(lan({}), 3130, { env: {} }), 503);
   assert.equal(ops.guardRequest(lan({}), 3130, { env: { FLEET_SHARED_TOKEN: tok } }), 401);
-  assert.equal(ops.guardRequest(lan({ 'x-mission-os-token': 'wrong' }), 3130, { env: { FLEET_SHARED_TOKEN: tok } }), 401);
+  assert.equal(
+    ops.guardRequest(lan({ 'x-mission-os-token': 'wrong' }), 3130, { env: { FLEET_SHARED_TOKEN: tok } }),
+    401,
+  );
   assert.equal(ops.guardRequest(lan({ 'x-mission-os-token': tok }), 3130, { env: { FLEET_SHARED_TOKEN: tok } }), 0);
   assert.equal(
-    ops.guardRequest(lan({ 'x-mission-os-token': tok, origin: 'https://evil.example' }), 3130, { env: { MISSION_OS_TOKEN: tok } }),
+    ops.guardRequest(lan({ 'x-mission-os-token': tok, origin: 'https://evil.example' }), 3130, {
+      env: { MISSION_OS_TOKEN: tok },
+    }),
     403,
   );
 });
@@ -163,13 +177,20 @@ test('missionOsLanReady needs a LAN bind, a token, and a Host guard that accepts
   assert.equal(typeof missionOsLanReady, 'function', 'server.mjs must export missionOsLanReady');
   const env = { FLEET_SHARED_TOKEN: 'tok' };
   assert.equal(missionOsLanReady({ bindHost: '0.0.0.0', env, localNode: STUDIO_NODE }), true);
-  assert.equal(missionOsLanReady({ bindHost: STUDIO_IP, env, localNode: STUDIO_NODE }), true, 'its own node address serves the LAN too');
+  assert.equal(
+    missionOsLanReady({ bindHost: STUDIO_IP, env, localNode: STUDIO_NODE }),
+    true,
+    'its own node address serves the LAN too',
+  );
   assert.equal(missionOsLanReady({ bindHost: LOOPBACK, env, localNode: STUDIO_NODE }), false);
   assert.equal(missionOsLanReady({ bindHost: '0.0.0.0', env: {}, localNode: STUDIO_NODE }), false);
   assert.equal(missionOsLanReady({ bindHost: '0.0.0.0', env, localNode: null }), false);
   // A Host guard built from a fleet map without STUDIO-4070TI refuses 192.168.0.74, so that copy is not LAN-ready.
   const withoutStudio = [LOOPBACK, 'localhost', '192.168.0.15', '192.168.0.40'];
-  assert.equal(missionOsLanReady({ bindHost: '0.0.0.0', env, localNode: STUDIO_NODE, allowedHosts: withoutStudio }), false);
+  assert.equal(
+    missionOsLanReady({ bindHost: '0.0.0.0', env, localNode: STUDIO_NODE, allowedHosts: withoutStudio }),
+    false,
+  );
 });
 
 test('the startup log names the node Mission OS actually runs on', () => {
@@ -188,7 +209,11 @@ test('off the T5500, Mission OS never presents a local copy of ops/t5500/status.
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mos-keepalive-'));
   try {
     const statusPath = path.join(tmp, 'status.json');
-    fs.writeFileSync(statusPath, JSON.stringify({ updated: '2026-12-01T00:00:00', stages: [{ stage: 'x', status: 'UP' }] }), 'utf8');
+    fs.writeFileSync(
+      statusPath,
+      JSON.stringify({ updated: '2026-12-01T00:00:00', stages: [{ stage: 'x', status: 'UP' }] }),
+      'utf8',
+    );
 
     const offT5500 = readKeepaliveStatus({ localNodeId: 'studio-4070ti', statusPath });
     assert.equal(offT5500.available, false);
@@ -232,7 +257,10 @@ test('the watchdog incidents file and bridge registry state default outside the 
   assert.equal(defaultIncidentsPath({ MISSION_OS_INCIDENTS_PATH: 'D:/x/incidents.json' }), 'D:/x/incidents.json');
   assert.ok(!insideRepo(defaultIncidentsPath({})), 'default with no LOCALAPPDATA must still be outside the repo');
   if (!process.env.MISSION_OS_INCIDENTS_PATH) {
-    assert.ok(!insideRepo(DEFAULT_INCIDENTS_PATH), `DEFAULT_INCIDENTS_PATH ${DEFAULT_INCIDENTS_PATH} is inside the repo`);
+    assert.ok(
+      !insideRepo(DEFAULT_INCIDENTS_PATH),
+      `DEFAULT_INCIDENTS_PATH ${DEFAULT_INCIDENTS_PATH} is inside the repo`,
+    );
   }
   if (!process.env.MISSION_OS_BRIDGE_STATE_PATH) {
     assert.ok(!insideRepo(STATE_FILE), `STATE_FILE ${STATE_FILE} is inside the repo`);
@@ -244,7 +272,10 @@ test('the node watchdog says plainly when T5500 keepalive status is not availabl
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mos-wd-'));
   try {
     const wd = createNodeWatchdog({
-      fleetMap: { nodes: { t5500: { id: 't5500', ip: '192.168.0.15' }, alienware: { id: 'alienware', ip: '192.168.0.40' } }, services: [] },
+      fleetMap: {
+        nodes: { t5500: { id: 't5500', ip: '192.168.0.15' }, alienware: { id: 'alienware', ip: '192.168.0.40' } },
+        services: [],
+      },
       incidentsPath: path.join(tmp, 'incidents.json'),
       keepaliveStatusPath: null,
       keepaliveUnavailableReason: 'T5500 keepalive status is not available from this node (studio-4070ti).',
@@ -325,7 +356,16 @@ test('the node lights show NOT CHECKED services as not checked and never count t
         up: true,
         flashing: false,
         services: [
-          { id: 'domains-server', name: 'Domains', host: '192.168.0.15', port: 9160, up: true, checked: true, status: 'UP', reason: 'Healthy' },
+          {
+            id: 'domains-server',
+            name: 'Domains',
+            host: '192.168.0.15',
+            port: 9160,
+            up: true,
+            checked: true,
+            status: 'UP',
+            reason: 'Healthy',
+          },
           {
             id: 't5500-postgres',
             name: 'PostgreSQL',
@@ -338,7 +378,15 @@ test('the node lights show NOT CHECKED services as not checked and never count t
           },
         ],
       },
-      { id: 'studio-4070ti', name: 'STUDIO-4070TI', host: STUDIO_IP, light: 'grey', up: null, flashing: false, services: [] },
+      {
+        id: 'studio-4070ti',
+        name: 'STUDIO-4070TI',
+        host: STUDIO_IP,
+        light: 'grey',
+        up: null,
+        flashing: false,
+        services: [],
+      },
       {
         id: 'alienware',
         name: 'Alienware',
@@ -347,7 +395,16 @@ test('the node lights show NOT CHECKED services as not checked and never count t
         up: false,
         flashing: true,
         services: [
-          { id: 'swarm-command', name: 'Swarm Command', host: '192.168.0.40', port: 8000, up: false, checked: true, status: 'DOWN', reason: 'Connection refused' },
+          {
+            id: 'swarm-command',
+            name: 'Swarm Command',
+            host: '192.168.0.40',
+            port: 8000,
+            up: false,
+            checked: true,
+            status: 'DOWN',
+            reason: 'Connection refused',
+          },
           {
             id: 'alienware-obsidian-rest',
             name: 'Obsidian REST (Alienware)',
@@ -376,10 +433,17 @@ test('the node lights show NOT CHECKED services as not checked and never count t
 
 test('off the T5500 the bridge registry does not read a T5500 status file or local CLIs as T5500 lanes', async () => {
   const catalog = buildCatalog();
-  const fetchImpl = async () => ({ status: 200, text: async () => JSON.stringify({ models: [{ name: 'openclaw-sentry:latest' }] }) });
+  const fetchImpl = async () => ({
+    status: 200,
+    text: async () => JSON.stringify({ models: [{ name: 'openclaw-sentry:latest' }] }),
+  });
   for (const id of ['t5500/openclaw', 't5500/codex', 't5500/claude', 't5500/opencode']) {
     const entry = catalog.find((e) => e.id === id);
-    const res = await probeSingleEntry(entry, { fetchImpl, localNodeId: 'studio-4070ti', nowIso: () => '2026-12-05T00:00:00.000Z' });
+    const res = await probeSingleEntry(entry, {
+      fetchImpl,
+      localNodeId: 'studio-4070ti',
+      nowIso: () => '2026-12-05T00:00:00.000Z',
+    });
     assert.equal(res.status, 'UNVERIFIED', id);
     assert.match(res.error, /not available from this node \(studio-4070ti\)/, id);
   }

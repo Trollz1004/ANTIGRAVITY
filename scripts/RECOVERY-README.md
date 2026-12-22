@@ -8,10 +8,10 @@ Plain-English instructions. Read this if a node has been factory-reset and you n
 
 ## Which script to run
 
-| Node               | Role                                | Script                                        |
-| ------------------ | ----------------------------------- | --------------------------------------------- |
+| Node           | Role                                | Script                                        |
+| -------------- | ----------------------------------- | --------------------------------------------- |
 | T5500 or T5500 | Helper node (Ollama compute worker) | `scripts/post-wipe-bootstrap-helper-node.ps1` |
-| T5500              | Primary orchestrator                | `scripts/post-wipe-bootstrap-T5500.ps1`       |
+| T5500          | Primary orchestrator                | `scripts/post-wipe-bootstrap-T5500.ps1`       |
 
 When in doubt: if it is NOT the big workstation with the RTX card that runs the full Hermes GUI, it is a helper node.
 

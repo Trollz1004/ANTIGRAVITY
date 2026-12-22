@@ -17,7 +17,13 @@ pull request create failed: GraphQL: Repository was archived so is read-only (cr
 ### Repository Metadata (`gh repo view`)
 
 ```json
-{"archivedAt":"2026-08-26T23:26:24Z","isArchived":true,"isPrivate":true,"url":"https://github.com/Ai-Solutions-Store/EMERGENT-if-self-hosted-EMERGENT-GETS-CREDIT-AND-FREEM-BRANDING-MANDATORY-","viewerPermission":"ADMIN"}
+{
+  "archivedAt": "2026-08-26T23:26:24Z",
+  "isArchived": true,
+  "isPrivate": true,
+  "url": "https://github.com/Ai-Solutions-Store/EMERGENT-if-self-hosted-EMERGENT-GETS-CREDIT-AND-FREEM-BRANDING-MANDATORY-",
+  "viewerPermission": "ADMIN"
+}
 ```
 
 ---
@@ -27,9 +33,9 @@ pull request create failed: GraphQL: Repository was archived so is read-only (cr
 - **Official Policy Link**: [Reddit Data API Terms](https://redditinc.com/policies/data-api-terms) (and [Reddit Developer Terms](https://redditinc.com/policies/developer-terms))
 - **Verbatim Quotes from Reddit Data API Terms**:
   - **Section 2.1 (License)**:
-    > *"Reddit grants you, subject to your complete and ongoing compliance with the Data API Terms, a non-exclusive, non-transferable, non-sublicensable, and revocable license solely to access and use the Data APIs as expressly permitted under and in accordance with the Data API Terms."*
+    > _"Reddit grants you, subject to your complete and ongoing compliance with the Data API Terms, a non-exclusive, non-transferable, non-sublicensable, and revocable license solely to access and use the Data APIs as expressly permitted under and in accordance with the Data API Terms."_
   - **Section 2.4 (User Content)**:
-    > *"The Content created with or submitted to our Services by Users (“User Content”) is owned by Users and not by Reddit. Subject to your complete and ongoing compliance with the Data API Terms, Reddit grants you a non-exclusive, non-transferable, non-sublicensable, and revocable license to copy and display the User Content using the Data API solely as necessary to develop, deploy, and operate your App in accordance with the Data API Terms. Except as expressly permitted by this section, no other rights or licenses are granted or implied, including any right to use User Content for other purposes, such as for training a machine learning or AI model, without the express permission of rightsholders in the applicable User Content."*
+    > _"The Content created with or submitted to our Services by Users (“User Content”) is owned by Users and not by Reddit. Subject to your complete and ongoing compliance with the Data API Terms, Reddit grants you a non-exclusive, non-transferable, non-sublicensable, and revocable license to copy and display the User Content using the Data API solely as necessary to develop, deploy, and operate your App in accordance with the Data API Terms. Except as expressly permitted by this section, no other rights or licenses are granted or implied, including any right to use User Content for other purposes, such as for training a machine learning or AI model, without the express permission of rightsholders in the applicable User Content."_
 - **Plain Statement on Whether Reddit's Terms Allow This Use**:
   1. **Unauthenticated `.json` scraping (`reddit.com/r/NAME/new.json` without OAuth)** is **not allowed**; Reddit requires OAuth authentication and a descriptive `User-Agent` under the Data API Terms.
   2. **Authenticated OAuth read-only access (`https://oauth.reddit.com/r/NAME/new` with `REDDIT_CLIENT_ID` and `REDDIT_CLIENT_SECRET`)**:

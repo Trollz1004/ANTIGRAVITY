@@ -38,7 +38,12 @@ export function registerOfficialVoteRoutes(app: Express, options: OfficialVoteRo
     const seats = await Promise.all(OFFICIAL_PLATFORM_IDS.map((platform) => engine.laneStatus(platform)));
     const bySubject = new Map<string, number>();
     for (const event of events) bySubject.set(event.subject, (bySubject.get(event.subject) ?? 0) + 1);
-    const ballots = [...bySubject.entries()].map(([subject, decisions]) => ({ id: subject, subject, status: 'OPEN' as const, decisions }));
+    const ballots = [...bySubject.entries()].map(([subject, decisions]) => ({
+      id: subject,
+      subject,
+      status: 'OPEN' as const,
+      decisions,
+    }));
     res.json({ roster: engine.rosterStatus(), seats, ballots, events });
   });
 

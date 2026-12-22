@@ -30,7 +30,7 @@ On 2026-12-09, the STUDIO copy (task "STUDIO Mission Control") runs code from be
    - mission-control/data/proposals (7 files on 2026-12-08)
    - ops/dateapp-marketing-engine/state/rotation.json, the tag-city rotation
    - ops/heartbeat/TRIGGERS.jsonl
-   Check that the file counts match on both machines. The T5500 copy keeps working while you do this, so this copy is a first pass; the last copy happens right before the move pull request merges.
+     Check that the file counts match on both machines. The T5500 copy keeps working while you do this, so this copy is a first pass; the last copy happens right before the move pull request merges.
 
 4. Re-point the T5500-side writers (Claude). The date-app desk (services/dateapp-desk-mcp/server.mjs) writes drafts straight into ops/marketing-inbox under ANTIGRAVITY_ROOT, which is C:/ANTIGRAVITY on the T5500. After the move, Mission OS reads the inbox in STUDIO's tree, so those drafts would sit on the T5500 where nobody sees them. The desk gets its own pull request that posts drafts through the Mission OS API at the fleet map address instead.
 

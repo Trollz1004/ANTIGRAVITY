@@ -11,7 +11,7 @@
 registry, Voice, Skills/plugins/MCP panel, JARVIS MCP endpoint, one-port
 validation.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Bridge registry (Priority: P1)
 
@@ -97,7 +97,7 @@ has no new failures beyond the three pre-existing crosslisting-cleanliness
 tests and the one flaky claudian test, and `mission-control/README.md`
 documents every panel/route/env var name.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 - **FR-001**: Every bridge status MUST come from an identity call, never a
   bare port/TCP check alone.
@@ -118,7 +118,7 @@ documents every panel/route/env var name.
 - **FR-007**: TTS audio MUST be cached 24h by `sha256(voice + text)` under a
   gitignored `mission-control/data/tts/` directory.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 - **SC-001**: `GET /api/bridges` returns 10 rows, each with `status`,
   `identity`, `lastChecked`, `canRun`.

@@ -1,7 +1,7 @@
 ---
-title: "How to Write a Dating Profile a Real Person Actually Answers"
+title: 'How to Write a Dating Profile a Real Person Actually Answers'
 slug: write-a-dating-profile-that-gets-replies
-description: "Practical advice for writing a dating profile that reads as a real, specific person on a verified, human-first platform like YouAndINotAI."
+description: 'Practical advice for writing a dating profile that reads as a real, specific person on a verified, human-first platform like YouAndINotAI.'
 keywords:
   - dating profile tips
   - write a dating profile

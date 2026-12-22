@@ -8,7 +8,7 @@
 
 **Input**: `ops/handoffs/JARVIS-CONSOLIDATION-DISPATCH-2026-09-17.md`, Phase B
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - See the mission and outstanding tasks at a glance (Priority: P1)
 
@@ -64,7 +64,7 @@ command fails — never a fake row.
 2. **Given** the ledger command errors, **When** the panel loads, **Then**
    the error text is shown as-is.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 - **FR-001**: Every panel reads real data through a server route; no key or
   session token reaches the browser.
@@ -82,7 +82,7 @@ command fails — never a fake row.
 - **FR-006**: No word from the GDD compliance restricted-word list appears in
   any new UI string, route, or filename.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 - **SC-001**: `npx vitest run` passes for every new test file, with only the
   4 pre-existing known failures (3 crosslisting cleanliness + 1 flaky

@@ -1,37 +1,14 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { 
-  Users, 
-  Search, 
-  Filter, 
-  Plus,
-  Download,
-  TrendingUp,
-  Mail,
-  MapPin,
-  Loader2
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Users, Search, Filter, Plus, Download, TrendingUp, Mail, MapPin, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
@@ -40,8 +17,8 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { toast } from "sonner";
+} from '@/components/ui/dialog';
+import { toast } from 'sonner';
 import {
   PieChart,
   Pie,
@@ -53,18 +30,18 @@ import {
   XAxis,
   YAxis,
   CartesianGrid,
-} from "recharts";
+} from 'recharts';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const STATUS_COLORS = {
-  new: "bg-blue-100 text-blue-700",
-  contacted: "bg-yellow-100 text-yellow-700",
-  qualified: "bg-green-100 text-green-700",
-  converted: "bg-purple-100 text-purple-700",
+  new: 'bg-blue-100 text-blue-700',
+  contacted: 'bg-yellow-100 text-yellow-700',
+  qualified: 'bg-green-100 text-green-700',
+  converted: 'bg-purple-100 text-purple-700',
 };
 
-const CHART_COLORS = ["#4A7B59", "#D97757", "#4A90E2", "#D4AF37"];
+const CHART_COLORS = ['#4A7B59', '#D97757', '#4A90E2', '#D4AF37'];
 
 export default function LeadManagement() {
   const [leads, setLeads] = useState([]);
@@ -72,19 +49,19 @@ export default function LeadManagement() {
   const [categories, setCategories] = useState([]);
   const [cities, setCities] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [cityFilter, setCityFilter] = useState("all");
-  
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [cityFilter, setCityFilter] = useState('all');
+
   // New lead form
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [newLead, setNewLead] = useState({
-    name: "",
-    email: "",
-    city: "",
+    name: '',
+    email: '',
+    city: '',
     interests: [],
-    source: "website",
+    source: 'website',
   });
 
   const fetchData = async () => {
@@ -101,8 +78,8 @@ export default function LeadManagement() {
       setCategories(catRes.data.categories);
       setCities(cityRes.data);
     } catch (error) {
-      console.error("Error fetching leads:", error);
-      toast.error("Failed to load leads data");
+      console.error('Error fetching leads:', error);
+      toast.error('Failed to load leads data');
     } finally {
       setLoading(false);
     }
@@ -116,8 +93,8 @@ export default function LeadManagement() {
     const matchesSearch =
       lead.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       lead.email.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesStatus = statusFilter === "all" || lead.status === statusFilter;
-    const matchesCity = cityFilter === "all" || lead.city === cityFilter;
+    const matchesStatus = statusFilter === 'all' || lead.status === statusFilter;
+    const matchesCity = cityFilter === 'all' || lead.city === cityFilter;
     return matchesSearch && matchesStatus && matchesCity;
   });
 
@@ -132,26 +109,26 @@ export default function LeadManagement() {
 
   const handleCreateLead = async () => {
     if (!newLead.name || !newLead.email || !newLead.city) {
-      toast.error("Please fill in all required fields");
+      toast.error('Please fill in all required fields');
       return;
     }
 
     setSubmitting(true);
     try {
       await axios.post(`${API}/leads`, newLead);
-      toast.success("Lead created successfully!");
+      toast.success('Lead created successfully!');
       setDialogOpen(false);
       setNewLead({
-        name: "",
-        email: "",
-        city: "",
+        name: '',
+        email: '',
+        city: '',
         interests: [],
-        source: "website",
+        source: 'website',
       });
       fetchData();
     } catch (error) {
-      console.error("Error creating lead:", error);
-      toast.error("Failed to create lead");
+      console.error('Error creating lead:', error);
+      toast.error('Failed to create lead');
     } finally {
       setSubmitting(false);
     }
@@ -159,27 +136,19 @@ export default function LeadManagement() {
 
   const exportLeads = () => {
     const csv = [
-      ["Name", "Email", "City", "Interests", "Score", "Status", "Source"].join(","),
+      ['Name', 'Email', 'City', 'Interests', 'Score', 'Status', 'Source'].join(','),
       ...filteredLeads.map((lead) =>
-        [
-          lead.name,
-          lead.email,
-          lead.city,
-          lead.interests.join(";"),
-          lead.score,
-          lead.status,
-          lead.source,
-        ].join(",")
+        [lead.name, lead.email, lead.city, lead.interests.join(';'), lead.score, lead.status, lead.source].join(','),
       ),
-    ].join("\n");
+    ].join('\n');
 
-    const blob = new Blob([csv], { type: "text/csv" });
+    const blob = new Blob([csv], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
+    const a = document.createElement('a');
     a.href = url;
-    a.download = "leads_export.csv";
+    a.download = 'leads_export.csv';
     a.click();
-    toast.success("Leads exported successfully!");
+    toast.success('Leads exported successfully!');
   };
 
   const uniqueCities = [...new Set(leads.map((l) => l.city))].filter(Boolean);
@@ -192,9 +161,7 @@ export default function LeadManagement() {
           <h1 className="text-3xl md:text-4xl font-heading font-semibold tracking-tight text-foreground">
             Lead Management
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Track and manage potential volunteers and supporters
-          </p>
+          <p className="text-muted-foreground mt-1">Track and manage potential volunteers and supporters</p>
         </div>
         <div className="flex gap-3">
           <Button variant="outline" onClick={exportLeads} data-testid="export-leads-btn">
@@ -211,9 +178,7 @@ export default function LeadManagement() {
             <DialogContent data-testid="add-lead-dialog">
               <DialogHeader>
                 <DialogTitle className="font-heading">Add New Lead</DialogTitle>
-                <DialogDescription>
-                  Capture a new lead for your volunteer platform
-                </DialogDescription>
+                <DialogDescription>Capture a new lead for your volunteer platform</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
@@ -239,10 +204,7 @@ export default function LeadManagement() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="lead-city">City *</Label>
-                  <Select
-                    value={newLead.city}
-                    onValueChange={(value) => setNewLead({ ...newLead, city: value })}
-                  >
+                  <Select value={newLead.city} onValueChange={(value) => setNewLead({ ...newLead, city: value })}>
                     <SelectTrigger id="lead-city" data-testid="lead-city-select">
                       <SelectValue placeholder="Select city" />
                     </SelectTrigger>
@@ -257,10 +219,7 @@ export default function LeadManagement() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="lead-source">Source</Label>
-                  <Select
-                    value={newLead.source}
-                    onValueChange={(value) => setNewLead({ ...newLead, source: value })}
-                  >
+                  <Select value={newLead.source} onValueChange={(value) => setNewLead({ ...newLead, source: value })}>
                     <SelectTrigger id="lead-source" data-testid="lead-source-select">
                       <SelectValue />
                     </SelectTrigger>
@@ -289,7 +248,7 @@ export default function LeadManagement() {
                       Creating...
                     </>
                   ) : (
-                    "Create Lead"
+                    'Create Lead'
                   )}
                 </Button>
               </DialogFooter>
@@ -381,17 +340,17 @@ export default function LeadManagement() {
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                     <XAxis
                       dataKey="city"
-                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                      tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                       angle={-45}
                       textAnchor="end"
                       height={60}
                     />
-                    <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
+                    <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "8px",
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '8px',
                       }}
                     />
                     <Bar dataKey="count" fill="hsl(16, 66%, 60%)" radius={[4, 4, 0, 0]} />
@@ -495,26 +454,16 @@ export default function LeadManagement() {
                       </TableCell>
                       <TableCell>
                         <div className="flex items-center gap-2">
-                          <div
-                            className="w-8 h-2 rounded-full bg-muted overflow-hidden"
-                            title={`Score: ${lead.score}`}
-                          >
-                            <div
-                              className="h-full bg-primary"
-                              style={{ width: `${lead.score}%` }}
-                            />
+                          <div className="w-8 h-2 rounded-full bg-muted overflow-hidden" title={`Score: ${lead.score}`}>
+                            <div className="h-full bg-primary" style={{ width: `${lead.score}%` }} />
                           </div>
                           <span className="text-sm text-muted-foreground">{lead.score}</span>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge className={STATUS_COLORS[lead.status]}>
-                          {lead.status}
-                        </Badge>
+                        <Badge className={STATUS_COLORS[lead.status]}>{lead.status}</Badge>
                       </TableCell>
-                      <TableCell className="capitalize text-muted-foreground">
-                        {lead.source}
-                      </TableCell>
+                      <TableCell className="capitalize text-muted-foreground">{lead.source}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -527,12 +476,12 @@ export default function LeadManagement() {
   );
 }
 
-function StatCard({ label, value, icon: Icon, loading, testId, color = "primary" }) {
+function StatCard({ label, value, icon: Icon, loading, testId, color = 'primary' }) {
   const colorClasses = {
-    primary: "bg-primary/10 text-primary",
-    blue: "bg-blue-100 text-blue-600",
-    green: "bg-green-100 text-green-600",
-    purple: "bg-purple-100 text-purple-600",
+    primary: 'bg-primary/10 text-primary',
+    blue: 'bg-blue-100 text-blue-600',
+    green: 'bg-green-100 text-green-600',
+    purple: 'bg-purple-100 text-purple-600',
   };
 
   return (

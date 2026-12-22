@@ -1,9 +1,9 @@
 ---
-title: "Dating in Washington DC without bots"
-description: "Dating in Washington DC without bots. Complete one timed question and a $1 check on YouAndINotAI before swiping, topic boards, or the USA group chat."
+title: 'Dating in Washington DC without bots'
+description: 'Dating in Washington DC without bots. Complete one timed question and a $1 check on YouAndINotAI before swiping, topic boards, or the USA group chat.'
 date: 2026-10-01
-city: "Washington DC"
-canonical: "https://youandinotai.com/cities/washington-dc/"
+city: 'Washington DC'
+canonical: 'https://youandinotai.com/cities/washington-dc/'
 ---
 
 # Dating in Washington DC without bots

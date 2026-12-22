@@ -15,7 +15,7 @@ import {
   Cpu,
   Server,
   Share2,
-  Compass
+  Compass,
 } from 'lucide-react';
 import { api } from '../api';
 
@@ -69,9 +69,15 @@ Generate pristine, production-grade TypeScript / Python / Shell implementation a
 `;
 
 export default function UltracodeStudio() {
-  const [targetNode, setTargetNode] = useState<'T5500 + 9020 Node' | '9020 Node Only' | 'T5500 Rig Only'>('T5500 + 9020 Node');
-  const [missionObjective, setMissionObjective] = useState('Obsidian Galaxy Center & Retro-Stellar Gemini OS Swarm Integration');
-  const [executionMode, setExecutionMode] = useState<'Stream-Ready High Craft' | 'Adversarial Security Audit' | 'Speed & Precision'>('Stream-Ready High Craft');
+  const [targetNode, setTargetNode] = useState<'T5500 + 9020 Node' | '9020 Node Only' | 'T5500 Rig Only'>(
+    'T5500 + 9020 Node',
+  );
+  const [missionObjective, setMissionObjective] = useState(
+    'Obsidian Galaxy Center & Retro-Stellar Gemini OS Swarm Integration',
+  );
+  const [executionMode, setExecutionMode] = useState<
+    'Stream-Ready High Craft' | 'Adversarial Security Audit' | 'Speed & Precision'
+  >('Stream-Ready High Craft');
   const [coFounderFleet, setCoFounderFleet] = useState('Google Gemini, Claude Code, Grok, Perplexity, CodeX, Manus');
   const [isCopied, setIsCopied] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
@@ -82,8 +88,7 @@ export default function UltracodeStudio() {
   const [redactionResult, setRedactionResult] = useState<{ isClean: boolean; violations: string[] } | null>(null);
 
   // Computed master prompt
-  const generatedPrompt = MASTER_FABLE_ULTRACODE_TEMPLATE
-    .replace('{{TARGET_NODE}}', targetNode)
+  const generatedPrompt = MASTER_FABLE_ULTRACODE_TEMPLATE.replace('{{TARGET_NODE}}', targetNode)
     .replace('{{MISSION_OBJECTIVE}}', missionObjective)
     .replace('{{EXECUTION_MODE}}', executionMode)
     .replace('{{CO_FOUNDER_FLEET}}', coFounderFleet);
@@ -259,7 +264,8 @@ Gemini 95 Classic GUI terminal is live and accepting direct multimodal calls.`);
               <Shield className="w-3.5 h-3.5" /> REDACTION & §496.405 TESTER
             </h2>
             <p className="text-[11px] text-neutral-400">
-              Test code snippets or customer copy to ensure zero secret token leakage and 100% compliance with Florida §496.405 banned terms.
+              Test code snippets or customer copy to ensure zero secret token leakage and 100% compliance with Florida
+              §496.405 banned terms.
             </p>
             <textarea
               rows={3}
@@ -284,7 +290,11 @@ Gemini 95 Classic GUI terminal is live and accepting direct multimodal calls.`);
                 }`}
               >
                 <div className="font-bold flex items-center gap-1">
-                  {redactionResult.isClean ? <CheckCircle2 className="w-4 h-4" /> : <AlertTriangle className="w-4 h-4" />}
+                  {redactionResult.isClean ? (
+                    <CheckCircle2 className="w-4 h-4" />
+                  ) : (
+                    <AlertTriangle className="w-4 h-4" />
+                  )}
                   {redactionResult.isClean ? 'AUDIT PASSED: ZERO VIOLATIONS' : 'VIOLATIONS DETECTED'}
                 </div>
                 {redactionResult.violations.map((v, i) => (

@@ -44,15 +44,12 @@ export function EnhancedBlockConfirmationDialog({
             </div>
 
             <p className="mt-3 text-sm text-red-700">
-              They won't be notified you blocked them, but they may notice some
-              interactions no longer work.
+              They won't be notified you blocked them, but they may notice some interactions no longer work.
             </p>
           </div>
 
           <div className="mb-4">
-            <p className="mb-2 font-bold text-gray-800">
-              Consider these alternatives first:
-            </p>
+            <p className="mb-2 font-bold text-gray-800">Consider these alternatives first:</p>
             <div className="flex gap-2">
               <button
                 type="button"
@@ -76,9 +73,7 @@ export function EnhancedBlockConfirmationDialog({
           </div>
         </div>
 
-        <p className="mb-4 text-sm font-bold text-gray-800">
-          Want to proceed with blocking?
-        </p>
+        <p className="mb-4 text-sm font-bold text-gray-800">Want to proceed with blocking?</p>
 
         <div className="flex gap-3">
           <button
@@ -102,11 +97,7 @@ export function EnhancedBlockConfirmationDialog({
         <div className="mt-4 text-center">
           <p className="text-xs text-gray-500">
             Undo within 5 minutes:
-            <button
-              type="button"
-              className="ml-1 text-xs font-bold text-[#ff4f00] hover:underline"
-              onClick={onCancel}
-            >
+            <button type="button" className="ml-1 text-xs font-bold text-[#ff4f00] hover:underline" onClick={onCancel}>
               Undo
             </button>
           </p>

@@ -66,13 +66,9 @@ export function EnhancedSafetyTipBanner({
   const IconComponent = styles.icon;
 
   return (
-    <div
-      className={`${styles.bg} ${styles.border} border-l-4 rounded-[1.2rem] p-4 shadow-sm`}
-    >
+    <div className={`${styles.bg} ${styles.border} border-l-4 rounded-[1.2rem] p-4 shadow-sm`}>
       <div className="flex items-start gap-3">
-        <div
-          className={`${styles.iconBg} flex h-10 w-10 items-center justify-center rounded-full`}
-        >
+        <div className={`${styles.iconBg} flex h-10 w-10 items-center justify-center rounded-full`}>
           <IconComponent className={`h-5 w-5 ${styles.iconColor}`} />
         </div>
 
@@ -103,11 +99,7 @@ export function EnhancedSafetyTipBanner({
             </button>
           )}
 
-          {autoDismiss && (
-            <div className="mt-1 text-xs text-gray-400">
-              Auto-dismiss in {dismissTime}s
-            </div>
-          )}
+          {autoDismiss && <div className="mt-1 text-xs text-gray-400">Auto-dismiss in {dismissTime}s</div>}
         </div>
       </div>
     </div>

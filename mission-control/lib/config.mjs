@@ -20,13 +20,20 @@ const CROSSLISTING_DEFAULT = 'http://127.0.0.1:3000';
 export function readEnvFile(file) {
   const out = {};
   let text;
-  try { text = readFileSync(file, 'utf8'); } catch { return out; }
+  try {
+    text = readFileSync(file, 'utf8');
+  } catch {
+    return out;
+  }
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
     const m = /^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(line);
     if (!m) continue;
-    out[m[1]] = m[2].trim().replace(/^"(.*)"$/, '$1').replace(/^'(.*)'$/, '$1');
+    out[m[1]] = m[2]
+      .trim()
+      .replace(/^"(.*)"$/, '$1')
+      .replace(/^'(.*)'$/, '$1');
   }
   return out;
 }
@@ -66,33 +73,47 @@ export function resolveConfig({ here, env = process.env, readEnv = readEnvFile, 
   const crosslisting = (pick('CROSSLISTING_URL') || CROSSLISTING_DEFAULT).replace(/\/$/, '');
   // The founder's Google Trends notebook, dropped in C:\DREAM as "google trends .txt".
   const trendsPath = pick('TRENDS_FILE') || 'C:\\DREAM\\google trends .txt';
-  return { repo, envFile, lanIp, port, omni, missionControl, obsidianRest, crosslisting, trendsPath, nodeName: pick('NODE_NAME') || '', file };
+  return {
+    repo,
+    envFile,
+    lanIp,
+    port,
+    omni,
+    missionControl,
+    obsidianRest,
+    crosslisting,
+    trendsPath,
+    nodeName: pick('NODE_NAME') || '',
+    file,
+  };
 }
 
 function isLoopbackBindHost(host) {
-  const h = String(host || '').trim().toLowerCase();
+  const h = String(host || '')
+    .trim()
+    .toLowerCase();
   return h === '127.0.0.1' || h === 'localhost' || h === '::1';
 }
 
 export function resolveMissionControlBind(
   env = process.env,
-  { port = Number(env?.AIRI_DASHBOARD_PORT || 9150), warn = console.warn } = {}
+  { port = Number(env?.AIRI_DASHBOARD_PORT || 9150), warn = console.warn } = {},
 ) {
   const token = String(
-    env?.MISSION_OS_TOKEN || env?.MISSION_CONTROL_TOKEN || env?.DASHBOARD_BRIDGE_TOKEN || env?.FLEET_SHARED_TOKEN || ''
+    env?.MISSION_OS_TOKEN || env?.MISSION_CONTROL_TOKEN || env?.DASHBOARD_BRIDGE_TOKEN || env?.FLEET_SHARED_TOKEN || '',
   ).trim();
   const explicit = String(env?.MISSION_CONTROL_HOST || '').trim();
   if (explicit) {
     if (!token && !isLoopbackBindHost(explicit)) {
       throw new Error(
-        `[mission-control] Refusing to bind ${explicit} on port ${port} without MISSION_OS_TOKEN or MISSION_CONTROL_TOKEN configured.`
+        `[mission-control] Refusing to bind ${explicit} on port ${port} without MISSION_OS_TOKEN or MISSION_CONTROL_TOKEN configured.`,
       );
     }
     return explicit;
   }
   if (!token) {
     warn?.(
-      `[mission-control] WARNING: MISSION_OS_TOKEN / MISSION_CONTROL_TOKEN is not set; binding 127.0.0.1 on port ${port} (this machine only).`
+      `[mission-control] WARNING: MISSION_OS_TOKEN / MISSION_CONTROL_TOKEN is not set; binding 127.0.0.1 on port ${port} (this machine only).`,
     );
     return '127.0.0.1';
   }
@@ -113,15 +134,27 @@ export function resolveMissionControlBind(
  *                                 defaults to the real lib/ folder so production behavior
  *                                 is unchanged when the caller does not pass it.
  */
-export function resolveVault({ env = process.env, readEnv = readEnvFile, envFile, candidates = [], here = import.meta.dirname }) {
+export function resolveVault({
+  env = process.env,
+  readEnv = readEnvFile,
+  envFile,
+  candidates = [],
+  here = import.meta.dirname,
+}) {
   // OBSIDIAN_VAULT is the current name; OBSIDIAN_VAULT_ANTIGRAVITY is accepted as legacy.
   const fromEnv = env.OBSIDIAN_VAULT || env.OBSIDIAN_VAULT_ANTIGRAVITY || '';
-  const file = envFile ? (readEnv(envFile) || {}) : {};
+  const file = envFile ? readEnv(envFile) || {} : {};
   const fromFile = file.OBSIDIAN_VAULT || file.OBSIDIAN_VAULT_ANTIGRAVITY || '';
   const configured = fromEnv || fromFile;
   const fallback = join(resolve(here, '..', '..'), 'Antigravity');
   const list = [configured, ...candidates, fallback].filter(Boolean);
-  const existing = list.find((p) => { try { return existsSync(p); } catch { return false; } });
+  const existing = list.find((p) => {
+    try {
+      return existsSync(p);
+    } catch {
+      return false;
+    }
+  });
   const path = existing || configured || fallback;
   const exists = Boolean(existing);
   // Stable vault id from .env (Obsidian's per-vault id): obsidian:// links use

@@ -12,16 +12,16 @@ Normal harness model access uses authenticated OmniRoute. Ollama is explicit fai
 
 ## Files Covered by This Draft
 
-| File | Draft action |
-|---|---|
-| `AGENTS.md` | Replace obsolete autonomous-control, archive-path, and direct-main instructions. |
-| `agent.md` | Replace stale boot order and retired runtime references with a minimal current bootstrap. |
-| `CLAUDE.md` | State the current workspace, 45-skill count, installed Ollama, global OmniRoute, and no active Paperclip runtime. |
-| `agent-contracts/HERMES-AGENT.md` | Rewrite for `joshi`, OmniRoute-only normal access, and judge-only Git delivery. |
-| `agent-contracts/OPENCLAW-AGENT.md` | Rewrite for `joshi`, identity-aware verification, and judge-only Git delivery. |
-| `agent-contracts/OPENCODE-AGENT.md` | Rewrite for `joshi`, OmniRoute-only normal access, and judge-only Git delivery. |
-| `agent-contracts/FCC-STATUS.md` | Add a draft retirement note until a deliberate FCC reinstall occurs. |
-| `COUNCIL-FINAL-ARCHITECTURE-PACKET-2026-08-17.md` | Mark historical old-drive and Paperclip sections clearly superseded. |
+| File                                              | Draft action                                                                                                      |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`                                       | Replace obsolete autonomous-control, archive-path, and direct-main instructions.                                  |
+| `agent.md`                                        | Replace stale boot order and retired runtime references with a minimal current bootstrap.                         |
+| `CLAUDE.md`                                       | State the current workspace, 45-skill count, installed Ollama, global OmniRoute, and no active Paperclip runtime. |
+| `agent-contracts/HERMES-AGENT.md`                 | Rewrite for `joshi`, OmniRoute-only normal access, and judge-only Git delivery.                                   |
+| `agent-contracts/OPENCLAW-AGENT.md`               | Rewrite for `joshi`, identity-aware verification, and judge-only Git delivery.                                    |
+| `agent-contracts/OPENCODE-AGENT.md`               | Rewrite for `joshi`, OmniRoute-only normal access, and judge-only Git delivery.                                   |
+| `agent-contracts/FCC-STATUS.md`                   | Add a draft retirement note until a deliberate FCC reinstall occurs.                                              |
+| `COUNCIL-FINAL-ARCHITECTURE-PACKET-2026-08-17.md` | Mark historical old-drive and Paperclip sections clearly superseded.                                              |
 
 ## Acceptance Check Before Landing
 

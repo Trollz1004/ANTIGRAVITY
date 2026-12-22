@@ -5,16 +5,12 @@
  * even when a small pool forces shared tags.
  */
 
-const OPENINGS = [
-  "Honest question for the room —",
-  "Something worth saying —",
-  "Genuinely curious —",
-];
+const OPENINGS = ['Honest question for the room —', 'Something worth saying —', 'Genuinely curious —'];
 
 const CLOSERS = [
-  "would a human-first profile change how you swipe?",
-  "does the algorithm even matter when the profile is real?",
-  "are we overthinking this, or is this the actual fix?",
+  'would a human-first profile change how you swipe?',
+  'does the algorithm even matter when the profile is real?',
+  'are we overthinking this, or is this the actual fix?',
 ];
 
 /**
@@ -33,7 +29,7 @@ export function generateComments(post, { tags, cities, brandTag }) {
     // (test: openings still differ), and the engine's rotation guarantees
     // 3 distinct tags + 3 distinct cities in the normal case.
     const tagSet = [brandTag, tag.tag, city.tag];
-    const text = `${OPENINGS[i]} ${post.title} on ${post.platform}? ${city.city}: ${CLOSERS[i]} ${tagSet.join(" ")}`;
+    const text = `${OPENINGS[i]} ${post.title} on ${post.platform}? ${city.city}: ${CLOSERS[i]} ${tagSet.join(' ')}`;
     variants.push({ variant: i + 1, tags: tagSet, text });
   }
   return variants;

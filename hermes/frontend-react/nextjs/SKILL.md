@@ -1,6 +1,6 @@
 ---
 name: nextjs
-description: "Next.js App Router, RSC, caching, middleware, deployment patterns."
+description: 'Next.js App Router, RSC, caching, middleware, deployment patterns.'
 version: 1.0.0
 author: Joshua (joshlcoleman), Hermes Agent
 license: MIT
@@ -32,7 +32,7 @@ export default async function Page() {
   const posts = await db.post.findMany();
   return (
     <main>
-      {posts.map(post => (
+      {posts.map((post) => (
         <PostCard key={post.id} post={post} />
       ))}
     </main>
@@ -48,7 +48,7 @@ import { useState } from 'react';
 
 export function Search() {
   const [query, setQuery] = useState('');
-  return <input value={query} onChange={e => setQuery(e.target.value)} />;
+  return <input value={query} onChange={(e) => setQuery(e.target.value)} />;
 }
 ```
 
@@ -62,7 +62,7 @@ import { revalidatePath } from 'next/cache';
 
 export async function createPost(formData: FormData) {
   await db.post.create({
-    data: { title: formData.get('title') as string }
+    data: { title: formData.get('title') as string },
   });
   revalidatePath('/posts');
 }
@@ -82,12 +82,12 @@ export async function GET() {
 
 ## Caching Strategy
 
-| Type | Use For | How |
-|------|---------|-----|
-| Static | Blog posts, docs | `generateStaticParams()` |
-| ISR | Product catalogs | `revalidate: 3600` |
-| Dynamic | User dashboards | No caching |
-| On-demand | Admin panels | `revalidateTag()` |
+| Type      | Use For          | How                      |
+| --------- | ---------------- | ------------------------ |
+| Static    | Blog posts, docs | `generateStaticParams()` |
+| ISR       | Product catalogs | `revalidate: 3600`       |
+| Dynamic   | User dashboards  | No caching               |
+| On-demand | Admin panels     | `revalidateTag()`        |
 
 ## Middleware
 
@@ -127,6 +127,7 @@ export const config = {
 - [ ] Build passes with no warnings
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

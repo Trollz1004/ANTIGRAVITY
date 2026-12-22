@@ -198,7 +198,10 @@ test('redaction: a 3000-string answer is redacted in well under a second even wi
 
 // ---- the endpoint ----------------------------------------------------------------------------
 
-function invoke(handler, { method = 'GET', url = '/api/marketing/plans', remoteAddress = '127.0.0.1', headers = {}, body = null } = {}) {
+function invoke(
+  handler,
+  { method = 'GET', url = '/api/marketing/plans', remoteAddress = '127.0.0.1', headers = {}, body = null } = {},
+) {
   const chunks = body ? [Buffer.from(JSON.stringify(body))] : [];
   const req = Object.assign(Readable.from(chunks), {
     method,
@@ -259,18 +262,16 @@ test('endpoint: a failed rebuild keeps serving the last good body and the server
   const sched = manualScheduler();
   const errors = [];
   let fail = false;
-  const { handler } = plansHandler(
-    {
-      build: () => {
-        if (fail) throw new Error('rebuild exploded');
-        return JSON.stringify({ ok: true, identity: 'social-command-center-v5', generatedAt: 'good' });
-      },
-      ttlMs: 1000,
-      now: clock.now,
-      schedule: sched.schedule,
-      onError: (err) => errors.push(err.message),
+  const { handler } = plansHandler({
+    build: () => {
+      if (fail) throw new Error('rebuild exploded');
+      return JSON.stringify({ ok: true, identity: 'social-command-center-v5', generatedAt: 'good' });
     },
-  );
+    ttlMs: 1000,
+    now: clock.now,
+    schedule: sched.schedule,
+    onError: (err) => errors.push(err.message),
+  });
   const good = await invoke(handler);
   fail = true;
   clock.advance(5000);
@@ -310,7 +311,11 @@ test('endpoint: the guard still applies, and a write invalidates the cached answ
 
 test('endpoint: the cached body is redacted exactly like a freshly written one', async () => {
   const env = { FAKE_SERVICE_TOKEN: 'fake-secret-value-0123456789' };
-  const raw = JSON.stringify({ ok: true, identity: 'social-command-center-v5', note: `x ${env.FAKE_SERVICE_TOKEN} y`, mail: 'a@example.org' }, null, 2);
+  const raw = JSON.stringify(
+    { ok: true, identity: 'social-command-center-v5', note: `x ${env.FAKE_SERVICE_TOKEN} y`, mail: 'a@example.org' },
+    null,
+    2,
+  );
   const { handler } = plansHandler({ build: () => redactJsonBody(raw, { env }) }, env);
   const res = await invoke(handler);
   assert.equal(res.text, redactJsonBody(raw, { env }));

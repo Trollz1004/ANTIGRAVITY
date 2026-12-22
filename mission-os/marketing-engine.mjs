@@ -51,7 +51,8 @@ import { getServiceUrl } from '../ops/fleet/fleet-map.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT =
-  process.env.MISSION_OS_ROOT || (fs.existsSync('C:/ANTIGRAVITY/mission-os/server.mjs') ? 'C:/ANTIGRAVITY' : path.resolve(HERE, '..'));
+  process.env.MISSION_OS_ROOT ||
+  (fs.existsSync('C:/ANTIGRAVITY/mission-os/server.mjs') ? 'C:/ANTIGRAVITY' : path.resolve(HERE, '..'));
 const PLANS_FILE = `${ROOT}/mission-os/marketing-plans.json`;
 const COMMENTS_FILE = `${ROOT}/mission-os/scc-comments.json`;
 const MARKETING_INBOX_DIR = `${ROOT}/ops/marketing-inbox`;
@@ -1181,7 +1182,9 @@ export function loadMarketingPlans() {
       }
     }
   } catch {}
-  try { fs.writeFileSync(PLANS_FILE, JSON.stringify(INITIAL_MARKETING_PLANS, null, 2), 'utf8'); } catch {}
+  try {
+    fs.writeFileSync(PLANS_FILE, JSON.stringify(INITIAL_MARKETING_PLANS, null, 2), 'utf8');
+  } catch {}
   return INITIAL_MARKETING_PLANS;
 }
 

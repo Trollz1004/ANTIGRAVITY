@@ -19,11 +19,7 @@ interface LicenseSuccessModalProps {
   onLaunchWorkstation: () => void;
 }
 
-export const LicenseSuccessModal: React.FC<LicenseSuccessModalProps> = ({
-  license,
-  onClose,
-  onLaunchWorkstation,
-}) => {
+export const LicenseSuccessModal: React.FC<LicenseSuccessModalProps> = ({ license, onClose, onLaunchWorkstation }) => {
   const [copied, setCopied] = useState(false);
 
   if (!license) return null;
@@ -46,7 +42,10 @@ export const LicenseSuccessModal: React.FC<LicenseSuccessModalProps> = ({
             Subscription Activated!
           </h2>
           <p className="mt-1 text-sm text-[#94a3b8]">
-            Welcome to <span className="text-[#00d4ff] font-semibold">{license.tier === 'enterprise' ? 'OpusPawClaw Enterprise' : 'OpusPawClaw Pro'}</span>
+            Welcome to{' '}
+            <span className="text-[#00d4ff] font-semibold">
+              {license.tier === 'enterprise' ? 'OpusPawClaw Enterprise' : 'OpusPawClaw Pro'}
+            </span>
           </p>
         </div>
 
@@ -63,9 +62,7 @@ export const LicenseSuccessModal: React.FC<LicenseSuccessModalProps> = ({
           </div>
 
           <div className="flex items-center justify-between gap-2 rounded-lg border border-[#1e293b] bg-[#111827] px-3 py-2.5">
-            <code className="font-mono text-base font-bold tracking-wider text-[#00d4ff] break-all">
-              {license.key}
-            </code>
+            <code className="font-mono text-base font-bold tracking-wider text-[#00d4ff] break-all">{license.key}</code>
             <button
               onClick={copyToClipboard}
               className="flex items-center gap-1.5 rounded-md bg-[#1a2332] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#23334d] hover:text-[#00d4ff] transition-colors shrink-0"

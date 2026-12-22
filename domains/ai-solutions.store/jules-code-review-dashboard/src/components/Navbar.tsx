@@ -1,14 +1,6 @@
 import React, { useState } from 'react';
 import { ViewMode } from '../types';
-import {
-  Layers,
-  Sparkles,
-  KeyRound,
-  CreditCard,
-  Grid,
-  Laptop,
-  CheckCircle2,
-} from 'lucide-react';
+import { Layers, Sparkles, KeyRound, CreditCard, Grid, Laptop, CheckCircle2 } from 'lucide-react';
 import { getStoredLicenses } from '../lib/checkout';
 
 interface NavbarProps {
@@ -18,12 +10,7 @@ interface NavbarProps {
   onOpenLicenseVerify: () => void;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({
-  currentView,
-  onNavigate,
-  onOpenCheckout,
-  onOpenLicenseVerify,
-}) => {
+export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenCheckout, onOpenLicenseVerify }) => {
   const [activeLicenses] = useState(() => getStoredLicenses());
   const hasActiveLicense = activeLicenses.length > 0;
 
@@ -50,9 +37,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 aidoesitall.website
               </span>
             </div>
-            <p className="text-[11px] text-[#6b82a6] font-mono">
-              OpusPawClaw Flagship Hub
-            </p>
+            <p className="text-[11px] text-[#6b82a6] font-mono">OpusPawClaw Flagship Hub</p>
           </div>
         </div>
 

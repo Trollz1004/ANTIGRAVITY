@@ -1,6 +1,6 @@
 ---
 name: design-ui
-description: "Design systems, shadcn, accessibility, responsive design, Figma-to-code."
+description: 'Design systems, shadcn, accessibility, responsive design, Figma-to-code.'
 version: 1.0.0
 author: Joshua (joshlcoleman), Hermes Agent
 license: MIT
@@ -43,7 +43,19 @@ export default {
         primary: { DEFAULT: 'var(--primary)', foreground: 'var(--primary-fg)' },
         secondary: { DEFAULT: 'var(--secondary)', foreground: 'var(--secondary-fg)' },
       },
-      spacing: { '4xs': '0.125rem', '3xs': '0.25rem', '2xs': '0.5rem', xs: '0.75rem', sm: '1rem', md: '1.5rem', lg: '2rem', xl: '3rem', '2xl': '4rem', '3xl': '6rem', '4xl': '8rem' },
+      spacing: {
+        '4xs': '0.125rem',
+        '3xs': '0.25rem',
+        '2xs': '0.5rem',
+        xs: '0.75rem',
+        sm: '1rem',
+        md: '1.5rem',
+        lg: '2rem',
+        xl: '3rem',
+        '2xl': '4rem',
+        '3xl': '6rem',
+        '4xl': '8rem',
+      },
       borderRadius: { sm: '4px', md: '8px', lg: '12px', xl: '16px' },
     },
   },
@@ -68,7 +80,9 @@ export default {
 // Component adapts to container, not viewport
 <div className="@container">
   <div className="@md:grid-cols-2 @lg:grid-cols-3">
-    {items.map(item => <Card key={item.id} {...item} />)}
+    {items.map((item) => (
+      <Card key={item.id} {...item} />
+    ))}
   </div>
 </div>
 ```
@@ -106,6 +120,7 @@ export default {
 - [ ] Screen reader announces content correctly
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

@@ -1,9 +1,9 @@
 ---
-title: "Dating in Memphis without bots"
-description: "Dating in Memphis without bots on YouAndINotAI. Pass one timed question and a $1 check to unlock messaging, topic boards, and the nationwide USA group chat."
+title: 'Dating in Memphis without bots'
+description: 'Dating in Memphis without bots on YouAndINotAI. Pass one timed question and a $1 check to unlock messaging, topic boards, and the nationwide USA group chat.'
 date: 2026-10-01
-city: "Memphis"
-canonical: "https://youandinotai.com/cities/memphis/"
+city: 'Memphis'
+canonical: 'https://youandinotai.com/cities/memphis/'
 ---
 
 # Dating in Memphis without bots

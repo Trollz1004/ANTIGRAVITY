@@ -1,5 +1,5 @@
-import { defineConfig } from 'vitest/config'
-import { resolve } from 'path'
+import { defineConfig } from 'vitest/config';
+import { resolve } from 'path';
 
 export default defineConfig({
   test: {
@@ -21,4 +21,4 @@ export default defineConfig({
       '@pixiv/three-vrm': resolve(__dirname, 'tests/mocks/three-vrm.js'),
     },
   },
-})
+});

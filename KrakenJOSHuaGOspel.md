@@ -5,16 +5,16 @@
 
 ## Main branch — everything landed and pushed today
 
-| Commit | What landed |
-|---|---|
-| `fd47d67c` | Mission Control governance doctrine (`agent-contracts/MISSION-CONTROL-GOVERNANCE.md`) |
-| `c413c731` | Factory ports everywhere (OpenClaw :18789, Hermes :9119), ClawX-launcher confusion purged, Hermes :3000 workspace retired |
-| `2084b335` | FCC bridge removed from Mission Control (CLI shell-out, UI tab, launchers, status row) |
-| `9d2870ee` | Manus Step 1 — identity-checked service tiles, six exact states (UP / DOWN / WRONG SERVICE / AUTH MISSING / AUTH REJECTED / NOT CONFIGURED) |
-| `3fe67ec0` | Manus Step 2 — isolated official vote engine: identity match server-side, immutable NDJSON events, Joshua-signed-roster binding gate |
-| `b5072889` | Manus Step 3 — read-only COUNCIL tab + judge edits: OpenCode third harness lane, `/api/official-votes/view` endpoint |
+| Commit     | What landed                                                                                                                                     |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fd47d67c` | Mission Control governance doctrine (`agent-contracts/MISSION-CONTROL-GOVERNANCE.md`)                                                           |
+| `c413c731` | Factory ports everywhere (OpenClaw :18789, Hermes :9119), ClawX-launcher confusion purged, Hermes :3000 workspace retired                       |
+| `2084b335` | FCC bridge removed from Mission Control (CLI shell-out, UI tab, launchers, status row)                                                          |
+| `9d2870ee` | Manus Step 1 — identity-checked service tiles, six exact states (UP / DOWN / WRONG SERVICE / AUTH MISSING / AUTH REJECTED / NOT CONFIGURED)     |
+| `3fe67ec0` | Manus Step 2 — isolated official vote engine: identity match server-side, immutable NDJSON events, Joshua-signed-roster binding gate            |
+| `b5072889` | Manus Step 3 — read-only COUNCIL tab + judge edits: OpenCode third harness lane, `/api/official-votes/view` endpoint                            |
 | `46de752e` | Manus Step 4 — role wall in code: harness-lane invariant, JudgeApproval guard, role-wall static check in CI (+ judge Windows-portability fixes) |
-| `bb3f1b21` | Manus Step 5 — fail-closed `npm run gate`, repaired lockfiles (clean `npm ci` verified), runtime-locked Playwright e2e, PR CI |
+| `bb3f1b21` | Manus Step 5 — fail-closed `npm run gate`, repaired lockfiles (clean `npm ci` verified), runtime-locked Playwright e2e, PR CI                   |
 
 **Gate status on `bb3f1b21`:** server typecheck PASS · 22/22 server tests · client typecheck PASS · 2/2 client tests · role-wall scan PASS (57 files) · production client build PASS.
 

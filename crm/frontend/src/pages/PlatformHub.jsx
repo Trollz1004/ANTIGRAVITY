@@ -1,23 +1,12 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { 
-  Globe, 
-  Plus, 
-  Copy,
-  Check,
-  Key,
-  TrendingUp,
-  Users,
-  Loader2,
-  RefreshCw,
-  BarChart3
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Globe, Plus, Copy, Check, Key, TrendingUp, Users, Loader2, RefreshCw, BarChart3 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
@@ -26,17 +15,9 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { toast } from "sonner";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+} from '@/components/ui/dialog';
+import { toast } from 'sonner';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -47,13 +28,13 @@ export default function PlatformHub() {
   const [selectedPlatform, setSelectedPlatform] = useState(null);
   const [platformStats, setPlatformStats] = useState(null);
   const [loadingStats, setLoadingStats] = useState(false);
-  
+
   // Form state
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [newPlatform, setNewPlatform] = useState({
-    name: "",
-    webhook_url: "",
+    name: '',
+    webhook_url: '',
   });
 
   const fetchData = async () => {
@@ -62,8 +43,8 @@ export default function PlatformHub() {
       const res = await axios.get(`${API}/platforms`);
       setPlatforms(res.data);
     } catch (error) {
-      console.error("Error fetching platforms:", error);
-      toast.error("Failed to load platforms");
+      console.error('Error fetching platforms:', error);
+      toast.error('Failed to load platforms');
     } finally {
       setLoading(false);
     }
@@ -80,7 +61,7 @@ export default function PlatformHub() {
       const res = await axios.get(`${API}/platforms/${platformId}/stats`);
       setPlatformStats(res.data);
     } catch (error) {
-      toast.error("Failed to load platform stats");
+      toast.error('Failed to load platform stats');
     } finally {
       setLoadingStats(false);
     }
@@ -88,7 +69,7 @@ export default function PlatformHub() {
 
   const handleCreatePlatform = async () => {
     if (!newPlatform.name) {
-      toast.error("Please enter a platform name");
+      toast.error('Please enter a platform name');
       return;
     }
 
@@ -97,10 +78,10 @@ export default function PlatformHub() {
       const res = await axios.post(`${API}/platforms`, newPlatform);
       toast.success(`Platform created! API Key: ${res.data.api_key}`);
       setDialogOpen(false);
-      setNewPlatform({ name: "", webhook_url: "" });
+      setNewPlatform({ name: '', webhook_url: '' });
       fetchData();
     } catch (error) {
-      toast.error("Failed to create platform");
+      toast.error('Failed to create platform');
     } finally {
       setSubmitting(false);
     }
@@ -110,15 +91,15 @@ export default function PlatformHub() {
     navigator.clipboard.writeText(key);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 2000);
-    toast.success("API key copied!");
+    toast.success('API key copied!');
   };
 
   const totalLeads = platforms.reduce((sum, p) => sum + p.leads_sent, 0);
-  const activePlatforms = platforms.filter(p => p.active).length;
+  const activePlatforms = platforms.filter((p) => p.active).length;
 
-  const chartData = platforms.map(p => ({
-    name: p.name.length > 12 ? p.name.substring(0, 12) + "..." : p.name,
-    leads: p.leads_sent
+  const chartData = platforms.map((p) => ({
+    name: p.name.length > 12 ? p.name.substring(0, 12) + '...' : p.name,
+    leads: p.leads_sent,
   }));
 
   return (
@@ -129,9 +110,7 @@ export default function PlatformHub() {
           <h1 className="text-3xl md:text-4xl font-heading font-semibold tracking-tight text-foreground">
             Multi-Platform Hub
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Connect all your apps to feed leads into this central CRM
-          </p>
+          <p className="text-muted-foreground mt-1">Connect all your apps to feed leads into this central CRM</p>
         </div>
         <div className="flex gap-3">
           <Button variant="outline" onClick={fetchData} data-testid="refresh-btn">
@@ -172,14 +151,16 @@ export default function PlatformHub() {
                 </div>
               </div>
               <DialogFooter>
-                <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+                <Button variant="outline" onClick={() => setDialogOpen(false)}>
+                  Cancel
+                </Button>
                 <Button
                   onClick={handleCreatePlatform}
                   disabled={submitting}
                   className="bg-primary hover:bg-primary/90"
                   data-testid="submit-platform-btn"
                 >
-                  {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Connect"}
+                  {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Connect'}
                 </Button>
               </DialogFooter>
             </DialogContent>
@@ -244,16 +225,13 @@ export default function PlatformHub() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis
-                    dataKey="name"
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
-                  />
-                  <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
+                  <XAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
+                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
                     }}
                   />
                   <Bar dataKey="leads" fill="hsl(145, 26%, 39%)" radius={[4, 4, 0, 0]} />
@@ -267,7 +245,9 @@ export default function PlatformHub() {
       {/* Platforms List */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-48" />)}
+          {[...Array(4)].map((_, i) => (
+            <Skeleton key={i} className="h-48" />
+          ))}
         </div>
       ) : platforms.length === 0 ? (
         <Card className="content-card">
@@ -292,8 +272,8 @@ export default function PlatformHub() {
                       <CardDescription>{platform.leads_sent.toLocaleString()} leads sent</CardDescription>
                     </div>
                   </div>
-                  <Badge className={platform.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}>
-                    {platform.active ? "Active" : "Inactive"}
+                  <Badge className={platform.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}>
+                    {platform.active ? 'Active' : 'Inactive'}
                   </Badge>
                 </div>
               </CardHeader>
@@ -321,7 +301,7 @@ export default function PlatformHub() {
                       </Button>
                     </div>
                   </div>
-                  
+
                   <Button
                     variant="outline"
                     className="w-full"
@@ -356,11 +336,13 @@ export default function PlatformHub() {
                       <p className="text-sm text-muted-foreground">Total Leads</p>
                     </div>
                     <div className="p-4 rounded-lg bg-muted/50 text-center">
-                      <p className="text-2xl font-heading font-semibold text-green-600">{platformStats.conversion_rate}%</p>
+                      <p className="text-2xl font-heading font-semibold text-green-600">
+                        {platformStats.conversion_rate}%
+                      </p>
                       <p className="text-sm text-muted-foreground">Conversion Rate</p>
                     </div>
                   </div>
-                  
+
                   <div className="space-y-2">
                     <Label>Lead Status Breakdown</Label>
                     <div className="grid grid-cols-3 gap-2">
@@ -396,14 +378,12 @@ export default function PlatformHub() {
           <div className="space-y-4">
             <div className="p-4 rounded-lg bg-muted/50">
               <Label className="text-sm font-medium mb-2 block">Endpoint</Label>
-              <code className="text-sm bg-background p-2 rounded block">
-                POST {API}/platforms/ingest
-              </code>
+              <code className="text-sm bg-background p-2 rounded block">POST {API}/platforms/ingest</code>
             </div>
             <div className="p-4 rounded-lg bg-muted/50">
               <Label className="text-sm font-medium mb-2 block">Example Request</Label>
               <pre className="text-xs bg-background p-3 rounded overflow-x-auto">
-{`curl -X POST "${API}/platforms/ingest?api_key=YOUR_API_KEY" \\
+                {`curl -X POST "${API}/platforms/ingest?api_key=YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{
     "name": "John Doe",

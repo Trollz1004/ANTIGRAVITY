@@ -50,19 +50,19 @@ Sonnet subagents do mechanical tasks; `Opus 5.5` / `Fable` handles rulings, desi
 
 ## 3. The restart set on T5500 (`192.168.0.15`)
 
-| Stage | Port | Identity probe | Required |
-|---|---|---|---|
-| PostgreSQL | 5432 | pg_isready (`127.0.0.1:5432`, local only) | yes |
-| Redis | 6379 | PING = PONG (`127.0.0.1:6379`, local only) | yes |
-| OmniRoute | 20128 | `/api/v1/models` | yes |
-| Date app frontend | 3200 | body contains `assets/index-` | yes |
-| Date app API | 8000 | `/api/v1/health` has `"db_connected":true` | yes |
-| Cloudflared tunnel | — | `https://youandinotai.com` contains `assets/index-` | yes |
-| Mission OS | 3130 | `/api/mos-state.json` | yes |
-| Domains Static Server | 9160 | `/health` | yes |
-| Hermes API / Dashboard | 8643 / 9119 | HTTP identity | optional |
-| Shared `ai-memory` MCP | 49374 | HTTP/SSE | yes |
-| Ollama | 11434 | `/api/tags` lists `joshlcoleman/Fable` | optional, fail-safe only |
+| Stage                  | Port        | Identity probe                                      | Required                 |
+| ---------------------- | ----------- | --------------------------------------------------- | ------------------------ |
+| PostgreSQL             | 5432        | pg_isready (`127.0.0.1:5432`, local only)           | yes                      |
+| Redis                  | 6379        | PING = PONG (`127.0.0.1:6379`, local only)          | yes                      |
+| OmniRoute              | 20128       | `/api/v1/models`                                    | yes                      |
+| Date app frontend      | 3200        | body contains `assets/index-`                       | yes                      |
+| Date app API           | 8000        | `/api/v1/health` has `"db_connected":true`          | yes                      |
+| Cloudflared tunnel     | —           | `https://youandinotai.com` contains `assets/index-` | yes                      |
+| Mission OS             | 3130        | `/api/mos-state.json`                               | yes                      |
+| Domains Static Server  | 9160        | `/health`                                           | yes                      |
+| Hermes API / Dashboard | 8643 / 9119 | HTTP identity                                       | optional                 |
+| Shared `ai-memory` MCP | 49374       | HTTP/SSE                                            | yes                      |
+| Ollama                 | 11434       | `/api/tags` lists `joshlcoleman/Fable`              | optional, fail-safe only |
 
 Heal through the House only: `C:\ANTIGRAVITY\FABLES-HOUSE.cmd -Once` or `ops/t5500/keepalive.ps1`. Never start a service by hand.
 
@@ -97,6 +97,7 @@ Write `store_memory` tagged `judge-house` with the commit SHA, what landed, and 
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

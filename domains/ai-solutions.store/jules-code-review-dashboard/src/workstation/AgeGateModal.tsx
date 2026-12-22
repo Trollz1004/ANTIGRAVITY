@@ -7,11 +7,7 @@ interface AgeGateModalProps {
   onSelectKidsMode: () => void;
 }
 
-export const AgeGateModal: React.FC<AgeGateModalProps> = ({
-  isOpen,
-  onConfirmAdult,
-  onSelectKidsMode,
-}) => {
+export const AgeGateModal: React.FC<AgeGateModalProps> = ({ isOpen, onConfirmAdult, onSelectKidsMode }) => {
   const [selectedAlloc, setSelectedAlloc] = useState<'pediatric' | 'pac' | undefined>(undefined);
 
   if (!isOpen) return null;
@@ -37,13 +33,11 @@ export const AgeGateModal: React.FC<AgeGateModalProps> = ({
           <ShieldCheck className="h-8 w-8" />
         </div>
 
-        <h2 className="mt-4 text-2xl font-bold text-white tracking-tight">
-          Welcome to OpusPawClaw
-        </h2>
+        <h2 className="mt-4 text-2xl font-bold text-white tracking-tight">Welcome to OpusPawClaw</h2>
 
         <p className="mt-2 text-xs text-[#94a3b8] leading-relaxed">
-          OpusPawClaw is a professional dual-agent developer workstation featuring multi-model
-          orchestration, terminal shells, and code execution. (COPPA compliance)
+          OpusPawClaw is a professional dual-agent developer workstation featuring multi-model orchestration, terminal
+          shells, and code execution. (COPPA compliance)
         </p>
 
         {/* Optional Contribution Allocation */}
@@ -53,12 +47,11 @@ export const AgeGateModal: React.FC<AgeGateModalProps> = ({
               <HeartHandshake className="h-3.5 w-3.5 text-[#00d4ff]" />
               Platform Contribution Allocation (Optional)
             </span>
-            <span className="text-[10px] text-[#00e676] bg-[#00e676]/10 px-2 py-0.5 rounded font-mono">
-              OPTIONAL
-            </span>
+            <span className="text-[10px] text-[#00e676] bg-[#00e676]/10 px-2 py-0.5 rounded font-mono">OPTIONAL</span>
           </div>
           <p className="text-[11px] text-[#64748b]">
-            Select your preference for the 10% platform contribution. This choice is optional and does not affect core product functionality.
+            Select your preference for the 10% platform contribution. This choice is optional and does not affect core
+            product functionality.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">

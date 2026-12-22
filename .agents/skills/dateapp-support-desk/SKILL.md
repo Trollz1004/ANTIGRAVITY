@@ -21,7 +21,7 @@ runs the support desk. This one does.
    any customer-visible sentence, and let the guard be the authority.
 
    This is a Florida compliance wall, not a style preference — flag bots
-   keyword-match the live site, and a sentence *denying* the framing still trips.
+   keyword-match the live site, and a sentence _denying_ the framing still trips.
    Rephrasing around it does not help; the words simply never appear.
 
 3. **Never promise a refund, a payout, or a verification outcome.** Payments are
@@ -35,15 +35,15 @@ runs the support desk. This one does.
 
 Backend is FastAPI on T5500 (`192.168.0.15:8000`), routes under `/api/v1`.
 
-| Purpose | Endpoint |
-|---|---|
-| Support chat | `POST /api/v1/support/chat` |
-| Create ticket | `POST /api/v1/support/tickets` |
-| User's tickets | `GET /api/v1/support/tickets` |
-| **Operator queue** | `GET /api/v1/support/operator/tickets` |
-| WhatsApp channel | `GET`/`POST /api/v1/support/whatsapp/webhook` |
-| Block list | `GET /api/v1/safety/blocks` |
-| Block a user | `POST /api/v1/safety/users/{user_id}/block` |
+| Purpose            | Endpoint                                      |
+| ------------------ | --------------------------------------------- |
+| Support chat       | `POST /api/v1/support/chat`                   |
+| Create ticket      | `POST /api/v1/support/tickets`                |
+| User's tickets     | `GET /api/v1/support/tickets`                 |
+| **Operator queue** | `GET /api/v1/support/operator/tickets`        |
+| WhatsApp channel   | `GET`/`POST /api/v1/support/whatsapp/webhook` |
+| Block list         | `GET /api/v1/safety/blocks`                   |
+| Block a user       | `POST /api/v1/safety/users/{user_id}/block`   |
 
 Verify the backend is the right service before trusting it — a port answering is
 not identity (operating rule 7):
@@ -121,6 +121,7 @@ answered — check the identity.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

@@ -41,25 +41,29 @@ const SAMPLE_CONFIG = [
 ].join('\n');
 
 function runPowerShell(args) {
-  return execFileSync(
-    'powershell.exe',
-    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', SCRIPT_PATH, ...args],
-    { encoding: 'utf8' }
-  );
+  return execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', SCRIPT_PATH, ...args], {
+    encoding: 'utf8',
+  });
 }
 
 // With Mission OS placed on another node, the T5500 tunnel tool never rewrites the :3130 line to
 // the T5500 address; it names the line and leaves it.
 function assertKeepsMissionOsLine(out) {
   assert.doesNotMatch(out, /192\.168\.0\.15:3130/);
-  assert.match(out, /# NOTE: Line 17: port 3130 is not a LAN-scoped T5500 service in fleet-map\.json; keeping existing target\./);
+  assert.match(
+    out,
+    /# NOTE: Line 17: port 3130 is not a LAN-scoped T5500 service in fleet-map\.json; keeping existing target\./,
+  );
 }
 
 test('tunnel-targets.ps1 leaves the :3130 line alone when the fleet map places Mission OS on STUDIO-4070TI', () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ag-tunnel-studio-'));
   try {
     const studioMap = JSON.parse(fs.readFileSync(LIVE_MAP_PATH, 'utf8'));
-    Object.assign(studioMap.services.find((s) => s.id === 'mission-os'), { node: 'studio-4070ti', host: '192.168.0.74' });
+    Object.assign(
+      studioMap.services.find((s) => s.id === 'mission-os'),
+      { node: 'studio-4070ti', host: '192.168.0.74' },
+    );
     const mapPath = path.join(tmpDir, 'fleet-map.json');
     fs.writeFileSync(mapPath, JSON.stringify(studioMap, null, 2), 'utf8');
     const cfgPath = path.join(tmpDir, 'config.yml');
@@ -121,7 +125,7 @@ test('tunnel-targets.ps1 -Apply on temp fixture backs up first, edits only hostn
     assert.equal(
       fs.readFileSync(path.join(tmpDir, backups[0]), 'utf8'),
       SAMPLE_CONFIG,
-      'Backup must match original config byte-for-byte'
+      'Backup must match original config byte-for-byte',
     );
 
     const updated = fs.readFileSync(cfgPath, 'utf8');
@@ -175,10 +179,17 @@ test('tunnel-targets.ps1 -ProbeLive rewrites only ports with an active listener'
         },
         services: {
           'up-svc': { id: 'up-svc', node: 't5500', host: '127.0.0.1', port: openPort, scope: 'lan', bind: '0.0.0.0' },
-          'down-svc': { id: 'down-svc', node: 't5500', host: '127.0.0.1', port: closedPort, scope: 'lan', bind: '0.0.0.0' },
+          'down-svc': {
+            id: 'down-svc',
+            node: 't5500',
+            host: '127.0.0.1',
+            port: closedPort,
+            scope: 'lan',
+            bind: '0.0.0.0',
+          },
         },
       }),
-      'utf8'
+      'utf8',
     );
 
     const cfgPath = path.join(tmpDir, 'config.yml');
@@ -193,7 +204,7 @@ test('tunnel-targets.ps1 -ProbeLive rewrites only ports with an active listener'
         '  - service: http_status:404',
         '',
       ].join('\n'),
-      'utf8'
+      'utf8',
     );
 
     const out = runPowerShell(['-ConfigPath', cfgPath, '-MapPath', customMapPath, '-ProbeLive']);

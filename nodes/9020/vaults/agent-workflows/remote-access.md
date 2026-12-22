@@ -14,13 +14,13 @@ Josh will set up routines/tasks on the core assistants - Perplexity, Claude, Gro
 
 ## Per-core reachability
 
-| Core | Runs | Path to Paperclip |
-|------|------|-------------------|
-| Claude (Cowork/routines) | cloud | needs tunnel/ported MCP endpoint |
-| Claude-in-Chrome extension | Josh's browser | can reach localhost:3100 today |
-| Perplexity | cloud (likely) | needs tunnel/ported MCP endpoint |
-| Gemini | unconfirmed | verify, assume cloud |
-| Grok | cloud | needs tunnel/ported MCP endpoint |
+| Core                       | Runs           | Path to Paperclip                |
+| -------------------------- | -------------- | -------------------------------- |
+| Claude (Cowork/routines)   | cloud          | needs tunnel/ported MCP endpoint |
+| Claude-in-Chrome extension | Josh's browser | can reach localhost:3100 today   |
+| Perplexity                 | cloud (likely) | needs tunnel/ported MCP endpoint |
+| Gemini                     | unconfirmed    | verify, assume cloud             |
+| Grok                       | cloud          | needs tunnel/ported MCP endpoint |
 
 ## Omni-router on sabretooth
 

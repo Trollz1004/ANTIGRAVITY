@@ -17,25 +17,25 @@ Wait about 5 minutes after logon first (the keepalive stages settle in order). T
 
 ## What comes back by itself, and what brings it back
 
-| Service | Port | Brought back by |
-|---|---|---|
-| Ollama (joshlcoleman/fable) | 11434 | keepalive (`ANTIGRAVITY T5500 Keepalive`, boot + logon + every 10 min, elevated) |
-| PostgreSQL | 5432 | keepalive |
-| Redis | 6379 | keepalive |
-| Domains server | 9160 | keepalive |
-| Date app frontend / API | 3200 / 8000 | keepalive |
-| Cloudflare tunnel | — | keepalive (`~\.cloudflared\config.yml`) |
-| Hermes support desk | — | keepalive |
-| OmniRoute | 20128 | `ANTIGRAVITY OmniRoute` |
-| Mission Control (Mission OS / OPSis) | 3130 | `ANTIGRAVITY Mission Control` |
-| Hermes Dashboard (for Mission OS `:3130`) | 9119 | `ANTIGRAVITY Hermes Dashboard` |
-| Shared `ai-memory` MCP | 49374 | fleet shared memory service (`192.168.0.15:49374`) |
-| Hermes Telegram gateway | — | `Hermes_Gateway` |
-| Hermes gateway API (A2A, adapters) | 8643 | same `Hermes_Gateway` process; `platforms.api_server` in `%LOCALAPPDATA%\hermes\config.yaml` |
-| OpenClaw sentry window (watchdog) | — | `ANTIGRAVITY Agent Windows` (opens `openclaw-sentry.ps1` and `hermes-support.ps1`, reopens if closed) |
-| Hermes watch cron `T5500 node watch` | — | Hermes gateway cron, every 10 min. Not a sentry duty since 2026-10-17 (OpenClaw is the only sentry); switching it off is Joshua's call |
-| Domains Static Server | 9160 | keepalive (`youandinotai.com`, `onlinerecycle.net`, `dream-online.net`) |
-| Obsidian REST (vault `C:\ANTIGRAVITY\Antigravity`) | 27123 | Obsidian app at logon (bind `"127.0.0.1"` on port `27123`, reachable on `192.168.0.15:27123`) |
+| Service                                            | Port        | Brought back by                                                                                                                        |
+| -------------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Ollama (joshlcoleman/fable)                        | 11434       | keepalive (`ANTIGRAVITY T5500 Keepalive`, boot + logon + every 10 min, elevated)                                                       |
+| PostgreSQL                                         | 5432        | keepalive                                                                                                                              |
+| Redis                                              | 6379        | keepalive                                                                                                                              |
+| Domains server                                     | 9160        | keepalive                                                                                                                              |
+| Date app frontend / API                            | 3200 / 8000 | keepalive                                                                                                                              |
+| Cloudflare tunnel                                  | —           | keepalive (`~\.cloudflared\config.yml`)                                                                                                |
+| Hermes support desk                                | —           | keepalive                                                                                                                              |
+| OmniRoute                                          | 20128       | `ANTIGRAVITY OmniRoute`                                                                                                                |
+| Mission Control (Mission OS / OPSis)               | 3130        | `ANTIGRAVITY Mission Control`                                                                                                          |
+| Hermes Dashboard (for Mission OS `:3130`)          | 9119        | `ANTIGRAVITY Hermes Dashboard`                                                                                                         |
+| Shared `ai-memory` MCP                             | 49374       | fleet shared memory service (`192.168.0.15:49374`)                                                                                     |
+| Hermes Telegram gateway                            | —           | `Hermes_Gateway`                                                                                                                       |
+| Hermes gateway API (A2A, adapters)                 | 8643        | same `Hermes_Gateway` process; `platforms.api_server` in `%LOCALAPPDATA%\hermes\config.yaml`                                           |
+| OpenClaw sentry window (watchdog)                  | —           | `ANTIGRAVITY Agent Windows` (opens `openclaw-sentry.ps1` and `hermes-support.ps1`, reopens if closed)                                  |
+| Hermes watch cron `T5500 node watch`               | —           | Hermes gateway cron, every 10 min. Not a sentry duty since 2026-10-17 (OpenClaw is the only sentry); switching it off is Joshua's call |
+| Domains Static Server                              | 9160        | keepalive (`youandinotai.com`, `onlinerecycle.net`, `dream-online.net`)                                                                |
+| Obsidian REST (vault `C:\ANTIGRAVITY\Antigravity`) | 27123       | Obsidian app at logon (bind `"127.0.0.1"` on port `27123`, reachable on `192.168.0.15:27123`)                                          |
 
 The keepalive also probes Supabase, Supermemory and Vercel and writes everything to `ops\t5500\status.json`.
 
@@ -63,6 +63,7 @@ The keepalive also probes Supabase, Supermemory and Vercel and writes everything
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

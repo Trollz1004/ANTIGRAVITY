@@ -29,12 +29,21 @@ export function parseStages(psText) {
 /** "JARVIS (Mission Control) :9150" -> { label: "JARVIS", port: "9150" }. Parens and the :port token are stripped from the label; a name with neither still round-trips. */
 export function splitStageName(rawName) {
   const portMatch = /:(\d{2,5})\b/.exec(rawName);
-  const label = rawName.replace(/:\d{2,5}\b/, '').replace(/\([^)]*\)/g, '').trim().replace(/\s+/g, ' ');
+  const label = rawName
+    .replace(/:\d{2,5}\b/, '')
+    .replace(/\([^)]*\)/g, '')
+    .trim()
+    .replace(/\s+/g, ' ');
   return { label: label || rawName.trim(), port: portMatch ? portMatch[1] : null };
 }
 
 export function slugify(s) {
-  return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
+  return (
+    String(s || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '') || 'x'
+  );
 }
 
 /** Best-effort component `type` for archify's enum (frontend/backend/database/cloud/security/messagebus/external). */
@@ -105,10 +114,17 @@ export function buildArchitectureJson({ stageText, health }) {
   // relationships, noted in their own `tag`) but are not forced into the
   // drawn graph, which keeps the diagram legible instead of a crossing mess.
   const POS = {
-    jarvis: [520, 320], omniroute: [520, 60], 'fables-sentry': [520, 580],
-    hermes: [180, 320], openclaw: [860, 320],
-    'cloudflared-tunnel': [1220, 320], frontend: [1220, 60], 'backend-api': [1220, 580],
-    crosslisting: [180, 60], 'health-probe': [180, 580], 'alienware-host': [860, 60],
+    jarvis: [520, 320],
+    omniroute: [520, 60],
+    'fables-sentry': [520, 580],
+    hermes: [180, 320],
+    openclaw: [860, 320],
+    'cloudflared-tunnel': [1220, 320],
+    frontend: [1220, 60],
+    'backend-api': [1220, 580],
+    crosslisting: [180, 60],
+    'health-probe': [180, 580],
+    'alienware-host': [860, 60],
   };
   const SIZE = [140, 60];
 
@@ -119,23 +135,53 @@ export function buildArchitectureJson({ stageText, health }) {
     if (!svc) continue; // the House removed/renamed a stage — never fabricate the node
     primaryIds[p.id] = svc.id;
     components.push({
-      id: svc.id, type: guessType(svc.label), label: svc.label,
-      sublabel: svc.port ? `:${svc.port}` : (svc.required ? 'required' : 'optional'),
+      id: svc.id,
+      type: guessType(svc.label),
+      label: svc.label,
+      sublabel: svc.port ? `:${svc.port}` : svc.required ? 'required' : 'optional',
       tag: [svc.required ? 'required' : 'optional', svc.status].filter(Boolean).join(' · '),
-      pos: POS[p.id] || [40, 800], size: SIZE, node: 't5500',
+      pos: POS[p.id] || [40, 800],
+      size: SIZE,
+      node: 't5500',
     });
   }
   // Crosslisting: a real app JARVIS proxies, but not a House stage. The fleet
   // map (ops/fleet/fleet-map.json) lists Crosslisting OS (:3000) on the Alienware.
-  components.push({ id: 'crosslisting', type: 'backend', label: 'Crosslisting OS', sublabel: ':3000', tag: 'proxied by JARVIS', pos: POS.crosslisting, size: SIZE, node: 'alienware' });
+  components.push({
+    id: 'crosslisting',
+    type: 'backend',
+    label: 'Crosslisting OS',
+    sublabel: ':3000',
+    tag: 'proxied by JARVIS',
+    pos: POS.crosslisting,
+    size: SIZE,
+    node: 'alienware',
+  });
   primaryIds.crosslisting = 'crosslisting';
   // Health probe: the 30-minute heartbeat that watches every stage above.
-  components.push({ id: 'health-probe', type: 'external', label: 'Health probe', sublabel: '30-min heartbeat', tag: 'watches every stage on this page', pos: POS['health-probe'], size: SIZE, node: 't5500' });
+  components.push({
+    id: 'health-probe',
+    type: 'external',
+    label: 'Health probe',
+    sublabel: '30-min heartbeat',
+    tag: 'watches every stage on this page',
+    pos: POS['health-probe'],
+    size: SIZE,
+    node: 't5500',
+  });
   // A synthetic node for Alienware: the House stage table only covers
   // T5500, so Alienware appears with no service rows rather than
   // fabricated ones — its own boundary needs at least one member (archify's
   // schema requires a non-empty `wraps`), so this placeholder stands in.
-  components.push({ id: 'alienware-host', type: 'external', label: 'Alienware', sublabel: 'Dream Online + Hermes/Ollama host', pos: POS['alienware-host'], size: SIZE, node: 'alienware' });
+  components.push({
+    id: 'alienware-host',
+    type: 'external',
+    label: 'Alienware',
+    sublabel: 'Dream Online + Hermes/Ollama host',
+    pos: POS['alienware-host'],
+    size: SIZE,
+    node: 'alienware',
+  });
 
   const t5500Ids = components.filter((c) => c.node === 't5500').map((c) => c.id);
   const alienwareIds = components.filter((c) => c.node === 'alienware').map((c) => c.id);
@@ -194,7 +240,11 @@ export function buildArchitecture({ housePath, healthPath, readFile = readFileSy
   const stageText = exists(housePath) ? readFile(housePath, 'utf8') : '';
   let health = null;
   if (exists(healthPath)) {
-    try { health = JSON.parse(readFile(healthPath, 'utf8').replace(/^﻿/, '')); } catch { health = null; }
+    try {
+      health = JSON.parse(readFile(healthPath, 'utf8').replace(/^﻿/, ''));
+    } catch {
+      health = null;
+    }
   }
   const archify = buildArchitectureJson({ stageText, health });
   return { archify, at: new Date().toISOString(), sources: { housePath, healthPath, healthLoaded: health !== null } };
@@ -219,35 +269,100 @@ export function readStageTextAtRef({ repoPath, ref, housePathInRepo = 'scripts/f
   }
 }
 
-export function renderArchitectureDiff({ repoPath, base, head, healthPath, archifyBin, workDir, exec, spawnImpl = spawn, timeoutMs = 20000, readFile = readFileSync, exists = existsSync, writeFile = writeFileSync, mkdir = mkdirSync }) {
+export function renderArchitectureDiff({
+  repoPath,
+  base,
+  head,
+  healthPath,
+  archifyBin,
+  workDir,
+  exec,
+  spawnImpl = spawn,
+  timeoutMs = 20000,
+  readFile = readFileSync,
+  exists = existsSync,
+  writeFile = writeFileSync,
+  mkdir = mkdirSync,
+}) {
   return new Promise((resolvePromise) => {
     const baseText = readStageTextAtRef({ repoPath, ref: base, exec });
-    if (!baseText.ok) return resolvePromise({ ok: false, error: 'could not read the House stage table at ' + base + ': ' + baseText.error });
+    if (!baseText.ok)
+      return resolvePromise({
+        ok: false,
+        error: 'could not read the House stage table at ' + base + ': ' + baseText.error,
+      });
     const headText = readStageTextAtRef({ repoPath, ref: head, exec });
-    if (!headText.ok) return resolvePromise({ ok: false, error: 'could not read the House stage table at ' + head + ': ' + headText.error });
+    if (!headText.ok)
+      return resolvePromise({
+        ok: false,
+        error: 'could not read the House stage table at ' + head + ': ' + headText.error,
+      });
     let health = null;
-    if (exists(healthPath)) { try { health = JSON.parse(readFile(healthPath, 'utf8').replace(/^﻿/, '')); } catch { health = null; } }
+    if (exists(healthPath)) {
+      try {
+        health = JSON.parse(readFile(healthPath, 'utf8').replace(/^﻿/, ''));
+      } catch {
+        health = null;
+      }
+    }
     const baseJson = buildArchitectureJson({ stageText: baseText.text, health });
     const headJson = buildArchitectureJson({ stageText: headText.text, health });
-    if (!archifyBin || !exists(archifyBin)) return resolvePromise({ ok: false, error: 'archify CLI not found at ' + archifyBin });
-    try { mkdir(workDir, { recursive: true }); } catch { /* best effort */ }
+    if (!archifyBin || !exists(archifyBin))
+      return resolvePromise({ ok: false, error: 'archify CLI not found at ' + archifyBin });
+    try {
+      mkdir(workDir, { recursive: true });
+    } catch {
+      /* best effort */
+    }
     const basePath = join(workDir, 'diff-base.json');
     const headPath = join(workDir, 'diff-head.json');
     const outPath = join(workDir, 'diff.html');
-    try { writeFile(basePath, JSON.stringify(baseJson), 'utf8'); writeFile(headPath, JSON.stringify(headJson), 'utf8'); }
-    catch (e) { return resolvePromise({ ok: false, error: 'could not write diff inputs: ' + String((e && e.message) || e) }); }
+    try {
+      writeFile(basePath, JSON.stringify(baseJson), 'utf8');
+      writeFile(headPath, JSON.stringify(headJson), 'utf8');
+    } catch (e) {
+      return resolvePromise({ ok: false, error: 'could not write diff inputs: ' + String((e && e.message) || e) });
+    }
     let done = false;
-    const child = spawnImpl('node', [archifyBin, 'compare', 'architecture', basePath, headPath, outPath], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-    const timer = setTimeout(() => { if (!done) { done = true; try { child.kill(); } catch {} resolvePromise({ ok: false, error: 'archify compare timed out after ' + timeoutMs + ' ms' }); } }, timeoutMs);
+    const child = spawnImpl('node', [archifyBin, 'compare', 'architecture', basePath, headPath, outPath], {
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const timer = setTimeout(() => {
+      if (!done) {
+        done = true;
+        try {
+          child.kill();
+        } catch {}
+        resolvePromise({ ok: false, error: 'archify compare timed out after ' + timeoutMs + ' ms' });
+      }
+    }, timeoutMs);
     let stderr = '';
-    child.stderr && child.stderr.on('data', (c) => { stderr += String(c); });
-    child.on('error', (e) => { if (!done) { done = true; clearTimeout(timer); resolvePromise({ ok: false, error: String((e && e.message) || e) }); } });
+    child.stderr &&
+      child.stderr.on('data', (c) => {
+        stderr += String(c);
+      });
+    child.on('error', (e) => {
+      if (!done) {
+        done = true;
+        clearTimeout(timer);
+        resolvePromise({ ok: false, error: String((e && e.message) || e) });
+      }
+    });
     child.on('close', (code) => {
       if (done) return;
-      done = true; clearTimeout(timer);
-      if (code !== 0) return resolvePromise({ ok: false, error: 'archify compare exited ' + code + ': ' + stderr.trim().slice(-300) });
-      try { resolvePromise({ ok: true, html: readFile(outPath, 'utf8'), healthIsLive: true }); }
-      catch (e) { resolvePromise({ ok: false, error: 'could not read compare output: ' + String((e && e.message) || e) }); }
+      done = true;
+      clearTimeout(timer);
+      if (code !== 0)
+        return resolvePromise({
+          ok: false,
+          error: 'archify compare exited ' + code + ': ' + stderr.trim().slice(-300),
+        });
+      try {
+        resolvePromise({ ok: true, html: readFile(outPath, 'utf8'), healthIsLive: true });
+      } catch (e) {
+        resolvePromise({ ok: false, error: 'could not read compare output: ' + String((e && e.message) || e) });
+      }
     });
   });
 }
@@ -255,9 +370,15 @@ export function renderArchitectureDiff({ repoPath, base, head, healthPath, archi
 /** Plain-text HTML fallback — never an empty frame when the archify CLI is unavailable or errors. */
 export function fallbackHtml(json) {
   const nodes = (json.boundaries || []).map((b) => `<li><b>${b.label}</b>: ${b.wraps.join(', ')}</li>`).join('');
-  const edges = (json.connections || []).map((e) => `<li>${e.from} &rarr; ${e.to}${e.label ? ' (' + e.label + ')' : ''}</li>`).join('');
-  const services = (json.components || []).map((c) => `<li><b>${c.label}</b> [${c.type}] ${c.sublabel || ''} ${c.tag ? '&mdash; ' + c.tag : ''}</li>`).join('');
-  const cards = (json.cards || []).map((c) => `<li><b>${c.title}</b><ul>${(c.items || []).map((i) => `<li>${i}</li>`).join('')}</ul></li>`).join('');
+  const edges = (json.connections || [])
+    .map((e) => `<li>${e.from} &rarr; ${e.to}${e.label ? ' (' + e.label + ')' : ''}</li>`)
+    .join('');
+  const services = (json.components || [])
+    .map((c) => `<li><b>${c.label}</b> [${c.type}] ${c.sublabel || ''} ${c.tag ? '&mdash; ' + c.tag : ''}</li>`)
+    .join('');
+  const cards = (json.cards || [])
+    .map((c) => `<li><b>${c.title}</b><ul>${(c.items || []).map((i) => `<li>${i}</li>`).join('')}</ul></li>`)
+    .join('');
   return `<!doctype html><html><head><meta charset="utf-8"><title>Architecture (fallback)</title></head><body>
   <h1>T5500 architecture — plain fallback (archify CLI unavailable)</h1>
   <h2>Nodes</h2><ul>${nodes}</ul>
@@ -272,28 +393,86 @@ export function fallbackHtml(json) {
  * render architecture <in.json> <out.html>). Falls back to a plain HTML page on any
  * failure (missing CLI, non-zero exit, timeout) — never an empty iframe.
  */
-export function renderArchitectureHtml({ json, archifyBin, workDir, spawnImpl = spawn, timeoutMs = 20000, exists = existsSync, writeFile = writeFileSync, readFile = readFileSync, mkdir = mkdirSync }) {
+export function renderArchitectureHtml({
+  json,
+  archifyBin,
+  workDir,
+  spawnImpl = spawn,
+  timeoutMs = 20000,
+  exists = existsSync,
+  writeFile = writeFileSync,
+  readFile = readFileSync,
+  mkdir = mkdirSync,
+}) {
   return new Promise((resolvePromise) => {
     if (!archifyBin || !exists(archifyBin)) {
       return resolvePromise({ ok: false, html: fallbackHtml(json), reason: 'archify CLI not found at ' + archifyBin });
     }
-    try { mkdir(workDir, { recursive: true }); } catch { /* best effort */ }
+    try {
+      mkdir(workDir, { recursive: true });
+    } catch {
+      /* best effort */
+    }
     const inPath = join(workDir, 'architecture.json');
     const outPath = join(workDir, 'architecture.html');
-    try { writeFile(inPath, JSON.stringify(json), 'utf8'); }
-    catch (e) { return resolvePromise({ ok: false, html: fallbackHtml(json), reason: 'could not write input JSON: ' + String((e && e.message) || e) }); }
+    try {
+      writeFile(inPath, JSON.stringify(json), 'utf8');
+    } catch (e) {
+      return resolvePromise({
+        ok: false,
+        html: fallbackHtml(json),
+        reason: 'could not write input JSON: ' + String((e && e.message) || e),
+      });
+    }
     let done = false;
-    const child = spawnImpl('node', [archifyBin, 'render', 'architecture', inPath, outPath], { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-    const timer = setTimeout(() => { if (!done) { done = true; try { child.kill(); } catch {} resolvePromise({ ok: false, html: fallbackHtml(json), reason: 'archify CLI timed out after ' + timeoutMs + ' ms' }); } }, timeoutMs);
+    const child = spawnImpl('node', [archifyBin, 'render', 'architecture', inPath, outPath], {
+      windowsHide: true,
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    const timer = setTimeout(() => {
+      if (!done) {
+        done = true;
+        try {
+          child.kill();
+        } catch {}
+        resolvePromise({
+          ok: false,
+          html: fallbackHtml(json),
+          reason: 'archify CLI timed out after ' + timeoutMs + ' ms',
+        });
+      }
+    }, timeoutMs);
     let stderr = '';
-    child.stderr && child.stderr.on('data', (c) => { stderr += String(c); });
-    child.on('error', (e) => { if (!done) { done = true; clearTimeout(timer); resolvePromise({ ok: false, html: fallbackHtml(json), reason: String((e && e.message) || e) }); } });
+    child.stderr &&
+      child.stderr.on('data', (c) => {
+        stderr += String(c);
+      });
+    child.on('error', (e) => {
+      if (!done) {
+        done = true;
+        clearTimeout(timer);
+        resolvePromise({ ok: false, html: fallbackHtml(json), reason: String((e && e.message) || e) });
+      }
+    });
     child.on('close', (code) => {
       if (done) return;
-      done = true; clearTimeout(timer);
-      if (code !== 0) return resolvePromise({ ok: false, html: fallbackHtml(json), reason: 'archify exited ' + code + ': ' + stderr.trim().slice(-300) });
-      try { resolvePromise({ ok: true, html: readFile(outPath, 'utf8') }); }
-      catch (e) { resolvePromise({ ok: false, html: fallbackHtml(json), reason: 'could not read rendered HTML: ' + String((e && e.message) || e) }); }
+      done = true;
+      clearTimeout(timer);
+      if (code !== 0)
+        return resolvePromise({
+          ok: false,
+          html: fallbackHtml(json),
+          reason: 'archify exited ' + code + ': ' + stderr.trim().slice(-300),
+        });
+      try {
+        resolvePromise({ ok: true, html: readFile(outPath, 'utf8') });
+      } catch (e) {
+        resolvePromise({
+          ok: false,
+          html: fallbackHtml(json),
+          reason: 'could not read rendered HTML: ' + String((e && e.message) || e),
+        });
+      }
     });
   });
 }

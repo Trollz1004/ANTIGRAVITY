@@ -1,8 +1,16 @@
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
 import {
-  parseFrontmatter, listSkillsIn, mergeSkills, enabledPlugins, parseMcpList,
-  obsidianSecondBrainCommands, launchPreloadSkillName, findSkillFile, loadOnRestart, buildSkillsPanel,
+  parseFrontmatter,
+  listSkillsIn,
+  mergeSkills,
+  enabledPlugins,
+  parseMcpList,
+  obsidianSecondBrainCommands,
+  launchPreloadSkillName,
+  findSkillFile,
+  loadOnRestart,
+  buildSkillsPanel,
 } from '../lib/skills-panel.mjs';
 
 describe('parseFrontmatter', () => {
@@ -31,7 +39,10 @@ describe('listSkillsIn', () => {
     return {
       exists: (p) => Object.hasOwn(tree, p),
       readdir: (p) => tree[p].dirs || [],
-      readFile: (p) => { if (!(p in tree)) throw new Error('ENOENT'); return tree[p]; },
+      readFile: (p) => {
+        if (!(p in tree)) throw new Error('ENOENT');
+        return tree[p];
+      },
     };
   }
 
@@ -44,7 +55,10 @@ describe('listSkillsIn', () => {
     const list = listSkillsIn(dir, {
       exists: (p) => p === dir || p === skillFile,
       readdir: () => ['ab-testing', 'ab-testing--deadbeef1234'],
-      readFile: (p) => { if (!(p in tree)) throw new Error('ENOENT'); return tree[p]; },
+      readFile: (p) => {
+        if (!(p in tree)) throw new Error('ENOENT');
+        return tree[p];
+      },
     });
     expect(list).toHaveLength(1);
     expect(list[0].id).toBe('ab-testing');
@@ -59,7 +73,10 @@ describe('listSkillsIn', () => {
 describe('mergeSkills', () => {
   it('de-dupes by id, first list wins', () => {
     const a = [{ id: 'x', name: 'X from A', description: '' }];
-    const b = [{ id: 'x', name: 'X from B', description: '' }, { id: 'y', name: 'Y', description: '' }];
+    const b = [
+      { id: 'x', name: 'X from B', description: '' },
+      { id: 'y', name: 'Y', description: '' },
+    ];
     const merged = mergeSkills([a, b]);
     expect(merged.map((s) => s.id)).toEqual(['x', 'y']);
     expect(merged[0].name).toBe('X from A');
@@ -68,8 +85,12 @@ describe('mergeSkills', () => {
 
 describe('enabledPlugins', () => {
   it('lists only enabled plugins, versioned from the plugin list, names/versions only', () => {
-    const settingsJson = { enabledPlugins: { 'github@claude-plugins-official': true, 'firebase@claude-plugins-official': false } };
-    const pluginListJson = [{ id: 'github@claude-plugins-official', version: '1.2.3', scope: 'user', installPath: 'C:\\secret\\path' }];
+    const settingsJson = {
+      enabledPlugins: { 'github@claude-plugins-official': true, 'firebase@claude-plugins-official': false },
+    };
+    const pluginListJson = [
+      { id: 'github@claude-plugins-official', version: '1.2.3', scope: 'user', installPath: 'C:\\secret\\path' },
+    ];
     const out = enabledPlugins({ settingsJson, pluginListJson });
     expect(out).toEqual([{ id: 'github@claude-plugins-official', version: '1.2.3', scope: 'user' }]);
     expect(JSON.stringify(out)).not.toContain('secret');
@@ -106,7 +127,7 @@ describe('obsidianSecondBrainCommands', () => {
     const fsImpl = {
       exists: (p) => p === join(installPath, 'commands'),
       readdir: () => ['obsidian-daily.md'],
-      readFile: () => '---\ndescription: Create or update today\'s daily note\n---\nbody',
+      readFile: () => "---\ndescription: Create or update today's daily note\n---\nbody",
     };
     const out = obsidianSecondBrainCommands({ installPath, ...fsImpl });
     expect(out).toEqual([{ id: 'obsidian-daily', description: "Create or update today's daily note" }]);
@@ -160,8 +181,15 @@ describe('buildSkillsPanel', () => {
       mcpListText: 'claude.ai Claude Docs: https://x - \u2714 Connected',
       obsidianPluginInstallPath: '',
       launchCmdText: 'claude --continue "/t5500-node"',
-      homeDir: '/home', repoRoot: '/repo',
-      fsImpl: { exists: () => false, readdir: () => [], readFile: () => { throw new Error('ENOENT'); } },
+      homeDir: '/home',
+      repoRoot: '/repo',
+      fsImpl: {
+        exists: () => false,
+        readdir: () => [],
+        readFile: () => {
+          throw new Error('ENOENT');
+        },
+      },
     });
     expect(r.plugins).toHaveLength(1);
     expect(r.mcpServers).toHaveLength(1);

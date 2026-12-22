@@ -69,16 +69,16 @@ Two consequences:
 
 ## Correction to a standing belief — the repo disagrees with my memory
 
-My persistent memory states: *"Cloud Run does NOT run Alembic at deploy —
-`app/database.py reconcile_legacy_schema()` backfills columns."*
+My persistent memory states: _"Cloud Run does NOT run Alembic at deploy —
+`app/database.py reconcile_legacy_schema()` backfills columns."_
 
 **The repository says otherwise, and the repo wins:**
 
-| Evidence | What it says |
-|---|---|
-| `backend/Dockerfile` (tracked, and the file the docs cite) | `CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app ..."]` |
-| `backend/docs/DATABASE_MIGRATION_STRATEGY.md` | "The Dockerfile runs `alembic upgrade head` before starting the uvicorn server." |
-| `backend/Dockerfile.fixed` | The no-alembic variant. Tracked, but cited by no script, workflow, or doc. |
+| Evidence                                                   | What it says                                                                     |
+| ---------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `backend/Dockerfile` (tracked, and the file the docs cite) | `CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app ..."]`           |
+| `backend/docs/DATABASE_MIGRATION_STRATEGY.md`              | "The Dockerfile runs `alembic upgrade head` before starting the uvicorn server." |
+| `backend/Dockerfile.fixed`                                 | The no-alembic variant. Tracked, but cited by no script, workflow, or doc.       |
 
 Both reconcile AND alembic exist. `reconcile_legacy_schema()` runs at app startup
 (from `main.py:169`); `Dockerfile` additionally runs `alembic upgrade head`

@@ -37,20 +37,35 @@ test('install-tunnel-service.ps1 obeys the safety rules: prints by default, neve
   assert.match(src, /\[switch\]\$Apply/);
   assert.match(src, /if \(-not \$Apply\)/);
   assert.doesNotMatch(src, /Write-Host|Read-Host|Get-Credential|\.env\b/);
-  assert.doesNotMatch(src, /Get-Content[^\n]*ConfigPath|Copy-Item|Set-Content -LiteralPath \$ConfigPath/, 'config.yml is never read whole, copied or written');
-  assert.match(src, /Select-String -LiteralPath \$ConfigPath -Pattern [^\n]* -Quiet/, 'only a yes or no comes out of config.yml');
+  assert.doesNotMatch(
+    src,
+    /Get-Content[^\n]*ConfigPath|Copy-Item|Set-Content -LiteralPath \$ConfigPath/,
+    'config.yml is never read whole, copied or written',
+  );
+  assert.match(
+    src,
+    /Select-String -LiteralPath \$ConfigPath -Pattern [^\n]* -Quiet/,
+    'only a yes or no comes out of config.yml',
+  );
   for (const user of FORBIDDEN_USERS) {
     assert.ok(!src.toLowerCase().includes(`users\\${user}`), `no hardcoded user folder for ${user}`);
   }
   assert.match(src, /IsInRole\(\[Security\.Principal\.WindowsBuiltInRole\]::Administrator\)/);
   assert.match(src, /--no-autoupdate/);
-  assert.match(src, /Set-Service -Name \$ServiceName -StartupType Disabled/, 'a failed handover disables the service again');
+  assert.match(
+    src,
+    /Set-Service -Name \$ServiceName -StartupType Disabled/,
+    'a failed handover disables the service again',
+  );
 });
 
 test('the service runs the same tunnel command the keepalive starts, so the keepalive recognises it', () => {
   const src = fs.readFileSync(SCRIPT_PATH, 'utf8');
   const keepalive = fs.readFileSync(KEEPALIVE_PATH, 'utf8');
-  assert.match(keepalive, /'tunnel', '--config', \$CfConfig, '--no-autoupdate', '--logfile', \(Join-Path \$Repo 'logs\\cloudflared-t5500\.log'\), '--loglevel', 'info', 'run'/);
+  assert.match(
+    keepalive,
+    /'tunnel', '--config', \$CfConfig, '--no-autoupdate', '--logfile', \(Join-Path \$Repo 'logs\\cloudflared-t5500\.log'\), '--loglevel', 'info', 'run'/,
+  );
   assert.match(src, /tunnel --config "\{1\}" --no-autoupdate --logfile "\{2\}" --loglevel info run/);
   assert.match(src, /Join-Path \$env:USERPROFILE '\.cloudflared\\config\.yml'/);
   assert.match(src, /Join-Path \$RepoPath 'logs\\cloudflared-t5500\.log'/);
@@ -64,10 +79,16 @@ test('without -Apply it prints the plan, changes nothing and shows no user folde
     assert.match(res.stdout, /Mode: DRY-RUN/);
     assert.match(res.stdout, /Service does not exist yet\./);
     assert.match(res.stdout, new RegExp(`Would create service '${FAKE_SERVICE}', start type Automatic`));
-    assert.match(res.stdout, /tunnel --config ".*config\.yml" --no-autoupdate --logfile ".*cloudflared-t5500\.log" --loglevel info run/);
+    assert.match(
+      res.stdout,
+      /tunnel --config ".*config\.yml" --no-autoupdate --logfile ".*cloudflared-t5500\.log" --loglevel info run/,
+    );
     assert.match(res.stdout, /Would undo the service/);
     if (process.env.USERPROFILE) {
-      assert.ok(!res.stdout.includes(process.env.USERPROFILE), 'paths under the user folder print as %USERPROFILE% or %LOCALAPPDATA%');
+      assert.ok(
+        !res.stdout.includes(process.env.USERPROFILE),
+        'paths under the user folder print as %USERPROFILE% or %LOCALAPPDATA%',
+      );
     }
     const probe = spawnSync('sc.exe', ['query', FAKE_SERVICE], { encoding: 'utf8', windowsHide: true });
     assert.notEqual(probe.status, 0, 'no service was created');

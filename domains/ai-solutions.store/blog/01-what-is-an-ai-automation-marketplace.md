@@ -1,7 +1,7 @@
 ---
-title: "What Is an AI Automation Marketplace? A Small Business Guide to Picking One That Pays Off Fast"
+title: 'What Is an AI Automation Marketplace? A Small Business Guide to Picking One That Pays Off Fast'
 slug: what-is-an-ai-automation-marketplace
-description: "What an AI automation marketplace actually sells, and a simple way to check whether an automation will pay for itself within a week."
+description: 'What an AI automation marketplace actually sells, and a simple way to check whether an automation will pay for itself within a week.'
 keywords:
   - AI automation marketplace
   - small business automation

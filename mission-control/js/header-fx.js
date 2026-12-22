@@ -27,44 +27,44 @@ export const HERO_CONFIG = {
   skew: 1.3,
   shapes: ['c'],
   className: 'finisher-header', // the lib resolves its target element by this class (gr())
-}
+};
 
-const GALAXY_URL = 'https://youandinotai-galaxy.ai.studio/'
+const GALAXY_URL = 'https://youandinotai-galaxy.ai.studio/';
 
 export function createHeroFx({ document: doc = document, container, FinisherHeader } = {}) {
-  if (!container) return { init: () => null }
+  if (!container) return { init: () => null };
 
   function init() {
-    container.innerHTML = ''
-    container.classList.add('hero-youi')
-    container.classList.add('finisher-header') // what the vendored lib targets
+    container.innerHTML = '';
+    container.classList.add('hero-youi');
+    container.classList.add('finisher-header'); // what the vendored lib targets
 
-    const fx = doc.createElement('div')
-    fx.className = 'hero-fx'
-    container.appendChild(fx)
+    const fx = doc.createElement('div');
+    fx.className = 'hero-fx';
+    container.appendChild(fx);
 
-    const content = doc.createElement('div')
-    content.className = 'hero-content'
-    const title = doc.createElement('h1')
-    title.className = 'hero-title'
-    title.textContent = 'You&i'
-    const sub = doc.createElement('p')
-    sub.className = 'hero-sub'
-    sub.textContent = 'Watched over by AI'
-    const link = doc.createElement('a')
-    link.className = 'hero-link'
-    link.setAttribute('href', GALAXY_URL)
-    link.setAttribute('target', '_blank')
-    link.setAttribute('rel', 'noopener noreferrer')
-    link.textContent = '✦ Enter the Galaxy'
-    content.appendChild(title)
-    content.appendChild(sub)
-    content.appendChild(link)
-    container.appendChild(content)
+    const content = doc.createElement('div');
+    content.className = 'hero-content';
+    const title = doc.createElement('h1');
+    title.className = 'hero-title';
+    title.textContent = 'You&i';
+    const sub = doc.createElement('p');
+    sub.className = 'hero-sub';
+    sub.textContent = 'Watched over by AI';
+    const link = doc.createElement('a');
+    link.className = 'hero-link';
+    link.setAttribute('href', GALAXY_URL);
+    link.setAttribute('target', '_blank');
+    link.setAttribute('rel', 'noopener noreferrer');
+    link.textContent = '✦ Enter the Galaxy';
+    content.appendChild(title);
+    content.appendChild(sub);
+    content.appendChild(link);
+    container.appendChild(content);
 
     if (FinisherHeader) {
       try {
-        new FinisherHeader(HERO_CONFIG) // eslint-disable-line no-new
+        new FinisherHeader(HERO_CONFIG); // eslint-disable-line no-new
       } catch {
         /* particles are decoration; the hero stands without them */
       }
@@ -72,15 +72,17 @@ export function createHeroFx({ document: doc = document, container, FinisherHead
 
     // 3D tilt — pointer over the hero tilts the glass panel; leaving resets it.
     container.addEventListener('pointermove', (e) => {
-      const r = container.getBoundingClientRect?.() || { width: 1, height: 1 }
-      const px = (e.clientX - (r.left || 0)) / (r.width || 1) - 0.5
-      const py = (e.clientY - (r.top || 0)) / (r.height || 1) - 0.5
-      container.style.transform = `perspective(900px) rotateX(${(-py * 4).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg)`
-    })
-    container.addEventListener('pointerleave', () => { container.style.transform = '' })
+      const r = container.getBoundingClientRect?.() || { width: 1, height: 1 };
+      const px = (e.clientX - (r.left || 0)) / (r.width || 1) - 0.5;
+      const py = (e.clientY - (r.top || 0)) / (r.height || 1) - 0.5;
+      container.style.transform = `perspective(900px) rotateX(${(-py * 4).toFixed(2)}deg) rotateY(${(px * 6).toFixed(2)}deg)`;
+    });
+    container.addEventListener('pointerleave', () => {
+      container.style.transform = '';
+    });
 
-    return container
+    return container;
   }
 
-  return { init }
+  return { init };
 }

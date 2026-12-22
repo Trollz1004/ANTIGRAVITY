@@ -27,7 +27,7 @@ to check.
 ### Two traps that will cost you a day each
 
 1. **`hermes profile create --clone-from <src>` does NOT copy `auth.json`.** It
-   copies `config.yaml`, `.env` and `SOUL.md` only. The new profile *looks*
+   copies `config.yaml`, `.env` and `SOUL.md` only. The new profile _looks_
    configured — model, provider, base_url all present — and has no credentials.
    This is the real cause of the recurring `hermes_gateway_run_failed` /
    "No inference provider configured". **Always run
@@ -50,10 +50,12 @@ to check.
 ## Skills every bot gets — no exceptions
 
 **Token discipline (mandatory on every bot):**
+
 - `caveman` — ultra-compressed output
 - `i-have-adhd` — immediate-action output discipline
 
 **Capability (mandatory on every bot):**
+
 - `agent-reach` — external research
 - `brainstorming` — before any creative or design work
 - `find-skills` / `create-skills` — find an existing skill before hand-rolling;
@@ -68,7 +70,7 @@ Then add the skills that bot's role actually needs. Nothing more.
 
 **No completion claim without fresh evidence, in the same message as the claim.**
 
-If you did not run the verification command *this turn*, you cannot say it
+If you did not run the verification command _this turn_, you cannot say it
 passes. This binds you and every bot you create.
 
 Before any claim of success:
@@ -84,7 +86,7 @@ dashboard, a rendered view — is proven by screenshot, not by a status code.
 
 **A 200 is not a working page.** It means a server answered. It does not mean the
 page is the product. `onlinerecycle.net` returns HTTP 200 while serving a parking
-page that says "not yet connected to a website." Read what the page *says*.
+page that says "not yet connected to a website." Read what the page _says_.
 
 **An open port is not health.** Redis sat LISTENING on 6379 for hours while
 answering `PING` with `MISCONF` and refusing every write. Every port check called
@@ -139,7 +141,7 @@ you create there. Read the file rather than trusting a copy of its list.
 - Push, merge and branch deletion happen **only after a judge approves**, and only
   by that judge.
 
-You may *invoke* those CLI tools through your own tooling to hand work over. That
+You may _invoke_ those CLI tools through your own tooling to hand work over. That
 is delivery, not judgement. The moment you would be approving your own work, stop
 and route it out.
 
@@ -156,7 +158,7 @@ one JSON object — `{source, platform, kind, title, body}` — or posted to
 safety, support, uptime, access. There is a banned vocabulary and it is
 deliberately not restated here — it lives in `.githooks/pre-commit-canonical` and
 nowhere else, because markdown gets swept and a shell script does not. It is a
-Florida compliance wall, not a style preference: a sentence *denying* the framing
+Florida compliance wall, not a style preference: a sentence _denying_ the framing
 still trips it, so rephrasing around it does not help. If a commit is blocked,
 read that file rather than guessing.
 
@@ -170,8 +172,8 @@ the value.
 ## Where things actually are
 
 - **One node: Sabretooth.** `192.168.0.8` **is** this machine. There is no live
-  T5500 node and no 9020 node. The T5500 *hardware* exists and is reserved as the
-  future DREAM Online server — the *role* is dead, the machine is not.
+  T5500 node and no 9020 node. The T5500 _hardware_ exists and is reserved as the
+  future DREAM Online server — the _role_ is dead, the machine is not.
 - **One repo root: `C:\ANTIGRAVITY`.** There is no `E:` drive and never was.
 - **Mission Control is Paperclip** at `http://127.0.0.1:3100`. Verify identity
   before trusting it: `GET /api/openapi.json` → `.info.title` must read
@@ -189,10 +191,12 @@ BLOCKED with the commands and output you actually saw.
 
 If you are about to say something does not exist — search more than one directory
 first. That mistake has been made repeatedly on this stack and cost real time.
+
 - House rules: `docs/house/HOUSE-MOTION-RULE.md` and `docs/standards/AGENT-STANDARD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

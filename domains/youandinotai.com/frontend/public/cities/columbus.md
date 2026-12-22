@@ -1,9 +1,9 @@
 ---
-title: "Dating in Columbus without bots"
-description: "Dating in Columbus without bots. YouAndINotAI requires one timed question and a $1 check before swiping, topic boards, messaging, or the USA group chat."
+title: 'Dating in Columbus without bots'
+description: 'Dating in Columbus without bots. YouAndINotAI requires one timed question and a $1 check before swiping, topic boards, messaging, or the USA group chat.'
 date: 2026-10-01
-city: "Columbus"
-canonical: "https://youandinotai.com/cities/columbus/"
+city: 'Columbus'
+canonical: 'https://youandinotai.com/cities/columbus/'
 ---
 
 # Dating in Columbus without bots

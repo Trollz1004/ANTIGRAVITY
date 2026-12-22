@@ -40,7 +40,7 @@ the value — `streamable-http` without them will not match.
 ## Verification status — partial, deliberately stated as such
 
 Before: `POST /api/mcp/stream` → **400**, transport-mismatch message.
-After:  same request → **401 `AUTH_001` Authentication required**.
+After: same request → **401 `AUTH_001` Authentication required**.
 
 The transport rejection is gone and the request now reaches authentication, which
 is the expected behaviour for an unauthenticated probe. **This is not full

@@ -11,6 +11,7 @@ Meta’s official Marketplace Partner Item API documentation exposes batch item 
 ## Implications
 
 Google Merchant is a clear official API channel once the LLC’s Merchant Center account and authorization are in place. Facebook Marketplace should be modeled as conditional: the system can prepare its inventory payload, but it must not claim automatic publishing until Meta partnership eligibility and credentials are confirmed.
+
 ## Mercari
 
 The official Mercari Shops API reference documents a GraphQL API with authentication, product creation/deletion, product variants, orders, webhooks, rate limits, and sandbox references. Its branding and documentation scope are Mercari Shops, which should not be assumed to grant access to a separate Mercari seller account without the LLC confirming its exact account/product eligibility. Source: https://api.mercari-shops.com/docs/index.html
@@ -22,4 +23,3 @@ The official Poshmark seller resource presents consumer-facing seller workflows 
 ## Updated implication
 
 The system should support a unified catalog and inventory ledger, but channel actions must be gated. eBay and Google Merchant can use official authenticated APIs; Facebook Marketplace depends on accepted partner access; Mercari availability depends on the exact Mercari product/account; Poshmark should remain manual unless an authorized integration is supplied.
-

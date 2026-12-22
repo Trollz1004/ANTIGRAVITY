@@ -1,9 +1,9 @@
 ---
-title: "What verified dating profiles actually change for you"
-description: "Discover what verified dating profiles change in your daily matches, reply rates, and first dates when every member passes a $1 human check first."
+title: 'What verified dating profiles actually change for you'
+description: 'Discover what verified dating profiles change in your daily matches, reply rates, and first dates when every member passes a $1 human check first.'
 date: 2026-09-24
-keyword: "verified dating profiles"
-canonical: "https://youandinotai.com/blog/verified-dating-profiles/"
+keyword: 'verified dating profiles'
+canonical: 'https://youandinotai.com/blog/verified-dating-profiles/'
 ---
 
 # What verified dating profiles actually change for you

@@ -1,1 +1,6 @@
-export class GLTFLoader { register() {} async parseAsync() { return { userData: {} } } }
+export class GLTFLoader {
+  register() {}
+  async parseAsync() {
+    return { userData: {} };
+  }
+}

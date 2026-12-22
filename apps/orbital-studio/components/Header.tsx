@@ -33,7 +33,9 @@ export default function Header({ tab, onTab, health, runningCount, selectedCount
   return (
     <header className="header">
       <div className="header__brand">
-        <div className="header__title">MISSION CONTROL <em>// GOVERNED DESKTOP</em></div>
+        <div className="header__title">
+          MISSION CONTROL <em>// GOVERNED DESKTOP</em>
+        </div>
         <div className="header__edition">ONE OPERATOR CONSOLE · DETAILED SURFACES OPEN FROM CONTEXT</div>
       </div>
       <nav className="header__nav" aria-label="Primary navigation">
@@ -43,7 +45,8 @@ export default function Header({ tab, onTab, health, runningCount, selectedCount
             className={`header__tab ${tab === t.id ? 'header__tab--active' : ''}`}
             onClick={() => onTab(t.id)}
           >
-            {t.label}{t.id === 'control' && selectedCount > 0 ? ` [${selectedCount}]` : ''}
+            {t.label}
+            {t.id === 'control' && selectedCount > 0 ? ` [${selectedCount}]` : ''}
           </button>
         ))}
       </nav>
@@ -59,9 +62,21 @@ export default function Header({ tab, onTab, health, runningCount, selectedCount
             <span>📺 SCREENSAVER</span>
           </button>
         )}
-        <span className="status-item"><span className={`dot ${health ? 'dot--green' : 'dot--red'}`} />API {health ? 'IDENTIFIED' : 'UNAVAILABLE'}</span>
-        <span className="status-item"><span className={`dot ${routerLive ? 'dot--green' : 'dot--idle'}`} title={routerLive ? 'OmniRoute live' : 'No provider configured'} />OMNIROUTE {routerLive ? `LIVE ×${configured}` : 'OFFLINE'}</span>
-        <span className="status-item"><span className={`dot ${runningCount > 0 ? 'dot--amber dot--pulse' : 'dot--idle'}`} />{runningCount > 0 ? `${runningCount} ACTIVE` : 'IDLE'}</span>
+        <span className="status-item">
+          <span className={`dot ${health ? 'dot--green' : 'dot--red'}`} />
+          API {health ? 'IDENTIFIED' : 'UNAVAILABLE'}
+        </span>
+        <span className="status-item">
+          <span
+            className={`dot ${routerLive ? 'dot--green' : 'dot--idle'}`}
+            title={routerLive ? 'OmniRoute live' : 'No provider configured'}
+          />
+          OMNIROUTE {routerLive ? `LIVE ×${configured}` : 'OFFLINE'}
+        </span>
+        <span className="status-item">
+          <span className={`dot ${runningCount > 0 ? 'dot--amber dot--pulse' : 'dot--idle'}`} />
+          {runningCount > 0 ? `${runningCount} ACTIVE` : 'IDLE'}
+        </span>
       </div>
     </header>
   );

@@ -1,6 +1,6 @@
 ---
 name: p5js
-description: "p5.js sketches: gen art, shaders, interactive, 3D."
+description: 'p5.js sketches: gen art, shaders, interactive, 3D.'
 version: 1.0.0
 author: SHL0MS, Hermes Agent
 license: MIT
@@ -39,32 +39,32 @@ This is visual art rendered in the browser. The canvas is the medium; the algori
 
 ## Modes
 
-| Mode | Input | Output | Reference |
-|------|-------|--------|-----------|
-| **Generative art** | Seed / parameters | Procedural visual composition (still or animated) | `references/visual-effects.md` |
-| **Data visualization** | Dataset / API | Interactive charts, graphs, custom data displays | `references/interaction.md` |
-| **Interactive experience** | None (user drives) | Mouse/keyboard/touch-driven sketch | `references/interaction.md` |
-| **Animation / motion graphics** | Timeline / storyboard | Timed sequences, kinetic typography, transitions | `references/animation.md` |
-| **3D scene** | Concept description | WebGL geometry, lighting, camera, materials | `references/webgl-and-3d.md` |
-| **Image processing** | Image file(s) | Pixel manipulation, filters, mosaic, pointillism | `references/visual-effects.md` § Pixel Manipulation |
-| **Audio-reactive** | Audio file / mic | Sound-driven generative visuals | `references/interaction.md` § Audio Input |
+| Mode                            | Input                 | Output                                            | Reference                                           |
+| ------------------------------- | --------------------- | ------------------------------------------------- | --------------------------------------------------- |
+| **Generative art**              | Seed / parameters     | Procedural visual composition (still or animated) | `references/visual-effects.md`                      |
+| **Data visualization**          | Dataset / API         | Interactive charts, graphs, custom data displays  | `references/interaction.md`                         |
+| **Interactive experience**      | None (user drives)    | Mouse/keyboard/touch-driven sketch                | `references/interaction.md`                         |
+| **Animation / motion graphics** | Timeline / storyboard | Timed sequences, kinetic typography, transitions  | `references/animation.md`                           |
+| **3D scene**                    | Concept description   | WebGL geometry, lighting, camera, materials       | `references/webgl-and-3d.md`                        |
+| **Image processing**            | Image file(s)         | Pixel manipulation, filters, mosaic, pointillism  | `references/visual-effects.md` § Pixel Manipulation |
+| **Audio-reactive**              | Audio file / mic      | Sound-driven generative visuals                   | `references/interaction.md` § Audio Input           |
 
 ## Stack
 
 Single self-contained HTML file per project. No build step required.
 
-| Layer | Tool | Purpose |
-|-------|------|---------|
-| Core | p5.js 1.11.3 (CDN) | Canvas rendering, math, transforms, event handling |
-| 3D | p5.js WebGL mode | 3D geometry, camera, lighting, GLSL shaders |
-| Audio | p5.sound.js (CDN) | FFT analysis, amplitude, mic input, oscillators |
-| Export | Built-in `saveCanvas()` / `saveGif()` / `saveFrames()` | PNG, GIF, frame sequence output |
-| Capture | CCapture.js (optional) | Deterministic framerate video capture (WebM, GIF) |
-| Headless | Puppeteer + Node.js (optional) | Automated high-res rendering, MP4 via ffmpeg |
-| SVG | p5.js-svg 1.6.0 (optional) | Vector output for print — requires p5.js 1.x |
-| Natural media | p5.brush (optional) | Watercolor, charcoal, pen — requires p5.js 2.x + WEBGL |
-| Texture | p5.grain (optional) | Film grain, texture overlays |
-| Fonts | Google Fonts / `loadFont()` | Custom typography via OTF/TTF/WOFF2 |
+| Layer         | Tool                                                   | Purpose                                                |
+| ------------- | ------------------------------------------------------ | ------------------------------------------------------ |
+| Core          | p5.js 1.11.3 (CDN)                                     | Canvas rendering, math, transforms, event handling     |
+| 3D            | p5.js WebGL mode                                       | 3D geometry, camera, lighting, GLSL shaders            |
+| Audio         | p5.sound.js (CDN)                                      | FFT analysis, amplitude, mic input, oscillators        |
+| Export        | Built-in `saveCanvas()` / `saveGif()` / `saveFrames()` | PNG, GIF, frame sequence output                        |
+| Capture       | CCapture.js (optional)                                 | Deterministic framerate video capture (WebM, GIF)      |
+| Headless      | Puppeteer + Node.js (optional)                         | Automated high-res rendering, MP4 via ffmpeg           |
+| SVG           | p5.js-svg 1.6.0 (optional)                             | Vector output for print — requires p5.js 1.x           |
+| Natural media | p5.brush (optional)                                    | Watercolor, charcoal, pen — requires p5.js 2.x + WEBGL |
+| Texture       | p5.grain (optional)                                    | Film grain, texture overlays                           |
+| Fonts         | Google Fonts / `loadFont()`                            | Custom typography via OTF/TTF/WOFF2                    |
 
 ### Version Note
 
@@ -91,24 +91,25 @@ CONCEPT → DESIGN → CODE → PREVIEW → EXPORT → VERIFY
 
 ### Aesthetic Dimensions
 
-| Dimension | Options | Reference |
-|-----------|---------|-----------|
-| **Color system** | HSB/HSL, RGB, named palettes, procedural harmony, gradient interpolation | `references/color-systems.md` |
-| **Noise vocabulary** | Perlin noise, simplex, fractal (octaved), domain warping, curl noise | `references/visual-effects.md` § Noise |
-| **Particle systems** | Physics-based, flocking, trail-drawing, attractor-driven, flow-field following | `references/visual-effects.md` § Particles |
-| **Shape language** | Geometric primitives, custom vertices, bezier curves, SVG paths | `references/shapes-and-geometry.md` |
-| **Motion style** | Eased, spring-based, noise-driven, physics sim, lerped, stepped | `references/animation.md` |
-| **Typography** | System fonts, loaded OTF, `textToPoints()` particle text, kinetic | `references/typography.md` |
-| **Shader effects** | GLSL fragment/vertex, filter shaders, post-processing, feedback loops | `references/webgl-and-3d.md` § Shaders |
-| **Composition** | Grid, radial, golden ratio, rule of thirds, organic scatter, tiled | `references/core-api.md` § Composition |
-| **Interaction model** | Mouse follow, click spawn, drag, keyboard state, scroll-driven, mic input | `references/interaction.md` |
-| **Blend modes** | `BLEND`, `ADD`, `MULTIPLY`, `SCREEN`, `DIFFERENCE`, `EXCLUSION`, `OVERLAY` | `references/color-systems.md` § Blend Modes |
-| **Layering** | `createGraphics()` offscreen buffers, alpha compositing, masking | `references/core-api.md` § Offscreen Buffers |
-| **Texture** | Perlin surface, stippling, hatching, halftone, pixel sorting | `references/visual-effects.md` § Texture Generation |
+| Dimension             | Options                                                                        | Reference                                           |
+| --------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------- |
+| **Color system**      | HSB/HSL, RGB, named palettes, procedural harmony, gradient interpolation       | `references/color-systems.md`                       |
+| **Noise vocabulary**  | Perlin noise, simplex, fractal (octaved), domain warping, curl noise           | `references/visual-effects.md` § Noise              |
+| **Particle systems**  | Physics-based, flocking, trail-drawing, attractor-driven, flow-field following | `references/visual-effects.md` § Particles          |
+| **Shape language**    | Geometric primitives, custom vertices, bezier curves, SVG paths                | `references/shapes-and-geometry.md`                 |
+| **Motion style**      | Eased, spring-based, noise-driven, physics sim, lerped, stepped                | `references/animation.md`                           |
+| **Typography**        | System fonts, loaded OTF, `textToPoints()` particle text, kinetic              | `references/typography.md`                          |
+| **Shader effects**    | GLSL fragment/vertex, filter shaders, post-processing, feedback loops          | `references/webgl-and-3d.md` § Shaders              |
+| **Composition**       | Grid, radial, golden ratio, rule of thirds, organic scatter, tiled             | `references/core-api.md` § Composition              |
+| **Interaction model** | Mouse follow, click spawn, drag, keyboard state, scroll-driven, mic input      | `references/interaction.md`                         |
+| **Blend modes**       | `BLEND`, `ADD`, `MULTIPLY`, `SCREEN`, `DIFFERENCE`, `EXCLUSION`, `OVERLAY`     | `references/color-systems.md` § Blend Modes         |
+| **Layering**          | `createGraphics()` offscreen buffers, alpha compositing, masking               | `references/core-api.md` § Offscreen Buffers        |
+| **Texture**           | Perlin surface, stippling, hatching, halftone, pixel sorting                   | `references/visual-effects.md` § Texture Generation |
 
 ### Per-Project Variation Rules
 
 Never use default configurations. For every project:
+
 - **Custom color palette** — never raw `fill(255, 0, 0)`. Always a designed palette with 3-7 colors
 - **Custom stroke weight vocabulary** — thin accents (0.5), medium structure (1-2), bold emphasis (3-5)
 - **Background treatment** — never plain `background(0)` or `background(255)`. Always textured, gradient, or layered
@@ -118,6 +119,7 @@ Never use default configurations. For every project:
 ### Project-Specific Invention
 
 For every project, invent at least one of:
+
 - A custom color palette matching the mood (not a preset)
 - A novel noise field combination (e.g., curl noise + domain warp + feedback)
 - A unique particle behavior (custom forces, custom trails, custom spawning)
@@ -126,9 +128,10 @@ For every project, invent at least one of:
 
 ### Parameter Design Philosophy
 
-Parameters should emerge from the algorithm, not from a generic menu. Ask: "What properties of *this* system should be tunable?"
+Parameters should emerge from the algorithm, not from a generic menu. Ask: "What properties of _this_ system should be tunable?"
 
 **Good parameters** expose the algorithm's character:
+
 - **Quantities** — how many particles, branches, cells (controls density)
 - **Scales** — noise frequency, element size, spacing (controls texture)
 - **Rates** — speed, growth rate, decay (controls energy)
@@ -136,11 +139,12 @@ Parameters should emerge from the algorithm, not from a generic menu. Ask: "What
 - **Ratios** — proportions, balance between forces (controls harmony)
 
 **Bad parameters** are generic controls unrelated to the algorithm:
+
 - "color1", "color2", "size" — meaningless without context
 - Toggle switches for unrelated effects
 - Parameters that only change cosmetics, not behavior
 
-Every parameter should change how the algorithm *thinks*, not just how it *looks*. A "turbulence" parameter that changes noise octaves is good. A "particle size" slider that only changes `ellipse()` radius is shallow.
+Every parameter should change how the algorithm _thinks_, not just how it _looks_. A "turbulence" parameter that changes noise octaves is good. A "particle size" slider that only changes `ellipse()` radius is shallow.
 
 ## Workflow
 
@@ -178,75 +182,93 @@ Single HTML file. Structure:
 ```html
 <!DOCTYPE html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Project Name</title>
-  <script>p5.disableFriendlyErrors = true;</script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
-  <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/addons/p5.sound.min.js"></script> -->
-  <!-- <script src="https://unpkg.com/p5.js-svg@1.6.0"></script> -->  <!-- SVG export -->
-  <!-- <script src="https://cdn.jsdelivr.net/npm/ccapture.js-npmfixed/build/CCapture.all.min.js"></script> -->  <!-- video capture -->
-  <style>
-    html, body { margin: 0; padding: 0; overflow: hidden; }
-    canvas { display: block; }
-  </style>
-</head>
-<body>
-<script>
-// === Configuration ===
-const CONFIG = {
-  seed: 42,
-  // ... project-specific params
-};
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Project Name</title>
+    <script>
+      p5.disableFriendlyErrors = true;
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/p5.min.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.11.3/addons/p5.sound.min.js"></script> -->
+    <!-- <script src="https://unpkg.com/p5.js-svg@1.6.0"></script> -->
+    <!-- SVG export -->
+    <!-- <script src="https://cdn.jsdelivr.net/npm/ccapture.js-npmfixed/build/CCapture.all.min.js"></script> -->
+    <!-- video capture -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        overflow: hidden;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <script>
+      // === Configuration ===
+      const CONFIG = {
+        seed: 42,
+        // ... project-specific params
+      };
 
-// === Color Palette ===
-const PALETTE = {
-  bg: '#0a0a0f',
-  primary: '#e8d5b7',
-  // ...
-};
+      // === Color Palette ===
+      const PALETTE = {
+        bg: '#0a0a0f',
+        primary: '#e8d5b7',
+        // ...
+      };
 
-// === Global State ===
-let particles = [];
+      // === Global State ===
+      let particles = [];
 
-// === Preload (fonts, images, data) ===
-function preload() {
-  // font = loadFont('...');
-}
+      // === Preload (fonts, images, data) ===
+      function preload() {
+        // font = loadFont('...');
+      }
 
-// === Setup ===
-function setup() {
-  createCanvas(1920, 1080);
-  randomSeed(CONFIG.seed);
-  noiseSeed(CONFIG.seed);
-  colorMode(HSB, 360, 100, 100, 100);
-  // Initialize state...
-}
+      // === Setup ===
+      function setup() {
+        createCanvas(1920, 1080);
+        randomSeed(CONFIG.seed);
+        noiseSeed(CONFIG.seed);
+        colorMode(HSB, 360, 100, 100, 100);
+        // Initialize state...
+      }
 
-// === Draw Loop ===
-function draw() {
-  // Render frame...
-}
+      // === Draw Loop ===
+      function draw() {
+        // Render frame...
+      }
 
-// === Helper Functions ===
-// ...
+      // === Helper Functions ===
+      // ...
 
-// === Classes ===
-class Particle {
-  // ...
-}
+      // === Classes ===
+      class Particle {
+        // ...
+      }
 
-// === Event Handlers ===
-function mousePressed() { /* ... */ }
-function keyPressed() { /* ... */ }
-function windowResized() { resizeCanvas(windowWidth, windowHeight); }
-</script>
-</body>
+      // === Event Handlers ===
+      function mousePressed() {
+        /* ... */
+      }
+      function keyPressed() {
+        /* ... */
+      }
+      function windowResized() {
+        resizeCanvas(windowWidth, windowHeight);
+      }
+    </script>
+  </body>
 </html>
 ```
 
 Key implementation patterns:
+
 - **Seeded randomness**: Always `randomSeed()` + `noiseSeed()` for reproducibility
 - **Color mode**: Use `colorMode(HSB, 360, 100, 100, 100)` for intuitive color control
 - **State separation**: CONFIG for parameters, PALETTE for colors, globals for mutable state
@@ -263,14 +285,14 @@ Key implementation patterns:
 
 ### Step 5: Export
 
-| Format | Method | Command |
-|--------|--------|---------|
-| **PNG** | `saveCanvas('output', 'png')` in `keyPressed()` | Press 's' to save |
-| **High-res PNG** | Puppeteer headless capture | `node scripts/export-frames.js sketch.html --width 3840 --height 2160 --frames 1` |
-| **GIF** | `saveGif('output', 5)` — captures N seconds | Press 'g' to save |
-| **Frame sequence** | `saveFrames('frame', 'png', 10, 30)` — 10s at 30fps | Then `ffmpeg -i frame-%04d.png -c:v libx264 output.mp4` |
-| **MP4** | Puppeteer frame capture + ffmpeg | `bash scripts/render.sh sketch.html output.mp4 --duration 30 --fps 30` |
-| **SVG** | `createCanvas(w, h, SVG)` with p5.js-svg | `save('output.svg')` |
+| Format             | Method                                              | Command                                                                           |
+| ------------------ | --------------------------------------------------- | --------------------------------------------------------------------------------- |
+| **PNG**            | `saveCanvas('output', 'png')` in `keyPressed()`     | Press 's' to save                                                                 |
+| **High-res PNG**   | Puppeteer headless capture                          | `node scripts/export-frames.js sketch.html --width 3840 --height 2160 --frames 1` |
+| **GIF**            | `saveGif('output', 5)` — captures N seconds         | Press 'g' to save                                                                 |
+| **Frame sequence** | `saveFrames('frame', 'png', 10, 30)` — 10s at 30fps | Then `ffmpeg -i frame-%04d.png -c:v libx264 output.mp4`                           |
+| **MP4**            | Puppeteer frame capture + ffmpeg                    | `bash scripts/render.sh sketch.html output.mp4 --duration 30 --fps 30`            |
+| **SVG**            | `createCanvas(w, h, SVG)` with p5.js-svg            | `save('output.svg')`                                                              |
 
 ### Step 6: Quality Verification
 
@@ -287,10 +309,10 @@ Key implementation patterns:
 The Friendly Error System (FES) adds up to 10x overhead. Disable it in every production sketch:
 
 ```javascript
-p5.disableFriendlyErrors = true;  // BEFORE setup()
+p5.disableFriendlyErrors = true; // BEFORE setup()
 
 function setup() {
-  pixelDensity(1);  // prevent 2x-4x overdraw on retina
+  pixelDensity(1); // prevent 2x-4x overdraw on retina
   createCanvas(1920, 1080);
 }
 ```
@@ -299,10 +321,10 @@ In hot loops (particles, pixel ops), use `Math.*` instead of p5 wrappers — mea
 
 ```javascript
 // In draw() or update() hot paths:
-let a = Math.sin(t);          // not sin(t)
-let r = Math.sqrt(dx*dx+dy*dy); // not dist() — or better: skip sqrt, compare magSq
-let v = Math.random();        // not random() — when seed not needed
-let m = Math.min(a, b);       // not min(a, b)
+let a = Math.sin(t); // not sin(t)
+let r = Math.sqrt(dx * dx + dy * dy); // not dist() — or better: skip sqrt, compare magSq
+let v = Math.random(); // not random() — when seed not needed
+let m = Math.min(a, b); // not min(a, b)
 ```
 
 Never `console.log()` inside `draw()`. Never manipulate DOM in `draw()`. See `references/troubleshooting.md` § Performance.
@@ -327,16 +349,16 @@ For generative art platforms, replace p5's PRNG with the platform's deterministi
 
 ```javascript
 // fxhash convention
-const SEED = $fx.hash;              // unique per mint
-const rng = $fx.rand;               // deterministic PRNG
+const SEED = $fx.hash; // unique per mint
+const rng = $fx.rand; // deterministic PRNG
 $fx.features({ palette: 'warm', complexity: 'high' });
 
 // In setup():
-randomSeed(SEED);   // for p5's noise()
+randomSeed(SEED); // for p5's noise()
 noiseSeed(SEED);
 
 // Replace random() with rng() for platform determinism
-let x = rng() * width;  // instead of random(width)
+let x = rng() * width; // instead of random(width)
 ```
 
 See `references/export-pipeline.md` § Platform Export.
@@ -361,7 +383,10 @@ Raw `noise(x, y)` looks like smooth blobs. Layer octaves for natural texture:
 
 ```javascript
 function fbm(x, y, octaves = 4) {
-  let val = 0, amp = 1, freq = 1, sum = 0;
+  let val = 0,
+    amp = 1,
+    freq = 1,
+    sum = 0;
   for (let i = 0; i < octaves; i++) {
     val += noise(x * freq, y * freq) * amp;
     sum += amp;
@@ -388,8 +413,8 @@ function setup() {
 }
 function draw() {
   renderBackground(bgLayer);
-  renderTrails(trailLayer);   // persistent, fading
-  renderForeground(fgLayer);  // cleared each frame
+  renderTrails(trailLayer); // persistent, fading
+  renderForeground(fgLayer); // cleared each frame
   image(bgLayer, 0, 0);
   image(trailLayer, 0, 0);
   image(fgLayer, 0, 0);
@@ -417,7 +442,10 @@ endShape();
 loadPixels();
 for (let p of particles) {
   let idx = 4 * (floor(p.y) * width + floor(p.x));
-  pixels[idx] = r; pixels[idx+1] = g; pixels[idx+2] = b; pixels[idx+3] = 255;
+  pixels[idx] = r;
+  pixels[idx + 1] = g;
+  pixels[idx + 2] = b;
+  pixels[idx + 3] = 255;
 }
 updatePixels();
 ```
@@ -430,10 +458,10 @@ Global mode pollutes `window`. For production, use instance mode:
 
 ```javascript
 const sketch = (p) => {
-  p.setup = function() {
+  p.setup = function () {
     p.createCanvas(800, 800);
   };
-  p.draw = function() {
+  p.draw = function () {
     p.background(0);
     p.ellipse(p.mouseX, p.mouseY, 50);
   };
@@ -460,7 +488,10 @@ Every sketch should include these in `keyPressed()`:
 function keyPressed() {
   if (key === 's' || key === 'S') saveCanvas('output', 'png');
   if (key === 'g' || key === 'G') saveGif('output', 5);
-  if (key === 'r' || key === 'R') { randomSeed(millis()); noiseSeed(millis()); }
+  if (key === 'r' || key === 'R') {
+    randomSeed(millis());
+    noiseSeed(millis());
+  }
   if (key === ' ') CONFIG.paused = !CONFIG.paused;
 }
 ```
@@ -473,8 +504,8 @@ For headless rendering via Puppeteer, the sketch **must** use `noLoop()` in setu
 function setup() {
   createCanvas(1920, 1080);
   pixelDensity(1);
-  noLoop();                    // capture script controls frame advance
-  window._p5Ready = true;      // signal readiness to capture script
+  noLoop(); // capture script controls frame advance
+  window._p5Ready = true; // signal readiness to capture script
 }
 ```
 
@@ -497,31 +528,31 @@ When building p5.js sketches:
 
 ## Performance Targets
 
-| Metric | Target |
-|--------|--------|
-| Frame rate (interactive) | 60fps sustained |
-| Frame rate (animated export) | 30fps minimum |
-| Particle count (P2D shapes) | 5,000-10,000 at 60fps |
-| Particle count (pixel buffer) | 50,000-100,000 at 60fps |
-| Canvas resolution | Up to 3840x2160 (export), 1920x1080 (interactive) |
-| File size (HTML) | < 100KB (excluding CDN libraries) |
-| Load time | < 2s to first frame |
+| Metric                        | Target                                            |
+| ----------------------------- | ------------------------------------------------- |
+| Frame rate (interactive)      | 60fps sustained                                   |
+| Frame rate (animated export)  | 30fps minimum                                     |
+| Particle count (P2D shapes)   | 5,000-10,000 at 60fps                             |
+| Particle count (pixel buffer) | 50,000-100,000 at 60fps                           |
+| Canvas resolution             | Up to 3840x2160 (export), 1920x1080 (interactive) |
+| File size (HTML)              | < 100KB (excluding CDN libraries)                 |
+| Load time                     | < 2s to first frame                               |
 
 ## References
 
-| File | Contents |
-|------|----------|
-| `references/core-api.md` | Canvas setup, coordinate system, draw loop, `push()`/`pop()`, offscreen buffers, composition patterns, `pixelDensity()`, responsive design |
-| `references/shapes-and-geometry.md` | 2D primitives, `beginShape()`/`endShape()`, Bezier/Catmull-Rom curves, `vertex()` systems, custom shapes, `p5.Vector`, signed distance fields, SVG path conversion |
-| `references/visual-effects.md` | Noise (Perlin, fractal, domain warp, curl), flow fields, particle systems (physics, flocking, trails), pixel manipulation, texture generation (stipple, hatch, halftone), feedback loops, reaction-diffusion |
-| `references/animation.md` | Frame-based animation, easing functions, `lerp()`/`map()`, spring physics, state machines, timeline sequencing, `millis()`-based timing, transition patterns |
-| `references/typography.md` | `text()`, `loadFont()`, `textToPoints()`, kinetic typography, text masks, font metrics, responsive text sizing |
-| `references/color-systems.md` | `colorMode()`, HSB/HSL/RGB, `lerpColor()`, `paletteLerp()`, procedural palettes, color harmony, `blendMode()`, gradient rendering, curated palette library |
-| `references/webgl-and-3d.md` | WEBGL renderer, 3D primitives, camera, lighting, materials, custom geometry, GLSL shaders (`createShader()`, `createFilterShader()`), framebuffers, post-processing |
-| `references/interaction.md` | Mouse events, keyboard state, touch input, DOM elements, `createSlider()`/`createButton()`, audio input (p5.sound FFT/amplitude), scroll-driven animation, responsive events |
-| `references/export-pipeline.md` | `saveCanvas()`, `saveGif()`, `saveFrames()`, deterministic headless capture, ffmpeg frame-to-video, CCapture.js, SVG export, per-clip architecture, platform export (fxhash), video gotchas |
-| `references/troubleshooting.md` | Performance profiling, per-pixel budgets, common mistakes, browser compatibility, WebGL debugging, font loading issues, pixel density traps, memory leaks, CORS |
-| `templates/viewer.html` | Interactive viewer template: seed navigation (prev/next/random/jump), parameter sliders, download PNG, responsive canvas. Start from this for explorable generative art |
+| File                                | Contents                                                                                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `references/core-api.md`            | Canvas setup, coordinate system, draw loop, `push()`/`pop()`, offscreen buffers, composition patterns, `pixelDensity()`, responsive design                                                                   |
+| `references/shapes-and-geometry.md` | 2D primitives, `beginShape()`/`endShape()`, Bezier/Catmull-Rom curves, `vertex()` systems, custom shapes, `p5.Vector`, signed distance fields, SVG path conversion                                           |
+| `references/visual-effects.md`      | Noise (Perlin, fractal, domain warp, curl), flow fields, particle systems (physics, flocking, trails), pixel manipulation, texture generation (stipple, hatch, halftone), feedback loops, reaction-diffusion |
+| `references/animation.md`           | Frame-based animation, easing functions, `lerp()`/`map()`, spring physics, state machines, timeline sequencing, `millis()`-based timing, transition patterns                                                 |
+| `references/typography.md`          | `text()`, `loadFont()`, `textToPoints()`, kinetic typography, text masks, font metrics, responsive text sizing                                                                                               |
+| `references/color-systems.md`       | `colorMode()`, HSB/HSL/RGB, `lerpColor()`, `paletteLerp()`, procedural palettes, color harmony, `blendMode()`, gradient rendering, curated palette library                                                   |
+| `references/webgl-and-3d.md`        | WEBGL renderer, 3D primitives, camera, lighting, materials, custom geometry, GLSL shaders (`createShader()`, `createFilterShader()`), framebuffers, post-processing                                          |
+| `references/interaction.md`         | Mouse events, keyboard state, touch input, DOM elements, `createSlider()`/`createButton()`, audio input (p5.sound FFT/amplitude), scroll-driven animation, responsive events                                 |
+| `references/export-pipeline.md`     | `saveCanvas()`, `saveGif()`, `saveFrames()`, deterministic headless capture, ffmpeg frame-to-video, CCapture.js, SVG export, per-clip architecture, platform export (fxhash), video gotchas                  |
+| `references/troubleshooting.md`     | Performance profiling, per-pixel budgets, common mistakes, browser compatibility, WebGL debugging, font loading issues, pixel density traps, memory leaks, CORS                                              |
+| `templates/viewer.html`             | Interactive viewer template: seed navigation (prev/next/random/jump), parameter sliders, download PNG, responsive canvas. Start from this for explorable generative art                                      |
 
 ---
 
@@ -534,13 +565,16 @@ If the user asks for creative, experimental, surprising, or unconventional outpu
 - **Distance Association** — when the user gives a single concept and wants exploration ("make something about time")
 
 ### Conceptual Blending
+
 1. Name two distinct visual systems (e.g., particle physics + handwriting)
 2. Map correspondences (particles = ink drops, forces = pen pressure, fields = letterforms)
 3. Blend selectively — keep mappings that produce interesting emergent visuals
 4. Code the blend as a unified system, not two systems side-by-side
 
 ### SCAMPER Transformation
+
 Take a known generative pattern (flow field, particle system, L-system, cellular automata) and systematically transform it:
+
 - **Substitute**: replace circles with text characters, lines with gradients
 - **Combine**: merge two patterns (flow field + voronoi)
 - **Adapt**: apply a 2D pattern to a 3D projection
@@ -550,6 +584,7 @@ Take a known generative pattern (flow field, particle system, L-system, cellular
 - **Reverse**: run the simulation backward, invert the parameter space
 
 ### Distance Association
+
 1. Anchor on the user's concept (e.g., "loneliness")
 2. Generate associations at three distances:
    - Close (obvious): empty room, single figure, silence
@@ -558,6 +593,7 @@ Take a known generative pattern (flow field, particle system, L-system, cellular
 3. Develop the medium-distance associations — they're specific enough to visualize but unexpected enough to be interesting
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

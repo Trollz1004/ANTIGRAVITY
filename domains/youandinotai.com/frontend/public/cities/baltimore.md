@@ -1,9 +1,9 @@
 ---
-title: "Dating in Baltimore without bots"
-description: "Dating in Baltimore without bots. Complete one timed question and a $1 Bot-Shield check on YouAndINotAI to unlock topic boards and the USA group chat."
+title: 'Dating in Baltimore without bots'
+description: 'Dating in Baltimore without bots. Complete one timed question and a $1 Bot-Shield check on YouAndINotAI to unlock topic boards and the USA group chat.'
 date: 2026-10-01
-city: "Baltimore"
-canonical: "https://youandinotai.com/cities/baltimore/"
+city: 'Baltimore'
+canonical: 'https://youandinotai.com/cities/baltimore/'
 ---
 
 # Dating in Baltimore without bots

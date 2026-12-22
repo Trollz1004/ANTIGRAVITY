@@ -373,10 +373,7 @@ test('6. Mandatory RooFlow + SpecKit Post-Work Git Push & PR Creation Gate (spec
     scriptText.includes('C:\\Ai-Dream-Team\\_pr-worktree'),
     'Auto-PR script must use C:\\Ai-Dream-Team\\_pr-worktree',
   );
-  assert.ok(
-    scriptText.includes('studio/hermes-leadgen'),
-    'Auto-PR script must use branch studio/hermes-leadgen',
-  );
+  assert.ok(scriptText.includes('studio/hermes-leadgen'), 'Auto-PR script must use branch studio/hermes-leadgen');
   assert.ok(scriptText.includes('apps/hermes-leadgen'), 'Auto-PR script must stage only apps/hermes-leadgen paths');
   assert.ok(scriptText.includes('doctrine-check.py'), 'Auto-PR script must run doctrine-check.py');
   assert.ok(scriptText.includes('git push'), 'Auto-PR script must push node branch');
@@ -449,11 +446,15 @@ test('8. default no-token bind: server binds to 127.0.0.1 with warning when toke
 });
 
 test('9. validateBindConfig refuses explicit LAN bind without token and resolves 0.0.0.0 bind when token is set', () => {
-  assert.throws(() => validateBindConfig({ HERMES_LEADGEN_BIND: '0.0.0.0', HERMES_LEADGEN_TOKEN: '' }, null, { warn: () => {} }));
+  assert.throws(() =>
+    validateBindConfig({ HERMES_LEADGEN_BIND: '0.0.0.0', HERMES_LEADGEN_TOKEN: '' }, null, { warn: () => {} }),
+  );
   const noTokCfg = validateBindConfig({}, null, { warn: () => {} });
   assert.equal(noTokCfg.bindHost, '127.0.0.1');
   assert.equal(noTokCfg.token, '');
-  const withToken = validateBindConfig({ HERMES_LEADGEN_BIND: '0.0.0.0', HERMES_LEADGEN_TOKEN: ' token-abc ' }, null, { warn: () => {} });
+  const withToken = validateBindConfig({ HERMES_LEADGEN_BIND: '0.0.0.0', HERMES_LEADGEN_TOKEN: ' token-abc ' }, null, {
+    warn: () => {},
+  });
   assert.equal(withToken.bindHost, '0.0.0.0');
   assert.equal(withToken.token, 'token-abc');
   const defaultWithToken = validateBindConfig({ HERMES_LEADGEN_TOKEN: ' token-abc ' }, null, { warn: () => {} });
@@ -792,7 +793,14 @@ test('17. Stage E4: env.required.json, /health & /api/node/status missingEnv + s
   const envStatusFile = path.join(tmpDir, 'stage-e4-env-status.json');
   fs.writeFileSync(
     cleanDrift,
-    JSON.stringify({ checkedAt: '2026-11-16T00:00:00Z', node: 't5500', ok: true, light: 'green', driftedCount: 0, driftedFiles: [] }),
+    JSON.stringify({
+      checkedAt: '2026-11-16T00:00:00Z',
+      node: 't5500',
+      ok: true,
+      light: 'green',
+      driftedCount: 0,
+      driftedFiles: [],
+    }),
     'utf8',
   );
 
@@ -856,7 +864,10 @@ test('17. Stage E4: env.required.json, /health & /api/node/status missingEnv + s
     const listeningRe = /Listening on http:\/\/127\.0\.0\.1:(\d+)/;
     try {
       const port = await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error(`leadgen E4 timed out: stdout=${stdout} stderr=${stderr}`)), 10000);
+        const timer = setTimeout(
+          () => reject(new Error(`leadgen E4 timed out: stdout=${stdout} stderr=${stderr}`)),
+          10000,
+        );
         child.stdout.on('data', (c) => {
           stdout += String(c);
           const m = listeningRe.exec(stdout);
@@ -865,14 +876,19 @@ test('17. Stage E4: env.required.json, /health & /api/node/status missingEnv + s
             resolve(Number(m[1]));
           }
         });
-        child.stderr.on('data', (c) => { stderr += String(c); });
+        child.stderr.on('data', (c) => {
+          stderr += String(c);
+        });
         child.once('exit', (code) => {
           clearTimeout(timer);
           reject(new Error(`leadgen exited early (${code}): stdout=${stdout} stderr=${stderr}`));
         });
       });
 
-      assert.match(stdout + stderr, /Startup env check: missing required setting names: HERMES_LEADGEN_TOKEN, OMNIROUTE_API_KEY/);
+      assert.match(
+        stdout + stderr,
+        /Startup env check: missing required setting names: HERMES_LEADGEN_TOKEN, OMNIROUTE_API_KEY/,
+      );
 
       const healthRes = await httpGetJson(`http://127.0.0.1:${port}/health`);
       assert.equal(healthRes.status, 200);

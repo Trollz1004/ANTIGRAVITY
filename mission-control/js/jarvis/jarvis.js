@@ -30,10 +30,13 @@ const jarvis = {
   ownerName: '',
   claude: { sessionId: '' },
   history: [
-    { role: 'system', content: `You are JARVIS — the AI assistant embedded in this dashboard. 
+    {
+      role: 'system',
+      content: `You are JARVIS — the AI assistant embedded in this dashboard. 
 You have a dry wit and loyalty to your operator. Keep answers short enough to display on a HUD panel (under 4 sentences).
 You can discuss: system status, agents, the knowledge graph, avatar rendering, OmniRoute models, and any task assigned.
-Current capabilities: voice chat, service monitoring, agent dispatch, image generation, web search.` },
+Current capabilities: voice chat, service monitoring, agent dispatch, image generation, web search.`,
+    },
   ],
   panels: [],
   metrics: {
@@ -56,14 +59,14 @@ function createHudRing(container, segments, radius, thickness) {
   svg.style.top = '50%';
   svg.style.left = '50%';
   svg.style.transform = 'translate(-50%, -50%)';
-  
+
   const circumference = 2 * Math.PI * radius;
-  
+
   segments.forEach((seg, i) => {
     const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
     const offset = (seg.offset / 100) * circumference;
     const dash = (seg.length / 100) * circumference;
-    
+
     circle.setAttribute('cx', radius + thickness);
     circle.setAttribute('cy', radius + thickness);
     circle.setAttribute('r', radius);
@@ -74,17 +77,17 @@ function createHudRing(container, segments, radius, thickness) {
     circle.setAttribute('stroke-dashoffset', -offset);
     circle.setAttribute('opacity', seg.active ? 1 : 0.15);
     circle.style.transition = 'all 0.6s ease';
-    
+
     if (seg.animate) {
       circle.style.animation = `spin${i} ${seg.animate}s linear infinite`;
       const style = document.createElement('style');
       style.textContent = `@keyframes spin${i} { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`;
       svg.appendChild(style);
     }
-    
+
     svg.appendChild(circle);
   });
-  
+
   container.appendChild(svg);
   return svg;
 }
@@ -109,12 +112,16 @@ const browserSpeech = {
       recognition.onend = () => this.onend?.();
       this.recognition = recognition;
     }
-    try { this.recognition.start(); } catch {}
+    try {
+      this.recognition.start();
+    } catch {}
     return true;
   },
 
   stop() {
-    try { this.recognition?.stop(); } catch {}
+    try {
+      this.recognition?.stop();
+    } catch {}
   },
 
   cancelSpeaking() {
@@ -204,7 +211,9 @@ function getPushToTalk() {
 }
 
 const jarvisVoice = {
-  get recognition() { return browserSpeech.recognition; },
+  get recognition() {
+    return browserSpeech.recognition;
+  },
 
   speak(text) {
     return new Promise((resolve) => {
@@ -231,17 +240,23 @@ const jarvisVoice = {
       u.pitch = 1.05;
       u.onend = finish;
       u.onerror = finish;
-      try { synth.speak(u); } catch { finish(); }
+      try {
+        synth.speak(u);
+      } catch {
+        finish();
+      }
     });
   },
-  
-  startListening() { return getPushToTalk().tap() },
-  
+
+  startListening() {
+    return getPushToTalk().tap();
+  },
+
   stop() {
     browserSpeech.cancelSpeaking();
     getPushToTalk().end('stop');
     fetch('/api/claude/stop', { method: 'POST' }).catch(() => {});
-  }
+  },
 };
 
 // ── Brain selection and replies ─────────────────────────────────────────────
@@ -264,7 +279,9 @@ function brainUnavailableReason(id, status) {
 function setBrain(id) {
   if (!BRAINS.includes(id)) return false;
   jarvis.brain = id;
-  try { if (typeof localStorage !== 'undefined') localStorage.setItem('jarvis.brain', id); } catch {}
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem('jarvis.brain', id);
+  } catch {}
   const select = document.getElementById('jarvis-brain');
   if (select) select.value = id;
   const status = document.getElementById('jarvis-brain-status');
@@ -364,7 +381,9 @@ async function askOllama() {
   const live = addStreamRow();
   const result = await streamOllama({
     messages: jarvis.history,
-    onEvent: (event, data) => { if (event === 'delta' && live.body) live.body.textContent += data?.text || ''; },
+    onEvent: (event, data) => {
+      if (event === 'delta' && live.body) live.body.textContent += data?.text || '';
+    },
   });
   const reply = appendReply(result.text, live.body);
   await jarvisVoice.speak(reply);
@@ -398,9 +417,9 @@ async function askJarvis(text) {
 
 function setState(s) {
   jarvis.state = s;
-  document.querySelectorAll('.jarvis-state').forEach(el => el.textContent = s.toUpperCase());
+  document.querySelectorAll('.jarvis-state').forEach((el) => (el.textContent = s.toUpperCase()));
   // Only the state badge's dot changes colour; the node service dots keep their up/down class.
-  document.querySelectorAll('.jarvis-state-badge .jarvis-dot').forEach(el => {
+  document.querySelectorAll('.jarvis-state-badge .jarvis-dot').forEach((el) => {
     el.className = 'jarvis-dot jarvis-dot-' + s;
   });
   const micBtn = document.getElementById('jarvis-mic');
@@ -437,7 +456,7 @@ async function updateMetrics() {
       if (el) el.textContent = jarvis.metrics.omniModels;
     }
   } catch {}
-  
+
   // Agents = loadable skills, read from disk by the server
   try {
     const r = await fetch('/api/agents', { cache: 'no-store' });
@@ -462,7 +481,7 @@ async function updateMetrics() {
       renderNodes(d);
     }
   } catch {}
-  
+
   // Graph nodes (from app state)
   const nodesEl = document.getElementById('stat-nodes');
   if (nodesEl && nodesEl.textContent !== '—') {
@@ -522,27 +541,39 @@ async function getOwnerName() {
 function initJarvis() {
   if (jarvis.initialized) return;
   jarvis.initialized = true;
-  
+
   // HUD rings
   const hudContainer = document.getElementById('jarvis-hud');
   if (hudContainer) {
-    createHudRing(hudContainer, [
-      { offset: 0, length: 25, color: '#58a6ff', active: true },
-      { offset: 25, length: 25, color: '#00d4ff', active: true },
-      { offset: 50, length: 25, color: '#00ff41', active: true },
-      { offset: 75, length: 25, color: '#bc8cff', active: true },
-    ], 110, 6);
-    createHudRing(hudContainer, [
-      { offset: 10, length: 15, color: '#58a6ff', active: true, animate: 8 },
-      { offset: 40, length: 10, color: '#00ff41', active: true, animate: 12 },
-      { offset: 70, length: 20, color: '#ff0080', active: true, animate: 6 },
-    ], 130, 3);
+    createHudRing(
+      hudContainer,
+      [
+        { offset: 0, length: 25, color: '#58a6ff', active: true },
+        { offset: 25, length: 25, color: '#00d4ff', active: true },
+        { offset: 50, length: 25, color: '#00ff41', active: true },
+        { offset: 75, length: 25, color: '#bc8cff', active: true },
+      ],
+      110,
+      6,
+    );
+    createHudRing(
+      hudContainer,
+      [
+        { offset: 10, length: 15, color: '#58a6ff', active: true, animate: 8 },
+        { offset: 40, length: 10, color: '#00ff41', active: true, animate: 12 },
+        { offset: 70, length: 20, color: '#ff0080', active: true, animate: 6 },
+      ],
+      130,
+      3,
+    );
   }
-  
+
   // Voice
   document.getElementById('jarvis-mic')?.addEventListener('click', () => jarvisVoice.startListening());
   document.getElementById('jarvis-stop')?.addEventListener('click', () => jarvisVoice.stop());
-  document.getElementById('jarvis-conv-stop')?.addEventListener('click', () => getPushToTalk().end('conversation-stop'));
+  document
+    .getElementById('jarvis-conv-stop')
+    ?.addEventListener('click', () => getPushToTalk().end('conversation-stop'));
   const voiceGlobe = document.getElementById('jarvis-globe');
   if (voiceGlobe) {
     voiceGlobe.style.pointerEvents = 'none';
@@ -556,7 +587,8 @@ function initJarvis() {
     });
     voiceGlobe.addEventListener('pointercancel', () => getPushToTalk().release());
   }
-  const isVoiceShortcutTarget = (target) => ['input', 'textarea', 'select'].includes(String(target?.tagName || '').toLowerCase());
+  const isVoiceShortcutTarget = (target) =>
+    ['input', 'textarea', 'select'].includes(String(target?.tagName || '').toLowerCase());
   document.addEventListener('keydown', (event) => {
     if (event.repeat || event.ctrlKey || event.metaKey || isVoiceShortcutTarget(event.target)) return;
     if (event.key === ' ' || event.key === 'Spacebar') {
@@ -588,27 +620,38 @@ function initJarvis() {
   });
   const input = document.getElementById('jarvis-input');
   const send = document.getElementById('jarvis-send');
-  const submit = () => { const t = input.value.trim(); if (t) { input.value = ''; askJarvis(t); } };
+  const submit = () => {
+    const t = input.value.trim();
+    if (t) {
+      input.value = '';
+      askJarvis(t);
+    }
+  };
   send?.addEventListener('click', submit);
-  input?.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-  
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submit();
+  });
+
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
 
   (async () => {
     const [bridgeStatus, ownerName] = await Promise.all([getBridgeStatus(), getOwnerName()]);
     jarvis.ownerName = ownerName;
     let storedChoice = '';
-    try { if (typeof localStorage !== 'undefined') storedChoice = localStorage.getItem('jarvis.brain') || ''; } catch {}
+    try {
+      if (typeof localStorage !== 'undefined') storedChoice = localStorage.getItem('jarvis.brain') || '';
+    } catch {}
     const selectedBrain = pickDefaultBrain(bridgeStatus, storedChoice);
     setBrain(selectedBrain);
     for (const option of brainSelect?.options || []) {
       const available = brainAvailable(option.value, bridgeStatus);
       option.disabled = !available;
-      option.title = available ? option.textContent : `${option.textContent}: ${brainUnavailableReason(option.value, bridgeStatus)}`;
+      option.title = available
+        ? option.textContent
+        : `${option.textContent}: ${brainUnavailableReason(option.value, bridgeStatus)}`;
     }
     greetBrain(selectedBrain);
   })();
-  
 
   // Globe (keyless OSM Cesium if window.Cesium present; else stub)
   const globeHost = document.getElementById('jarvis-globe');
@@ -624,33 +667,35 @@ function initJarvis() {
   const avatarHost = document.getElementById('jarvis-avatar');
   if (avatarHost) {
     (async () => {
-    try {
-      const THREE = await import('three');
-      const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-      const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-      camera.position.set(0, 1.2, 3);
-      const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
-      renderer.setSize(avatarHost.clientWidth || 200, avatarHost.clientHeight || 280);
-      avatarHost.appendChild(renderer.domElement);
-      scene.add(new THREE.AmbientLight(0xffffff, 1));
-      loadAvatar(THREE, scene, DEFAULT_AVATAR_URL, {
-        GLTFLoader,
-        position: [0, 0, 0],
-        scale: 1,
-      }).then((handle) => {
-        jarvis.avatar = handle;
-        const animate = () => {
-          if (jarvis.avatarDisposed) return;
-          requestAnimationFrame(animate);
-          if (handle.root) handle.root.rotation.y += 0.005;
-          renderer.render(scene, camera);
-        };
-        animate();
-      }).catch((e) => console.warn('[JARVIS] avatar:', e));
-    } catch (e) {
-      console.warn('[JARVIS] avatar three:', e);
-    }
+      try {
+        const THREE = await import('three');
+        const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+        camera.position.set(0, 1.2, 3);
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(avatarHost.clientWidth || 200, avatarHost.clientHeight || 280);
+        avatarHost.appendChild(renderer.domElement);
+        scene.add(new THREE.AmbientLight(0xffffff, 1));
+        loadAvatar(THREE, scene, DEFAULT_AVATAR_URL, {
+          GLTFLoader,
+          position: [0, 0, 0],
+          scale: 1,
+        })
+          .then((handle) => {
+            jarvis.avatar = handle;
+            const animate = () => {
+              if (jarvis.avatarDisposed) return;
+              requestAnimationFrame(animate);
+              if (handle.root) handle.root.rotation.y += 0.005;
+              renderer.render(scene, camera);
+            };
+            animate();
+          })
+          .catch((e) => console.warn('[JARVIS] avatar:', e));
+      } catch (e) {
+        console.warn('[JARVIS] avatar three:', e);
+      }
     })();
   }
 
@@ -658,10 +703,28 @@ function initJarvis() {
   updateMetrics();
   setInterval(updateMetrics, 15000);
   document.addEventListener('jarvis-refresh', updateMetrics);
-  
+
   setState('idle');
 }
 
 document.addEventListener('DOMContentLoaded', initJarvis);
 
-export { jarvis, jarvisVoice, askJarvis, askClaude, askOllama, askHermes, updateMetrics, initJarvis, setState, setBrain, pickDefaultBrain, renderNodes, jarvisLog, addStreamRow, createGlobe, loadAvatar, DEFAULT_AVATAR_URL };
+export {
+  jarvis,
+  jarvisVoice,
+  askJarvis,
+  askClaude,
+  askOllama,
+  askHermes,
+  updateMetrics,
+  initJarvis,
+  setState,
+  setBrain,
+  pickDefaultBrain,
+  renderNodes,
+  jarvisLog,
+  addStreamRow,
+  createGlobe,
+  loadAvatar,
+  DEFAULT_AVATAR_URL,
+};

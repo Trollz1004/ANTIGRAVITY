@@ -75,7 +75,13 @@ export function buildEnvUpdate(existingText, values) {
 }
 
 /** Write TOKEN_ENV_KEY into .env without ever printing `values`. */
-export function writeDevtoEnv({ envPath = ENV_PATH, values, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function writeDevtoEnv({
+  envPath = ENV_PATH,
+  values,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   const existing = exists(envPath) ? readFile(envPath, 'utf8') : '';
   const updated = buildEnvUpdate(existing, values);
   writeFile(envPath, updated, 'utf8');
@@ -83,17 +89,28 @@ export function writeDevtoEnv({ envPath = ENV_PATH, values, readFile = readFileS
 
 /** Filter every trigger line matching `kind` out of a TRIGGERS.jsonl text. Pure. */
 export function removeTriggerLines(text, kind) {
-  return String(text || '')
-    .split(/\r?\n/)
-    .filter((line) => {
-      if (!line.trim()) return false;
-      try { return JSON.parse(line).kind !== kind; } catch { return true; }
-    })
-    .join('\n') + (String(text || '').trim() ? '\n' : '');
+  return (
+    String(text || '')
+      .split(/\r?\n/)
+      .filter((line) => {
+        if (!line.trim()) return false;
+        try {
+          return JSON.parse(line).kind !== kind;
+        } catch {
+          return true;
+        }
+      })
+      .join('\n') + (String(text || '').trim() ? '\n' : '')
+  );
 }
 
 /** Clear the devto setup trigger if present. */
-export function clearDevtoSetupTrigger({ triggersPath = TRIGGERS_PATH, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function clearDevtoSetupTrigger({
+  triggersPath = TRIGGERS_PATH,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   if (!exists(triggersPath)) return { cleared: false };
   const text = readFile(triggersPath, 'utf8');
   const updated = removeTriggerLines(text, 'devto_api_setup_needed');
@@ -135,11 +152,16 @@ async function main() {
   }
   writeDevtoEnv({ values: { [TOKEN_ENV_KEY]: token } });
   const cleared = clearDevtoSetupTrigger();
-  console.log(`[devto-setup] key validated (dev.to user: ${v.username || 'unknown'}). ${TOKEN_ENV_KEY} written to .env (value not shown).`);
+  console.log(
+    `[devto-setup] key validated (dev.to user: ${v.username || 'unknown'}). ${TOKEN_ENV_KEY} written to .env (value not shown).`,
+  );
   console.log('[devto-setup] setup trigger ' + (cleared.cleared ? 'cleared.' : 'was not present (nothing to clear).'));
 }
 
 const isMain = process.argv[1] && /devto-setup\.mjs$/.test(process.argv[1].replace(/\\/g, '/'));
 if (isMain) {
-  main().catch((e) => { console.error('[devto-setup] ' + String((e && e.message) || e)); process.exitCode = 1; });
+  main().catch((e) => {
+    console.error('[devto-setup] ' + String((e && e.message) || e));
+    process.exitCode = 1;
+  });
 }

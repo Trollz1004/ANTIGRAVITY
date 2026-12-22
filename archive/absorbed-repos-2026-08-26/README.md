@@ -10,11 +10,11 @@ for everything non-game, `Trollz1004/dream-online` for the game.
 
 ## Folded here
 
-| Directory | Files | What it is |
-|---|---|---|
-| `antigravity-dashboard/` | 11 | Cloudflare-Pages dashboard, superseded by Paperclip. Ships `wrangler.toml` + `functions/`. |
-| `youandinotai-links/` | 4 | Public join/verify landing. `b2b.html` was absent from `apps/youandinotai-static`. |
-| `youandinotai-join/` | 5 | Founding-membership landing. Carries `sitemap.xml` + `robots.txt`. |
+| Directory                | Files | What it is                                                                                 |
+| ------------------------ | ----- | ------------------------------------------------------------------------------------------ |
+| `antigravity-dashboard/` | 11    | Cloudflare-Pages dashboard, superseded by Paperclip. Ships `wrangler.toml` + `functions/`. |
+| `youandinotai-links/`    | 4     | Public join/verify landing. `b2b.html` was absent from `apps/youandinotai-static`.         |
+| `youandinotai-join/`     | 5     | Founding-membership landing. Carries `sitemap.xml` + `robots.txt`.                         |
 
 Placed under `archive/` rather than scattered into `apps/`. Each is a whole
 project with its own build and conventions; distributing them across the live
@@ -26,12 +26,12 @@ when something needs it** — don't wire anything up from inside `archive/`.
 `command-center`, `OpenclawDash`, `MANUS-Has-Hands`, and `EMERGENT` each trip
 `.githooks/pre-commit-canonical`:
 
-| Repo | Guard hits |
-|---|---|
-| `MANUS-Has-Hands` | **176** |
-| `OpenclawDash` | 19 |
-| `EMERGENT` | 6 |
-| `command-center` | 3 |
+| Repo              | Guard hits |
+| ----------------- | ---------- |
+| `MANUS-Has-Hands` | **176**    |
+| `OpenclawDash`    | 19         |
+| `EMERGENT`        | 6          |
+| `command-center`  | 3          |
 
 They carry the split and giving language that `BRIEFING.md` §1 bans repo-wide:
 ratio figures, on-chain contract addresses, a Solidity contract name, routing
@@ -44,7 +44,7 @@ gets swept in a scrub and a shell script does not.
 `Trollz1004/ANTIGRAVITY` is public. Folding these four verbatim would publish
 that language to the world — the precise outcome §1 was written to prevent, and
 the reason flag bots keyword-match live sites. §1 is explicit that a sentence
-*denying* a split still trips; the only safe rule is that the words never appear.
+_denying_ a split still trips; the only safe rule is that the words never appear.
 
 It also matches the standing decision in memory that this material stays out
 of the repo, the product, and doctrine entirely.
@@ -63,7 +63,7 @@ Scanned all 402 candidate files for live-key shapes — `sk_live_`, `sk-ant-`,
 `AKIA` — plus hardcoded secret assignments.
 
 **That scan missed a real key.** `EMERGENT/memory/EMERGENT_JOURNAL.md` carried a
-live `EMERGENT_LLM_KEY` (`sk-emergent-…`). My scan looked for *vendor* prefixes;
+live `EMERGENT_LLM_KEY` (`sk-emergent-…`). My scan looked for _vendor_ prefixes;
 this one uses a prefix nobody anticipated. The commit was blocked by
 `.githooks/secret-patterns.txt`, whose generic
 `sk-[A-Za-z0-9][A-Za-z0-9_-]{18,}` rule does not care which vendor invented the
@@ -115,14 +115,14 @@ That makes five repos held back by the language ban rather than by their value:
 
 Six repositories remain active, and only one of them is a loose end:
 
-| Repo | Why it stays |
-|---|---|
-| `ANTIGRAVITY` | keeper — everything non-game |
-| `dream-online` | keeper — the game |
-| `Trollz1004` | GitHub profile README; it must keep this exact name to render on the profile and cannot be folded anywhere |
-| `youandinotai-links` | **live** GitHub Pages (HTTP 200); campaign traffic is pointed at it |
-| `youandinotai-join` | **live** GitHub Pages (HTTP 200) |
-| `ANTIGRAVITYclip` | archived per the addendum above |
+| Repo                 | Why it stays                                                                                               |
+| -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `ANTIGRAVITY`        | keeper — everything non-game                                                                               |
+| `dream-online`       | keeper — the game                                                                                          |
+| `Trollz1004`         | GitHub profile README; it must keep this exact name to render on the profile and cannot be folded anywhere |
+| `youandinotai-links` | **live** GitHub Pages (HTTP 200); campaign traffic is pointed at it                                        |
+| `youandinotai-join`  | **live** GitHub Pages (HTTP 200)                                                                           |
+| `ANTIGRAVITYclip`    | archived per the addendum above                                                                            |
 
 "Two repos" is the right target and this is as close as it goes honestly: two
 keepers, one profile README that cannot move, and two live customer surfaces that
@@ -135,9 +135,9 @@ Not folded. Its local working copy (`~/projects/ANTIGRAVITYclip`, 262 files, new
 than the repo) trips `pre-commit-canonical` on `backend/graph.py`, which defines a
 `FORBIDDEN_WORDS` list.
 
-**That file is *enforcing* the ban, not violating it.** The guard cannot tell the
+**That file is _enforcing_ the ban, not violating it.** The guard cannot tell the
 difference, and it is not supposed to: `BRIEFING.md` §1 says it is dumb regex on
-purpose — *"it does not read intent, it reads words."* An enforcement list and a
+purpose — _"it does not read intent, it reads words."_ An enforcement list and a
 violation look identical to a keyword matcher, which is exactly why §1 keeps the
 canonical word list in a shell script instead of in markdown.
 

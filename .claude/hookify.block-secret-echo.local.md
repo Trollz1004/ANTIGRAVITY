@@ -9,10 +9,11 @@ pattern: (?i)(^|[;&|]\s*)(cat|type|more|less|head|tail|bat|Get-Content|gc)\s+[^;
 🛑 **Blocked: this command would print secret values.**
 
 `.env` and the process environment hold live credentials. Doctrine (Joshua, standing):
-*"you can see any file any where just dont echo secrets"* and Rule 6 — never expose
+_"you can see any file any where just dont echo secrets"_ and Rule 6 — never expose
 populated environment files or token values.
 
 **Do this instead:**
+
 - Key **names** only: `grep -oE '^[A-Za-z_][A-Za-z0-9_]*=' .env | sed 's/=$//'`
 - Load at runtime without printing: `set -a; . <(grep '^NAME=' .env); set +a` then call the tool
 - Store credentials only in `.env` (gitignored) or the encrypted OneDrive vault (never paste into repo files or configs)

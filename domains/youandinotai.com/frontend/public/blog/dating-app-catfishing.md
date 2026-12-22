@@ -1,9 +1,9 @@
 ---
-title: "Dating app catfishing: the signs and the one-dollar fix"
-description: "Learn the early signs of dating app catfishing, how stolen-photo accounts stall real meetups, and why a $1 account check stops repeat offenders."
+title: 'Dating app catfishing: the signs and the one-dollar fix'
+description: 'Learn the early signs of dating app catfishing, how stolen-photo accounts stall real meetups, and why a $1 account check stops repeat offenders.'
 date: 2026-10-01
-keyword: "dating app catfishing"
-canonical: "https://youandinotai.com/blog/dating-app-catfishing/"
+keyword: 'dating app catfishing'
+canonical: 'https://youandinotai.com/blog/dating-app-catfishing/'
 ---
 
 # Dating app catfishing: the signs and the one-dollar fix

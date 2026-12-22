@@ -14,7 +14,7 @@ import {
   Play,
   RotateCw,
   Eye,
-  Maximize2
+  Maximize2,
 } from 'lucide-react';
 
 type Props = {
@@ -99,7 +99,9 @@ export default function ControlCenter({ health, tasks, onNavigate, onOpenScreens
     fresh.forEach((alert) => knownAlertIds.current.add(alert.id));
     if (fresh.length > 0 && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       const alert = fresh[0];
-      new Notification(`Mission Control: ${alert.subject}`, { body: `${alert.previousState} → ${alert.state}: ${alert.detail}` });
+      new Notification(`Mission Control: ${alert.subject}`, {
+        body: `${alert.previousState} → ${alert.state}: ${alert.detail}`,
+      });
     }
   }, [alerts]);
 
@@ -113,11 +115,56 @@ export default function ControlCenter({ health, tasks, onNavigate, onOpenScreens
     let time = 0;
     const celestialBodies = [
       { id: 'core', name: 'C:\\ANTIGRAVITY', r: 0, color: '#00f2fe', glow: '#38bdf8', size: 16, tilt: 0, speed: 0 },
-      { id: 'gemini', name: 'Google Gemini', r: 75, color: '#4285F4', glow: '#00e5ff', size: 14, tilt: 0.25, speed: 0.012 },
-      { id: 'claude', name: 'Claude Code', r: 105, color: '#D97706', glow: '#F59E0B', size: 12, tilt: -0.3, speed: 0.009 },
-      { id: 'crossfire', name: 'Crossfire Matrix', r: 135, color: '#EC4899', glow: '#F472B6', size: 13, tilt: 0.4, speed: 0.006 },
-      { id: 'odoo', name: 'Odoo Commerce', r: 165, color: '#A855F7', glow: '#C084FC', size: 11, tilt: -0.2, speed: 0.0045 },
-      { id: 't5500', name: 'T5500 Node', r: 195, color: '#38BDF8', glow: '#7DD3FC', size: 10, tilt: 0.35, speed: 0.0035 },
+      {
+        id: 'gemini',
+        name: 'Google Gemini',
+        r: 75,
+        color: '#4285F4',
+        glow: '#00e5ff',
+        size: 14,
+        tilt: 0.25,
+        speed: 0.012,
+      },
+      {
+        id: 'claude',
+        name: 'Claude Code',
+        r: 105,
+        color: '#D97706',
+        glow: '#F59E0B',
+        size: 12,
+        tilt: -0.3,
+        speed: 0.009,
+      },
+      {
+        id: 'crossfire',
+        name: 'Crossfire Matrix',
+        r: 135,
+        color: '#EC4899',
+        glow: '#F472B6',
+        size: 13,
+        tilt: 0.4,
+        speed: 0.006,
+      },
+      {
+        id: 'odoo',
+        name: 'Odoo Commerce',
+        r: 165,
+        color: '#A855F7',
+        glow: '#C084FC',
+        size: 11,
+        tilt: -0.2,
+        speed: 0.0045,
+      },
+      {
+        id: 't5500',
+        name: 'T5500 Node',
+        r: 195,
+        color: '#38BDF8',
+        glow: '#7DD3FC',
+        size: 10,
+        tilt: 0.35,
+        speed: 0.0035,
+      },
     ];
 
     const renderMini = () => {
@@ -201,7 +248,7 @@ export default function ControlCenter({ health, tasks, onNavigate, onOpenScreens
         // Outer Aura
         const glowRad = rad * (isGemini ? 4.2 : 2.5);
         const grad = ctx.createRadialGradient(p.px, p.py, rad * 0.2, p.px, p.py, glowRad);
-        
+
         if (isGemini) {
           grad.addColorStop(0, 'rgba(0, 229, 255, 0.9)');
           grad.addColorStop(0.3, 'rgba(66, 133, 244, 0.6)');
@@ -211,7 +258,7 @@ export default function ControlCenter({ health, tasks, onNavigate, onOpenScreens
           grad.addColorStop(0, `${p.glow}bb`);
           grad.addColorStop(1, 'transparent');
         }
-        
+
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(p.px, p.py, glowRad, 0, Math.PI * 2);
@@ -339,7 +386,10 @@ export default function ControlCenter({ health, tasks, onNavigate, onOpenScreens
             </h1>
 
             <p className="text-slate-300 text-sm leading-relaxed max-w-2xl">
-              Visual intelligence, 3D spatial knowledge graph, Fable Ultracode prompt synthesis, and real-time Crossfire marketplace synchronization. Governed by unalterable doctrine from the single <code className="text-cyan-300 bg-slate-900/80 px-1.5 py-0.5 rounded font-mono">C:\ANTIGRAVITY</code> repository root.
+              Visual intelligence, 3D spatial knowledge graph, Fable Ultracode prompt synthesis, and real-time Crossfire
+              marketplace synchronization. Governed by unalterable doctrine from the single{' '}
+              <code className="text-cyan-300 bg-slate-900/80 px-1.5 py-0.5 rounded font-mono">C:\ANTIGRAVITY</code>{' '}
+              repository root.
             </p>
 
             {/* Quick Action Epic Launchpad Buttons */}
@@ -472,79 +522,324 @@ export default function ControlCenter({ health, tasks, onNavigate, onOpenScreens
         <div>
           <span className="label">Single operator view</span>
           <h1>Control Center</h1>
-          <p>One truthful view of work, service identity, support operations, repository context, and advisory judging.</p>
+          <p>
+            One truthful view of work, service identity, support operations, repository context, and advisory judging.
+          </p>
         </div>
         <div className="control-center__actions">
-          <button className="btn" type="button" onClick={() => void requestNotifications()}>Enable desktop notices</button>
-          <button className="btn btn--primary" type="button" onClick={() => void refresh()}>Refresh verified state</button>
+          <button className="btn" type="button" onClick={() => void requestNotifications()}>
+            Enable desktop notices
+          </button>
+          <button className="btn btn--primary" type="button" onClick={() => void refresh()}>
+            Refresh verified state
+          </button>
         </div>
       </section>
 
       <section className="control-summary" aria-label="Immediate operational summary">
-        <article className="control-stat"><span className="label">Live work</span><strong>{activeTasks}</strong><span>{blockedTasks} blocked</span><button type="button" onClick={() => onNavigate('board')}>Open board →</button></article>
-        <article className="control-stat"><span className="label">Service alerts</span><strong>{alertCount}</strong><span>{(services ?? []).filter((service) => service.status === 'DOWN').length} verified down</span><button type="button" onClick={() => onNavigate('services')}>Open health →</button></article>
-        <article className="control-stat"><span className="label">Support queue</span><strong>{unresolvedCases}</strong><span>local redacted cases</span><button type="button" onClick={() => document.getElementById('support-queue')?.scrollIntoView({ behavior: 'smooth' })}>Open queue →</button></article>
-        <article className="control-stat"><span className="label">Judge lanes</span><strong>{blockedJudges}</strong><span>not currently available</span><button type="button" onClick={() => onNavigate('council')}>Open council →</button></article>
+        <article className="control-stat">
+          <span className="label">Live work</span>
+          <strong>{activeTasks}</strong>
+          <span>{blockedTasks} blocked</span>
+          <button type="button" onClick={() => onNavigate('board')}>
+            Open board →
+          </button>
+        </article>
+        <article className="control-stat">
+          <span className="label">Service alerts</span>
+          <strong>{alertCount}</strong>
+          <span>{(services ?? []).filter((service) => service.status === 'DOWN').length} verified down</span>
+          <button type="button" onClick={() => onNavigate('services')}>
+            Open health →
+          </button>
+        </article>
+        <article className="control-stat">
+          <span className="label">Support queue</span>
+          <strong>{unresolvedCases}</strong>
+          <span>local redacted cases</span>
+          <button
+            type="button"
+            onClick={() => document.getElementById('support-queue')?.scrollIntoView({ behavior: 'smooth' })}
+          >
+            Open queue →
+          </button>
+        </article>
+        <article className="control-stat">
+          <span className="label">Judge lanes</span>
+          <strong>{blockedJudges}</strong>
+          <span>not currently available</span>
+          <button type="button" onClick={() => onNavigate('council')}>
+            Open council →
+          </button>
+        </article>
       </section>
 
       {error && <div className="notice notice--error">CONTROL CENTER DATA ERROR: {error}</div>}
 
       <section className="control-grid">
         <article className="control-panel control-panel--wide">
-          <div className="control-panel__head"><div><span className="label">Verified service identity</span><h2>System health</h2></div><button className="btn" type="button" onClick={() => onNavigate('services')}>Full health view</button></div>
+          <div className="control-panel__head">
+            <div>
+              <span className="label">Verified service identity</span>
+              <h2>System health</h2>
+            </div>
+            <button className="btn" type="button" onClick={() => onNavigate('services')}>
+              Full health view
+            </button>
+          </div>
           <div className="control-services">
-            {(services ?? []).length === 0 && <p className="control-empty">NO SERVICE OBSERVATION YET — STARTUP IS NOT IMPLIED.</p>}
-            {(services ?? []).map((service) => <div className="control-service" key={service.name}><span className={`dot dot--${tone(service.status)}${service.status === 'DOWN' ? ' dot--pulse' : ''}`} /><div><b>{service.name}</b><small>{service.detail}</small></div><strong className={`control-status control-status--${tone(service.status)}`}>{service.status}</strong><span className="mono">{service.status === 'UP' ? `${service.ms}ms` : '—'}</span></div>)}
+            {(services ?? []).length === 0 && (
+              <p className="control-empty">NO SERVICE OBSERVATION YET — STARTUP IS NOT IMPLIED.</p>
+            )}
+            {(services ?? []).map((service) => (
+              <div className="control-service" key={service.name}>
+                <span className={`dot dot--${tone(service.status)}${service.status === 'DOWN' ? ' dot--pulse' : ''}`} />
+                <div>
+                  <b>{service.name}</b>
+                  <small>{service.detail}</small>
+                </div>
+                <strong className={`control-status control-status--${tone(service.status)}`}>{service.status}</strong>
+                <span className="mono">{service.status === 'UP' ? `${service.ms}ms` : '—'}</span>
+              </div>
+            ))}
           </div>
         </article>
 
         <article className="control-panel">
-          <div className="control-panel__head"><div><span className="label">Repository</span><h2>Canonical source</h2></div><button className="btn" type="button" onClick={() => onNavigate('brain')}>Search repo</button></div>
-          <div className="control-facts"><div><span>Indexed nodes</span><b>{repoNodes || '—'}</b></div><div><span>Index built</span><b>{formatTime(repoBuiltAt)}</b></div><div><span>Manifest</span><b>Sanitized</b></div></div>
-          <p className="control-note">Repo visibility is source-indexed. Secrets, populated environment files, build output, and arbitrary local files remain excluded.</p>
+          <div className="control-panel__head">
+            <div>
+              <span className="label">Repository</span>
+              <h2>Canonical source</h2>
+            </div>
+            <button className="btn" type="button" onClick={() => onNavigate('brain')}>
+              Search repo
+            </button>
+          </div>
+          <div className="control-facts">
+            <div>
+              <span>Indexed nodes</span>
+              <b>{repoNodes || '—'}</b>
+            </div>
+            <div>
+              <span>Index built</span>
+              <b>{formatTime(repoBuiltAt)}</b>
+            </div>
+            <div>
+              <span>Manifest</span>
+              <b>Sanitized</b>
+            </div>
+          </div>
+          <p className="control-note">
+            Repo visibility is source-indexed. Secrets, populated environment files, build output, and arbitrary local
+            files remain excluded.
+          </p>
         </article>
 
         <article className="control-panel">
-          <div className="control-panel__head"><div><span className="label">Independent official review</span><h2>Judge availability</h2></div><button className="btn" type="button" onClick={() => onNavigate('council')}>Evidence</button></div>
-          <div className="control-judges">{judgeView?.seats?.map((seat) => <div key={seat.platform}><span className={`dot dot--${seat.state === 'AVAILABLE' ? 'green' : seat.state === 'NOT CONFIGURED' ? 'idle' : 'amber'}`} /><b>{seat.label ?? seat.platform}</b><small>{seat.state} · {seat.actualModel ?? seat.requestedModel ?? 'default'}</small></div>) ?? <p className="control-empty">OFFICIAL JUDGE STATUS NOT LOADED.</p>}</div>
+          <div className="control-panel__head">
+            <div>
+              <span className="label">Independent official review</span>
+              <h2>Judge availability</h2>
+            </div>
+            <button className="btn" type="button" onClick={() => onNavigate('council')}>
+              Evidence
+            </button>
+          </div>
+          <div className="control-judges">
+            {judgeView?.seats?.map((seat) => (
+              <div key={seat.platform}>
+                <span
+                  className={`dot dot--${seat.state === 'AVAILABLE' ? 'green' : seat.state === 'NOT CONFIGURED' ? 'idle' : 'amber'}`}
+                />
+                <b>{seat.label ?? seat.platform}</b>
+                <small>
+                  {seat.state} · {seat.actualModel ?? seat.requestedModel ?? 'default'}
+                </small>
+              </div>
+            )) ?? <p className="control-empty">OFFICIAL JUDGE STATUS NOT LOADED.</p>}
+          </div>
         </article>
 
         <article className="control-panel">
-          <div className="control-panel__head"><div><span className="label">Contextual drill-downs</span><h2>Work orchestration</h2></div><span className="pill">NO SECOND DASHBOARD</span></div>
-          <p className="control-note">Use specialist views from this single Control Center to select agents, configure a governed swarm, inspect knowledge relationships, or review bridge status.</p>
+          <div className="control-panel__head">
+            <div>
+              <span className="label">Contextual drill-downs</span>
+              <h2>Work orchestration</h2>
+            </div>
+            <span className="pill">NO SECOND DASHBOARD</span>
+          </div>
+          <p className="control-note">
+            Use specialist views from this single Control Center to select agents, configure a governed swarm, inspect
+            knowledge relationships, or review bridge status.
+          </p>
           <div className="control-center__actions">
-            <button className="btn" type="button" onClick={() => onNavigate('library')}>Open agent library</button>
-            <button className="btn btn--primary" type="button" onClick={() => onNavigate('swarm')}>Open swarm setup</button>
-            <button className="btn" type="button" onClick={() => onNavigate('graphy')}>Inspect graph</button>
-            <button className="btn" type="button" onClick={() => onNavigate('gemini95')}>Gemini 95 OS</button>
-            <button className="btn" type="button" onClick={() => onNavigate('ultracode')}>Ultracode Studio</button>
-            <button className="btn" type="button" onClick={() => onNavigate('odoo')}>Odoo Commerce</button>
-            <button className="btn" type="button" onClick={() => onNavigate('bridge')}>Review bridge</button>
+            <button className="btn" type="button" onClick={() => onNavigate('library')}>
+              Open agent library
+            </button>
+            <button className="btn btn--primary" type="button" onClick={() => onNavigate('swarm')}>
+              Open swarm setup
+            </button>
+            <button className="btn" type="button" onClick={() => onNavigate('graphy')}>
+              Inspect graph
+            </button>
+            <button className="btn" type="button" onClick={() => onNavigate('gemini95')}>
+              Gemini 95 OS
+            </button>
+            <button className="btn" type="button" onClick={() => onNavigate('ultracode')}>
+              Ultracode Studio
+            </button>
+            <button className="btn" type="button" onClick={() => onNavigate('odoo')}>
+              Odoo Commerce
+            </button>
+            <button className="btn" type="button" onClick={() => onNavigate('bridge')}>
+              Review bridge
+            </button>
           </div>
         </article>
 
         <article className="control-panel control-panel--papermates">
-          <div className="control-panel__head"><div><span className="label">Date app operations</span><h2>PaperMates</h2></div><span className="pill">TRUST-LED</span></div>
-          <p className="control-note">You&amp;i, watched over by AI—through clear choices, report and block controls, Bot Check states, optional check-ins, Circle Date coordination, and accountable human review.</p>
-          <div className="control-facts control-facts--two"><div><span>Support route</span><b>Not configured</b></div><div><span>Trust actions</span><b>Human review</b></div></div>
-          <button className="btn btn--primary" type="button" onClick={() => onNavigate('papermates')}>Open PaperMates →</button>
+          <div className="control-panel__head">
+            <div>
+              <span className="label">Date app operations</span>
+              <h2>PaperMates</h2>
+            </div>
+            <span className="pill">TRUST-LED</span>
+          </div>
+          <p className="control-note">
+            You&amp;i, watched over by AI—through clear choices, report and block controls, Bot Check states, optional
+            check-ins, Circle Date coordination, and accountable human review.
+          </p>
+          <div className="control-facts control-facts--two">
+            <div>
+              <span>Support route</span>
+              <b>Not configured</b>
+            </div>
+            <div>
+              <span>Trust actions</span>
+              <b>Human review</b>
+            </div>
+          </div>
+          <button className="btn btn--primary" type="button" onClick={() => onNavigate('papermates')}>
+            Open PaperMates →
+          </button>
         </article>
 
         <article className="control-panel control-panel--wide">
-          <div className="control-panel__head"><div><span className="label">State transitions only</span><h2>Notification center</h2></div><span className="mono">{alertCount} UNACKNOWLEDGED</span></div>
-          <div className="control-alerts">{(alerts ?? []).length === 0 && <p className="control-empty">NO SERVICE STATE TRANSITIONS RECORDED.</p>}{(alerts ?? []).slice(0, 8).map((alert) => <div className="control-alert" key={alert.id}><span className={`dot dot--${alert.state === 'UP' ? 'green' : alert.state === 'DOWN' ? 'red' : 'amber'}`} /><div><b>{alert.subject}: {alert.previousState} → {alert.state}</b><small>{alert.detail} · {formatTime(alert.createdAt)}</small></div>{alert.acknowledgedAt ? <span className="control-ack">ACKNOWLEDGED</span> : <button className="btn" type="button" onClick={() => void acknowledge(alert.id)}>Acknowledge</button>}</div>)}</div>
+          <div className="control-panel__head">
+            <div>
+              <span className="label">State transitions only</span>
+              <h2>Notification center</h2>
+            </div>
+            <span className="mono">{alertCount} UNACKNOWLEDGED</span>
+          </div>
+          <div className="control-alerts">
+            {(alerts ?? []).length === 0 && <p className="control-empty">NO SERVICE STATE TRANSITIONS RECORDED.</p>}
+            {(alerts ?? []).slice(0, 8).map((alert) => (
+              <div className="control-alert" key={alert.id}>
+                <span
+                  className={`dot dot--${alert.state === 'UP' ? 'green' : alert.state === 'DOWN' ? 'red' : 'amber'}`}
+                />
+                <div>
+                  <b>
+                    {alert.subject}: {alert.previousState} → {alert.state}
+                  </b>
+                  <small>
+                    {alert.detail} · {formatTime(alert.createdAt)}
+                  </small>
+                </div>
+                {alert.acknowledgedAt ? (
+                  <span className="control-ack">ACKNOWLEDGED</span>
+                ) : (
+                  <button className="btn" type="button" onClick={() => void acknowledge(alert.id)}>
+                    Acknowledge
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
         </article>
 
         <article className="control-panel" id="support-queue">
-          <div className="control-panel__head"><div><span className="label">Customer support administration</span><h2>Local support queue</h2></div><span className="pill">No external delivery</span></div>
-          <form className="control-support-form" onSubmit={submitCase}><input className="input" value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Redacted case subject" maxLength={140} required /><textarea className="textarea" value={summary} onChange={(event) => setSummary(event.target.value)} placeholder="Internal, redacted summary only — no payment, identity, or credential data." maxLength={900} required /><div><select className="input" value={priority} onChange={(event) => setPriority(event.target.value as typeof priority)} aria-label="Case priority"><option value="low">Low priority</option><option value="normal">Normal priority</option><option value="high">High priority</option><option value="urgent">Urgent priority</option></select><button className="btn btn--primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Create local case'}</button></div></form>
-          <div className="control-cases">{(supportCases ?? []).slice(0, 6).map((item) => <div className="control-case" key={item.id}><div><b>{item.subject}</b><small>{item.priority.toUpperCase()} · {item.status.toUpperCase()} · {formatTime(item.updatedAt)}</small><p>{item.summary}</p></div>{item.status !== 'resolved' && <button className="btn" type="button" onClick={() => void resolveCase(item.id)}>Resolve</button>}</div>)}{(supportCases ?? []).length === 0 && <p className="control-empty">NO LOCAL SUPPORT CASES. CONNECTORS ARE NOT IMPLIED.</p>}</div>
+          <div className="control-panel__head">
+            <div>
+              <span className="label">Customer support administration</span>
+              <h2>Local support queue</h2>
+            </div>
+            <span className="pill">No external delivery</span>
+          </div>
+          <form className="control-support-form" onSubmit={submitCase}>
+            <input
+              className="input"
+              value={subject}
+              onChange={(event) => setSubject(event.target.value)}
+              placeholder="Redacted case subject"
+              maxLength={140}
+              required
+            />
+            <textarea
+              className="textarea"
+              value={summary}
+              onChange={(event) => setSummary(event.target.value)}
+              placeholder="Internal, redacted summary only — no payment, identity, or credential data."
+              maxLength={900}
+              required
+            />
+            <div>
+              <select
+                className="input"
+                value={priority}
+                onChange={(event) => setPriority(event.target.value as typeof priority)}
+                aria-label="Case priority"
+              >
+                <option value="low">Low priority</option>
+                <option value="normal">Normal priority</option>
+                <option value="high">High priority</option>
+                <option value="urgent">Urgent priority</option>
+              </select>
+              <button className="btn btn--primary" type="submit" disabled={busy}>
+                {busy ? 'Saving…' : 'Create local case'}
+              </button>
+            </div>
+          </form>
+          <div className="control-cases">
+            {(supportCases ?? []).slice(0, 6).map((item) => (
+              <div className="control-case" key={item.id}>
+                <div>
+                  <b>{item.subject}</b>
+                  <small>
+                    {item.priority.toUpperCase()} · {item.status.toUpperCase()} · {formatTime(item.updatedAt)}
+                  </small>
+                  <p>{item.summary}</p>
+                </div>
+                {item.status !== 'resolved' && (
+                  <button className="btn" type="button" onClick={() => void resolveCase(item.id)}>
+                    Resolve
+                  </button>
+                )}
+              </div>
+            ))}
+            {(supportCases ?? []).length === 0 && (
+              <p className="control-empty">NO LOCAL SUPPORT CASES. CONNECTORS ARE NOT IMPLIED.</p>
+            )}
+          </div>
         </article>
 
         <article className="control-panel">
-          <div className="control-panel__head"><div><span className="label">Guardrails</span><h2>What this console will not do</h2></div></div>
-          <ul className="control-guardrails"><li>Starting a runtime requires explicit authorization.</li><li>Official judge lanes remain independent and advisory.</li><li>Customer messages, payments, and Plaid sessions are not delivered from this view.</li><li>Git delivery stays under the authorized judge workflow.</li></ul>
-          <div className="control-health-line">MISSION CONTROL API: <b>{health?.service === 'mission-control' ? 'IDENTIFIED' : 'NOT VERIFIED'}</b></div>
+          <div className="control-panel__head">
+            <div>
+              <span className="label">Guardrails</span>
+              <h2>What this console will not do</h2>
+            </div>
+          </div>
+          <ul className="control-guardrails">
+            <li>Starting a runtime requires explicit authorization.</li>
+            <li>Official judge lanes remain independent and advisory.</li>
+            <li>Customer messages, payments, and Plaid sessions are not delivered from this view.</li>
+            <li>Git delivery stays under the authorized judge workflow.</li>
+          </ul>
+          <div className="control-health-line">
+            MISSION CONTROL API: <b>{health?.service === 'mission-control' ? 'IDENTIFIED' : 'NOT VERIFIED'}</b>
+          </div>
         </article>
       </section>
     </div>

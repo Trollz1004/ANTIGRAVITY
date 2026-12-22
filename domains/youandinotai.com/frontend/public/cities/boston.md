@@ -1,9 +1,9 @@
 ---
-title: "Dating in Boston without bots"
-description: "Dating in Boston without bots on YouAndINotAI. One timed question and a $1 Bot-Shield check unlock discovery, topic boards, and the USA group chat."
+title: 'Dating in Boston without bots'
+description: 'Dating in Boston without bots on YouAndINotAI. One timed question and a $1 Bot-Shield check unlock discovery, topic boards, and the USA group chat.'
 date: 2026-10-01
-city: "Boston"
-canonical: "https://youandinotai.com/cities/boston/"
+city: 'Boston'
+canonical: 'https://youandinotai.com/cities/boston/'
 ---
 
 # Dating in Boston without bots

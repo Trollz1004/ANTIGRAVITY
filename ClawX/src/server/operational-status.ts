@@ -41,7 +41,12 @@ export async function probeOperationalIntegration(
     const observedAt = now().toISOString();
 
     if (response.status === 401 || response.status === 403) {
-      return { ...integration, status: 'auth-required', lastSeen: observedAt, detail: 'service requires authorization' };
+      return {
+        ...integration,
+        status: 'auth-required',
+        lastSeen: observedAt,
+        detail: 'service requires authorization',
+      };
     }
 
     if (!response.ok) {

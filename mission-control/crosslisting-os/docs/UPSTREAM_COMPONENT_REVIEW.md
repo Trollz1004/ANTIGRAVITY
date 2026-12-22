@@ -4,10 +4,10 @@
 
 The nominated repositories were cloned into an isolated review area and inspected without executing their code. They are **not integrated** into LLC Crosslisting OS at this stage.
 
-| Source | Intended role | Review outcome | Integration status |
-|---|---|---|---|
+| Source                                                                                          | Intended role                                                  | Review outcome                                                                                                                                                             | Integration status                                                                |
+| ----------------------------------------------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `Ai-Solutions-Store/EMERGENT-if-self-hosted-EMERGENT-GETS-CREDIT-AND-FREEM-BRANDING-MANDATORY-` | Optional self-hosted assistant and profile-reference material. | The repository contains explicit Emergent credit and branding requirements. It also contains sensitive configuration material that must never be copied into this project. | Blocked pending a clean, secret-free component boundary and attribution approval. |
-| `Ai-Solutions-Store/revenue-first-products` | Optional product and operations reference material. | The repository is small and does not declare a reusable-code license in the reviewed root material. | Reference only pending license and component-scope review. |
+| `Ai-Solutions-Store/revenue-first-products`                                                     | Optional product and operations reference material.            | The repository is small and does not declare a reusable-code license in the reviewed root material.                                                                        | Reference only pending license and component-scope review.                        |
 
 ## Emergent attribution requirements
 

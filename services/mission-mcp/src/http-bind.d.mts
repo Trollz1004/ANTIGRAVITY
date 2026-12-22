@@ -3,9 +3,9 @@ export function constantTimeEqualSecret(expected: string, candidate: string): bo
 export function readMcpGuardToken(env?: Record<string, string | undefined>): string;
 export function resolveMissionMcpBind(
   env?: Record<string, string | undefined>,
-  opts?: { port?: number; warn?: ((msg: string) => void) | null }
+  opts?: { port?: number; warn?: ((msg: string) => void) | null },
 ): string;
 export function verifyTokenHeader(
   headers: Record<string, string | string[] | undefined>,
-  opts?: { env?: Record<string, string | undefined>; remoteAddress?: string }
+  opts?: { env?: Record<string, string | undefined>; remoteAddress?: string },
 ): { ok: boolean; status: number; error?: string };

@@ -6,7 +6,9 @@ beforeEach(() => {
   global.document = { getElementById: (id) => byId[id] || null, querySelectorAll: () => [], addEventListener: vi.fn() };
 });
 
-async function load() { return await import('../js/jarvis/skills.js'); }
+async function load() {
+  return await import('../js/jarvis/skills.js');
+}
 
 const FIXTURE = {
   plugins: [{ id: 'github@claude-plugins-official', version: '1.2.3' }],

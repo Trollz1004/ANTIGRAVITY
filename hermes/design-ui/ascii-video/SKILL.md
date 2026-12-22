@@ -1,6 +1,6 @@
 ---
 name: ascii-video
-description: "ASCII video: convert video/audio to colored ASCII MP4/GIF."
+description: 'ASCII video: convert video/audio to colored ASCII MP4/GIF.'
 version: 1.0.0
 author: SHL0MS, Hermes Agent
 license: MIT
@@ -39,28 +39,28 @@ This is visual art. ASCII characters are the medium; cinema is the standard.
 
 ## Modes
 
-| Mode | Input | Output | Reference |
-|------|-------|--------|-----------|
-| **Video-to-ASCII** | Video file | ASCII recreation of source footage | `references/inputs.md` § Video Sampling |
-| **Audio-reactive** | Audio file | Generative visuals driven by audio features | `references/inputs.md` § Audio Analysis |
-| **Generative** | None (or seed params) | Procedural ASCII animation | `references/effects.md` |
-| **Hybrid** | Video + audio | ASCII video with audio-reactive overlays | Both input refs |
-| **Lyrics/text** | Audio + text/SRT | Timed text with visual effects | `references/inputs.md` § Text/Lyrics |
-| **TTS narration** | Text quotes + TTS API | Narrated testimonial/quote video with typed text | `references/inputs.md` § TTS Integration |
+| Mode               | Input                 | Output                                           | Reference                                |
+| ------------------ | --------------------- | ------------------------------------------------ | ---------------------------------------- |
+| **Video-to-ASCII** | Video file            | ASCII recreation of source footage               | `references/inputs.md` § Video Sampling  |
+| **Audio-reactive** | Audio file            | Generative visuals driven by audio features      | `references/inputs.md` § Audio Analysis  |
+| **Generative**     | None (or seed params) | Procedural ASCII animation                       | `references/effects.md`                  |
+| **Hybrid**         | Video + audio         | ASCII video with audio-reactive overlays         | Both input refs                          |
+| **Lyrics/text**    | Audio + text/SRT      | Timed text with visual effects                   | `references/inputs.md` § Text/Lyrics     |
+| **TTS narration**  | Text quotes + TTS API | Narrated testimonial/quote video with typed text | `references/inputs.md` § TTS Integration |
 
 ## Stack
 
 Single self-contained Python script per project. No GPU required.
 
-| Layer | Tool | Purpose |
-|-------|------|---------|
-| Core | Python 3.10+, NumPy | Math, array ops, vectorized effects |
-| Signal | SciPy | FFT, peak detection (audio modes) |
-| Imaging | Pillow (PIL) | Font rasterization, frame decoding, image I/O |
-| Video I/O | ffmpeg (CLI) | Decode input, encode output, mux audio |
-| Parallel | concurrent.futures | N workers for batch/clip rendering |
-| TTS | ElevenLabs API (optional) | Generate narration clips |
-| Optional | OpenCV | Video frame sampling, edge detection |
+| Layer     | Tool                      | Purpose                                       |
+| --------- | ------------------------- | --------------------------------------------- |
+| Core      | Python 3.10+, NumPy       | Math, array ops, vectorized effects           |
+| Signal    | SciPy                     | FFT, peak detection (audio modes)             |
+| Imaging   | Pillow (PIL)              | Font rasterization, frame decoding, image I/O |
+| Video I/O | ffmpeg (CLI)              | Decode input, encode output, mux audio        |
+| Parallel  | concurrent.futures        | N workers for batch/clip rendering            |
+| TTS       | ElevenLabs API (optional) | Generate narration clips                      |
+| Optional  | OpenCV                    | Video frame sampling, edge detection          |
 
 ## Pipeline Architecture
 
@@ -81,23 +81,24 @@ INPUT → ANALYZE → SCENE_FN → TONEMAP → SHADE → ENCODE
 
 ### Aesthetic Dimensions
 
-| Dimension | Options | Reference |
-|-----------|---------|-----------|
-| **Character palette** | Density ramps, block elements, symbols, scripts (katakana, Greek, runes, braille), project-specific | `architecture.md` § Palettes |
-| **Color strategy** | HSV, OKLAB/OKLCH, discrete RGB palettes, auto-generated harmony, monochrome, temperature | `architecture.md` § Color System |
-| **Background texture** | Sine fields, fBM noise, domain warp, voronoi, reaction-diffusion, cellular automata, video | `effects.md` |
-| **Primary effects** | Rings, spirals, tunnel, vortex, waves, interference, aurora, fire, SDFs, strange attractors | `effects.md` |
-| **Particles** | Sparks, snow, rain, bubbles, runes, orbits, flocking boids, flow-field followers, trails | `effects.md` § Particles |
-| **Shader mood** | Retro CRT, clean modern, glitch art, cinematic, dreamy, industrial, psychedelic | `shaders.md` |
-| **Grid density** | xs(8px) through xxl(40px), mixed per layer | `architecture.md` § Grid System |
-| **Coordinate space** | Cartesian, polar, tiled, rotated, fisheye, Möbius, domain-warped | `effects.md` § Transforms |
-| **Feedback** | Zoom tunnel, rainbow trails, ghostly echo, rotating mandala, color evolution | `composition.md` § Feedback |
-| **Masking** | Circle, ring, gradient, text stencil, animated iris/wipe/dissolve | `composition.md` § Masking |
-| **Transitions** | Crossfade, wipe, dissolve, glitch cut, iris, mask-based reveal | `shaders.md` § Transitions |
+| Dimension              | Options                                                                                             | Reference                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------- |
+| **Character palette**  | Density ramps, block elements, symbols, scripts (katakana, Greek, runes, braille), project-specific | `architecture.md` § Palettes     |
+| **Color strategy**     | HSV, OKLAB/OKLCH, discrete RGB palettes, auto-generated harmony, monochrome, temperature            | `architecture.md` § Color System |
+| **Background texture** | Sine fields, fBM noise, domain warp, voronoi, reaction-diffusion, cellular automata, video          | `effects.md`                     |
+| **Primary effects**    | Rings, spirals, tunnel, vortex, waves, interference, aurora, fire, SDFs, strange attractors         | `effects.md`                     |
+| **Particles**          | Sparks, snow, rain, bubbles, runes, orbits, flocking boids, flow-field followers, trails            | `effects.md` § Particles         |
+| **Shader mood**        | Retro CRT, clean modern, glitch art, cinematic, dreamy, industrial, psychedelic                     | `shaders.md`                     |
+| **Grid density**       | xs(8px) through xxl(40px), mixed per layer                                                          | `architecture.md` § Grid System  |
+| **Coordinate space**   | Cartesian, polar, tiled, rotated, fisheye, Möbius, domain-warped                                    | `effects.md` § Transforms        |
+| **Feedback**           | Zoom tunnel, rainbow trails, ghostly echo, rotating mandala, color evolution                        | `composition.md` § Feedback      |
+| **Masking**            | Circle, ring, gradient, text stencil, animated iris/wipe/dissolve                                   | `composition.md` § Masking       |
+| **Transitions**        | Crossfade, wipe, dissolve, glitch cut, iris, mask-based reveal                                      | `shaders.md` § Transitions       |
 
 ### Per-Section Variation
 
 Never use the same config for the entire video. For each section/scene:
+
 - **Different background effect** (or compose 2-3)
 - **Different character palette** (match the mood)
 - **Different color strategy** (or at minimum a different hue)
@@ -107,6 +108,7 @@ Never use the same config for the entire video. For each section/scene:
 ### Project-Specific Invention
 
 For every project, invent at least one of:
+
 - A custom character palette matching the theme
 - A custom background effect (combine/modify existing building blocks)
 - A custom color palette (discrete RGB set matching the brand/mood)
@@ -199,26 +201,26 @@ For segmented videos (quotes, scenes, chapters), render each as a separate clip 
 
 ## Performance Targets
 
-| Component | Budget |
-|-----------|--------|
-| Feature extraction | 1-5ms |
-| Effect function | 2-15ms |
-| Character render | 80-150ms (bottleneck) |
-| Shader pipeline | 5-25ms |
-| **Total** | ~100-200ms/frame |
+| Component          | Budget                |
+| ------------------ | --------------------- |
+| Feature extraction | 1-5ms                 |
+| Effect function    | 2-15ms                |
+| Character render   | 80-150ms (bottleneck) |
+| Shader pipeline    | 5-25ms                |
+| **Total**          | ~100-200ms/frame      |
 
 ## References
 
-| File | Contents |
-|------|----------|
-| `references/architecture.md` | Grid system, resolution presets, font selection, character palettes (20+), color system (HSV + OKLAB + discrete RGB + harmony generation), `_render_vf()` helper, GridLayer class |
-| `references/composition.md` | Pixel blend modes (20 modes), `blend_canvas()`, multi-grid composition, adaptive `tonemap()`, `FeedbackBuffer`, `PixelBlendStack`, masking/stencil system |
-| `references/effects.md` | Effect building blocks: value field generators, hue fields, noise/fBM/domain warp, voronoi, reaction-diffusion, cellular automata, SDFs, strange attractors, particle systems, coordinate transforms, temporal coherence |
-| `references/shaders.md` | `ShaderChain`, `_apply_shader_step()` dispatch, 38 shader catalog, audio-reactive scaling, transitions, tint presets, output format encoding, terminal rendering |
-| `references/scenes.md` | Scene protocol, `Renderer` class, `SCENES` table, `render_clip()`, beat-synced cutting, parallel rendering, design patterns (layer hierarchy, directional arcs, visual metaphors, compositional techniques), complete scene examples at every complexity level, scene design checklist |
-| `references/inputs.md` | Audio analysis (FFT, bands, beats), video sampling, image conversion, text/lyrics, TTS integration (ElevenLabs, voice assignment, audio mixing) |
-| `references/optimization.md` | Hardware detection, quality profiles, vectorized patterns, parallel rendering, memory management, performance budgets |
-| `references/troubleshooting.md` | NumPy broadcasting traps, blend mode pitfalls, multiprocessing/pickling, brightness diagnostics, ffmpeg issues, font problems, common mistakes |
+| File                            | Contents                                                                                                                                                                                                                                                                               |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `references/architecture.md`    | Grid system, resolution presets, font selection, character palettes (20+), color system (HSV + OKLAB + discrete RGB + harmony generation), `_render_vf()` helper, GridLayer class                                                                                                      |
+| `references/composition.md`     | Pixel blend modes (20 modes), `blend_canvas()`, multi-grid composition, adaptive `tonemap()`, `FeedbackBuffer`, `PixelBlendStack`, masking/stencil system                                                                                                                              |
+| `references/effects.md`         | Effect building blocks: value field generators, hue fields, noise/fBM/domain warp, voronoi, reaction-diffusion, cellular automata, SDFs, strange attractors, particle systems, coordinate transforms, temporal coherence                                                               |
+| `references/shaders.md`         | `ShaderChain`, `_apply_shader_step()` dispatch, 38 shader catalog, audio-reactive scaling, transitions, tint presets, output format encoding, terminal rendering                                                                                                                       |
+| `references/scenes.md`          | Scene protocol, `Renderer` class, `SCENES` table, `render_clip()`, beat-synced cutting, parallel rendering, design patterns (layer hierarchy, directional arcs, visual metaphors, compositional techniques), complete scene examples at every complexity level, scene design checklist |
+| `references/inputs.md`          | Audio analysis (FFT, bands, beats), video sampling, image conversion, text/lyrics, TTS integration (ElevenLabs, voice assignment, audio mixing)                                                                                                                                        |
+| `references/optimization.md`    | Hardware detection, quality profiles, vectorized patterns, parallel rendering, memory management, performance budgets                                                                                                                                                                  |
+| `references/troubleshooting.md` | NumPy broadcasting traps, blend mode pitfalls, multiprocessing/pickling, brightness diagnostics, ffmpeg issues, font problems, common mistakes                                                                                                                                         |
 
 ---
 
@@ -231,23 +233,27 @@ If the user asks for creative, experimental, surprising, or unconventional outpu
 - **Oblique Strategies** — when the user is maximally open ("surprise me," "something I've never seen")
 
 ### Forced Connections
+
 1. Pick a domain unrelated to the visual goal (weather systems, microbiology, architecture, fluid dynamics, textile weaving)
 2. List its core visual/structural elements (erosion → gradual reveal; mitosis → splitting duplication; weaving → interlocking patterns)
 3. Map those elements onto ASCII characters and animation patterns
 4. Synthesize — what does "erosion" or "crystallization" look like in a character grid?
 
 ### Conceptual Blending
+
 1. Name two distinct visual/conceptual spaces (e.g., ocean waves + sheet music)
 2. Map correspondences (crests = high notes, troughs = rests, foam = staccato)
 3. Blend selectively — keep the most interesting mappings, discard forced ones
 4. Develop emergent properties that exist only in the blend
 
 ### Oblique Strategies
+
 1. Draw one: "Honor thy error as a hidden intention" / "Use an old idea" / "What would your closest friend do?" / "Emphasize the flaws" / "Turn it upside down" / "Only a part, not the whole" / "Reverse"
 2. Interpret the directive against the current ASCII animation challenge
 3. Apply the lateral insight to the visual design before writing code
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

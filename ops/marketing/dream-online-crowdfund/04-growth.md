@@ -2,13 +2,13 @@
 
 ## 1. The Funnel
 
-| Stage | One Metric | How It Is TRACKED |
-|---|---|---|
-| Impression | Posts/videos seen | Native platform view count on each post (screenshot logged weekly, no paid boosting) |
-| Click | Link clicks to landing page | UTM-tagged links: `?utm_source=<platform>&utm_medium=social&utm_campaign=dream-launch&utm_content=<asset-name>`, read from landing page server logs |
-| Landing view | Sessions on the landing page | A single self-hosted counter script on the landing page (increments on page load, no third-party ad pixel) |
-| Collective page view | Visits that reach opencollective.com/dream-online | UTM parameter carried through the outbound link from the landing page to Open Collective; counted from the landing page's own outbound-click log |
-| Backer conversion | New backers per tier | Open Collective's own public contributor and budget stats (the platform's built-in dashboard), read and recorded by hand into a dated log entry, no estimate |
+| Stage                | One Metric                                        | How It Is TRACKED                                                                                                                                            |
+| -------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Impression           | Posts/videos seen                                 | Native platform view count on each post (screenshot logged weekly, no paid boosting)                                                                         |
+| Click                | Link clicks to landing page                       | UTM-tagged links: `?utm_source=<platform>&utm_medium=social&utm_campaign=dream-launch&utm_content=<asset-name>`, read from landing page server logs          |
+| Landing view         | Sessions on the landing page                      | A single self-hosted counter script on the landing page (increments on page load, no third-party ad pixel)                                                   |
+| Collective page view | Visits that reach opencollective.com/dream-online | UTM parameter carried through the outbound link from the landing page to Open Collective; counted from the landing page's own outbound-click log             |
+| Backer conversion    | New backers per tier                              | Open Collective's own public contributor and budget stats (the platform's built-in dashboard), read and recorded by hand into a dated log entry, no estimate |
 
 Every stage has exactly one owned, checkable number. No stage is reported until its own tool has produced that number.
 

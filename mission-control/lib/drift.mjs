@@ -29,7 +29,8 @@ import { createHash } from 'node:crypto';
 
 export const DRIFT_REPOS = ['Trollz1004/ANTIGRAVITY', 'Trollz1004/dream-online'];
 export const DRIFT_CACHE_MS = 5 * 60 * 1000;
-export const NO_TOKEN_DETAIL = 'GITHUB_TOKEN not set; the drift board reads GitHub through the server and never from the page';
+export const NO_TOKEN_DETAIL =
+  'GITHUB_TOKEN not set; the drift board reads GitHub through the server and never from the page';
 
 const API = 'https://api.github.com';
 const DEFAULT_BRANCH = 'main';
@@ -39,13 +40,21 @@ const REQUEST_TIMEOUT_MS = 10000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const LANE_PREFIXES = [
-  ['claude/', 'claude'], ['judge/', 'claude'], ['codex/', 'codex'], ['dependabot/', 'dependabot'],
-  ['hermes/', 'hermes'], ['opencode/', 'opencode'], ['openclaw/', 'openclaw'], ['emergent/', 'emergent'],
+  ['claude/', 'claude'],
+  ['judge/', 'claude'],
+  ['codex/', 'codex'],
+  ['dependabot/', 'dependabot'],
+  ['hermes/', 'hermes'],
+  ['opencode/', 'opencode'],
+  ['openclaw/', 'openclaw'],
+  ['emergent/', 'emergent'],
 ];
 
 const cache = new Map();
 
-export function clearDriftCache() { cache.clear(); }
+export function clearDriftCache() {
+  cache.clear();
+}
 
 /** The lane a branch belongs to, by prefix. */
 export function laneOfBranch(name) {
@@ -66,7 +75,10 @@ export function classifyBranch({ aheadBy, pr, lastCommitAt, now, staleDays = 7 }
 // A GitHub failure carries its HTTP status so the caller can tell a rate limit
 // (the whole repo is untrustworthy) from one branch that cannot be compared.
 class GithubError extends Error {
-  constructor(message, status) { super(message); this.status = status; }
+  constructor(message, status) {
+    super(message);
+    this.status = status;
+  }
 }
 
 async function githubGet(path, { token, fetchImpl }) {
@@ -76,14 +88,20 @@ async function githubGet(path, { token, fetchImpl }) {
   try {
     r = await fetchImpl(API + path, {
       signal: c.signal,
-      headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', 'User-Agent': 'jarvis-driftus' },
+      headers: {
+        Authorization: 'Bearer ' + token,
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'jarvis-driftus',
+      },
     });
   } catch (e) {
     // The message is masked here so the module keeps its own promise (no token in
     // any result) whatever the caller does with it; Node's header validation error
     // quotes the whole Authorization value.
     throw new GithubError('GitHub unreachable: ' + redactString(String((e && e.message) || e)), 0);
-  } finally { clearTimeout(t); }
+  } finally {
+    clearTimeout(t);
+  }
   const body = await r.json().catch(() => undefined);
   if (!(r.status >= 200 && r.status < 300)) {
     const why = body && body.message ? ': ' + String(body.message).slice(0, 200) : '';
@@ -91,17 +109,25 @@ async function githubGet(path, { token, fetchImpl }) {
   }
   // A 2xx whose body is not JSON (a captive portal or proxy answering 200 text/html)
   // is not a GitHub answer; treating it as an empty list would print a clean board.
-  if (body === undefined) throw new GithubError('GitHub answered ' + r.status + ' for ' + path.split('?')[0] + ' with a body that is not JSON', r.status);
+  if (body === undefined)
+    throw new GithubError(
+      'GitHub answered ' + r.status + ' for ' + path.split('?')[0] + ' with a body that is not JSON',
+      r.status,
+    );
   return body;
 }
 
 // Only printable ASCII can travel in a header; anything else would make Node
 // throw a message that quotes the value, so it is refused before any request.
 const HEADER_SAFE = /^[\x21-\x7e]+$/;
-export function tokenIsHeaderSafe(token) { return HEADER_SAFE.test(String(token || '')); }
+export function tokenIsHeaderSafe(token) {
+  return HEADER_SAFE.test(String(token || ''));
+}
 
 // Slashes in a branch name stay literal (compare/main...claude/x); everything else is escaped.
-function encodeRef(name) { return String(name).split('/').map(encodeURIComponent).join('/'); }
+function encodeRef(name) {
+  return String(name).split('/').map(encodeURIComponent).join('/');
+}
 
 // Bounded parallelism; the first error stops the other workers from starting more requests.
 async function mapLimit(items, limit, fn) {
@@ -111,7 +137,12 @@ async function mapLimit(items, limit, fn) {
   async function worker() {
     while (!failed && next < items.length) {
       const i = next++;
-      try { out[i] = await fn(items[i]); } catch (e) { failed = true; throw e; }
+      try {
+        out[i] = await fn(items[i]);
+      } catch (e) {
+        failed = true;
+        throw e;
+      }
     }
   }
   await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
@@ -141,7 +172,8 @@ async function githubGetAll(pathWithQuery, ctx, { perPage = BRANCH_PAGE, maxPage
   for (let page = 1; page <= maxPages; page += 1) {
     const sep = pathWithQuery.includes('?') ? '&' : '?';
     const chunk = await githubGet(`${pathWithQuery}${sep}per_page=${perPage}&page=${page}`, ctx);
-    if (!Array.isArray(chunk)) throw new GithubError('GitHub answered ' + pathWithQuery.split('?')[0] + ' with something other than a list', 0);
+    if (!Array.isArray(chunk))
+      throw new GithubError('GitHub answered ' + pathWithQuery.split('?')[0] + ' with something other than a list', 0);
     const list = chunk;
     items.push(...list);
     if (list.length < perPage) return { items, truncated: false };
@@ -168,7 +200,8 @@ async function readRepo(repo, { token, fetchImpl, now, staleDays }) {
     const base = pr && pr.base;
     const ref = { number: pr && pr.number, title: pr && pr.title, url: pr && pr.html_url };
     if (head && head.ref && sameRepo(head.repo) && !prByHead.has(head.ref)) prByHead.set(head.ref, ref);
-    if (base && base.ref && base.ref !== DEFAULT_BRANCH && sameRepo(base.repo) && !prByBase.has(base.ref)) prByBase.set(base.ref, { ...ref, role: 'base' });
+    if (base && base.ref && base.ref !== DEFAULT_BRANCH && sameRepo(base.repo) && !prByBase.has(base.ref))
+      prByBase.set(base.ref, { ...ref, role: 'base' });
   }
   const others = (Array.isArray(branchList) ? branchList : []).filter((b) => b && b.name && b.name !== DEFAULT_BRANCH);
   const skipped = [];
@@ -181,7 +214,8 @@ async function readRepo(repo, { token, fetchImpl, now, staleDays }) {
       skipped.push({ name: b.name, detail: e.message });
       return null;
     }
-    if (!cmp || typeof cmp.ahead_by !== 'number') throw new GithubError('GitHub compare for ' + b.name + ' carried no ahead_by count', 0);
+    if (!cmp || typeof cmp.ahead_by !== 'number')
+      throw new GithubError('GitHub compare for ' + b.name + ' carried no ahead_by count', 0);
     const aheadBy = cmp.ahead_by;
     const behindBy = Number(cmp.behind_by) || 0;
     const commits = Array.isArray(cmp && cmp.commits) ? cmp.commits : [];
@@ -190,8 +224,11 @@ async function readRepo(repo, { token, fetchImpl, now, staleDays }) {
       if (commits.length >= aheadBy) lastCommitAt = commitDate(commits[commits.length - 1]);
       else if (b.commit && b.commit.sha) {
         // The compare page was truncated (oldest commits first), so its last entry is not the head.
-        try { lastCommitAt = commitDate(await githubGet(`/repos/${repo}/commits/${b.commit.sha}`, ctx)); }
-        catch (e) { if (!isBranchLocal(e)) throw e; }
+        try {
+          lastCommitAt = commitDate(await githubGet(`/repos/${repo}/commits/${b.commit.sha}`, ctx));
+        } catch (e) {
+          if (!isBranchLocal(e)) throw e;
+        }
       }
     }
     return { name: b.name, aheadBy, behindBy, lastCommitAt };
@@ -203,12 +240,24 @@ async function readRepo(repo, { token, fetchImpl, now, staleDays }) {
     const pr = prByHead.get(c.name) || prByBase.get(c.name) || null;
     const lane = laneOfBranch(c.name);
     const status = classifyBranch({ aheadBy: c.aheadBy, pr, lastCommitAt: c.lastCommitAt, now: now(), staleDays });
-    branches.push({ name: c.name, lane, status, aheadBy: c.aheadBy, behindBy: c.behindBy, lastCommitAt: c.lastCommitAt, pr });
+    branches.push({
+      name: c.name,
+      lane,
+      status,
+      aheadBy: c.aheadBy,
+      behindBy: c.behindBy,
+      lastCommitAt: c.lastCommitAt,
+      pr,
+    });
     const tally = badges[lane] || (badges[lane] = { dead: 0, stale: 0, live: 0, working: 0 });
     tally[status.toLowerCase()] += 1;
   }
   return {
-    repo, default: DEFAULT_BRANCH, branches, badges, skipped,
+    repo,
+    default: DEFAULT_BRANCH,
+    branches,
+    badges,
+    skipped,
     truncated: branchPages.truncated || pullPages.truncated,
     fetchedAt: new Date(now()).toISOString(),
   };
@@ -219,20 +268,32 @@ async function readRepo(repo, { token, fetchImpl, now, staleDays }) {
  * full row set or { repo, status: 'DOWN', detail }. Without one: the single
  * object { status: 'NOT CONFIGURED', detail } and no network call at all.
  */
-export async function buildDriftBoard({ repos = DRIFT_REPOS, token, fetchImpl = globalThis.fetch, now = () => Date.now(), staleDays = 7 } = {}) {
+export async function buildDriftBoard({
+  repos = DRIFT_REPOS,
+  token,
+  fetchImpl = globalThis.fetch,
+  now = () => Date.now(),
+  staleDays = 7,
+} = {}) {
   if (!token || !String(token).trim()) return { status: 'NOT CONFIGURED', detail: NO_TOKEN_DETAIL };
-  if (!tokenIsHeaderSafe(String(token).trim())) return { status: 'NOT CONFIGURED', detail: 'GITHUB_TOKEN holds a character that cannot be sent in a header; fix the node .env line' };
+  if (!tokenIsHeaderSafe(String(token).trim()))
+    return {
+      status: 'NOT CONFIGURED',
+      detail: 'GITHUB_TOKEN holds a character that cannot be sent in a header; fix the node .env line',
+    };
   const tokenKey = createHash('sha256').update(String(token)).digest('hex').slice(0, 12);
-  return Promise.all(repos.map(async (repo) => {
-    const key = [repo, staleDays, tokenKey].join('|');
-    const hit = cache.get(key);
-    if (hit && now() - hit.at < DRIFT_CACHE_MS) return hit.value;
-    try {
-      const value = await readRepo(repo, { token: String(token).trim(), fetchImpl, now, staleDays });
-      cache.set(key, { at: now(), value });
-      return value;
-    } catch (e) {
-      return { repo, status: 'DOWN', detail: String((e && e.message) || e) };
-    }
-  }));
+  return Promise.all(
+    repos.map(async (repo) => {
+      const key = [repo, staleDays, tokenKey].join('|');
+      const hit = cache.get(key);
+      if (hit && now() - hit.at < DRIFT_CACHE_MS) return hit.value;
+      try {
+        const value = await readRepo(repo, { token: String(token).trim(), fetchImpl, now, staleDays });
+        cache.set(key, { at: now(), value });
+        return value;
+      } catch (e) {
+        return { repo, status: 'DOWN', detail: String((e && e.message) || e) };
+      }
+    }),
+  );
 }

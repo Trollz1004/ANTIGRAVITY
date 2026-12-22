@@ -22,11 +22,36 @@ export interface JudgeLaneDefinition {
 }
 
 export const JUDGE_LANES: readonly JudgeLaneDefinition[] = Object.freeze([
-  { platform: 'claude', label: 'Anthropic Claude', officialClient: 'Official Claude account-authenticated client', requestedModel: 'ACCOUNT_TIER_HIGHEST_REASONING' },
-  { platform: 'gemini', label: 'Google Gemini', officialClient: 'Official Gemini account-authenticated client', requestedModel: 'ACCOUNT_TIER_HIGHEST_REASONING' },
-  { platform: 'github-copilot', label: 'GitHub Copilot', officialClient: 'Official GitHub account-authenticated client', requestedModel: 'ACCOUNT_TIER_HIGHEST_REASONING' },
-  { platform: 'grok', label: 'xAI Grok', officialClient: 'Official Grok CLI — account authentication', requestedModel: 'ACCOUNT_TIER_HIGHEST_REASONING' },
-  { platform: 'openai-codex', label: 'OpenAI Codex — gpt-5.6-sol — official account authentication', officialClient: 'Official Codex account-authenticated client', requestedModel: 'gpt-5.6-sol' },
+  {
+    platform: 'claude',
+    label: 'Anthropic Claude',
+    officialClient: 'Official Claude account-authenticated client',
+    requestedModel: 'ACCOUNT_TIER_HIGHEST_REASONING',
+  },
+  {
+    platform: 'gemini',
+    label: 'Google Gemini',
+    officialClient: 'Official Gemini account-authenticated client',
+    requestedModel: 'ACCOUNT_TIER_HIGHEST_REASONING',
+  },
+  {
+    platform: 'github-copilot',
+    label: 'GitHub Copilot',
+    officialClient: 'Official GitHub account-authenticated client',
+    requestedModel: 'ACCOUNT_TIER_HIGHEST_REASONING',
+  },
+  {
+    platform: 'grok',
+    label: 'xAI Grok',
+    officialClient: 'Official Grok CLI — account authentication',
+    requestedModel: 'ACCOUNT_TIER_HIGHEST_REASONING',
+  },
+  {
+    platform: 'openai-codex',
+    label: 'OpenAI Codex — gpt-5.6-sol — official account authentication',
+    officialClient: 'Official Codex account-authenticated client',
+    requestedModel: 'gpt-5.6-sol',
+  },
 ]);
 
 export interface OfficialBridgeIdentity {
@@ -133,7 +158,9 @@ function validRoster(value: unknown): value is SignedRoster {
   if (roster.version !== 2 || !roster.signoff || roster.signoff.authority !== 'joshua') return false;
   if (!Number.isFinite(Date.parse(roster.signoff.signedAt))) return false;
   if (!Array.isArray(roster.members)) return false;
-  return roster.members.every((member) => isOfficialPlatform(member?.platform) && Boolean(clean(member?.accountId, 200)));
+  return roster.members.every(
+    (member) => isOfficialPlatform(member?.platform) && Boolean(clean(member?.accountId, 200)),
+  );
 }
 
 function readRoster(path: string): { state: RosterState; roster: SignedRoster | null } {
@@ -181,17 +208,30 @@ export class OfficialVoteEngine {
     const lane = getJudgeLane(platform);
     const identity = await this.options.resolver.resolve(platform).catch(() => null);
     if (!identity || identity.platform !== platform || !clean(identity.accountId, 200)) {
-      return { ...lane, state: 'NOT CONFIGURED', actualModel: null, detail: 'Official account-authenticated client identity is not verified.' };
+      return {
+        ...lane,
+        state: 'NOT CONFIGURED',
+        actualModel: null,
+        detail: 'Official account-authenticated client identity is not verified.',
+      };
     }
     if (platform === 'openai-codex' && identity.actualModel !== 'gpt-5.6-sol') {
-      return { ...lane, state: 'BLOCKED', actualModel: identity.actualModel, detail: 'Codex did not verify gpt-5.6-sol; no model substitution is permitted.' };
+      return {
+        ...lane,
+        state: 'BLOCKED',
+        actualModel: identity.actualModel,
+        detail: 'Codex did not verify gpt-5.6-sol; no model substitution is permitted.',
+      };
     }
     return {
       ...lane,
       officialClient: identity.officialClient || lane.officialClient,
       state: identity.state,
       actualModel: identity.actualModel,
-      detail: identity.state === 'AVAILABLE' ? 'Official client, account state, and model identity verified.' : 'Official client is authenticated but currently capacity-limited.',
+      detail:
+        identity.state === 'AVAILABLE'
+          ? 'Official client, account state, and model identity verified.'
+          : 'Official client is authenticated but currently capacity-limited.',
     };
   }
 
@@ -211,23 +251,46 @@ export class OfficialVoteEngine {
     const lane = getJudgeLane(input.platform);
     const bridgeIdentity = await this.options.resolver.resolve(input.platform);
     if (!bridgeIdentity || bridgeIdentity.platform !== input.platform || !clean(bridgeIdentity.accountId, 200)) {
-      throw new OfficialVoteError('OFFICIAL_IDENTITY_UNAVAILABLE', 'official account-authenticated client identity is unavailable');
+      throw new OfficialVoteError(
+        'OFFICIAL_IDENTITY_UNAVAILABLE',
+        'official account-authenticated client identity is unavailable',
+      );
     }
     if (!sameIdentity(bridgeIdentity.accountId, input.voterIdentity)) {
-      throw new OfficialVoteError('OFFICIAL_IDENTITY_MISMATCH', 'submitted voter identity does not match the official client identity');
+      throw new OfficialVoteError(
+        'OFFICIAL_IDENTITY_MISMATCH',
+        'submitted voter identity does not match the official client identity',
+      );
     }
     if (bridgeIdentity.state !== 'AVAILABLE') {
-      throw new OfficialVoteError('OFFICIAL_IDENTITY_UNAVAILABLE', 'official client is capacity-limited and may only abstain outside this submission route');
+      throw new OfficialVoteError(
+        'OFFICIAL_IDENTITY_UNAVAILABLE',
+        'official client is capacity-limited and may only abstain outside this submission route',
+      );
     }
     if (input.requestedModel !== lane.requestedModel || input.actualModel !== bridgeIdentity.actualModel) {
-      throw new OfficialVoteError('MODEL_MISMATCH', 'requested or actual model does not match the verified official client state');
+      throw new OfficialVoteError(
+        'MODEL_MISMATCH',
+        'requested or actual model does not match the verified official client state',
+      );
     }
-    if (input.platform === 'openai-codex' && (input.requestedModel !== 'gpt-5.6-sol' || input.actualModel !== 'gpt-5.6-sol')) {
-      throw new OfficialVoteError('MODEL_MISMATCH', 'OpenAI Codex must use gpt-5.6-sol unless Joshua explicitly records a substitute');
+    if (
+      input.platform === 'openai-codex' &&
+      (input.requestedModel !== 'gpt-5.6-sol' || input.actualModel !== 'gpt-5.6-sol')
+    ) {
+      throw new OfficialVoteError(
+        'MODEL_MISMATCH',
+        'OpenAI Codex must use gpt-5.6-sol unless Joshua explicitly records a substitute',
+      );
     }
 
     const roster = readRoster(this.rosterPath);
-    if (roster.roster && !roster.roster.members.some((member) => member.platform === input.platform && sameIdentity(member.accountId, bridgeIdentity.accountId))) {
+    if (
+      roster.roster &&
+      !roster.roster.members.some(
+        (member) => member.platform === input.platform && sameIdentity(member.accountId, bridgeIdentity.accountId),
+      )
+    ) {
       throw new OfficialVoteError('ROSTER_MEMBER_REQUIRED', 'official client identity is not a signed roster member');
     }
 
@@ -259,7 +322,9 @@ export class OfficialVoteEngine {
         .flatMap((line) => {
           try {
             const event = JSON.parse(line) as ImmutableVoteEvent;
-            return isOfficialPlatform(event.platform) && typeof event.requestedModel === 'string' ? [freezeEvent(event)] : [];
+            return isOfficialPlatform(event.platform) && typeof event.requestedModel === 'string'
+              ? [freezeEvent(event)]
+              : [];
           } catch {
             return [];
           }

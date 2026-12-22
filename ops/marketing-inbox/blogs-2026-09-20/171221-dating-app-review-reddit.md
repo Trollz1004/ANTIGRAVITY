@@ -12,19 +12,19 @@ The app's algorithm uses a combination of factors, including location, age, and 
 
 We've analyzed numerous user reviews across various platforms, highlighting both the strengths and weaknesses of You And Not AI.
 
-*   Users praise the app's ability to help them connect with like-minded individuals, but express frustration with the lack of detailed profiles and inconsistent matching.
-*   Some users have reported difficulty in getting in touch with matches, citing delayed responses or unresponsiveness from other users.
+- Users praise the app's ability to help them connect with like-minded individuals, but express frustration with the lack of detailed profiles and inconsistent matching.
+- Some users have reported difficulty in getting in touch with matches, citing delayed responses or unresponsiveness from other users.
 
 **Comparison with Other Apps**
 
 When compared to more established players in the market, You And Not AI falls short in terms of user base and features. However, its unique approach to matching and focus on providing a clean interface make it an attractive option for those seeking a more streamlined experience.
 
-*   Pros:
-    *   User-friendly interface
-    *   Clean design
-*   Cons:
-    *   Inconsistent matching
-    *   Lack of detailed profiles
+- Pros:
+  - User-friendly interface
+  - Clean design
+- Cons:
+  - Inconsistent matching
+  - Lack of detailed profiles
 
 **Conclusion**
 

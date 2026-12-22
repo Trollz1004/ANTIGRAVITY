@@ -131,9 +131,9 @@
 **Email templates:** 2
 **Landing pages deployed:** 1 (`bot-shield-20260813T023348Z.html`)
 **Files:**
+
 - `F:\ANTIGRAVITY\ops\sales\campaigns\email-drafts\campaign-20260813T023348Z.md`
 - `F:\ANTIGRAVITY\ops\sales\campaigns\landing-pages\bot-shield-20260813T023348Z.html`
-
 
 ## Cycle 3 - 20260813T023501Z
 
@@ -141,9 +141,9 @@
 **Email templates:** 2
 **Landing pages deployed:** 1 (bot-shield-20260813T023501Z.html)
 **Files:**
+
 - F:\ANTIGRAVITY\ops\sales\campaigns\email-drafts\campaign-20260813T023501Z.md
 - F:\ANTIGRAVITY\ops\sales\campaigns\landing-pages\bot-shield-20260813T023501Z.html
-
 
 ## Cycle 4 - 20260813T023509Z
 
@@ -151,9 +151,9 @@
 **Email templates:** 2
 **Landing pages deployed:** 1 (bot-shield-20260813T023509Z.html)
 **Files:**
+
 - F:\ANTIGRAVITY\ops\sales\campaigns\email-drafts\campaign-20260813T023509Z.md
 - F:\ANTIGRAVITY\ops\sales\campaigns\landing-pages\bot-shield-20260813T023509Z.html
-
 
 ## Cycle 5 - 20260813T023619Z
 
@@ -161,9 +161,9 @@
 **Email templates:** 2
 **Landing pages deployed:** 1 (bot-shield-20260813T023619Z.html)
 **Files:**
+
 - F:\ANTIGRAVITY\ops\sales\campaigns\email-drafts\campaign-20260813T023619Z.md
 - F:\ANTIGRAVITY\ops\sales\campaigns\landing-pages\bot-shield-20260813T023619Z.html
-
 
 ## Cycle 6 - 20260813T040019Z
 
@@ -171,9 +171,9 @@
 **Email templates:** 2
 **Landing pages deployed:** 1 (bot-shield-20260813T040019Z.html)
 **Files:**
+
 - F:\ANTIGRAVITY\ops\sales\campaigns\email-drafts\campaign-20260813T040019Z.md
 - F:\ANTIGRAVITY\ops\sales\campaigns\landing-pages\bot-shield-20260813T040019Z.html
-
 
 ## Cycle 7 - 20260813T042834Z
 
@@ -182,10 +182,10 @@
 **Landing pages deployed:** 1 (bot-shield-20260813T042834Z.html)
 **Affiliate content created:** 1 (affiliate-content-20260813T042834Z.md)
 **Files:**
+
 - F:\ANTIGRAVITY\ops\sales\campaigns\email-drafts\campaign-20260813T042834Z.md
 - F:\ANTIGRAVITY\ops\sales\campaigns\landing-pages\bot-shield-20260813T042834Z.html
 - F:\ANTIGRAVITY\ops\sales\campaigns\affiliate-content\affiliate-content-20260813T042834Z.md
-
 
 ## Cycle 8 - 20260813T160008Z
 
@@ -194,7 +194,7 @@
 **Landing pages deployed:** 1 (bot-shield-20260813T160008Z.html)
 **Affiliate content created:** 1 (affiliate-content-20260813T160008Z.md)
 **Files:**
+
 - F:\ANTIGRAVITY\ops\sales\campaigns\email-drafts\campaign-20260813T160008Z.md
 - F:\ANTIGRAVITY\ops\sales\campaigns\landing-pages\bot-shield-20260813T160008Z.html
 - F:\ANTIGRAVITY\ops\sales\campaigns\affiliate-content\affiliate-content-20260813T160008Z.md
-

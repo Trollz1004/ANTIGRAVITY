@@ -1,9 +1,9 @@
 ---
-title: "Dating in Detroit without bots"
-description: "Dating in Detroit without bots. Complete one timed question and a $1 check on YouAndINotAI to unlock discovery, topic boards, and the USA group chat."
+title: 'Dating in Detroit without bots'
+description: 'Dating in Detroit without bots. Complete one timed question and a $1 check on YouAndINotAI to unlock discovery, topic boards, and the USA group chat.'
 date: 2026-10-01
-city: "Detroit"
-canonical: "https://youandinotai.com/cities/detroit/"
+city: 'Detroit'
+canonical: 'https://youandinotai.com/cities/detroit/'
 ---
 
 # Dating in Detroit without bots

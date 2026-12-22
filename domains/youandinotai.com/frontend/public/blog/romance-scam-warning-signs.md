@@ -1,9 +1,9 @@
 ---
-title: "Romance scam warning signs to catch before you send money or leave the app"
-description: "Practical romance scam warning signs on dating apps, plus how YouAndINotAI requires one timed question and a one dollar payment before messaging."
+title: 'Romance scam warning signs to catch before you send money or leave the app'
+description: 'Practical romance scam warning signs on dating apps, plus how YouAndINotAI requires one timed question and a one dollar payment before messaging.'
 date: 2026-11-20
-keyword: "romance scam warning signs"
-canonical: "https://youandinotai.com/blog/romance-scam-warning-signs/"
+keyword: 'romance scam warning signs'
+canonical: 'https://youandinotai.com/blog/romance-scam-warning-signs/'
 ---
 
 # Romance scam warning signs to catch before you send money or leave the app

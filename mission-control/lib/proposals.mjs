@@ -32,14 +32,24 @@ function newId() {
 /** Read every JSONL line in `dir` (all days), skipping unparsable lines rather than throwing. */
 function readAllLines(dir) {
   if (!existsSync(dir)) return [];
-  const files = readdirSync(dir).filter((f) => f.endsWith('.jsonl')).sort();
+  const files = readdirSync(dir)
+    .filter((f) => f.endsWith('.jsonl'))
+    .sort();
   const lines = [];
   for (const f of files) {
     let text = '';
-    try { text = readFileSync(join(dir, f), 'utf8'); } catch { continue; }
+    try {
+      text = readFileSync(join(dir, f), 'utf8');
+    } catch {
+      continue;
+    }
     for (const raw of text.split(/\r?\n/)) {
       if (!raw.trim()) continue;
-      try { lines.push(JSON.parse(raw)); } catch { /* one bad line never sinks the store */ }
+      try {
+        lines.push(JSON.parse(raw));
+      } catch {
+        /* one bad line never sinks the store */
+      }
     }
   }
   return lines;
@@ -85,9 +95,19 @@ export function createProposalStore({ dir, now = () => new Date() } = {}) {
     if (!SOURCES.includes(source)) throw new Error('invalid source: ' + source);
     const at = now().toISOString();
     const rec = {
-      id: newId(), ts: at, source, kind: kind || 'post', brand, platform,
-      title: title || '', body: body || '', scheduledFor: scheduledFor || null,
-      checks: checks || {}, ...extra, state: 'PROPOSED', history: [{ at, state: 'PROPOSED' }],
+      id: newId(),
+      ts: at,
+      source,
+      kind: kind || 'post',
+      brand,
+      platform,
+      title: title || '',
+      body: body || '',
+      scheduledFor: scheduledFor || null,
+      checks: checks || {},
+      ...extra,
+      state: 'PROPOSED',
+      history: [{ at, state: 'PROPOSED' }],
     };
     persist(rec);
     index.set(rec.id, rec);

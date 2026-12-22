@@ -14,26 +14,26 @@ Self-hosted and local-model agents operating under these contracts are OPUS-ALMO
 
 ## Purged from the repository on 2026-08-25 (judge lane)
 
-| Removed | What it was |
-|---|---|
-| `.fcc.env.example` | Environment template wiring FCC through OmniRoute, including an `ANTHROPIC_API_KEY` line |
-| `.agents/memory/private/fcc-claude/IDENTITY.md` | Identity file for an `fcc-claude` executor on a node that no longer exists |
-| `ops/runbooks/FCC-DEPLOY-2026-07-26.md` | Deploy runbook, targeting a non-existent `E:\ANTIGRAVITY` |
-| `ops/runbooks/FCC-FREE-NVIDIA-2026-07-26.md` | Provider routing runbook |
-| `archive/root-cleanup-2026-08-16/legacy/START-ALL.bat` | Executable launcher that started FCC and opened its admin GUI on `:8082` |
+| Removed                                                | What it was                                                                              |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| `.fcc.env.example`                                     | Environment template wiring FCC through OmniRoute, including an `ANTHROPIC_API_KEY` line |
+| `.agents/memory/private/fcc-claude/IDENTITY.md`        | Identity file for an `fcc-claude` executor on a node that no longer exists               |
+| `ops/runbooks/FCC-DEPLOY-2026-07-26.md`                | Deploy runbook, targeting a non-existent `E:\ANTIGRAVITY`                                |
+| `ops/runbooks/FCC-FREE-NVIDIA-2026-07-26.md`           | Provider routing runbook                                                                 |
+| `archive/root-cleanup-2026-08-16/legacy/START-ALL.bat` | Executable launcher that started FCC and opened its admin GUI on `:8082`                 |
 
 Code corrected rather than deleted, because the file had other reasons to exist:
 
-| File | Correction |
-|---|---|
-| `scripts/opencode-wsl.sh` | Sourced `~/.fcc/.env` for provider keys and set `ANTHROPIC_API_KEY=fcc-no-auth`. Rewritten to use the OmniRoute gateway. The Anthropic key is gone entirely — doctrine is that one is never needed and may never exist. |
-| `apps/orbital-studio/components/BridgePanel.tsx`, `types.ts` | Presented `FCC-Claude` as a bridge target that "validated" work. Replaced with `Hermes`, and the copy now says a harness prepares a packet while only a judge validates and lands it. |
-| `.agents/skills/t5500-ops/SKILL.md` | Advertised a `/api/bridge/fcc` route. Removed; no such route exists in Mission Control code. |
-| `scripts/cli-opus-real.sh` | Comment reference cleaned. |
+| File                                                         | Correction                                                                                                                                                                                                              |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/opencode-wsl.sh`                                    | Sourced `~/.fcc/.env` for provider keys and set `ANTHROPIC_API_KEY=fcc-no-auth`. Rewritten to use the OmniRoute gateway. The Anthropic key is gone entirely — doctrine is that one is never needed and may never exist. |
+| `apps/orbital-studio/components/BridgePanel.tsx`, `types.ts` | Presented `FCC-Claude` as a bridge target that "validated" work. Replaced with `Hermes`, and the copy now says a harness prepares a packet while only a judge validates and lands it.                                   |
+| `.agents/skills/t5500-ops/SKILL.md`                          | Advertised a `/api/bridge/fcc` route. Removed; no such route exists in Mission Control code.                                                                                                                            |
+| `scripts/cli-opus-real.sh`                                   | Comment reference cleaned.                                                                                                                                                                                              |
 
 ## Deliberately left in place
 
-**`apps/canonical-record/index.html`** mentions FCC once, in a hard rule that *forbids* it holding an Anthropic key. That file is Joshua's signed canonical record with a SHA-256 anchor, and editing its text would invalidate the signature it exists to prove. The mention constrains FCC rather than enabling it. Leave it alone.
+**`apps/canonical-record/index.html`** mentions FCC once, in a hard rule that _forbids_ it holding an Anthropic key. That file is Joshua's signed canonical record with a SHA-256 anchor, and editing its text would invalidate the signature it exists to prove. The mention constrains FCC rather than enabling it. Leave it alone.
 
 **Historical audit and memory records** — ClawX audit documents, `.agents/memory/shared/ledger.jsonl`, journals, and this file — retain FCC references as evidence of what happened. Evidence is not instruction. Removing it would destroy the record of why the ban exists.
 

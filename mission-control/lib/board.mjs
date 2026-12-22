@@ -23,9 +23,14 @@ export function parseVote(text) {
   const hasNo = WORD('no').test(t);
   const vote = hasYes && hasNo ? null : hasYes ? 'YES' : hasNo ? 'NO' : null;
   // One-line reason: the first line that carries information beyond the bare vote.
-  const reason = t.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)
-    .filter((l) => !/^(?:i\s+)?vote\b|^final\s+answer\b/i.test(l) && !/^\**\s*(?:yes|no)\b[^a-z]*\**$/i.test(l))
-    .map((l) => l.replace(/^\W+/, '')).find(Boolean) || '';
+  const reason =
+    t
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .filter((l) => !/^(?:i\s+)?vote\b|^final\s+answer\b/i.test(l) && !/^\**\s*(?:yes|no)\b[^a-z]*\**$/i.test(l))
+      .map((l) => l.replace(/^\W+/, ''))
+      .find(Boolean) || '';
   return { vote, reason: reason.slice(0, 160) || null };
 }
 
@@ -42,9 +47,18 @@ export function tally(seats, { founderVote } = {}) {
   const abstain = votes.length - yes - no;
   const cast = yes + no;
   if (cast < 4) return { yes, no, abstain, cast, tie: false, outcome: 'NO QUORUM', tieBreak: null };
-  if (yes !== no) return { yes, no, abstain, cast, tie: false, outcome: yes > no ? 'PASSED' : 'FAILED', tieBreak: null };
+  if (yes !== no)
+    return { yes, no, abstain, cast, tie: false, outcome: yes > no ? 'PASSED' : 'FAILED', tieBreak: null };
   if (founderVote === 'YES' || founderVote === 'NO') {
-    return { yes, no, abstain, cast, tie: true, outcome: founderVote === 'YES' ? 'PASSED' : 'FAILED', tieBreak: founderVote };
+    return {
+      yes,
+      no,
+      abstain,
+      cast,
+      tie: true,
+      outcome: founderVote === 'YES' ? 'PASSED' : 'FAILED',
+      tieBreak: founderVote,
+    };
   }
   return { yes, no, abstain, cast, tie: true, outcome: 'FOUNDER DECIDES', tieBreak: null };
 }

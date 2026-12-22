@@ -1,11 +1,11 @@
-import { useAuth } from "@/_core/hooks/useAuth";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useAuth } from '@/_core/hooks/useAuth';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+} from '@/components/ui/dropdown-menu';
 import {
   Sidebar,
   SidebarContent,
@@ -18,37 +18,45 @@ import {
   SidebarProvider,
   SidebarTrigger,
   useSidebar,
-} from "@/components/ui/sidebar";
-import { startLogin } from "@/const";
-import { useIsMobile } from "@/hooks/useMobile";
-import { Activity, BookOpenCheck, Bot, Boxes, LayoutDashboard, ListChecks, LogOut, PanelLeft, ScrollText, Settings, Warehouse } from "lucide-react";
-import { CSSProperties, useEffect, useRef, useState } from "react";
-import { useLocation } from "wouter";
+} from '@/components/ui/sidebar';
+import { startLogin } from '@/const';
+import { useIsMobile } from '@/hooks/useMobile';
+import {
+  Activity,
+  BookOpenCheck,
+  Bot,
+  Boxes,
+  LayoutDashboard,
+  ListChecks,
+  LogOut,
+  PanelLeft,
+  ScrollText,
+  Settings,
+  Warehouse,
+} from 'lucide-react';
+import { CSSProperties, useEffect, useRef, useState } from 'react';
+import { useLocation } from 'wouter';
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
-import { Button } from "./ui/button";
+import { Button } from './ui/button';
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Control Room", path: "/" },
-  { icon: Boxes, label: "Catalog", path: "/catalog" },
-  { icon: Warehouse, label: "Inventory", path: "/inventory" },
-  { icon: ListChecks, label: "Listing Desk", path: "/listings" },
-  { icon: ScrollText, label: "Activity", path: "/activity" },
-  { icon: Activity, label: "Exceptions", path: "/exceptions" },
-  { icon: Bot, label: "Profiles", path: "/profiles" },
-  { icon: Settings, label: "Controls", path: "/controls" },
-  { icon: BookOpenCheck, label: "Credits", path: "/credits" },
+  { icon: LayoutDashboard, label: 'Control Room', path: '/' },
+  { icon: Boxes, label: 'Catalog', path: '/catalog' },
+  { icon: Warehouse, label: 'Inventory', path: '/inventory' },
+  { icon: ListChecks, label: 'Listing Desk', path: '/listings' },
+  { icon: ScrollText, label: 'Activity', path: '/activity' },
+  { icon: Activity, label: 'Exceptions', path: '/exceptions' },
+  { icon: Bot, label: 'Profiles', path: '/profiles' },
+  { icon: Settings, label: 'Controls', path: '/controls' },
+  { icon: BookOpenCheck, label: 'Credits', path: '/credits' },
 ];
 
-const SIDEBAR_WIDTH_KEY = "sidebar-width";
+const SIDEBAR_WIDTH_KEY = 'sidebar-width';
 const DEFAULT_WIDTH = 280;
 const MIN_WIDTH = 200;
 const MAX_WIDTH = 480;
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const [sidebarWidth, setSidebarWidth] = useState(() => {
     const saved = localStorage.getItem(SIDEBAR_WIDTH_KEY);
     return saved ? parseInt(saved, 10) : DEFAULT_WIDTH;
@@ -60,7 +68,7 @@ export default function DashboardLayout({
   }, [sidebarWidth]);
 
   if (loading) {
-    return <DashboardLayoutSkeleton />
+    return <DashboardLayoutSkeleton />;
   }
 
   if (!user) {
@@ -68,18 +76,12 @@ export default function DashboardLayout({
       <div className="flex items-center justify-center min-h-screen">
         <div className="flex flex-col items-center gap-8 p-8 max-w-md w-full">
           <div className="flex flex-col items-center gap-6">
-            <h1 className="text-2xl font-semibold tracking-tight text-center">
-              Sign in to continue
-            </h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-center">Sign in to continue</h1>
             <p className="text-sm text-muted-foreground text-center max-w-sm">
               Access to this dashboard requires authentication. Continue to launch the login flow.
             </p>
           </div>
-          <Button
-            onClick={() => startLogin()}
-            size="lg"
-            className="w-full shadow-lg hover:shadow-xl transition-all"
-          >
+          <Button onClick={() => startLogin()} size="lg" className="w-full shadow-lg hover:shadow-xl transition-all">
             Sign in
           </Button>
         </div>
@@ -91,13 +93,11 @@ export default function DashboardLayout({
     <SidebarProvider
       style={
         {
-          "--sidebar-width": `${sidebarWidth}px`,
+          '--sidebar-width': `${sidebarWidth}px`,
         } as CSSProperties
       }
     >
-      <DashboardLayoutContent setSidebarWidth={setSidebarWidth}>
-        {children}
-      </DashboardLayoutContent>
+      <DashboardLayoutContent setSidebarWidth={setSidebarWidth}>{children}</DashboardLayoutContent>
     </SidebarProvider>
   );
 }
@@ -107,17 +107,14 @@ type DashboardLayoutContentProps = {
   setSidebarWidth: (width: number) => void;
 };
 
-function DashboardLayoutContent({
-  children,
-  setSidebarWidth,
-}: DashboardLayoutContentProps) {
+function DashboardLayoutContent({ children, setSidebarWidth }: DashboardLayoutContentProps) {
   const { user, logout } = useAuth();
   const [location, setLocation] = useLocation();
   const { state, toggleSidebar } = useSidebar();
-  const isCollapsed = state === "collapsed";
+  const isCollapsed = state === 'collapsed';
   const [isResizing, setIsResizing] = useState(false);
   const sidebarRef = useRef<HTMLDivElement>(null);
-  const activeMenuItem = menuItems.find(item => item.path === location);
+  const activeMenuItem = menuItems.find((item) => item.path === location);
   const isMobile = useIsMobile();
 
   useEffect(() => {
@@ -142,28 +139,24 @@ function DashboardLayoutContent({
     };
 
     if (isResizing) {
-      document.addEventListener("mousemove", handleMouseMove);
-      document.addEventListener("mouseup", handleMouseUp);
-      document.body.style.cursor = "col-resize";
-      document.body.style.userSelect = "none";
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = 'col-resize';
+      document.body.style.userSelect = 'none';
     }
 
     return () => {
-      document.removeEventListener("mousemove", handleMouseMove);
-      document.removeEventListener("mouseup", handleMouseUp);
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
+      document.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseup', handleMouseUp);
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
     };
   }, [isResizing, setSidebarWidth]);
 
   return (
     <>
       <div className="relative" ref={sidebarRef}>
-        <Sidebar
-          collapsible="icon"
-          className="border-r-0"
-          disableTransition={isResizing}
-        >
+        <Sidebar collapsible="icon" className="border-r-0" disableTransition={isResizing}>
           <SidebarHeader className="h-16 justify-center">
             <div className="flex items-center gap-3 px-2 transition-all w-full">
               <button
@@ -176,7 +169,9 @@ function DashboardLayoutContent({
               {!isCollapsed ? (
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="flex items-center gap-2 font-semibold tracking-tight truncate">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950 text-[10px] font-bold tracking-[0.12em] text-teal-200">CL</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950 text-[10px] font-bold tracking-[0.12em] text-teal-200">
+                      CL
+                    </span>
                     <span>LLC Crosslisting OS</span>
                   </span>
                 </div>
@@ -186,7 +181,7 @@ function DashboardLayoutContent({
 
           <SidebarContent className="gap-0">
             <SidebarMenu className="px-2 py-1">
-              {menuItems.map(item => {
+              {menuItems.map((item) => {
                 const isActive = location === item.path;
                 return (
                   <SidebarMenuItem key={item.path}>
@@ -196,9 +191,7 @@ function DashboardLayoutContent({
                       tooltip={item.label}
                       className={`h-10 transition-all font-normal`}
                     >
-                      <item.icon
-                        className={`h-4 w-4 ${isActive ? "text-primary" : ""}`}
-                      />
+                      <item.icon className={`h-4 w-4 ${isActive ? 'text-primary' : ''}`} />
                       <span>{item.label}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
@@ -217,20 +210,13 @@ function DashboardLayoutContent({
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 min-w-0 group-data-[collapsible=icon]:hidden">
-                    <p className="text-sm font-medium truncate leading-none">
-                      {user?.name || "-"}
-                    </p>
-                    <p className="text-xs text-muted-foreground truncate mt-1.5">
-                      {user?.email || "-"}
-                    </p>
+                    <p className="text-sm font-medium truncate leading-none">{user?.name || '-'}</p>
+                    <p className="text-xs text-muted-foreground truncate mt-1.5">{user?.email || '-'}</p>
                   </div>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
-                <DropdownMenuItem
-                  onClick={logout}
-                  className="cursor-pointer text-destructive focus:text-destructive"
-                >
+                <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive focus:text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
                   <span>Sign out</span>
                 </DropdownMenuItem>
@@ -239,7 +225,7 @@ function DashboardLayoutContent({
           </SidebarFooter>
         </Sidebar>
         <div
-          className={`absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-primary/20 transition-colors ${isCollapsed ? "hidden" : ""}`}
+          className={`absolute top-0 right-0 w-1 h-full cursor-col-resize hover:bg-primary/20 transition-colors ${isCollapsed ? 'hidden' : ''}`}
           onMouseDown={() => {
             if (isCollapsed) return;
             setIsResizing(true);
@@ -255,9 +241,7 @@ function DashboardLayoutContent({
               <SidebarTrigger className="h-9 w-9 rounded-lg bg-background" />
               <div className="flex items-center gap-3">
                 <div className="flex flex-col gap-1">
-                  <span className="tracking-tight text-foreground">
-                    {activeMenuItem?.label ?? "Menu"}
-                  </span>
+                  <span className="tracking-tight text-foreground">{activeMenuItem?.label ?? 'Menu'}</span>
                 </div>
               </div>
             </div>

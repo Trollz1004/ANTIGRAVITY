@@ -139,7 +139,9 @@ test('fleet-map.json matches the reviewed array-schema bytes with exactly alienw
   assert.equal(data.nodes.alienware.githubAccount, 'Trollz1004');
   assert.equal(data.nodes.t5500.githubAccount, 'Trollz1004');
   assert.ok(Array.isArray(data.nodes.t5500.repos) && data.nodes.t5500.repos.includes('Trollz1004/ANTIGRAVITY'));
-  assert.ok(Array.isArray(data.nodes.alienware.repos) && data.nodes.alienware.repos.includes('Trollz1004/dream-online'));
+  assert.ok(
+    Array.isArray(data.nodes.alienware.repos) && data.nodes.alienware.repos.includes('Trollz1004/dream-online'),
+  );
   assert.ok(Array.isArray(data.nodes.alienware.harnesses) && data.nodes.alienware.harnesses.includes('gemini'));
   assert.ok(Array.isArray(data.nodes.t5500.harnesses) && data.nodes.t5500.harnesses.includes('hermes'));
   assert.ok(Array.isArray(data.services), 'canonical fleet-map.json must use array-schema for services');
@@ -330,7 +332,10 @@ test('resolveLocalNode names the fleet node that owns one of this machine IPv4 a
     nodes: { t5500: { id: 't5500', ip: '10.99.0.15' }, alienware: { id: 'alienware', ip: '10.99.0.40' } },
     services: [],
   };
-  assert.equal(mod.resolveLocalNode({ interfaces: { eth0: [nic('10.99.0.40')] }, fleetMap: customMap })?.id, 'alienware');
+  assert.equal(
+    mod.resolveLocalNode({ interfaces: { eth0: [nic('10.99.0.40')] }, fleetMap: customMap })?.id,
+    'alienware',
+  );
   assert.equal(mod.resolveLocalNode({ interfaces: { eth0: [nic(STUDIO_IP)] }, fleetMap: customMap }), null);
 });
 
@@ -860,7 +865,10 @@ test('firewall-allowlist.ps1 prints the Mission OS rule for the node the map pla
   try {
     // A map that places Mission OS on STUDIO-4070TI gives STUDIO exactly that one inbound rule.
     const studioMap = JSON.parse(fs.readFileSync(MAP_PATH, 'utf8'));
-    Object.assign(studioMap.services.find((s) => s.id === 'mission-os'), { node: 'studio-4070ti', host: STUDIO_IP });
+    Object.assign(
+      studioMap.services.find((s) => s.id === 'mission-os'),
+      { node: 'studio-4070ti', host: STUDIO_IP },
+    );
     const studioMapPath = path.join(tmpDir, 'fleet-map-studio.json');
     fs.writeFileSync(studioMapPath, JSON.stringify(studioMap, null, 2), 'utf8');
     const studioAll = run(['-MapPath', studioMapPath]);

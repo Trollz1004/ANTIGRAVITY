@@ -21,11 +21,11 @@ Built and running on `192.168.0.15:9134`. Identity verified:
 **Parity against live MC5 is proven, not assumed** — measured 2026-08-26 with
 both services up:
 
-| Route | MC5 `:3151` | this `:9134` | Result |
-|---|---|---|---|
-| `GET /api/official-votes/view` | 1525 B | 1525 B | **byte-identical** |
-| `GET /api/official-votes/status` | 1500 B | 1500 B | **byte-identical** |
-| `POST /api/official-votes` (invalid body) | 409 | 409 | same error path |
+| Route                                     | MC5 `:3151` | this `:9134` | Result             |
+| ----------------------------------------- | ----------- | ------------ | ------------------ |
+| `GET /api/official-votes/view`            | 1525 B      | 1525 B       | **byte-identical** |
+| `GET /api/official-votes/status`          | 1500 B      | 1500 B       | **byte-identical** |
+| `POST /api/official-votes` (invalid body) | 409         | 409          | same error path    |
 
 No ballot has ever been cast — no `official-judge-events.ndjson` exists anywhere
 on this machine — so the migration carries no historical state at risk.

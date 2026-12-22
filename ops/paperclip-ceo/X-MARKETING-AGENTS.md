@@ -6,6 +6,7 @@ runtime: %USERPROFILE%/.grok/bin/grok.exe
 identity: official grok.com CLI
 not: OmniRoute, Hermes, OpenClaw, Codex, Claude, Gemini, third-party router or harness
 -->
+
 # X Marketing Agent (Grok) — Retired v1 Orchestrator Pointer
 
 > **Status: RETIRED.** Legacy orchestrator heartbeat wiring in `ops/paperclip-ceo/` is decommissioned. Follow `docs/standards/AGENT-STANDARD.md`, `.agents/skills/grok-standing/SKILL.md`, and `ops/paperclip-ceo/X-GROK-STRATEGY.md`.

@@ -1,9 +1,9 @@
 ---
-title: "Dating in El Paso without bots"
-description: "Dating in El Paso without bots on YouAndINotAI. Pass one timed question and a $1 Bot-Shield check to unlock messaging, topic boards, and the USA group chat."
+title: 'Dating in El Paso without bots'
+description: 'Dating in El Paso without bots on YouAndINotAI. Pass one timed question and a $1 Bot-Shield check to unlock messaging, topic boards, and the USA group chat.'
 date: 2026-10-01
-city: "El Paso"
-canonical: "https://youandinotai.com/cities/el-paso/"
+city: 'El Paso'
+canonical: 'https://youandinotai.com/cities/el-paso/'
 ---
 
 # Dating in El Paso without bots

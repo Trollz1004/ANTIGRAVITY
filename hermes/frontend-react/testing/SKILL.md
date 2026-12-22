@@ -1,6 +1,6 @@
 ---
 name: testing
-description: "TDD loops, Playwright automation, unit/integration/e2e, test pyramids."
+description: 'TDD loops, Playwright automation, unit/integration/e2e, test pyramids.'
 version: 1.0.0
 author: Joshua (joshlcoleman), Hermes Agent
 license: MIT
@@ -22,13 +22,13 @@ metadata:
 
 ## Quick Reference
 
-| Type | Tool | When |
-|------|------|------|
-| Unit | Vitest/Jest | Pure functions, hooks |
-| Integration | Testing Library | Component behavior |
-| E2E | Playwright | Full user flows |
-| API | Supertest/Vitest | API routes |
-| Visual | Playwright/Chromium | Visual regression |
+| Type        | Tool                | When                  |
+| ----------- | ------------------- | --------------------- |
+| Unit        | Vitest/Jest         | Pure functions, hooks |
+| Integration | Testing Library     | Component behavior    |
+| E2E         | Playwright          | Full user flows       |
+| API         | Supertest/Vitest    | API routes            |
+| Visual      | Playwright/Chromium | Visual regression     |
 
 ## Test Pyramid
 
@@ -133,6 +133,7 @@ export default defineConfig({
 - [ ] E2E covers critical user flows
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

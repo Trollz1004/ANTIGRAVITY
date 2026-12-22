@@ -17,20 +17,20 @@ Enforce identical repository-ruleset guarantees on `Trollz1004/ANTIGRAVITY` (`ma
 
 ## 2. Live Ruleset Audit (2026-11-16)
 
-| Property | `Trollz1004/dream-online` | `Trollz1004/ANTIGRAVITY` |
-| --- | --- | --- |
-| Ruleset ID | `24055763` | `23633706` |
-| Name | `main: tests before merge` | `main-quality-gate` |
-| Enforcement | `active` | `active` |
-| Target | `branch` | `branch` |
-| Ref Condition (`include`) | `["~DEFAULT_BRANCH"]` | `["refs/heads/main"]` (canonicalized to `["~DEFAULT_BRANCH"]`) |
-| Bypass Actors | `[]` (`never`) | `[]` (`never`) |
-| Block Deletion (`deletion`) | Enabled | Enabled |
-| Block Force Push (`non_fast_forward`) | Enabled | Enabled |
-| Require Pull Request (`pull_request`) | Enabled (`allowed_merge_methods: ["merge"]`) | Enabled (`allowed_merge_methods: ["merge"]`) |
-| Unattributed Change Extra Approval | `true` | `true` |
-| Required Status Checks (Pre-`-Apply` Live) | `Local smoke and contract checks`, `Engine headless suite` | `quality-gate`, `doctrine-check`, `guardian-check`, `Scan for forbidden patterns` |
-| Required Status Checks (Canonical Target) | `Local smoke and contract checks`, `Engine headless suite` | `quality-gate`, `doctrine-check`, `guardian-check`, `Scan for forbidden patterns`, `eslint-prettier-check`, `code`, `Validate adapter manifests`, `Cockpit never on a public path`, `Enforce Mission Control role wall` |
+| Property                                   | `Trollz1004/dream-online`                                  | `Trollz1004/ANTIGRAVITY`                                                                                                                                                                                                |
+| ------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ruleset ID                                 | `24055763`                                                 | `23633706`                                                                                                                                                                                                              |
+| Name                                       | `main: tests before merge`                                 | `main-quality-gate`                                                                                                                                                                                                     |
+| Enforcement                                | `active`                                                   | `active`                                                                                                                                                                                                                |
+| Target                                     | `branch`                                                   | `branch`                                                                                                                                                                                                                |
+| Ref Condition (`include`)                  | `["~DEFAULT_BRANCH"]`                                      | `["refs/heads/main"]` (canonicalized to `["~DEFAULT_BRANCH"]`)                                                                                                                                                          |
+| Bypass Actors                              | `[]` (`never`)                                             | `[]` (`never`)                                                                                                                                                                                                          |
+| Block Deletion (`deletion`)                | Enabled                                                    | Enabled                                                                                                                                                                                                                 |
+| Block Force Push (`non_fast_forward`)      | Enabled                                                    | Enabled                                                                                                                                                                                                                 |
+| Require Pull Request (`pull_request`)      | Enabled (`allowed_merge_methods: ["merge"]`)               | Enabled (`allowed_merge_methods: ["merge"]`)                                                                                                                                                                            |
+| Unattributed Change Extra Approval         | `true`                                                     | `true`                                                                                                                                                                                                                  |
+| Required Status Checks (Pre-`-Apply` Live) | `Local smoke and contract checks`, `Engine headless suite` | `quality-gate`, `doctrine-check`, `guardian-check`, `Scan for forbidden patterns`                                                                                                                                       |
+| Required Status Checks (Canonical Target)  | `Local smoke and contract checks`, `Engine headless suite` | `quality-gate`, `doctrine-check`, `guardian-check`, `Scan for forbidden patterns`, `eslint-prettier-check`, `code`, `Validate adapter manifests`, `Cockpit never on a public path`, `Enforce Mission Control role wall` |
 
 ### Why These Checks (and Not Path-Filtered Checks)
 

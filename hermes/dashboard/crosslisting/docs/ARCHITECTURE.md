@@ -8,28 +8,28 @@ No marketplace action is implicitly authorized. A listing creation, revision, in
 
 ## Core modules
 
-| Module | Responsibility | Control boundary |
-|---|---|---|
-| Canonical catalog | Stores verified product and media facts. | Only verified records can generate a listing payload. |
-| Inventory ledger | Tracks on-hand, reserved, and available quantity. | Available quantity may never be negative. |
-| Channel adapters | Translate catalog records into channel-specific payloads. | A channel can submit work only when enabled and capability checks pass. |
-| Approval controls | Gates create, revise, and synchronization actions. | Approval policy is evaluated before submission. |
-| Exception queue | Holds invalid, incomplete, unsupported, or failed work. | Exceptions require a recorded resolution. |
-| Automation profiles | Give each approved use case a scoped purpose, memory reference, skill set, and allowed actions. | Profiles cannot bypass approvals or access credentials. |
-| Activity ledger | Records actions, decisions, payload outcomes, and status changes. | Entries are append-only from application workflows. |
-| Credentials and policy settings | Reports non-sensitive connection state and operating defaults. | Secret values remain server-side environment values and are never returned to the browser. |
+| Module                          | Responsibility                                                                                  | Control boundary                                                                           |
+| ------------------------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Canonical catalog               | Stores verified product and media facts.                                                        | Only verified records can generate a listing payload.                                      |
+| Inventory ledger                | Tracks on-hand, reserved, and available quantity.                                               | Available quantity may never be negative.                                                  |
+| Channel adapters                | Translate catalog records into channel-specific payloads.                                       | A channel can submit work only when enabled and capability checks pass.                    |
+| Approval controls               | Gates create, revise, and synchronization actions.                                              | Approval policy is evaluated before submission.                                            |
+| Exception queue                 | Holds invalid, incomplete, unsupported, or failed work.                                         | Exceptions require a recorded resolution.                                                  |
+| Automation profiles             | Give each approved use case a scoped purpose, memory reference, skill set, and allowed actions. | Profiles cannot bypass approvals or access credentials.                                    |
+| Activity ledger                 | Records actions, decisions, payload outcomes, and status changes.                               | Entries are append-only from application workflows.                                        |
+| Credentials and policy settings | Reports non-sensitive connection state and operating defaults.                                  | Secret values remain server-side environment values and are never returned to the browser. |
 
 ## Channel capability model
 
 Each marketplace has an adapter record and a capability state. Capability determines whether the dashboard can prepare a payload, validate a payload, submit a request, or only produce a human-review workflow. The channel state may be changed only through LLC-owned configuration controls.
 
-| Channel | Initial capability | Initial operation mode |
-|---|---|---|
-| eBay | API-capable after authorized credentials are configured. | Import, payload preparation, and approval-gated create or revise requests. |
-| Google Merchant | API-capable after authorized credentials are configured. | Product-data payload preparation and approval-gated synchronization. |
-| Facebook Marketplace | Conditional. | Payload preparation and review until approved marketplace access is confirmed. |
-| Mercari | Conditional. | Payload preparation and review until the exact eligible API product and account are confirmed. |
-| Poshmark | Prepared workflow. | Export and review only unless authorized access is supplied. |
+| Channel              | Initial capability                                       | Initial operation mode                                                                         |
+| -------------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| eBay                 | API-capable after authorized credentials are configured. | Import, payload preparation, and approval-gated create or revise requests.                     |
+| Google Merchant      | API-capable after authorized credentials are configured. | Product-data payload preparation and approval-gated synchronization.                           |
+| Facebook Marketplace | Conditional.                                             | Payload preparation and review until approved marketplace access is confirmed.                 |
+| Mercari              | Conditional.                                             | Payload preparation and review until the exact eligible API product and account are confirmed. |
+| Poshmark             | Prepared workflow.                                       | Export and review only unless authorized access is supplied.                                   |
 
 ## Controlled listing flow
 

@@ -15,7 +15,7 @@ The first draft of `purge-paths.txt` was assembled from two audits and it was
 **wrong**. Running it on a throwaway clone removed the named paths and left
 **39 blobs still carrying live keys**. Three separate misses:
 
-1. `.env.example` — an *example* file holding a real `sk-ant-` value.
+1. `.env.example` — an _example_ file holding a real `sk-ant-` value.
 2. The `archive/` copies of several briefings were listed, the **originals** were not.
 3. `docs/scratch/create interactive webpage…md` also existed at the **repo root**
    in older history, under a different path, so removing one path left the other.
@@ -88,7 +88,7 @@ immediately, rather than waiting for rotation and a full purge.
 
 **Backed up first, so this is reversible:**
 `~/.antigravity-ref-backups/tag-no-drift-staking-doctrine.bundle` — 103 MB,
-`git bundle verify` reports *"The bundle records a complete history."* Restore with
+`git bundle verify` reports _"The bundle records a complete history."_ Restore with
 `git fetch <bundle> 'refs/tags/*:refs/tags/*'` then push the tag back.
 
 **Verified by fresh clone, not by assumption.** Cloned

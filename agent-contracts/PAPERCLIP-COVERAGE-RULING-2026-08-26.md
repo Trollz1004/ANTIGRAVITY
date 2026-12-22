@@ -3,8 +3,8 @@
 **Judge lane, 2026-08-26.** Settles the blocker on collapsing the control planes.
 
 Doctrine has said "Paperclip is Mission Control" since 2026-08-25, and the
-consolidation directive reads *"no need 3 dashboards mission controls crms,
-paperclip handles it."* That is a governance statement. It was never checked
+consolidation directive reads _"no need 3 dashboards mission controls crms,
+paperclip handles it."_ That is a governance statement. It was never checked
 against the software. This file checks it.
 
 ## Method
@@ -65,18 +65,18 @@ enforce a compile-time rule about what the source is allowed to contain.
 
 ### PARTIALLY COVERED — uptime monitoring (do not retire MC6)
 
-Paperclip *can* probe on a schedule: `POST /api/environments/{id}/probe`,
+Paperclip _can_ probe on a schedule: `POST /api/environments/{id}/probe`,
 `probe-config`, `POST /api/issues/{id}/monitor/check-now`, and a real scheduler
 (`/api/companies/{companyId}/routines`, `/api/routines/{id}/run`, `/routine-triggers`).
 
 What it does **not** have, and `mission-control-v6` does:
 
-| MC6 capability | Paperclip equivalent |
-|---|---|
-| anti-flap DOWN/DEGRADED state machine | none |
-| Discord / Slack / SMTP / toast alert delivery | none — only `/api/plugins/{pluginId}/webhooks/{endpointKey}` |
-| 14 allow-listed auto-fix playbooks (`fix-scripts/*.cmd`) | none |
-| SQLite probe history | none exposed |
+| MC6 capability                                           | Paperclip equivalent                                         |
+| -------------------------------------------------------- | ------------------------------------------------------------ |
+| anti-flap DOWN/DEGRADED state machine                    | none                                                         |
+| Discord / Slack / SMTP / toast alert delivery            | none — only `/api/plugins/{pluginId}/webhooks/{endpointKey}` |
+| 14 allow-listed auto-fix playbooks (`fix-scripts/*.cmd`) | none                                                         |
+| SQLite probe history                                     | none exposed                                                 |
 
 MC6 was never a duplicate dashboard. It is the only uptime and alerting system in
 the repo, doing a job Paperclip does not do. **Keep it.**
@@ -106,5 +106,6 @@ missing (tampering). Retirement is now possible without a vacuous pass.
 "Paperclip handles it" is true for approvals and decisions, false for ballots and
 the role wall, and partial for uptime. Do not delete a control plane on the
 strength of the slogan. Check the route list — it is one `curl` away.
+
 - House rules: `docs/house/HOUSE-MOTION-RULE.md` and `docs/standards/AGENT-STANDARD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).

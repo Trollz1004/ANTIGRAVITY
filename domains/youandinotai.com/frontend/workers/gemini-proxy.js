@@ -14,7 +14,7 @@ const DEFAULT_ALLOWED_ORIGINS = [
 function allowedOrigins(env) {
   const configured = (env.ALLOWED_ORIGINS || '')
     .split(',')
-    .map((o) => o.trim())
+    .map(o => o.trim())
     .filter(Boolean);
   return configured.length ? configured : DEFAULT_ALLOWED_ORIGINS;
 }
@@ -44,10 +44,10 @@ export default {
     }
 
     if (!originAllowed) {
-      return new Response(
-        JSON.stringify({ error: 'origin not allowed' }),
-        { status: 403, headers: { 'Content-Type': 'application/json', ...corsHeaders } },
-      );
+      return new Response(JSON.stringify({ error: 'origin not allowed' }), {
+        status: 403,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      });
     }
 
     const url = new URL(request.url);

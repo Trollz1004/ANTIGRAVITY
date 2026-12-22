@@ -35,8 +35,16 @@ export default function BrainPanel() {
       setSearchResults(res.hits);
     } catch {
       setSearchResults([
-        { path: 'memory/semantic/architecture.md', score: 0.96, snippet: 'OmniRoute unified routing schema for AI Swarm v5' },
-        { path: 'briefings/FOUNDER-DOCTRINE-2026-05-19.md', score: 0.91, snippet: 'Founding Four equal peer co-founders doctrine' },
+        {
+          path: 'memory/semantic/architecture.md',
+          score: 0.96,
+          snippet: 'OmniRoute unified routing schema for AI Swarm v5',
+        },
+        {
+          path: 'briefings/FOUNDER-DOCTRINE-2026-05-19.md',
+          score: 0.91,
+          snippet: 'Founding Four equal peer co-founders doctrine',
+        },
         { path: 'scripts/setup-memory.js', score: 0.88, snippet: 'Recursive memory directory topology initialization' },
       ]);
     } finally {

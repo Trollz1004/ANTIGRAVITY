@@ -1,4 +1,5 @@
 # Task Plan: [Brief Description]
+
 <!--
   WHAT: This is your roadmap for the entire task. Think of it as your "working memory on disk."
   WHY: After 50+ tool calls, your original goals can get forgotten. This file keeps them fresh.
@@ -14,6 +15,7 @@
 -->
 
 ## Run Contract
+
 <!--
   WHAT: The rules this run operates under. The orchestrating agent reads this once at the
         top of the run and the gate honors it. None of these change v2 behavior unless a
@@ -23,6 +25,7 @@
   WHEN: Fill this in at init. init-session --autonomous / --gated writes the .mode file that
         these fields mirror. If you hand-edit, keep this block in sync with .planning/<id>/.mode.
 -->
+
 - **Mode:** gated
   <!-- autonomous = low recitation, no completion gate. gated = completion gate active (Stop
        hook may hold the turn until the in_progress phase clears). Omit the mode (or no .mode
@@ -49,29 +52,36 @@
        last-writer-wins corruption when multiple agents run in parallel. -->
 
 ## Goal
+
 <!--
   WHAT: One clear sentence describing what you're trying to achieve.
   WHY: This is your north star. Re-reading this keeps you focused on the end state.
   EXAMPLE: "Create a Python CLI todo app with add, list, and delete functionality."
 -->
+
 [One sentence describing the end state]
 
 ## Next Step
+
 <!--
   WHAT: The single next action you are about to take. Keep it to one imperative line.
   WHY: Sits right after the goal, so every hook injection carries the immediate action.
   WHEN: Update whenever a phase status changes or the next action changes.
 -->
+
 [The single next action. Update whenever phase status changes.]
 
 ## Current Phase
+
 <!--
   WHAT: Which phase you're currently working on (e.g., "Phase 1", "Phase 3").
   WHY: Quick reference for where you are in the task. Update this as you progress.
 -->
+
 Phase 1
 
 ## Phases
+
 <!--
   WHAT: Break your task into 3-7 logical phases. Each phase should be completable.
   WHY: Breaking work into phases prevents overwhelm and makes progress visible.
@@ -86,30 +96,34 @@ Phase 1
 -->
 
 ### Phase 1: Requirements & Discovery
+
 <!--
   WHAT: Understand what needs to be done and gather initial information.
   WHY: Starting without understanding leads to wasted effort. This phase prevents that.
 -->
+
 - [ ] Understand user intent
 - [ ] Identify constraints and requirements
 - [ ] Document findings in findings.md
 - **Status:** in_progress
 - **Owner:** orchestrator
-  <!-- WHAT: which agent runs this phase. Omit for single-agent runs.
-       WHY: in a multi-agent run the orchestrator claims a phase by writing its Owner line so
-            two workers do not pick up the same phase. -->
-<!--
-  STATUS VALUES:
-  - pending: Not started yet
-  - in_progress: Currently working on this
-  - complete: Finished this phase
--->
+    <!-- WHAT: which agent runs this phase. Omit for single-agent runs.
+         WHY: in a multi-agent run the orchestrator claims a phase by writing its Owner line so
+              two workers do not pick up the same phase. -->
+  <!--
+    STATUS VALUES:
+    - pending: Not started yet
+    - in_progress: Currently working on this
+    - complete: Finished this phase
+  -->
 
 ### Phase 2: Planning & Structure
+
 <!--
   WHAT: Decide how you'll approach the problem and what structure you'll use.
   WHY: Good planning prevents rework. Document decisions so you remember why you chose them.
 -->
+
 - [ ] Define technical approach
 - [ ] Create project structure if needed
 - [ ] Document decisions with rationale
@@ -122,10 +136,12 @@ Phase 1
             surfaces "stuck" in the gate reason instead of looping. -->
 
 ### Phase 3: Implementation
+
 <!--
   WHAT: Actually build/create/write the solution.
   WHY: This is where the work happens. Break into smaller sub-tasks if needed.
 -->
+
 - [ ] Execute the plan step by step
 - [ ] Write code to files before executing
 - [ ] Test incrementally
@@ -134,10 +150,12 @@ Phase 1
 - **Owner:** orchestrator
 
 ### Phase 4: Testing & Verification
+
 <!--
   WHAT: Verify everything works and meets requirements.
   WHY: Catching issues early saves time. Document test results in progress.md.
 -->
+
 - [ ] Verify all requirements met
 - [ ] Document test results in progress.md
 - [ ] Fix any issues found
@@ -153,10 +171,12 @@ Phase 1
             attestation is default-on in autonomous and gated modes. -->
 
 ### Phase 5: Delivery
+
 <!--
   WHAT: Final review and handoff to user.
   WHY: Ensures nothing is forgotten and deliverables are complete.
 -->
+
 - [ ] Review all output files
 - [ ] Ensure deliverables are complete
 - [ ] Deliver to user
@@ -164,6 +184,7 @@ Phase 1
 - **DependsOn:** Phase 4
 
 ## Model Routing
+
 <!--
   WHAT: An advisory hint for the ORCHESTRATING agent on which model tier to dispatch per phase
         kind. This is guidance read by the agent, not enforced by any script. The gate and the
@@ -173,12 +194,14 @@ Phase 1
         plan keeps the choice durable across compaction.
   WHEN: Adjust the tiers to the models your host actually offers. The names below are examples.
 -->
-| Phase kind | Tier | Example model |
-|------------|------|---------------|
-| Research / triage / discovery | small-fast | Sonnet |
-| Build / implementation / verification | frontier | Opus or Fable 5 |
+
+| Phase kind                            | Tier       | Example model   |
+| ------------------------------------- | ---------- | --------------- |
+| Research / triage / discovery         | small-fast | Sonnet          |
+| Build / implementation / verification | frontier   | Opus or Fable 5 |
 
 ## Key Questions
+
 <!--
   WHAT: Important questions you need to answer during the task.
   WHY: These guide your research and decision-making. Answer them as you go.
@@ -186,10 +209,12 @@ Phase 1
     1. Should tasks persist between sessions? (Yes - need file storage)
     2. What format for storing tasks? (JSON file)
 -->
+
 1. [Question to answer]
 2. [Question to answer]
 
 ## Decisions Made
+
 <!--
   WHAT: Technical and design decisions you've made, with the reasoning behind them.
   WHY: You'll forget why you made choices. This table helps you remember and justify decisions.
@@ -197,11 +222,13 @@ Phase 1
   EXAMPLE:
     | Use JSON for storage | Simple, human-readable, built-in Python support |
 -->
+
 | Decision | Rationale |
-|----------|-----------|
+| -------- | --------- |
 |          |           |
 
 ## Errors Encountered
+
 <!--
   WHAT: Every error you encounter, what attempt number it was, and how you resolved it.
   WHY: Logging errors prevents repeating the same mistakes. This is critical for learning.
@@ -210,11 +237,13 @@ Phase 1
     | FileNotFoundError | 1 | Check if file exists, create empty list if not |
     | JSONDecodeError | 2 | Handle empty file case explicitly |
 -->
+
 | Error | Attempt | Resolution |
-|-------|---------|------------|
+| ----- | ------- | ---------- |
 |       | 1       |            |
 
 ## Notes
+
 <!--
   REMINDERS:
   - Update phase status as you progress: pending → in_progress → complete
@@ -223,6 +252,7 @@ Phase 1
   - Never repeat a failed action - mutate your approach instead
   - Multi-agent: only the orchestrator writes this file; workers append to their ledger.
 -->
+
 - Update phase status as you progress: pending → in_progress → complete
 - Re-read this plan before major decisions (attention manipulation)
 - Log ALL errors - they help avoid repetition

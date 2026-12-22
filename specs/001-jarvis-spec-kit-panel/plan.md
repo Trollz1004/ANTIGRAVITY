@@ -30,7 +30,7 @@ Add a read-only "Spec Kit" panel to `ops/dashboard-jarvis` so any Claude or Herm
 
 ## Constitution Check
 
-*GATE: checked against `.specify/memory/constitution.md`.*
+_GATE: checked against `.specify/memory/constitution.md`._
 
 - **I. One Repo, Main Only** — work lands in this checkout, on `main`. PASS.
 - **II. Judge-Gated Delivery** — this Sonnet-worker session proposes a commit with explicit paths; the judge lane's standing authorization (Claude judge lane, per `CLAUDE.md`) covers this dispatch. PASS.

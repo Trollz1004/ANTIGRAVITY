@@ -13,7 +13,11 @@ export const MEMORY_LIMIT = 30;
 const BODY_MAX = 700;
 const DEFAULTS = { owner: 'Joshua', entries: [], updatedAt: new Date(0).toISOString() };
 
-const clip = (s) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, BODY_MAX);
+const clip = (s) =>
+  String(s ?? '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, BODY_MAX);
 
 /** Parse raw store text; anything that is not the expected object heals to empty. */
 function parseStore(raw) {
@@ -35,9 +39,17 @@ export function readMemory({ dataFile, raw } = {}) {
   if (!dataFile) return { ...DEFAULTS, entries: [] };
   let text = raw;
   if (typeof raw !== 'function') {
-    try { text = existsSync(dataFile) ? readFileSync(dataFile, 'utf8') : ''; } catch { text = ''; }
+    try {
+      text = existsSync(dataFile) ? readFileSync(dataFile, 'utf8') : '';
+    } catch {
+      text = '';
+    }
   } else {
-    try { text = raw(dataFile); } catch { text = ''; }
+    try {
+      text = raw(dataFile);
+    } catch {
+      text = '';
+    }
   }
   return parseStore(text);
 }
@@ -69,7 +81,7 @@ export function appendMemory({ dataFile, entry, write, raw } = {}) {
  * there is nothing to remember (the composer then omits it entirely).
  */
 export function memoryBlock(memory) {
-  const entries = (memory && Array.isArray(memory.entries)) ? memory.entries : [];
+  const entries = memory && Array.isArray(memory.entries) ? memory.entries : [];
   if (!entries.length) return '';
   const lines = ['[JARVIS memory — recent turns with this operator, oldest first]'];
   for (const e of entries.slice(-12)) {

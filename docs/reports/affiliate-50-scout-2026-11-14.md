@@ -7,6 +7,7 @@
 ## 1. Where a Referral or Affiliate Code Enters, Where It Is Stored, and Whether It Survives Google Sign-Up and the $1 Check
 
 ### Where the code enters and how it is stored in the browser
+
 - **URL query parameter (`?ref=<slug>`) on any React SPA page:** When the React app boots (`domains/youandinotai.com/frontend/src/main.tsx:103`), it runs `capturePartnerId(window.location.search)` (`domains/youandinotai.com/frontend/src/lib/partnerAttribution.ts:28-39`). That function reads the `ref` query parameter, trims and lowercases it, validates that it is 1 to 64 characters matching `^[A-Za-z0-9_-]+$` (`partnerAttribution.ts:12-26`), and saves it in browser `localStorage` under the key `'antigravity_partner_id'` (`partnerAttribution.ts:10,33`). Unit tests in `domains/youandinotai.com/frontend/src/lib/partnerAttribution.test.ts:1-93`, `domains/youandinotai.com/frontend/src/lib/landingCapture.test.ts:1-62`, and `domains/youandinotai.com/frontend/src/main.wiring.test.tsx:1-74` verify this `localStorage` capture across client-side navigation.
 - **Sign-up form (`/register`):** There is no text input on the sign-up form where a user can type a referral code manually (`domains/youandinotai.com/frontend/src/app/pages/Register.tsx:159-353`). Instead, `Register.tsx:33` reads `const [partnerId] = useState(() => capturePartnerId(location.search))` from either `?ref=` or `localStorage['antigravity_partner_id']`. When the user submits the email/password form, `Register.tsx:63-73` passes `referralCode: partnerId` to `register()` (`domains/youandinotai.com/frontend/src/lib/auth.ts:89-119`), which sends `referral_code` in the JSON body to `POST /api/v1/auth/register` (`auth.ts:113`), and `Register.tsx:73` clears `'antigravity_partner_id'` from `localStorage`.
 - **Database storage (`users.referral_code`):** In `domains/youandinotai.com/backend/app/routers/auth.py:139-150`, `POST /api/v1/auth/register` accepts `payload.referral_code` (`AuthRegisterRequest` in `domains/youandinotai.com/backend/app/schemas.py:22`, max length 64) and writes it into the PostgreSQL `users.referral_code` column (`VARCHAR(64)`, nullable, indexed via `ix_users_referral_code`, defined in `domains/youandinotai.com/backend/app/models.py:63-67`, `domains/youandinotai.com/backend/app/database.py:121,154,253`, and `domains/youandinotai.com/backend/alembic/versions/a1b2c3d4e5f6_add_referral_code_to_users.py:1-64`). Backend tests in `domains/youandinotai.com/backend/tests/test_referral_attribution.py:1-86` verify that `POST /api/v1/auth/register` persists `users.referral_code`.
@@ -19,9 +20,11 @@
   - **Vanity URLs (`youandinotai.com/:partnerId`):** Promised in `.agents/skills/affiliate-offer-of-offers/SKILL.md:15`, but no `:partnerId` route exists in `domains/youandinotai.com/frontend/src/main.tsx:110-480`.
 
 ### Does the referral code survive Google sign-up?
+
 - **No.** `domains/youandinotai.com/frontend/src/components/auth/GoogleSignInButton.tsx:33` and `GoogleSignInButton.tsx:126` call `googleLogin()` in `domains/youandinotai.com/frontend/src/lib/auth.ts:58-71`, which sends only `id_token` (and optional `date_of_birth`) to `POST /api/v1/auth/google`. Neither `GoogleSignInButton.tsx` nor `googleLogin()` reads `getStoredPartnerId()` from `localStorage`. On the backend, `GoogleLoginRequest` (`domains/youandinotai.com/backend/app/schemas.py:46-48`) has no `referral_code` field, and `google_login` (`domains/youandinotai.com/backend/app/routers/auth.py:235-288`) creates the new `User` row at lines 261-269 without setting `referral_code`. Every Google sign-up saves `referral_code = NULL`. (The same is true for `POST /api/v1/auth/beta-access` in `routers/auth.py:291-356` and legacy `POST /api/v1/users/register` in `routers/users.py:44-123`.)
 
 ### Does the referral code survive the $1 Bot-Shield check?
+
 - **Yes, if the member registered with email and password first; no, if they signed up with Google or paid through an external static Square link.** Once `users.referral_code` is stored on the `users` row during email/password registration (`routers/auth.py:146`), the $1 Bot-Shield challenge, submission, Square checkout link generation, Square webhook handler, and confirmation endpoints (`domains/youandinotai.com/backend/app/routers/verify.py:118-458` and `domains/youandinotai.com/backend/app/routers/webhooks.py:552-655`) update `users.bot_shield_verified`, `users.bot_shield_paid`, and `users.verification_payment_id` on that same `User` row without overwriting `users.referral_code`.
 
 ---
@@ -63,6 +66,7 @@
 ## 4. Every Place the Site, Blog, AI Discovery Files, or Docs Already Promise 50 Percent or Any Payout (Word for Word, With File and Line)
 
 ### A. Live Date-App Site (`domains/youandinotai.com`), Blog (`frontend/public/blog/`), and AI Discovery Files (`frontend/public/llms.txt`, `agent.json`, `guest-agent.json`, `for-ai`, `AGENTS.md`, `.well-known/agent-card.json`)
+
 - **Zero places in `domains/youandinotai.com` (frontend, backend, blog posts, or AI discovery files) promise 50 percent or state a payout amount.**
 - The only affiliate-related lines inside `domains/youandinotai.com` are disclosure and link-sharing labels:
   - `domains/youandinotai.com/frontend/public/join.html:189-190`:
@@ -74,6 +78,7 @@
     > `Affiliate traffic must enter via trollz1004.github.io/youandinotai-links/?ref=CODE — never campaign on raw square.link URLs.`
 
 ### B. Architecture & Handoff Docs (`docs/` and `ops/handoffs/`)
+
 - `docs/arch/ATTRIBUTION-PROTOCOL.md:4`:
   > `Objective: Capture and persist influencer referrals yielding 50% revenue share.`
 - `docs/arch/ATTRIBUTION-PROTOCOL.md:15`:
@@ -92,6 +97,7 @@
   > `| Affiliate terms | up to 50% of net subscription revenue for the life of the referred subscription; the full table is in the brief and is the only version | Emergent brief section 1 |`
 
 ### C. Agent Skills (`.agents/skills/`)
+
 - `.agents/skills/affiliate-offer-of-offers/SKILL.md:3`:
   > `description: The Super Saiyan Marketing Strategy. 50% lifetime revenue share protocol for Tier-1 influencers via custom vanity URLs.`
 - `.agents/skills/affiliate-offer-of-offers/SKILL.md:14`:
@@ -104,6 +110,7 @@
   > `> "Hey look at this qr code its youandinotai.com branded for real humans 50% for you if you share math sells itself see ya."`
 
 ### D. Campaign Directives, Marketing Inbox, and Sales HTML/Markdown Files (`ops/campaigns/`, `ops/marketing-inbox/`, `ops/sales/campaigns/`)
+
 - `ops/campaigns/offer-of-offers/MASTER-CAMPAIGN-README.md:10`:
   > `**50% of subscriber revenue. Every month. For life.**`
 - `ops/campaigns/offer-of-offers/GROK-X-DIRECTIVE.md:6`:
@@ -188,5 +195,5 @@
    - `verified_count` (`COUNT(users.id)` where `users.referral_code = code` and `users.bot_shield_verified = true`)
    - `paid_events_count` and `gross_collected_cents` (from completed, non-refunded `revenue_allocations` tied to that `referral_code`)
    - `owed_cents` (sum of `affiliate_share_cents` on completed, non-refunded rows for that `referral_code`)
-   Allow filtering by `?code=<slug>` so a creator can also check their own code's numbers honestly.
+     Allow filtering by `?code=<slug>` so a creator can also check their own code's numbers honestly.
 5. **One plain founder page for Josh (`/app/admin/affiliates` or a single table view):** Render the JSON from that endpoint as one plain table showing each `referral_code`, total sign-ups, verified $1 checks, paid subscriptions/purchases, gross collected, and the 50% dollar amount owed so Josh can pay creators by hand from real database rows.

@@ -32,14 +32,14 @@ required" and "Agent can only invoke itself". Send no Authorization header.
 Joshua's expectation is that all domains are Cloudflare. They are not. Verified
 by nameserver lookup, not by assumption:
 
-| Domain | Nameservers | State |
-|---|---|---|
-| `youandinotai.com` | `keenan.ns.cloudflare.com` | **Cloudflare, HTTPS works** |
-| `ai-solutions.store` | `april.ns.cloudflare.com` | **Cloudflare, HTTPS works** |
-| `dream-online.net` / `.org` / `.info` / `.store` | `ns*.ui-dns.*` (IONOS) | no HTTPS |
-| `onlinerecycle.net` | `ns1081.ui-dns.de` (IONOS) | no HTTPS |
-| `untilnokidinneed.com` / `.online` / `.org` / `.store` | `ns1053.ui-dns.de` (IONOS) | no HTTPS |
-| `aidoesitall.info` / `.online` / `.store` / `.website` | IONOS, several with no A record | dead |
+| Domain                                                 | Nameservers                     | State                       |
+| ------------------------------------------------------ | ------------------------------- | --------------------------- |
+| `youandinotai.com`                                     | `keenan.ns.cloudflare.com`      | **Cloudflare, HTTPS works** |
+| `ai-solutions.store`                                   | `april.ns.cloudflare.com`       | **Cloudflare, HTTPS works** |
+| `dream-online.net` / `.org` / `.info` / `.store`       | `ns*.ui-dns.*` (IONOS)          | no HTTPS                    |
+| `onlinerecycle.net`                                    | `ns1081.ui-dns.de` (IONOS)      | no HTTPS                    |
+| `untilnokidinneed.com` / `.online` / `.org` / `.store` | `ns1053.ui-dns.de` (IONOS)      | no HTTPS                    |
+| `aidoesitall.info` / `.online` / `.store` / `.website` | IONOS, several with no A record | dead                        |
 
 **That is the red padlock.** Cloudflare cannot issue a certificate for a zone it
 does not serve. Twelve domains still delegate to IONOS, so they get no cert, and
@@ -48,8 +48,8 @@ every modern browser refuses them.
 **Browser-verified, because a status code is not a page:**
 
 - `onlinerecycle.net` — `https://` refuses the connection outright. `http://`
-  returns **HTTP 200** and serves an **IONOS parking page**: *"This domain is
-  already registered… not yet connected to a website."* A curl check calls that
+  returns **HTTP 200** and serves an **IONOS parking page**: _"This domain is
+  already registered… not yet connected to a website."_ A curl check calls that
   green. It is not a site.
 - `dreamonline.net` (no hyphen) is a **GoDaddy for-sale page** and is not
   Joshua's. The real DREAM domains use the hyphen: `dream-online.*`.
@@ -105,5 +105,5 @@ Secrets are never echoed.
 
 Twelve credentials sit in this repo's public git history — a **Stripe live
 secret key** and a **GitHub PAT** first. Rotation is vendor-dashboard work and
-cannot be delegated. The `git filter-repo` purge is staged and goes *after*
+cannot be delegated. The `git filter-repo` purge is staged and goes _after_
 rotation, never instead of it.

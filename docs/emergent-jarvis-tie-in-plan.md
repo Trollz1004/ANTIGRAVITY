@@ -9,9 +9,11 @@
 ## 1. Data Endpoints & JSON Shapes
 
 ### Endpoint 1: `/api/v1/health` (Backend Core)
+
 - **URL:** `http://192.168.0.8:8000/api/v1/health`
 - **Method:** `GET`
 - **JSON Shape:**
+
 ```json
 {
   "status": "ok",
@@ -27,9 +29,11 @@
 ```
 
 ### Endpoint 2: `/api/v1/analytics/summary` (Funnel & Revenue Metrics)
+
 - **URL:** `http://192.168.0.8:8000/api/v1/analytics/summary`
 - **Method:** `GET` (Requires Admin Auth)
 - **JSON Shape:**
+
 ```json
 {
   "total_events": 142,
@@ -48,6 +52,7 @@
 ```
 
 ### Endpoint 3: Emergent Component Telemetry (`C:\ANTIGRAVITY\frontend\src`)
+
 - Components exposed: `DataPrivacyDashboard`, `SolarFlareSOS`, `VolunteerHub`, `LoveBot`, `RoyaltyDeck`
 - Data model: Local React state + API hooks
 - JARVIS integration target: Extract component state via postMessage or REST bridge
@@ -59,18 +64,23 @@
 To make the Emergent dashboard reachable from the Alienware node (`192.168.0.x` LAN):
 
 ### Step 1: Bind to `0.0.0.0`
+
 Update `C:\ANTIGRAVITY\frontend\package.json` or start command to include `HOST=0.0.0.0`:
+
 ```bash
 HOST=0.0.0.0 PORT=3210 npx craco start
 ```
 
 ### Step 2: Windows Firewall Rule for Port 3210
+
 Run PowerShell (Admin) to allow inbound LAN traffic:
+
 ```powershell
 New-NetFirewallRule -Name "EmergentDashboard-3210" -DisplayName "Emergent Dashboard (Port 3210)" -Direction Inbound -Protocol TCP -LocalPort 3210 -Action Allow
 ```
 
 ### Step 3: Access URL for Alienware JARVIS
+
 - **URL:** `http://192.168.0.8:3210/`
 - **CORS Config:** Ensure `ALLOWED_ORIGINS` includes Alienware IP / host
 
@@ -83,4 +93,4 @@ New-NetFirewallRule -Name "EmergentDashboard-3210" -DisplayName "Emergent Dashbo
 3. Create lightweight JSON telemetry endpoint `/api/telemetry` for JARVIS polling
 4. Connect Alienware JARVIS dashboard iframe/fetch to `http://192.168.0.8:3210/`
 
-*Plan ready for implementation upon request.*
+_Plan ready for implementation upon request._

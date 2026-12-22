@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react';
-import {
-  Flag,
-  Shield,
-  X,
-  VolumeX,
-  EyeOff,
-  MessageCircle,
-  UserX,
-} from 'lucide-react';
+import { Flag, Shield, X, VolumeX, EyeOff, MessageCircle, UserX } from 'lucide-react';
 
 import { api, ApiError } from '../../lib/api';
 import { ReportForm } from './ReportForm';
@@ -45,9 +37,7 @@ export function EnhancedSafetyDrawer({
 }: SafetyDrawerProps) {
   const [reason, setReason] = useState(REPORT_REASONS[0].value);
   const [details, setDetails] = useState('');
-  const [loadingAction, setLoadingAction] = useState<
-    'report' | 'block' | 'mute' | 'restrict' | 'freeze' | null
-  >(null);
+  const [loadingAction, setLoadingAction] = useState<'report' | 'block' | 'mute' | 'restrict' | 'freeze' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [showBlockConfirmation, setShowBlockConfirmation] = useState(false);
@@ -78,11 +68,7 @@ export function EnhancedSafetyDrawer({
         reason: `Muted from ${source} safety tools`,
         duration: muteDuration,
       });
-      setSuccess(
-        `${targetName} was muted for ${
-          muteDuration === '24h' ? '24 hours' : muteDuration
-        }.`
-      );
+      setSuccess(`${targetName} was muted for ${muteDuration === '24h' ? '24 hours' : muteDuration}.`);
       onActionComplete?.('mute');
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Mute action failed.');
@@ -102,9 +88,7 @@ export function EnhancedSafetyDrawer({
       setSuccess(`${targetName}'s profile visibility was restricted.`);
       onActionComplete?.('restrict');
     } catch (err) {
-      setError(
-        err instanceof ApiError ? err.message : 'Restrict action failed.'
-      );
+      setError(err instanceof ApiError ? err.message : 'Restrict action failed.');
     } finally {
       setLoadingAction(null);
     }
@@ -182,8 +166,7 @@ export function EnhancedSafetyDrawer({
               <div className="app-kicker mb-3">Safety Tools</div>
               <h2 className="app-title">Protect Your Lane</h2>
               <p className="app-subtitle mt-3 max-w-xl">
-                Report unsafe behavior for review, or take immediate protective
-                actions.
+                Report unsafe behavior for review, or take immediate protective actions.
               </p>
             </div>
 
@@ -198,21 +181,15 @@ export function EnhancedSafetyDrawer({
           </div>
 
           <div className="mb-6 rounded-[1.4rem] border-4 border-[#111111] bg-[#111111] px-5 py-4 text-white">
-            <div className="text-xs font-black uppercase tracking-[0.18em] text-[#ff9d73]">
-              Target
-            </div>
-            <div className="mt-2 text-2xl font-black tracking-[-0.05em]">
-              {targetName}
-            </div>
+            <div className="text-xs font-black uppercase tracking-[0.18em] text-[#ff9d73]">Target</div>
+            <div className="mt-2 text-2xl font-black tracking-[-0.05em]">{targetName}</div>
           </div>
 
           {showReportForm ? (
             <section className="rounded-[1.6rem] border-4 border-[#111111] bg-white p-5">
               <div className="mb-4 flex items-center gap-2">
                 <Flag size={18} className="text-[#ff4f00]" />
-                <h3 className="text-lg font-black tracking-[-0.04em] text-[#111111]">
-                  Detailed Report
-                </h3>
+                <h3 className="text-lg font-black tracking-[-0.04em] text-[#111111]">Detailed Report</h3>
               </div>
 
               <ReportForm
@@ -226,9 +203,7 @@ export function EnhancedSafetyDrawer({
               <section className="rounded-[1.6rem] border-4 border-[#111111] bg-white p-5">
                 <div className="mb-4 flex items-center gap-2">
                   <Flag size={18} className="text-[#ff4f00]" />
-                  <h3 className="text-lg font-black tracking-[-0.04em] text-[#111111]">
-                    Report Concern
-                  </h3>
+                  <h3 className="text-lg font-black tracking-[-0.04em] text-[#111111]">Report Concern</h3>
                 </div>
 
                 <button
@@ -243,12 +218,8 @@ export function EnhancedSafetyDrawer({
                   <label className="mb-2 block text-xs font-black uppercase tracking-[0.14em] text-[#5c594f]">
                     Quick Report
                   </label>
-                  <select
-                    value={reason}
-                    onChange={event => setReason(event.target.value)}
-                    className="app-input mb-3"
-                  >
-                    {REPORT_REASONS.map(option => (
+                  <select value={reason} onChange={(event) => setReason(event.target.value)} className="app-input mb-3">
+                    {REPORT_REASONS.map((option) => (
                       <option key={option.value} value={option.value}>
                         {option.label}
                       </option>
@@ -257,7 +228,7 @@ export function EnhancedSafetyDrawer({
 
                   <textarea
                     value={details}
-                    onChange={event => setDetails(event.target.value)}
+                    onChange={(event) => setDetails(event.target.value)}
                     rows={3}
                     maxLength={500}
                     placeholder="Describe what happened..."
@@ -289,9 +260,7 @@ export function EnhancedSafetyDrawer({
                 <section className="rounded-[1.6rem] border-4 border-[#111111] bg-[#fff4ef] p-5">
                   <div className="mb-4 flex items-center gap-2">
                     <Shield size={18} className="text-[#111111]" />
-                    <h3 className="text-lg font-black tracking-[-0.04em] text-[#111111]">
-                      Immediate Actions
-                    </h3>
+                    <h3 className="text-lg font-black tracking-[-0.04em] text-[#111111]">Immediate Actions</h3>
                   </div>
 
                   <div className="space-y-4">
@@ -303,9 +272,7 @@ export function EnhancedSafetyDrawer({
                     >
                       <div>
                         <div className="font-bold">🛡️ Block User</div>
-                        <div className="text-sm text-gray-600">
-                          Stops all contact
-                        </div>
+                        <div className="text-sm text-gray-600">Stops all contact</div>
                       </div>
                       <div className="text-xs font-bold">BLOCK</div>
                     </button>
@@ -319,19 +286,15 @@ export function EnhancedSafetyDrawer({
                       >
                         <div>
                           <div className="font-bold">🔕 Mute User</div>
-                          <div className="text-sm text-gray-600">
-                            Hide messages temporarily
-                          </div>
+                          <div className="text-sm text-gray-600">Hide messages temporarily</div>
                         </div>
                         <div className="text-xs font-bold">MUTE</div>
                       </button>
                       <div className="ml-4 flex items-center gap-2">
-                        <label className="text-xs text-gray-600">
-                          Duration:
-                        </label>
+                        <label className="text-xs text-gray-600">Duration:</label>
                         <select
                           value={muteDuration}
-                          onChange={e => setMuteDuration(e.target.value)}
+                          onChange={(e) => setMuteDuration(e.target.value)}
                           className="app-input text-xs py-1"
                           disabled={loadingAction !== null}
                         >
@@ -352,9 +315,7 @@ export function EnhancedSafetyDrawer({
                     >
                       <div>
                         <div className="font-bold">👁️ Restrict Visibility</div>
-                        <div className="text-sm text-gray-600">
-                          Limit profile access
-                        </div>
+                        <div className="text-sm text-gray-600">Limit profile access</div>
                       </div>
                       <div className="text-xs font-bold">RESTRICT</div>
                     </button>
@@ -367,9 +328,7 @@ export function EnhancedSafetyDrawer({
                     >
                       <div>
                         <div className="font-bold">💬 Freeze Conversation</div>
-                        <div className="text-sm text-gray-600">
-                          Pause messaging
-                        </div>
+                        <div className="text-sm text-gray-600">Pause messaging</div>
                       </div>
                       <div className="text-xs font-bold">FREEZE</div>
                     </button>
@@ -403,9 +362,7 @@ export function EnhancedSafetyDrawer({
             setShowBlockConfirmation(false);
             // Scroll to mute section and trigger mute
             setTimeout(() => {
-              const muteButton = document.querySelector(
-                'button:contains("Mute User")'
-              );
+              const muteButton = document.querySelector('button:contains("Mute User")');
               if (muteButton) {
                 muteButton.scrollIntoView({ behavior: 'smooth' });
               }

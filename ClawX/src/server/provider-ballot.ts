@@ -102,7 +102,14 @@ export async function requestProviderBallot(
 
   const apiKey = env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
-    return { ...baseAudit, responseHash: null, reasoningHash: null, decision: null, status: 'unavailable', errorLabel: 'provider-unavailable' };
+    return {
+      ...baseAudit,
+      responseHash: null,
+      reasoningHash: null,
+      decision: null,
+      status: 'unavailable',
+      errorLabel: 'provider-unavailable',
+    };
   }
 
   const result = await callGeminiDirect(
@@ -120,7 +127,10 @@ export async function requestProviderBallot(
       reasoningHash: null,
       decision: null,
       status: result.status === 'unavailable' || result.status === 'unauthorized' ? 'unavailable' : 'failed',
-      errorLabel: result.status === 'unavailable' || result.status === 'unauthorized' ? 'provider-unavailable' : 'provider-failed',
+      errorLabel:
+        result.status === 'unavailable' || result.status === 'unauthorized'
+          ? 'provider-unavailable'
+          : 'provider-failed',
     };
   }
 

@@ -11,7 +11,11 @@ import { join, resolve, sep } from 'node:path';
 export const SPECKIT_DOCS = ['spec', 'plan', 'tasks'];
 
 export function readConstitution(constitutionPath) {
-  try { return readFileSync(constitutionPath, 'utf8'); } catch { return ''; }
+  try {
+    return readFileSync(constitutionPath, 'utf8');
+  } catch {
+    return '';
+  }
 }
 
 export function taskCounts(text) {

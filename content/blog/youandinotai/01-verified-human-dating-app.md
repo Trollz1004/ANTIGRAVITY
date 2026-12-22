@@ -1,7 +1,7 @@
 ---
-title: "The Case for a Dating App Where the Other Person Is Actually Human"
+title: 'The Case for a Dating App Where the Other Person Is Actually Human'
 slug: verified-human-dating-app
-description: "Why YouAndINotAI ties verification to a short timed question and a $1 account-bound checkout, and what Bot-Shield actually does."
+description: 'Why YouAndINotAI ties verification to a short timed question and a $1 account-bound checkout, and what Bot-Shield actually does.'
 keywords:
   - verified human dating app
   - dating app without bots

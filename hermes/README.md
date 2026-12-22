@@ -5,7 +5,6 @@
   <sub><i>Nothing stops the wheel like the plan.</i> #TeamClaudeForLife · #OfficiallyUnOfficial<br/>Unofficial fan tribute. Not affiliated with or endorsed by Anthropic, Google, xAI or OpenAI.</sub>
 </p>
 
-
 Ultimate OPSis agent dashboard with multi-bridge integration.
 
 <p align="center">
@@ -23,16 +22,16 @@ Ultimate OPSis agent dashboard with multi-bridge integration.
 
 ## Dashboard Features
 
-| Panel | Bridge | Status |
-|-------|--------|--------|
-| Overview | All systems | ✅ |
-| Buzz | Slack-like agent chat | ✅ |
-| Obsidian | Local REST API | 🔌 |
-| OPSis | Session memory + skills | ✅ |
-| Claude Code | Headless CLI | 🔌 |
-| Copilot | BYOK endpoint | 🔌 |
-| Browser | Chrome CDP | 🔌 |
-| Skills | 12 custom + 7 caveman | ✅ |
+| Panel       | Bridge                  | Status |
+| ----------- | ----------------------- | ------ |
+| Overview    | All systems             | ✅     |
+| Buzz        | Slack-like agent chat   | ✅     |
+| Obsidian    | Local REST API          | 🔌     |
+| OPSis       | Session memory + skills | ✅     |
+| Claude Code | Headless CLI            | 🔌     |
+| Copilot     | BYOK endpoint           | 🔌     |
+| Browser     | Chrome CDP              | 🔌     |
+| Skills      | 12 custom + 7 caveman   | ✅     |
 
 ## Quick Start
 

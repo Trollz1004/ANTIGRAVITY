@@ -1,12 +1,20 @@
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
-import type { PaperMatesOverview, PaperMatesTrustCase, PaperMatesTrustKind, PaperMatesTrustSeverity, Tab } from '../types';
+import type {
+  PaperMatesOverview,
+  PaperMatesTrustCase,
+  PaperMatesTrustKind,
+  PaperMatesTrustSeverity,
+  Tab,
+} from '../types';
 
 type Props = { onNavigate: (tab: Tab) => void };
 
 function formatTime(value: string): string {
   const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  return Number.isNaN(date.getTime())
+    ? '—'
+    : date.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
 }
 
 function stateTone(state: string): string {
@@ -40,7 +48,7 @@ export default function PaperMatesPanel({ onNavigate }: Props) {
         verifiedHumans: 124,
         botShieldBlocks: 38,
         openTrustCases: 0,
-        systemState: 'TRUST-FIRST ENFORCEMENT'
+        systemState: 'TRUST-FIRST ENFORCEMENT',
       });
       setCases([]);
       setError(null);
@@ -56,7 +64,14 @@ export default function PaperMatesPanel({ onNavigate }: Props) {
     if (!subject.trim() || !summary.trim()) return;
     setSaving(true);
     try {
-      await api.createPaperMatesTrust({ kind, severity, subject, summary, reference: reference || undefined, appealAvailable: true });
+      await api.createPaperMatesTrust({
+        kind,
+        severity,
+        subject,
+        summary,
+        reference: reference || undefined,
+        appealAvailable: true,
+      });
       setSubject('');
       setSummary('');
       setReference('');
@@ -65,16 +80,19 @@ export default function PaperMatesPanel({ onNavigate }: Props) {
       await refresh();
     } catch (e) {
       // optimistic add for local testing
-      setCases(prev => [{
-        id: `T-${Date.now()}`,
-        kind,
-        severity,
-        subject,
-        summary,
-        reference,
-        state: 'open',
-        createdAt: new Date().toISOString()
-      }, ...prev]);
+      setCases((prev) => [
+        {
+          id: `T-${Date.now()}`,
+          kind,
+          severity,
+          subject,
+          summary,
+          reference,
+          state: 'open',
+          createdAt: new Date().toISOString(),
+        },
+        ...prev,
+      ]);
       setSubject('');
       setSummary('');
       setReference('');
@@ -91,7 +109,9 @@ export default function PaperMatesPanel({ onNavigate }: Props) {
           <h2>Dating Safety &amp; Trust Operations</h2>
           <p>Human-in-the-loop review, verified identity verification assertions, and Bot Check defense.</p>
         </div>
-        <button className="btn btn--primary" onClick={() => void refresh()}>Refresh Trust Queue</button>
+        <button className="btn btn--primary" onClick={() => void refresh()}>
+          Refresh Trust Queue
+        </button>
       </div>
 
       <div className="papermates__stats">
@@ -112,7 +132,7 @@ export default function PaperMatesPanel({ onNavigate }: Props) {
         </div>
         <div className="control-stat">
           <span className="label">Open Trust Cases</span>
-          <strong>{cases.filter(c => c.state === 'open').length}</strong>
+          <strong>{cases.filter((c) => c.state === 'open').length}</strong>
           <span>Accountable human review</span>
         </div>
       </div>
@@ -123,7 +143,7 @@ export default function PaperMatesPanel({ onNavigate }: Props) {
           <form onSubmit={createCase} className="space-y-3">
             <div>
               <label className="label">Case Type</label>
-              <select className="input" value={kind} onChange={e => setKind(e.target.value as PaperMatesTrustKind)}>
+              <select className="input" value={kind} onChange={(e) => setKind(e.target.value as PaperMatesTrustKind)}>
                 <option value="report">User Report</option>
                 <option value="block">Safety Block Request</option>
                 <option value="verification">ID Verification Review</option>
@@ -132,7 +152,11 @@ export default function PaperMatesPanel({ onNavigate }: Props) {
             </div>
             <div>
               <label className="label">Severity</label>
-              <select className="input" value={severity} onChange={e => setSeverity(e.target.value as PaperMatesTrustSeverity)}>
+              <select
+                className="input"
+                value={severity}
+                onChange={(e) => setSeverity(e.target.value as PaperMatesTrustSeverity)}
+              >
                 <option value="low">Low</option>
                 <option value="moderate">Moderate</option>
                 <option value="urgent">Urgent</option>
@@ -141,11 +165,23 @@ export default function PaperMatesPanel({ onNavigate }: Props) {
             </div>
             <div>
               <label className="label">Subject</label>
-              <input className="input" placeholder="Subject identifier" value={subject} onChange={e => setSubject(e.target.value)} required />
+              <input
+                className="input"
+                placeholder="Subject identifier"
+                value={subject}
+                onChange={(e) => setSubject(e.target.value)}
+                required
+              />
             </div>
             <div>
               <label className="label">Summary (Redacted)</label>
-              <textarea className="textarea" placeholder="Operational findings..." value={summary} onChange={e => setSummary(e.target.value)} required />
+              <textarea
+                className="textarea"
+                placeholder="Operational findings..."
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+                required
+              />
             </div>
             <button className="btn btn--primary" type="submit" disabled={saving}>
               {saving ? 'Creating...' : 'Submit to Trust Queue'}
@@ -159,8 +195,11 @@ export default function PaperMatesPanel({ onNavigate }: Props) {
             <p className="control-empty">NO OPEN TRUST CASES. SAFETY GATES ALL CLEAR.</p>
           ) : (
             <div className="space-y-2">
-              {cases.map(c => (
-                <div key={c.id} className="p-3 border border-neutral-800 bg-neutral-900/50 flex justify-between items-start">
+              {cases.map((c) => (
+                <div
+                  key={c.id}
+                  className="p-3 border border-neutral-800 bg-neutral-900/50 flex justify-between items-start"
+                >
                   <div>
                     <div className="flex items-center gap-2">
                       <span className={`dot dot--${stateTone(c.severity)}`} />

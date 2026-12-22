@@ -63,13 +63,20 @@ export const ITEM_IDS = ['supabase', 'vault'];
 export function readEnvFile(file) {
   const out = {};
   let text;
-  try { text = fs.readFileSync(file, 'utf8'); } catch { return out; }
+  try {
+    text = fs.readFileSync(file, 'utf8');
+  } catch {
+    return out;
+  }
   for (const raw of text.split(/\r?\n/)) {
     const line = raw.trim();
     if (!line || line.startsWith('#')) continue;
     const m = /^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/.exec(line);
     if (!m) continue;
-    out[m[1]] = m[2].trim().replace(/^"(.*)"$/, '$1').replace(/^'(.*)'$/, '$1');
+    out[m[1]] = m[2]
+      .trim()
+      .replace(/^"(.*)"$/, '$1')
+      .replace(/^'(.*)'$/, '$1');
   }
   return out;
 }
@@ -172,7 +179,8 @@ export function isUsableSet(setDir, fsMod = fs) {
  */
 export function applyRetention(dir, keep, { fsMod = fs, protect = null } = {}) {
   const limit = Math.max(1, Math.floor(Number(keep)) || 1);
-  const sets = fsMod.readdirSync(dir, { withFileTypes: true })
+  const sets = fsMod
+    .readdirSync(dir, { withFileTypes: true })
     .filter((e) => e.isDirectory() && STAMP_RE.test(e.name))
     .map((e) => e.name)
     .sort()
@@ -206,7 +214,11 @@ export function verifyDump(file) {
   if (bytes === 0) return { ok: false, detail: 'dump file is empty', bytes };
   const fd = fs.openSync(file, 'r');
   const buf = Buffer.alloc(5);
-  try { fs.readSync(fd, buf, 0, 5, 0); } finally { fs.closeSync(fd); }
+  try {
+    fs.readSync(fd, buf, 0, 5, 0);
+  } finally {
+    fs.closeSync(fd);
+  }
   if (buf.toString('latin1') !== DUMP_MAGIC) return { ok: false, detail: 'dump file does not start with PGDMP', bytes };
   return { ok: true, detail: 'custom-format dump verified', bytes };
 }
@@ -241,7 +253,8 @@ export function dbHost(url) {
 export function splitDbUrl(url) {
   try {
     const u = new URL(String(url));
-    if (!/^postgres(ql)?:$/.test(u.protocol)) return { ok: false, detail: 'SUPABASE_DB_URL is not a postgresql:// URL' };
+    if (!/^postgres(ql)?:$/.test(u.protocol))
+      return { ok: false, detail: 'SUPABASE_DB_URL is not a postgresql:// URL' };
     const password = decodeURIComponent(u.password || '');
     u.password = '';
     return { ok: true, safeUrl: u.toString(), password };
@@ -263,7 +276,11 @@ function backupDatabase(url, setDir, exec, baseEnv) {
   const { safeUrl, password } = split;
   const childEnv = { ...baseEnv };
   if (password) childEnv.PGPASSWORD = password;
-  const res = exec('pg_dump', ['--no-owner', '--no-privileges', '--format=custom', `--file=${file}`, safeUrl], { encoding: 'utf8', env: childEnv }) || {};
+  const res =
+    exec('pg_dump', ['--no-owner', '--no-privileges', '--format=custom', `--file=${file}`, safeUrl], {
+      encoding: 'utf8',
+      env: childEnv,
+    }) || {};
   const host = dbHost(url);
   if (res.error) {
     if (res.error.code === 'ENOENT') return { id: 'supabase', status: 'NOT CONFIGURED', detail: 'pg_dump not on PATH' };
@@ -271,7 +288,11 @@ function backupDatabase(url, setDir, exec, baseEnv) {
   }
   if (res.status !== 0) {
     const how = typeof res.status === 'number' ? `exited ${res.status}` : `ended by signal ${res.signal || 'unknown'}`;
-    return { id: 'supabase', status: 'FAILED', detail: `pg_dump ${how} for host ${host}: ${scrub(res.stderr, url, password)}` };
+    return {
+      id: 'supabase',
+      status: 'FAILED',
+      detail: `pg_dump ${how} for host ${host}: ${scrub(res.stderr, url, password)}`,
+    };
   }
   const v = verifyDump(file);
   return { id: 'supabase', status: v.ok ? 'DONE' : 'FAILED', detail: `${v.detail} (host ${host})`, bytes: v.bytes };
@@ -305,10 +326,17 @@ export function runBackup({ env = process.env, exec = spawnSync, now = () => new
 
   const vault = vaultPath(env, repo);
   if (vault && fs.existsSync(vault)) {
-    try { items.push(copyVault(vault, path.join(setDir, 'vault'))); }
-    catch (e) { items.push({ id: 'vault', status: 'FAILED', detail: String((e && e.message) || e).split('\n')[0] }); }
+    try {
+      items.push(copyVault(vault, path.join(setDir, 'vault')));
+    } catch (e) {
+      items.push({ id: 'vault', status: 'FAILED', detail: String((e && e.message) || e).split('\n')[0] });
+    }
   } else {
-    items.push({ id: 'vault', status: 'NOT CONFIGURED', detail: vault ? `vault path does not exist: ${vault}` : 'no vault path set and no default vault found' });
+    items.push({
+      id: 'vault',
+      status: 'NOT CONFIGURED',
+      detail: vault ? `vault path does not exist: ${vault}` : 'no vault path set and no default vault found',
+    });
   }
 
   const overall = summarize(items);
@@ -332,5 +360,10 @@ function main() {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  try { main(); } catch (e) { console.error('backup-node failed:', (e && e.message) || e); process.exit(1); }
+  try {
+    main();
+  } catch (e) {
+    console.error('backup-node failed:', (e && e.message) || e);
+    process.exit(1);
+  }
 }

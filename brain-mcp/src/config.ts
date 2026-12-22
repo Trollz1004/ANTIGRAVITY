@@ -155,7 +155,13 @@ const DEFAULT_NODES: NodeDefinition[] = [
     id: 't5500',
     displayName: 'T5500',
     ip: '192.168.0.15',
-    roles: ['canonical live repo', 'LAN command post', 'Claude Dispatch lane on E:', 'Manus media sandbox', 'Crossfire lane on E:'],
+    roles: [
+      'canonical live repo',
+      'LAN command post',
+      'Claude Dispatch lane on E:',
+      'Manus media sandbox',
+      'Crossfire lane on E:',
+    ],
   },
 ];
 

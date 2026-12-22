@@ -1,17 +1,17 @@
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import { Toaster } from "@/components/ui/sonner";
-import Dashboard from "@/pages/Dashboard";
-import CityAnalytics from "@/pages/CityAnalytics";
-import ContentGenerator from "@/pages/ContentGenerator";
-import LeadManagement from "@/pages/LeadManagement";
-import GroupsAnalytics from "@/pages/GroupsAnalytics";
-import EmailCampaigns from "@/pages/EmailCampaigns";
-import SocialCapture from "@/pages/SocialCapture";
-import Automation from "@/pages/Automation";
-import LandingPages from "@/pages/LandingPages";
-import PlatformHub from "@/pages/PlatformHub";
-import Layout from "@/components/Layout";
+import '@/App.css';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { Toaster } from '@/components/ui/sonner';
+import Dashboard from '@/pages/Dashboard';
+import CityAnalytics from '@/pages/CityAnalytics';
+import ContentGenerator from '@/pages/ContentGenerator';
+import LeadManagement from '@/pages/LeadManagement';
+import GroupsAnalytics from '@/pages/GroupsAnalytics';
+import EmailCampaigns from '@/pages/EmailCampaigns';
+import SocialCapture from '@/pages/SocialCapture';
+import Automation from '@/pages/Automation';
+import LandingPages from '@/pages/LandingPages';
+import PlatformHub from '@/pages/PlatformHub';
+import Layout from '@/components/Layout';
 
 function App() {
   return (

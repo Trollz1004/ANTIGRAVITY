@@ -25,7 +25,7 @@ Plus 4× Square `EAAA` (predate the account split — check **both** `LY5GN09F5A
 and `ML3C7FMTQS5KX`), 1× xAI, 4× Google Gemini, 1× Twilio.
 
 Public visibility is **deliberate policy**, not the defect. Do not propose going
-private — `SECRETS.md`: *"Restriction is not the remedy."* Sequence is **rotate
+private — `SECRETS.md`: _"Restriction is not the remedy."_ Sequence is **rotate
 first, purge second**. `git filter-repo` rewrites `main` plus two pushed tags and
 is a Rule 5 judge action. Purging before rotation hides a live key.
 Detail: `~/.claude/projects/C--ANTIGRAVITY/memory/credential-exposure-2026-08-26.md`.
@@ -60,10 +60,10 @@ YouAndINotAI FastAPI backend owns `:8000`. external-3d-engine is not installed a
 
 **RETRACTED same day — the 3d-engine-skills claim here was wrong.** This entry
 originally read "there are **zero** external-3d-engine/Unity/game skills" and said the
-README's "144+ agency-*" line described an install that never happened. False.
+README's "144+ agency-_" line described an install that never happened. False.
 They exist, in the laptop vault at
-`OneDrive\Personal Vault-Laptop\ANTIGRAVITY\.agents\skills\` — **229 skill
-directories, 184 of them `agency-*`**, including four external-3d-engine:
+`OneDrive\Personal Vault-Laptop\ANTIGRAVITY\.agents\skills\` — \*\*229 skill
+directories, 184 of them `agency-_`**, including four external-3d-engine:
 `agency-3d-engine-systems-engineer`, `-world-builder`, `-multiplayer-architect`,
 `-technical-artist`. Joshua said "like 5 external-3d-engine agency skills." There are 4, and
 he was right that they existed.
@@ -84,6 +84,7 @@ the search before writing a negative into doctrine.
 handles it" is true as governance and **unproven as engineering**; there is no
 migration path in the code. Do not delete a plane on the assumption LegacyBoard
 covers it. Two hard blockers found:
+
 - `.github/workflows/policy-guard.yml` runs `mission-control-v5/server/scripts/role-wall-check.mjs`
   on every push to `main`, **no path filter**. Deleting MC5 breaks every push. Fix
   the workflow first.
@@ -241,6 +242,7 @@ nothing was waiting on this lane. Board went 7 healthy -> **8** when OpenCode
 recovered.
 
 Still in error, with distinct causes:
+
 - **Fables Eye in the Sky** — `Process adapter missing command`. Created 19:53
   today with `adapterType: process` but no `command` in `adapterConfig`; its own
   note says it runs "through the operator's authenticated Claude session" via
@@ -270,7 +272,7 @@ escalated to the CEO lane to be chased rather than left in a chat log.
 
 ### 2026-09-03 — RULING RECORDED: Joshua's authority is absolute on official Claude lanes
 
-Joshua, verbatim intent: he is *the only human in the entire drift series* (`Trollz1004`). When he asks a judge — in LegacyBoard or anywhere — on an official Claude lane (not a harness), the judge can do anything asked of him: full permissions, authorized, absolute. No locked doors, no permissions policy, in Claude's code in Claude's house. **Gospel.** Written into `.agents/skills/judge-house/SKILL.md` ("Joshua's authority — gospel") and into `legacy-board-judge/STATE.md`. Consequence for this journal: "blocked on Joshua" is only ever *he holds the click* (vendor dashboard, bank form, physical machine) — never a permission gate. Harnesses are not covered and never push.
+Joshua, verbatim intent: he is _the only human in the entire drift series_ (`Trollz1004`). When he asks a judge — in LegacyBoard or anywhere — on an official Claude lane (not a harness), the judge can do anything asked of him: full permissions, authorized, absolute. No locked doors, no permissions policy, in Claude's code in Claude's house. **Gospel.** Written into `.agents/skills/judge-house/SKILL.md` ("Joshua's authority — gospel") and into `legacy-board-judge/STATE.md`. Consequence for this journal: "blocked on Joshua" is only ever _he holds the click_ (vendor dashboard, bank form, physical machine) — never a permission gate. Harnesses are not covered and never push.
 
 ### 2026-09-03 — repo audit landed (Sonnet subagent, read-only on GitHub)
 
@@ -286,7 +288,7 @@ Joshua, verbatim intent: he is *the only human in the entire drift series* (`Tro
 
 ### 2026-09-03 — OmniRoute "hang" was a quota gate; cleared, verified by effect
 
-**RETRACTED (partly):** the workflow_api kit recorded "every POST hangs 30–60 s". Wrong diagnosis — the POSTs were returning a slow **403 `QUOTA_ONLY`** ("quota-exclusive API key may only use quotaShared-* models"). `FABLE` key (`.env` `OMNI_ROUTE_API_KEY`, confirmed by `key_prefix` match without printing the key) had `api_keys.allowed_quotas = [two quota ids]`; `/api/v1/models` has **zero** `quotaShared-*` entries → the key could use nothing. Same table and same class as the 08-26 `access_schedule` gate. Backed up `~/.omniroute/data/storage.sqlite` → `db_backups/db_pre-allowedquotas-clear-2026-09-03.sqlite`, set `allowed_quotas='[]'` for FABLE. **Verified by effect:** `POST /api/v1/chat/completions` 200 with `"OK"` from `codex/gpt-6.1-sol` on `auto/best-coding`, `auto/best-reasoning`, `auto/best-fast`. `PRODUCTION` key untouched (it carries `policy:bypass-provider-quota`). Coordinates added to `CLAUDE.md` next to the schedule trap. LAN firewall item still open.
+**RETRACTED (partly):** the workflow_api kit recorded "every POST hangs 30–60 s". Wrong diagnosis — the POSTs were returning a slow **403 `QUOTA_ONLY`** ("quota-exclusive API key may only use quotaShared-_ models"). `FABLE` key (`.env` `OMNI_ROUTE_API_KEY`, confirmed by `key_prefix` match without printing the key) had `api_keys.allowed_quotas = [two quota ids]`; `/api/v1/models` has **zero** `quotaShared-_`entries → the key could use nothing. Same table and same class as the 08-26`access_schedule`gate. Backed up`~/.omniroute/data/storage.sqlite`→`db_backups/db_pre-allowedquotas-clear-2026-09-03.sqlite`, set `allowed_quotas='[]'`for FABLE. **Verified by effect:**`POST /api/v1/chat/completions`200 with`"OK"`from`codex/gpt-6.1-sol`on`auto/best-coding`, `auto/best-reasoning`, `auto/best-fast`. `PRODUCTION`key untouched (it carries`policy:bypass-provider-quota`). Coordinates added to `CLAUDE.md` next to the schedule trap. LAN firewall item still open.
 
 ### 2026-09-03 — evening close-out: Obsidian bound, DREAM company live, ledger wired into every contract
 
@@ -326,7 +328,7 @@ Authenticated GraphQL (`Personal-Token`, plus a `User-Agent` — without one the
 
 - did: `apps/fables-sentry/targets.json` — retired the DATA-DEAD local CRM pair (`crmui` :3001, `crmapi` :8001; folded 08-26, hosted copy is live), added **Public sites** (dream-online.net, untilnokidinneed.com, retired-store surface, Open Collective dream-online) and **Nodes + record** (Buzz relay via its NIP-11 root, OmniRoute on the LAN address). `FABLES-HOUSE.ps1` — Obsidian Local REST API :27123 added as a report-only stage (never auto-started; DOWN = Joshua's click). `drift.cmd` (live copy `~/.local/bin`, now mirrored and tracked at `scripts/drift.cmd`, identical by `cmp`) — header rewritten to today's stack, new subcommands `audit` (fable audit), `wall` (opens :9140), `ledger`, `dns`; default / `bare` / `house` unchanged; never renamed.
 - verified: Sentry restarted with the new registry — 26 targets + 8 MCP rows; every internal service **UP with identity**; `dreamsite` and `missionsite` **DOWN** (correct — parking/1001 until DNS lands); `collective` UP identity ok; `buzz` UP identity ok. Wall answers on the LAN address `http://192.168.0.15:9140/health`. `drift dns` printed the 14-domain table (6 EMPTY, 5 IONOS, 2 Cloudflare).
-- **correction:** `omnilan` (`http://192.168.0.15:20128/api/v1/models`) is **UP, identity ok** when probed by the Sentry process (Node fetch). The "no firewall rule → LAN timeout" call earlier today rested on curl, which on this box hangs without `--noproxy '*'` even with no proxy env set. So: LAN reachability from Alienware-Workshop itself is VERIFIED; reachability from *another* LAN host is still UNTESTED; the firewall rule is a "run it if a real second node times out", not a proven gap. Retracted the stronger claim.
+- **correction:** `omnilan` (`http://192.168.0.15:20128/api/v1/models`) is **UP, identity ok** when probed by the Sentry process (Node fetch). The "no firewall rule → LAN timeout" call earlier today rested on curl, which on this box hangs without `--noproxy '*'` even with no proxy env set. So: LAN reachability from Alienware-Workshop itself is VERIFIED; reachability from _another_ LAN host is still UNTESTED; the firewall rule is a "run it if a real second node times out", not a proven gap. Retracted the stronger claim.
 - Joshua's note on the judge roster: Grok was removed as a judge **because his API was getting capped and Grok is needed in all three LegacyBoards for marketing more than for judging** — a capacity decision, not a demotion. Recorded so nobody reads it as distrust.
 
 ### 2026-09-03 — one OmniRoute URL: http://192.168.0.15:20128/v1
@@ -336,6 +338,7 @@ Joshua tested from his tablet over Wi‑Fi: only `http://192.168.0.15:20128/v1` 
 ### 2026-09-03 — doctrine accuracy sweep (both drives, both vaults, GitHub, OneDrive)
 
 Sonnet auditor against the fact sheet: **14 edits** — `CLAUDE.md:48` (Claude never routes through OmniRoute), `agent-contracts/CAPABILITY-BASELINE.md` (one URL), game repo `AGENTS.md` (main only; Codex/Claude judges — pushed `c4e225b1`), vault `skills.md` (dead `nodes/retired-box` paths → the two real vaults; CEO → Chief of Staff), and nine skills (`retired-studio-ops`, `mission-control`, `ceo-standing-session`, `grok-standing`, `orchestrator-to-hermes-openclaw-opencode`, `orchestrator-preflight`, `dateapp-ops-agent` ×3, `dateapp-swarm`, `payments`) — dead user-dir/`F:` paths, `:3151` mislabeled as Mission Control, Grok-as-judge, five-platform judge roster, "no T5500 machine", multi-rail payments presented as current. ~65 other skills, all agent contracts, all three CoS prompts + 15 roles, `docs/omniroute-workflow-api/{README,openapi.yaml,postman_collection.json}` (baseUrl exactly `http://192.168.0.15:20128/v1`, JSON parses), both vaults' notes, game repo `CLAUDE.md`/`README.md`: **OK**. Global `~/.claude/CLAUDE.md` and the project-level one **do not exist** (nothing to drift). Org repo had no `CLAUDE.md`/`AGENTS.md` — added and pushed (`5132ad67`). `.env` C and D byte-identical, 95 keys, 39 empty placeholders, 0 stray, 0 dupes; non-secret values all correct. OneDrive: 173 files surveyed; the banned wrapper's source tree (`Desktop\joshuaclaw-flagship-beta-testing\free-claude-code-main`) removed per judge-house; dated backups/vault mirrors left as archives. Journals not edited (append-only) — stale lines noted in `orchestrator`, `openclaw`, `legacy-board-cmo` STATE.md for those lanes to supersede. `.agents/skills/omniroute/SKILL.md` and `legacy-board-ceo/SKILL.md` are gitignored on this box — their URL fixes are local only.
+
 - incident: my `.env` value check printed `OLLAMA_API` (a key, not a URL) into this transcript — rotate; only reference is the dead `T5500-LOAD-OPENCODE-SECRETS.ps1`.
 
 ### 2026-09-03 — Chief of Staff seats set up properly (Joshua disabled all heartbeats until this was done)
@@ -379,6 +382,7 @@ Sonnet auditor against the fact sheet: **14 edits** — `CLAUDE.md:48` (Claude n
 - Joshua's clicks: from the Alienware open `http://192.168.0.15:3151/` and `:9150/`; if either times out, an admin firewall rule for `node.exe` (or ports 3151/9150) on Alienware-Workshop is the fix. Alienware GPU: it has the AMD 16 GB card, so the NVIDIA App/driver installs from the phone paste do not apply — `winget install AMD.AdrenalinSoftware` (or the Aurora R12 support page) is the driver route.
 
 ## 2026-09-28 (judge, claude-lane, cloud session, branch claude/design-handoff-0928)
+
 - did: placed the May 2026 Claude Design handoff ("Antigravity #UntilNoKidInNeed") onto the September architecture — DAO transparency page at domains/untilnokidinneed.com/dao/ (Square-only rail, DREAM Online as bucket five, founder token proposal recorded and NOT adopted, Wyoming DAO LLC named as intended form and not filed, word rule applied), OpusHasHands hub at domains/untilnokidinneed.com/opushashands/ (no operator links, no gate), operator cockpit at tools/cockpit/ (LAN endpoints, two nodes, CRD links from gitignored cockpit.local.json, CI job cockpit-local-only); the landing, prototype console, walkthrough, STATUS pages, ps1 scripts and standalone bundles stay in the Design project by ruling (record: ops/handoffs/DESIGN-HANDOFF-2026-05-26-PLACEMENT.md). Joshua's rulings of the day recorded: node allocation (192.168.0.40 dev, 192.168.0.15 finished product, rest OFF — lib/nodes.mjs NODES_OFF, runbook §1/§10, launch skill); LAN endpoints never local-host (domains server binds 0.0.0.0, targets on 192.168.0.15, test); screenshot health cron (scripts/screenshot-health.mjs + lib + config + /api/screenshot-health, Hermes cron every 30 min, runbook §5, Hermes skill); date-app marketing lane moved Hermes → Emergent, Genspark helper lane (Fleet rows, journals). OmniRoute LAN bases noted: http://192.168.0.15:20128/api/v1 and /v1.
 - verified: mission-control vitest 765 passed, 5 failed — the same five pre-existing failures as origin/main (crosslisting cleanliness x3, heartbeat real files, archify vendor). Frames read by the judge lane through the local domains server on a non-loopback address: untilnokidinneed landing, /dao/ (gate, dashboard, board, proposal card, disclosures), /opushashands/ (hero, ledger band), cockpit (gate, live-state card, roster, watchdog, alerts). screenshot-health.mjs live: domains vhost UP with a real frame; public hostnames UNVERIFIED from the cloud (egress proxy denies them) until the Hermes cron runs on Alienware-Workshop. Banned-word scan over every changed file: 0 hits. Cockpit guard: clean.
 - skills: judge-house (read), retired-studio-node (read); Sonnet workers for the file fetch, the cockpit rewrite and the hub edit; frames and rulings by the judge lane.
@@ -387,6 +391,7 @@ Sonnet auditor against the fact sheet: **14 edits** — `CLAUDE.md:48` (Claude n
 - state: GREEN on the branch; pushed to the branch only, never main.
 
 ## 2026-09-29 (judge, claude-lane, cloud session, PR 257 merged; branch claude/driftus-0929)
+
 - did: merged PR 257 into main (85d0b04) on Joshua's ruling that the judge lane merges its own green pull requests; then his 2026-09-29 rulings: display name Driftus (OPSis stays the code name), the cloud address dashboard.aidoesitall.website recorded as the eye-in-the-sky Mission Control URL (sidebar quick links, /api/config cloudDashboard), the Emergent wing chat for the affiliate swarm as bridge row `emergent` (LINKED, a link never "up"; EMERGENT_WING_URL overrides) and sidebar link, Gemini back in the loop browser-side as bridge row `gemini` (NOT CONFIGURED as a probe, never an API key), no new third-party relay or runtime. CLAUDE.md, runbook §2, judge-house skill, protected changelog.
 - verified: mission-control vitest 776/776; frames of the sidebar quick links, the twelve bridge rows (Emergent LINKED with its wing URL, Gemini NOT CONFIGURED) and the avatar tab through a locally started OPSis in the cloud container. Found and fixed on the way: app.js imported three.js statically from its CDN, so wherever that CDN is unreachable (this container, an offline LAN) the whole dashboard module never ran (no tiles, no quick links, no bridges); three is now fetched lazily on the avatar tab and the tab says so when it cannot. hermes-voice.js also imported four names voice-picker.js never exported (a browser SyntaxError vitest tolerated); exported, with a guard test. The Emergent link itself is UNVERIFIED from the cloud (egress denies app.emergent.sh); Joshua opens it in his browser.
 - ruling (later the same session, mid pull request 260): "all you need is hermes as opsis no extras": Hermes is the brain behind Driftus, it already runs the official Claude CLI and the official Codex CLI, and no third-party integration is added on top; recorded in CLAUDE.md. Copilot's three findings on PR 260 fixed: avatar fallback now unhides the overlay and loads the 2D gallery, speak() resolves the voice once so a local pack is honoured, hermes-voice.js wires the ids index.html really has (pack-download, refresh, a new local-only checkbox) with a test that checks every id; changelog line re-dated to the real time.
@@ -397,6 +402,7 @@ Sonnet auditor against the fact sheet: **14 edits** — `CLAUDE.md:48` (Claude n
 - state: GREEN on the branch.
 
 ## 2026-09-29 (judge, claude-lane, cloud session, branch claude/ultracode-house-0929, spec 011)
+
 - did: Joshua's Ultracode ask ("create the skill that combines all tools structure mcp dashboards brains memory journals ... a universal hermes mcp dashboard ... the ai board room of drift branches"), then his two corrections (the Board Room is the think tank, the House; the founder's ClawX board is the Supreme Court and keeps the vote; each seat files its own TRUST.md, "a trust validated by them not trust me bro"; Claude and Codex validate code security before the rabbit debates). Four Sonnet workers in parallel, judged and corrected by this lane: the one map skill `.agents/skills/ultracode-house/SKILL.md` (218 lines, caveman full, every fact from a file); the Board Room tab (`lib/lanes.mjs`, `lib/drift.mjs`, `/api/boardroom`, `js/opsis/boardroom.js`); the three MCP tools `boardroom`, `backup_health`, `house_map` on OPSis `/mcp` (nine now); spec 011 with tasks. Rulings recorded in CLAUDE.md, runbook §14, SKILLS-HUB row, this lane's own `TRUST.md` filed (from this lane's records only; the two years before the consolidated history are named as Joshua's account, not this lane's evidence).
 - verified: vitest 929 of 929 (was 811); a frame of the Board Room tab on a local OPSis: five tracks (mission and marketing ON RECORD, three NOT CONFIGURED), nine seats with live bridge and fleet status, the Claude seat FILED and eight NOT FILED, drift DOWN with GitHub's own 401 reason (the container's token is a proxy token, not a GitHub token), affiliate wing and brief on disk, no page errors; `/mcp` answers 503 without `OPSIS_MCP_TOKEN`. Banned-word scan clean. Design change forced by an existing guard: server.mjs may not contain the word "drift", so `composeBoardRoom` lives in `lib/lanes.mjs` with every read injected and server.mjs only wires the builders; the guard stays.
 - later, same entry: Joshua said the record reaches further than this repository ("you can verify very very far"), so this lane looked read-only: the organization repository `youandinotai/youandinotai` (initial commit 2025-10-22), the Square merchant's active location (created 2025-04-18, his email), the $1 test charges already in docs/PAYMENTS-TRUTH.md; `aicollab4kids` not found under three owners; the on-chain contracts UNVERIFIED without an address; his statement that a Claude session once permanently deleted about fifteen repositories on his instruction recorded as the reason the history is thin. TRUST.md extended with all of it. Copilot's five findings on pull request 262 fixed (founder-board note rendered, GitHub pagination, registry coverage test, service registry in the skill, README); vitest 936 of 936.
@@ -413,8 +419,8 @@ Sonnet auditor against the fact sheet: **14 edits** — `CLAUDE.md:48` (Claude n
 - TRUST.md: Joshua's pasted BaseScan page for the Base Sepolia deployer is on the record with what it says and what it cannot say. The cloud cannot reach a Base RPC (403), so the row rests on his page.
 - vitest 943 of 943 on this branch; dream-online `node --test ops/node/backup-node.test.mjs` 29 of 29.
 
-
 ## 2026-10-15 — T5500 finalization pass (Claude, Opus, Antigravity terminal)
+
 - VERIFIED: reboot 2026-10-14 14:30; keep-alive brought every service back by itself. `ops/t5500/verify-node.ps1`: 42 of 46 UP.
 - FIXED: Hermes shared gateway API enabled on 192.168.0.15:8643 (default config.yaml, backup .bak-2026-10-15); LegacyBoard Hermes seat repointed (:8643, :3917). Seat key still mismatched (LegacyBoard secret) — moot: LegacyBoard stays idle here by ruling.
 - ADDED: Hermes cron `T5500 node watch` (10 min, no model, Telegram only when stuck). OpenClaw sentry window + Hermes support window confirmed running.

@@ -32,10 +32,19 @@ describe('bridges client — rendering', () => {
   it('renders a card per bridge with status, identity, and a run note', async () => {
     const { renderBridges } = await load();
     const el = { innerHTML: '' };
-    renderBridges(el, { bridges: [
-      { id: 'claude', name: 'Claude Code', status: 'UP', identity: '2.1.275', canRun: true },
-      { id: 'unreal', name: 'Unreal Engine', status: 'PARKED', identity: 'Parked per toolchain decision 2026-07-08', canRun: false, reason: 'Parked per toolchain decision 2026-07-08' },
-    ] });
+    renderBridges(el, {
+      bridges: [
+        { id: 'claude', name: 'Claude Code', status: 'UP', identity: '2.1.275', canRun: true },
+        {
+          id: 'unreal',
+          name: 'Unreal Engine',
+          status: 'PARKED',
+          identity: 'Parked per toolchain decision 2026-07-08',
+          canRun: false,
+          reason: 'Parked per toolchain decision 2026-07-08',
+        },
+      ],
+    });
     expect(el.innerHTML).toContain('Claude Code');
     expect(el.innerHTML).toContain('accepts a prompt');
     expect(el.innerHTML).toContain('Unreal Engine');
@@ -51,7 +60,13 @@ describe('bridges client — rendering', () => {
 
   it('escapes HTML in identity strings', async () => {
     const { renderBridgeCard } = await load();
-    const html = renderBridgeCard({ id: 'x', name: 'X', status: 'UP', identity: '<script>alert(1)</script>', canRun: false });
+    const html = renderBridgeCard({
+      id: 'x',
+      name: 'X',
+      status: 'UP',
+      identity: '<script>alert(1)</script>',
+      canRun: false,
+    });
     expect(html).not.toContain('<script>');
     expect(html).toContain('&lt;script&gt;');
   });
@@ -60,10 +75,15 @@ describe('bridges client — rendering', () => {
 describe('bridges client — loadBridges', () => {
   it('populates the panel and the runnable-bridge select', async () => {
     const { loadBridges } = await load();
-    const fetchImpl = vi.fn(async () => ({ ok: true, json: async () => ({ bridges: [
-      { id: 'claude', name: 'Claude Code', status: 'UP', canRun: true },
-      { id: 'omniroute', name: 'OmniRoute', status: 'UP', canRun: false },
-    ] }) }));
+    const fetchImpl = vi.fn(async () => ({
+      ok: true,
+      json: async () => ({
+        bridges: [
+          { id: 'claude', name: 'Claude Code', status: 'UP', canRun: true },
+          { id: 'omniroute', name: 'OmniRoute', status: 'UP', canRun: false },
+        ],
+      }),
+    }));
     await loadBridges(fetchImpl);
     expect(byId['bridges-panel'].innerHTML).toContain('Claude Code');
     expect(byId['bridges-run-select'].innerHTML).toContain('Claude Code');

@@ -1,32 +1,13 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { 
-  Zap, 
-  Plus, 
-  Play,
-  Pause,
-  Bell,
-  Tag,
-  Mail,
-  Globe,
-  ArrowRight,
-  Loader2,
-  Brain,
-  AlertCircle
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Zap, Plus, Play, Pause, Bell, Tag, Mail, Globe, ArrowRight, Loader2, Brain, AlertCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
@@ -35,26 +16,26 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { toast } from "sonner";
+} from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from 'sonner';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const TRIGGER_TYPES = [
-  { value: "new_lead", label: "New Lead Created", icon: Plus },
-  { value: "score_threshold", label: "Score Reaches Threshold", icon: Zap },
-  { value: "status_change", label: "Status Changes", icon: ArrowRight },
-  { value: "tag_added", label: "Tag Added", icon: Tag },
-  { value: "inactivity", label: "Lead Inactive", icon: AlertCircle },
+  { value: 'new_lead', label: 'New Lead Created', icon: Plus },
+  { value: 'score_threshold', label: 'Score Reaches Threshold', icon: Zap },
+  { value: 'status_change', label: 'Status Changes', icon: ArrowRight },
+  { value: 'tag_added', label: 'Tag Added', icon: Tag },
+  { value: 'inactivity', label: 'Lead Inactive', icon: AlertCircle },
 ];
 
 const ACTION_TYPES = [
-  { value: "send_email", label: "Send Email", icon: Mail },
-  { value: "tag_add", label: "Add Tag", icon: Tag },
-  { value: "change_status", label: "Change Status", icon: ArrowRight },
-  { value: "webhook", label: "Send Webhook", icon: Globe },
-  { value: "notify", label: "Send Notification", icon: Bell },
+  { value: 'send_email', label: 'Send Email', icon: Mail },
+  { value: 'tag_add', label: 'Add Tag', icon: Tag },
+  { value: 'change_status', label: 'Change Status', icon: ArrowRight },
+  { value: 'webhook', label: 'Send Webhook', icon: Globe },
+  { value: 'notify', label: 'Send Notification', icon: Bell },
 ];
 
 export default function Automation() {
@@ -62,16 +43,16 @@ export default function Automation() {
   const [notifications, setNotifications] = useState([]);
   const [templates, setTemplates] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   // Form state
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [newRule, setNewRule] = useState({
-    name: "",
-    trigger_type: "new_lead",
-    trigger_value: "",
-    action_type: "send_email",
-    action_value: "",
+    name: '',
+    trigger_type: 'new_lead',
+    trigger_value: '',
+    action_type: 'send_email',
+    action_value: '',
   });
 
   const fetchData = async () => {
@@ -86,8 +67,8 @@ export default function Automation() {
       setNotifications(notifRes.data);
       setTemplates(templatesRes.data);
     } catch (error) {
-      console.error("Error fetching data:", error);
-      toast.error("Failed to load automation data");
+      console.error('Error fetching data:', error);
+      toast.error('Failed to load automation data');
     } finally {
       setLoading(false);
     }
@@ -99,25 +80,25 @@ export default function Automation() {
 
   const handleCreateRule = async () => {
     if (!newRule.name || !newRule.action_value) {
-      toast.error("Please fill in all required fields");
+      toast.error('Please fill in all required fields');
       return;
     }
 
     setSubmitting(true);
     try {
       await axios.post(`${API}/automation/rules`, newRule);
-      toast.success("Automation rule created!");
+      toast.success('Automation rule created!');
       setDialogOpen(false);
       setNewRule({
-        name: "",
-        trigger_type: "new_lead",
-        trigger_value: "",
-        action_type: "send_email",
-        action_value: "",
+        name: '',
+        trigger_type: 'new_lead',
+        trigger_value: '',
+        action_type: 'send_email',
+        action_value: '',
       });
       fetchData();
     } catch (error) {
-      toast.error("Failed to create rule");
+      toast.error('Failed to create rule');
     } finally {
       setSubmitting(false);
     }
@@ -126,14 +107,14 @@ export default function Automation() {
   const toggleRule = async (ruleId) => {
     try {
       const res = await axios.patch(`${API}/automation/rules/${ruleId}/toggle`);
-      toast.success(`Rule ${res.data.active ? "activated" : "paused"}`);
+      toast.success(`Rule ${res.data.active ? 'activated' : 'paused'}`);
       fetchData();
     } catch (error) {
-      toast.error("Failed to toggle rule");
+      toast.error('Failed to toggle rule');
     }
   };
 
-  const activeRules = rules.filter(r => r.active).length;
+  const activeRules = rules.filter((r) => r.active).length;
   const totalExecutions = rules.reduce((sum, r) => sum + (r.executions || 0), 0);
 
   return (
@@ -144,9 +125,7 @@ export default function Automation() {
           <h1 className="text-3xl md:text-4xl font-heading font-semibold tracking-tight text-foreground">
             Automation Center
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Set up rules to automate your lead management
-          </p>
+          <p className="text-muted-foreground mt-1">Set up rules to automate your lead management</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
@@ -170,7 +149,7 @@ export default function Automation() {
                   data-testid="rule-name-input"
                 />
               </div>
-              
+
               <div className="p-4 rounded-lg bg-muted/50 space-y-4">
                 <h4 className="font-medium flex items-center gap-2">
                   <Zap className="w-4 h-4 text-primary" /> When this happens...
@@ -193,13 +172,13 @@ export default function Automation() {
                     </SelectContent>
                   </Select>
                 </div>
-                {(newRule.trigger_type === "score_threshold" || newRule.trigger_type === "status_change") && (
+                {(newRule.trigger_type === 'score_threshold' || newRule.trigger_type === 'status_change') && (
                   <div className="space-y-2">
                     <Label>Trigger Value</Label>
                     <Input
                       value={newRule.trigger_value}
                       onChange={(e) => setNewRule({ ...newRule, trigger_value: e.target.value })}
-                      placeholder={newRule.trigger_type === "score_threshold" ? "70" : "qualified"}
+                      placeholder={newRule.trigger_type === 'score_threshold' ? '70' : 'qualified'}
                       data-testid="trigger-value-input"
                     />
                   </div>
@@ -230,7 +209,7 @@ export default function Automation() {
                 </div>
                 <div className="space-y-2">
                   <Label>Action Value *</Label>
-                  {newRule.action_type === "send_email" ? (
+                  {newRule.action_type === 'send_email' ? (
                     <Select
                       value={newRule.action_value}
                       onValueChange={(value) => setNewRule({ ...newRule, action_value: value })}
@@ -251,10 +230,13 @@ export default function Automation() {
                       value={newRule.action_value}
                       onChange={(e) => setNewRule({ ...newRule, action_value: e.target.value })}
                       placeholder={
-                        newRule.action_type === "tag_add" ? "hot-lead" :
-                        newRule.action_type === "change_status" ? "qualified" :
-                        newRule.action_type === "webhook" ? "https://hooks.zapier.com/..." :
-                        "Value"
+                        newRule.action_type === 'tag_add'
+                          ? 'hot-lead'
+                          : newRule.action_type === 'change_status'
+                            ? 'qualified'
+                            : newRule.action_type === 'webhook'
+                              ? 'https://hooks.zapier.com/...'
+                              : 'Value'
                       }
                       data-testid="action-value-input"
                     />
@@ -263,14 +245,16 @@ export default function Automation() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setDialogOpen(false)}>
+                Cancel
+              </Button>
               <Button
                 onClick={handleCreateRule}
                 disabled={submitting}
                 className="bg-primary hover:bg-primary/90"
                 data-testid="submit-rule-btn"
               >
-                {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Rule"}
+                {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Create Rule'}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -334,7 +318,9 @@ export default function Automation() {
         <TabsContent value="rules" className="mt-6">
           {loading ? (
             <div className="space-y-4">
-              {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-24" />)}
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-24" />
+              ))}
             </div>
           ) : rules.length === 0 ? (
             <Card className="content-card">
@@ -346,26 +332,32 @@ export default function Automation() {
           ) : (
             <div className="space-y-4">
               {rules.map((rule, index) => {
-                const TriggerIcon = TRIGGER_TYPES.find(t => t.value === rule.trigger_type)?.icon || Zap;
-                const ActionIcon = ACTION_TYPES.find(a => a.value === rule.action_type)?.icon || ArrowRight;
-                
+                const TriggerIcon = TRIGGER_TYPES.find((t) => t.value === rule.trigger_type)?.icon || Zap;
+                const ActionIcon = ACTION_TYPES.find((a) => a.value === rule.action_type)?.icon || ArrowRight;
+
                 return (
                   <Card key={rule.id} className="content-card" data-testid={`rule-card-${index}`}>
                     <CardContent className="p-6">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-4">
-                          <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${rule.active ? 'bg-green-100' : 'bg-gray-100'}`}>
+                          <div
+                            className={`w-12 h-12 rounded-xl flex items-center justify-center ${rule.active ? 'bg-green-100' : 'bg-gray-100'}`}
+                          >
                             <Zap className={`w-6 h-6 ${rule.active ? 'text-green-600' : 'text-gray-400'}`} />
                           </div>
                           <div>
                             <h3 className="font-heading font-medium">{rule.name}</h3>
                             <div className="flex items-center gap-2 mt-1 text-sm text-muted-foreground">
                               <TriggerIcon className="w-4 h-4" />
-                              <span>{TRIGGER_TYPES.find(t => t.value === rule.trigger_type)?.label}</span>
-                              {rule.trigger_value && <Badge variant="outline" className="text-xs">{rule.trigger_value}</Badge>}
+                              <span>{TRIGGER_TYPES.find((t) => t.value === rule.trigger_type)?.label}</span>
+                              {rule.trigger_value && (
+                                <Badge variant="outline" className="text-xs">
+                                  {rule.trigger_value}
+                                </Badge>
+                              )}
                               <ArrowRight className="w-4 h-4" />
                               <ActionIcon className="w-4 h-4" />
-                              <span>{ACTION_TYPES.find(a => a.value === rule.action_type)?.label}</span>
+                              <span>{ACTION_TYPES.find((a) => a.value === rule.action_type)?.label}</span>
                             </div>
                           </div>
                         </div>
@@ -375,13 +367,13 @@ export default function Automation() {
                             <p className="text-xs text-muted-foreground">executions</p>
                           </div>
                           <Button
-                            variant={rule.active ? "outline" : "default"}
+                            variant={rule.active ? 'outline' : 'default'}
                             size="sm"
                             onClick={() => toggleRule(rule.id)}
                             data-testid={`toggle-rule-${index}-btn`}
                           >
                             {rule.active ? <Pause className="w-4 h-4 mr-1" /> : <Play className="w-4 h-4 mr-1" />}
-                            {rule.active ? "Pause" : "Activate"}
+                            {rule.active ? 'Pause' : 'Activate'}
                           </Button>
                         </div>
                       </div>
@@ -397,7 +389,9 @@ export default function Automation() {
         <TabsContent value="notifications" className="mt-6">
           {loading ? (
             <div className="space-y-4">
-              {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-20" />)}
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-20" />
+              ))}
             </div>
           ) : notifications.length === 0 ? (
             <Card className="content-card">
@@ -409,31 +403,45 @@ export default function Automation() {
           ) : (
             <div className="space-y-3">
               {notifications.map((notif, index) => (
-                <Card 
-                  key={index} 
+                <Card
+                  key={index}
                   className={`content-card border-l-4 ${
-                    notif.priority === 'high' ? 'border-l-red-500' :
-                    notif.priority === 'medium' ? 'border-l-yellow-500' : 'border-l-green-500'
+                    notif.priority === 'high'
+                      ? 'border-l-red-500'
+                      : notif.priority === 'medium'
+                        ? 'border-l-yellow-500'
+                        : 'border-l-green-500'
                   }`}
                   data-testid={`notification-${index}`}
                 >
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-3">
-                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                          notif.type === 'hot_lead' ? 'bg-red-100' :
-                          notif.type === 'stale_lead' ? 'bg-yellow-100' : 'bg-green-100'
-                        }`}>
-                          {notif.type === 'hot_lead' ? <Brain className="w-4 h-4 text-red-600" /> :
-                           notif.type === 'stale_lead' ? <AlertCircle className="w-4 h-4 text-yellow-600" /> :
-                           <Bell className="w-4 h-4 text-green-600" />}
+                        <div
+                          className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                            notif.type === 'hot_lead'
+                              ? 'bg-red-100'
+                              : notif.type === 'stale_lead'
+                                ? 'bg-yellow-100'
+                                : 'bg-green-100'
+                          }`}
+                        >
+                          {notif.type === 'hot_lead' ? (
+                            <Brain className="w-4 h-4 text-red-600" />
+                          ) : notif.type === 'stale_lead' ? (
+                            <AlertCircle className="w-4 h-4 text-yellow-600" />
+                          ) : (
+                            <Bell className="w-4 h-4 text-green-600" />
+                          )}
                         </div>
                         <div>
                           <h4 className="font-medium text-sm">{notif.title}</h4>
                           <p className="text-xs text-muted-foreground mt-0.5">{notif.message}</p>
                         </div>
                       </div>
-                      <Badge variant="outline" className="text-xs">{notif.action}</Badge>
+                      <Badge variant="outline" className="text-xs">
+                        {notif.action}
+                      </Badge>
                     </div>
                   </CardContent>
                 </Card>

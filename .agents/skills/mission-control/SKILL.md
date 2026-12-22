@@ -10,10 +10,10 @@ description: Mission OS on T5500 at 192.168.0.15:3130 (Mission Agent OS board, w
 - **Mission Control = Mission OS (`mission-os/`)** on T5500 (`192.168.0.15:3130`).
 - **Retired Legacy Boards**: All third-party legacy control planes (`:3100`, `:3917`, PAPERWEIGHT, MC5 `:3151`) are permanently retired — do not start or probe them.
 - **Two-Node Topology:**
- - **T5500 (`192.168.0.15`, Front-of-House)**: `C:\ANTIGRAVITY`, Mission OS (`:3130`), DateApp Frontend (`:3200`) & API (`:8000`), OmniRoute (`:20128`), Hermes API (`:8643`) & Dashboard (`:9119`), Domains Server (`:9160`), Shared `ai-memory` MCP (`:49374`).
- - **Alienware (`192.168.0.40`, Workshop)**: DREAM Engine (`:9180`), Lead-Gen Studio (`:8392`), Media/TTS Worker (`:8391`), OPSis Studio (`:8390`), Free Claude Code (`:8082`), Ollama (`:11434`), Swarm Command (`:8000`).
+- **T5500 (`192.168.0.15`, Front-of-House)**: `C:\ANTIGRAVITY`, Mission OS (`:3130`), DateApp Frontend (`:3200`) & API (`:8000`), OmniRoute (`:20128`), Hermes API (`:8643`) & Dashboard (`:9119`), Domains Server (`:9160`), Shared `ai-memory` MCP (`:49374`).
+- **Alienware (`192.168.0.40`, Workshop)**: DREAM Engine (`:9180`), Lead-Gen Studio (`:8392`), Media/TTS Worker (`:8391`), OPSis Studio (`:8390`), Free Claude Code (`:8082`), Ollama (`:11434`), Swarm Command (`:8000`).
 - **Health probe:** `GET http://192.168.0.15:3130/api/mos-state.json` → expect JSON state envelope.
- Connection refused = report DOWN with evidence; do not start a duplicate instance.
+  Connection refused = report DOWN with evidence; do not start a duplicate instance.
 
 ## Board Semantics & Endpoints
 
@@ -30,7 +30,7 @@ Never claim UP unless verified by a real HTTP identity check against `192.168.0.
 ## Governance (unchanged)
 
 - Joshua alone sets authority. Harnesses are delivery-only: no push/merge/delete,
- no self-approval. Judge-gated landings only; no judge available = BLOCKED.
+  no self-approval. Judge-gated landings only; no judge available = BLOCKED.
 - Evidence standard: cite the health response, run record, or commit actually observed.
 
 ## Payments record
@@ -41,6 +41,7 @@ Never claim UP unless verified by a real HTTP identity check against `192.168.0.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

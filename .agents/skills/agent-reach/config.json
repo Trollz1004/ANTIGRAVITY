@@ -1,17 +1,7 @@
 {
   "skill": "agent-reach",
-  "allowed_models": [
-    "claude-opus",
-    "claude-fable",
-    "gemini-argon"
-  ],
-  "forbidden_runners": [
-    "hermes",
-    "opsis",
-    "free-claude-code",
-    "ollama",
-    "local"
-  ],
+  "allowed_models": ["claude-opus", "claude-fable", "gemini-argon"],
+  "forbidden_runners": ["hermes", "opsis", "free-claude-code", "ollama", "local"],
   "sources": {
     "reddit": true,
     "hackernews": true,

@@ -21,10 +21,23 @@ import {
 } from "@/components/ui/sidebar";
 import { startLogin } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { Activity, BookOpenCheck, Bot, Boxes, LayoutDashboard, ListChecks, LogOut, PanelLeft, ScrollText, Settings, Sparkles, Warehouse } from "lucide-react";
+import {
+  Activity,
+  BookOpenCheck,
+  Bot,
+  Boxes,
+  LayoutDashboard,
+  ListChecks,
+  LogOut,
+  PanelLeft,
+  ScrollText,
+  Settings,
+  Sparkles,
+  Warehouse,
+} from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
+import { DashboardLayoutSkeleton } from "./DashboardLayoutSkeleton";
 import { Button } from "./ui/button";
 
 const menuItems = [
@@ -66,7 +79,7 @@ export default function DashboardLayout({
   }, [sidebarWidth]);
 
   if (loading && !authDisabled) {
-    return <DashboardLayoutSkeleton />
+    return <DashboardLayoutSkeleton />;
   }
 
   if (!user && !authDisabled) {
@@ -78,7 +91,8 @@ export default function DashboardLayout({
               Sign in to continue
             </h1>
             <p className="text-sm text-muted-foreground text-center max-w-sm">
-              Access to this dashboard requires authentication. Continue to launch the login flow.
+              Access to this dashboard requires authentication. Continue to
+              launch the login flow.
             </p>
           </div>
           <Button
@@ -182,7 +196,9 @@ function DashboardLayoutContent({
               {!isCollapsed ? (
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="flex items-center gap-2 font-semibold tracking-tight truncate">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950 text-[10px] font-bold tracking-[0.12em] text-teal-200">CL</span>
+                    <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950 text-[10px] font-bold tracking-[0.12em] text-teal-200">
+                      CL
+                    </span>
                     <span>LLC Crosslisting OS</span>
                   </span>
                 </div>

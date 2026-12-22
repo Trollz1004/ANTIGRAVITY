@@ -14,10 +14,10 @@ Dating bots are typically created using machine learning algorithms that can ana
 
 To create a fake profile, the algorithm may:
 
-* Analyze popular hashtags and keywords
-* Use AI-generated photos and bios
-* Mimic user behavior to build trust
-* Create fake interests and hobbies
+- Analyze popular hashtags and keywords
+- Use AI-generated photos and bios
+- Mimic user behavior to build trust
+- Create fake interests and hobbies
 
 **Signs of a Dating Bot**
 
@@ -28,6 +28,6 @@ Spotting a dating bot can be tricky, but there are some telltale signs. Here are
 • **Lack of personal details**: Bots often lack specific details about themselves or their interests.
 • **Overly flattering language**: Be wary of profiles that use overly flattering language to get your attention.
 
-**Using Dating Apps Without Falling Prey to Bots
+\*\*Using Dating Apps Without Falling Prey to Bots
 
 youandinotai.com is for adults 18 and over.

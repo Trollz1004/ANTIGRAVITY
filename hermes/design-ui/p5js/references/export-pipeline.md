@@ -75,12 +75,13 @@ function keyPressed() {
 
 // With options
 saveGif('output', 5, {
-  delay: 0,        // delay before starting capture (seconds)
-  units: 'seconds' // or 'frames'
+  delay: 0, // delay before starting capture (seconds)
+  units: 'seconds', // or 'frames'
 });
 ```
 
 Limitations:
+
 - GIF is 256 colors max — dithering artifacts on gradients
 - Large canvases produce huge files
 - Use a smaller canvas (640x360) for GIF, higher for PNG/MP4
@@ -92,7 +93,7 @@ Limitations:
 // For GIF output, use smaller canvas and lower framerate
 function setup() {
   createCanvas(640, 360);
-  frameRate(15);  // GIF standard
+  frameRate(15); // GIF standard
   pixelDensity(1);
 }
 ```
@@ -145,8 +146,8 @@ The `noLoop()` + `redraw()` pattern is **required** for frame-perfect headless c
 function setup() {
   createCanvas(1920, 1080);
   pixelDensity(1);
-  noLoop();                    // STOP the automatic draw loop
-  window._p5Ready = true;      // Signal to capture script
+  noLoop(); // STOP the automatic draw loop
+  window._p5Ready = true; // Signal to capture script
 }
 
 function draw() {
@@ -189,6 +190,7 @@ ffmpeg -i output.mp4 -vf "select=eq(n\,100)" -vframes 1 check.png
 ```
 
 **Static frames look broken in video.** If an algorithm produces a single static image (like a pre-computed attractor heatmap), it reads as a freeze/glitch in video. Always add animation even to static content:
+
 - Progressive reveal (expand from center, sweep across)
 - Slow parameter drift (rotate color mapping, shift noise offset)
 - Camera-like motion (slow zoom, slight pan)
@@ -197,11 +199,11 @@ ffmpeg -i output.mp4 -vf "select=eq(n\,100)" -vframes 1 check.png
 **Scene transitions are mandatory.** Hard cuts between visually different scenes are jarring. Use fade envelopes:
 
 ```javascript
-const FADE_FRAMES = 15;  // half-second at 30fps
+const FADE_FRAMES = 15; // half-second at 30fps
 let fade = 1;
 if (localFrame < FADE_FRAMES) fade = localFrame / FADE_FRAMES;
 if (localFrame > SCENE_FRAMES - FADE_FRAMES) fade = (SCENE_FRAMES - localFrame) / FADE_FRAMES;
-fade = fade * fade * (3 - 2 * fade);  // smoothstep
+fade = fade * fade * (3 - 2 * fade); // smoothstep
 // Apply: multiply all alpha/brightness by fade
 ```
 
@@ -210,6 +212,7 @@ fade = fade * fade * (3 - 2 * fade);  // smoothstep
 For videos with multiple scenes, render each as a separate HTML file + MP4 clip, then stitch with ffmpeg. This enables re-rendering individual scenes without touching the rest.
 
 **Directory structure:**
+
 ```
 project/
 ├── capture-scene.js          # Shared: node capture-scene.js <html> <outdir> <frames>
@@ -228,6 +231,7 @@ project/
 ```
 
 **Stitch clips with ffmpeg concat:**
+
 ```bash
 # concat.txt (order determines final sequence)
 file '00-intro.mp4'
@@ -240,6 +244,7 @@ ffmpeg -f concat -safe 0 -i concat.txt -c copy final.mp4
 ```
 
 **Re-render a single scene:**
+
 ```bash
 node capture-scene.js scenes/01-particles.html clips/01-particles 150
 ffmpeg -y -framerate 30 -i clips/01-particles/frame-%04d.png \
@@ -251,6 +256,7 @@ ffmpeg -y -f concat -safe 0 -i clips/concat.txt -c copy final.mp4
 **Re-order without re-rendering:** Just change the order in concat.txt and re-stitch. No frames need re-rendering.
 
 **Each scene HTML must:**
+
 - Call `noLoop()` in setup and set `window._p5Ready = true`
 - Use `frameCount`-based timing (not `millis()`) for deterministic output
 - Handle its own fade-in/fade-out envelope
@@ -282,18 +288,18 @@ const puppeteer = require('puppeteer');
 async function captureFrames(htmlPath, outputDir, options) {
   const browser = await puppeteer.launch({
     headless: true,
-    args: ['--no-sandbox', '--disable-setuid-sandbox']
+    args: ['--no-sandbox', '--disable-setuid-sandbox'],
   });
   const page = await browser.newPage();
 
   await page.setViewport({
     width: options.width || 1920,
     height: options.height || 1080,
-    deviceScaleFactor: 1
+    deviceScaleFactor: 1,
   });
 
   await page.goto(`file://${path.resolve(htmlPath)}`, {
-    waitUntil: 'networkidle0'
+    waitUntil: 'networkidle0',
   });
 
   // Wait for sketch to initialize
@@ -303,11 +309,13 @@ async function captureFrames(htmlPath, outputDir, options) {
   for (let i = 0; i < options.frames; i++) {
     const canvas = await page.$('canvas');
     await canvas.screenshot({
-      path: path.join(outputDir, `frame-${String(i).padStart(4, '0')}.png`)
+      path: path.join(outputDir, `frame-${String(i).padStart(4, '0')}.png`),
     });
 
     // Advance one frame
-    await page.evaluate(() => { redraw(); });
+    await page.evaluate(() => {
+      redraw();
+    });
     await page.waitForTimeout(1000 / options.fps);
   }
 
@@ -337,7 +345,7 @@ See `scripts/render.sh` for the complete render script. Pipeline:
 
 ```javascript
 function setup() {
-  createCanvas(1920, 1080, SVG);  // SVG renderer
+  createCanvas(1920, 1080, SVG); // SVG renderer
   noLoop();
 }
 
@@ -355,6 +363,7 @@ function draw() {
 ```
 
 Limitations:
+
 - No `loadPixels()`, `updatePixels()`, `filter()`, `blendMode()`
 - No WebGL
 - No pixel-level effects
@@ -366,17 +375,17 @@ Render background effects to PNG, then SVG for crisp vector elements on top.
 
 ## Export Format Decision Guide
 
-| Need | Format | Method |
-|------|--------|--------|
-| Single still image | PNG | `saveCanvas()` or `keyPressed()` |
-| Print-quality still | PNG (high-res) | `pixelDensity(1)` + large canvas |
-| Short animated loop | GIF | `saveGif()` |
-| Long animation | MP4 | Frame sequence + ffmpeg |
-| Social media video | MP4 | `scripts/render.sh` |
-| Vector/print | SVG | p5.js-svg renderer |
-| Batch variations | PNG sequence | Seed loop + `saveCanvas()` |
-| Interactive deployment | HTML | Single self-contained file |
-| Headless rendering | PNG/MP4 | Puppeteer + ffmpeg |
+| Need                   | Format         | Method                           |
+| ---------------------- | -------------- | -------------------------------- |
+| Single still image     | PNG            | `saveCanvas()` or `keyPressed()` |
+| Print-quality still    | PNG (high-res) | `pixelDensity(1)` + large canvas |
+| Short animated loop    | GIF            | `saveGif()`                      |
+| Long animation         | MP4            | Frame sequence + ffmpeg          |
+| Social media video     | MP4            | `scripts/render.sh`              |
+| Vector/print           | SVG            | p5.js-svg renderer               |
+| Batch variations       | PNG sequence   | Seed loop + `saveCanvas()`       |
+| Interactive deployment | HTML           | Single self-contained file       |
+| Headless rendering     | PNG/MP4        | Puppeteer + ffmpeg               |
 
 ## Tiling for Ultra-High-Resolution
 
@@ -395,7 +404,7 @@ function renderTiled(totalW, totalH, tileSize) {
       renderScene(buffer, totalW, totalH);
       buffer.pop();
       buffer.save(`tile-${tx}-${ty}.png`);
-      buffer.remove();  // free memory
+      buffer.remove(); // free memory
     }
   }
   // Stitch with ImageMagick:
@@ -422,9 +431,9 @@ function setup() {
   pixelDensity(1);
 
   capturer = new CCapture({
-    format: 'webm',       // 'webm', 'gif', 'png', 'jpg'
+    format: 'webm', // 'webm', 'gif', 'png', 'jpg'
     framerate: 30,
-    quality: 99,           // 0-100 for webm/jpg
+    quality: 99, // 0-100 for webm/jpg
     // timeLimit: 10,      // auto-stop after N seconds
     // motionBlurFrames: 4 // supersampled motion blur
   });
@@ -446,7 +455,7 @@ function keyPressed() {
       console.log('Recording started');
     } else {
       capturer.stop();
-      capturer.save();  // triggers download
+      capturer.save(); // triggers download
       recording = false;
       console.log('Recording saved');
     }
@@ -456,16 +465,17 @@ function keyPressed() {
 
 ### Format Comparison
 
-| Format | Quality | Size | Browser Support |
-|--------|---------|------|-----------------|
-| **WebM** | High | Medium | Chrome only |
-| **GIF** | 256 colors | Large | All (via gif.js worker) |
-| **PNG sequence** | Lossless | Very large (TAR) | All |
-| **JPEG sequence** | Lossy | Large (TAR) | All |
+| Format            | Quality    | Size             | Browser Support         |
+| ----------------- | ---------- | ---------------- | ----------------------- |
+| **WebM**          | High       | Medium           | Chrome only             |
+| **GIF**           | 256 colors | Large            | All (via gif.js worker) |
+| **PNG sequence**  | Lossless   | Very large (TAR) | All                     |
+| **JPEG sequence** | Lossy      | Large (TAR)      | All                     |
 
 ### Important: Timing Hook
 
 CCapture.js overrides `Date.now()`, `setTimeout`, `requestAnimationFrame`, and `performance.now()`. This means:
+
 - `millis()` returns simulated time (perfect for recording)
 - `deltaTime` is constant (1000/framerate)
 - Complex sketches that take 500ms per frame still record at smooth 30fps
@@ -496,7 +506,7 @@ let dataUrl = document.querySelector('canvas').toDataURL('image/png');
 
 ```javascript
 function setup() {
-  createCanvas(1920, 1080, SVG);  // SVG renderer
+  createCanvas(1920, 1080, SVG); // SVG renderer
   noLoop();
 }
 
@@ -512,6 +522,7 @@ function draw() {
 ```
 
 **Critical SVG caveats:**
+
 - **Must call `clear()` in `draw()`** for animated sketches — SVG DOM accumulates child elements, causing memory bloat
 - `blendMode()` is **not implemented** in SVG renderer
 - `filter()`, `loadPixels()`, `updatePixels()` don't work
@@ -528,18 +539,16 @@ const rng = $fx.rand;
 
 // Declare features for rarity/filtering
 $fx.features({
-  'Palette': paletteName,
-  'Complexity': complexity > 0.7 ? 'High' : 'Low',
-  'Has Particles': particleCount > 0
+  Palette: paletteName,
+  Complexity: complexity > 0.7 ? 'High' : 'Low',
+  'Has Particles': particleCount > 0,
 });
 
 // Declare on-chain parameters
 $fx.params([
-  { id: 'density', name: 'Density', type: 'number',
-    options: { min: 1, max: 100, step: 1 } },
-  { id: 'palette', name: 'Palette', type: 'select',
-    options: { options: ['Warm', 'Cool', 'Mono'] } },
-  { id: 'accent', name: 'Accent Color', type: 'color' }
+  { id: 'density', name: 'Density', type: 'number', options: { min: 1, max: 100, step: 1 } },
+  { id: 'palette', name: 'Palette', type: 'select', options: { options: ['Warm', 'Cool', 'Mono'] } },
+  { id: 'accent', name: 'Accent Color', type: 'color' },
 ]);
 
 // Read params
@@ -553,13 +562,15 @@ let density = $fx.getParam('density');
 
 ```javascript
 // Platform provides a hash string
-const hash = tokenData.hash;  // Art Blocks convention
+const hash = tokenData.hash; // Art Blocks convention
 
 // Build deterministic PRNG from hash
 function prngFromHash(hash) {
   let seed = parseInt(hash.slice(0, 16), 16);
   // xoshiro128** or similar
-  return function() { /* ... */ };
+  return function () {
+    /* ... */
+  };
 }
 
 const rng = prngFromHash(hash);

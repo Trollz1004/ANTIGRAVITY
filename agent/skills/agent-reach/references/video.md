@@ -1,6 +1,7 @@
 # 视频/播客 (YouTube Source OFF)
 
 > **TRUST & SOURCE GATE (`docs/standards/AGENT-STANDARD.md` §8)**:
+>
 > - Only **Claude (Opus, Fable)** and **Gemini (Argon)** may run `agent-reach` — **never Hermes or a local model**.
 > - **YouTube (`youtube: false`) is permanently OFF**. Never run `yt-dlp`, `youtube-dl`, or `opencli youtube` against YouTube.
 

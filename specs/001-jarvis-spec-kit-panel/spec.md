@@ -8,7 +8,7 @@
 
 **Input**: Phase A of `ops/handoffs/JARVIS-CONSOLIDATION-DISPATCH-2026-09-17.md`: install GitHub Spec Kit, write the constitution, and add a read-only "Spec Kit" panel to JARVIS so any session starts from a written spec and task list instead of re-deriving intent in conversation.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - See every feature and its progress at a glance (Priority: P1)
 
@@ -54,7 +54,7 @@ The user reads the current constitution from a side card without leaving the pan
 - A feature has a `spec.md` but no `plan.md`/`tasks.md` yet → `hasPlan`/`hasTasks` are `false` and counts are `0`.
 - `tasks.md` uses `- [ ]` / `- [x]` (case-insensitive `x`) — anything else does not count as done.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -70,7 +70,7 @@ The user reads the current constitution from a side card without leaving the pan
 - **Feature**: a directory under `specs/`, identified by its folder name, carrying `spec.md`, `plan.md`, `tasks.md`.
 - **Task**: one `- [ ]`/`- [x]` line inside a feature's `tasks.md`.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

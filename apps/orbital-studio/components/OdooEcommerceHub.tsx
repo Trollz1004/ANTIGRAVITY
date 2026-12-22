@@ -146,11 +146,11 @@ export default function OdooEcommerceHub() {
   // Active language and currency objects
   const currentLang = useMemo(
     () => languages.find((l) => l.code === selectedLangCode) || languages[0],
-    [languages, selectedLangCode]
+    [languages, selectedLangCode],
   );
   const currentCurr = useMemo(
     () => currencies.find((c) => c.code === selectedCurrCode) || currencies[0],
-    [currencies, selectedCurrCode]
+    [currencies, selectedCurrCode],
   );
 
   // Helper: Format Price with Currency
@@ -161,9 +161,7 @@ export default function OdooEcommerceHub() {
       minimumFractionDigits: curr.decimalPlaces,
       maximumFractionDigits: curr.decimalPlaces,
     });
-    return curr.symbolPosition === 'before'
-      ? `${curr.symbol}${formattedNum}`
-      : `${formattedNum} ${curr.symbol}`;
+    return curr.symbolPosition === 'before' ? `${curr.symbol}${formattedNum}` : `${formattedNum} ${curr.symbol}`;
   };
 
   // Helper: Get Translated Text with Fallback
@@ -177,7 +175,7 @@ export default function OdooEcommerceHub() {
   const logEvent = (
     type: UserBehaviorEvent['type'],
     product?: OdooProduct,
-    metadata?: Record<string, string | number>
+    metadata?: Record<string, string | number>,
   ) => {
     const newEvent: UserBehaviorEvent = {
       id: `evt-${Date.now()}-${Math.random().toString(36).substr(2, 5)}`,
@@ -199,28 +197,29 @@ export default function OdooEcommerceHub() {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
         return prev.map((item) =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
+          item.product.id === product.id ? { ...item, quantity: item.quantity + quantity } : item,
         );
       }
       return [...prev, { product, quantity }];
     });
     logEvent('cart_add', product, { quantity });
-    triggerMobileToast(`${product.title[currentLang.code as keyof typeof product.title] || product.title.en_US} added to cart`);
+    triggerMobileToast(
+      `${product.title[currentLang.code as keyof typeof product.title] || product.title.en_US} added to cart`,
+    );
   };
 
   const updateQuantity = (productId: string, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((item) => {
-          if (item.product.id === productId) {
-            const nextQty = item.quantity + delta;
-            return nextQty > 0 ? { ...item, quantity: nextQty } : null;
-          }
-          return item;
-        })
-        .filter(Boolean) as CartItem[]
+    setCart(
+      (prev) =>
+        prev
+          .map((item) => {
+            if (item.product.id === productId) {
+              const nextQty = item.quantity + delta;
+              return nextQty > 0 ? { ...item, quantity: nextQty } : null;
+            }
+            return item;
+          })
+          .filter(Boolean) as CartItem[],
     );
   };
 
@@ -254,7 +253,7 @@ export default function OdooEcommerceHub() {
   // Cart Totals
   const cartSubtotalUSD = useMemo(
     () => cart.reduce((sum, item) => sum + item.product.basePriceUSD * item.quantity, 0),
-    [cart]
+    [cart],
   );
   const cartTaxUSD = cartSubtotalUSD * 0.08; // 8% estimated VAT/Tax
   const cartTotalUSD = cartSubtotalUSD + cartTaxUSD;
@@ -350,10 +349,7 @@ export default function OdooEcommerceHub() {
   };
 
   return (
-    <div
-      className="flex flex-col min-h-screen bg-slate-950 text-slate-100"
-      dir={currentLang.direction}
-    >
+    <div className="flex flex-col min-h-screen bg-slate-950 text-slate-100" dir={currentLang.direction}>
       {/* Top Banner: Odoo E-Commerce Master Navigation Bar */}
       <div className="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-40 px-4 py-3">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
@@ -518,7 +514,8 @@ export default function OdooEcommerceHub() {
                     {t('storefrontTitle')}
                   </h1>
                   <p className="text-sm text-slate-400 mt-1 max-w-2xl">
-                    Enterprise hardware & ergonomic workstations powered by Odoo E-Commerce. Real-time multi-currency conversion, multilingual catalog, and behavioral AI recommendations.
+                    Enterprise hardware & ergonomic workstations powered by Odoo E-Commerce. Real-time multi-currency
+                    conversion, multilingual catalog, and behavioral AI recommendations.
                   </p>
                 </div>
 
@@ -583,9 +580,14 @@ export default function OdooEcommerceHub() {
             {/* Product Catalog Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredProducts.map((product) => {
-                const localizedTitle = product.title[currentLang.code as keyof typeof product.title] || product.title.en_US;
-                const localizedDesc = product.description[currentLang.code as keyof typeof product.description] || product.description.en_US;
-                const localizedCategory = product.categoryLocalized[currentLang.code as keyof typeof product.categoryLocalized] || product.category;
+                const localizedTitle =
+                  product.title[currentLang.code as keyof typeof product.title] || product.title.en_US;
+                const localizedDesc =
+                  product.description[currentLang.code as keyof typeof product.description] ||
+                  product.description.en_US;
+                const localizedCategory =
+                  product.categoryLocalized[currentLang.code as keyof typeof product.categoryLocalized] ||
+                  product.category;
                 const isWishlisted = wishlist.has(product.id);
 
                 return (
@@ -594,10 +596,13 @@ export default function OdooEcommerceHub() {
                     className="bg-slate-900 border border-slate-800 hover:border-purple-500/50 rounded-xl overflow-hidden shadow-lg transition-all duration-300 flex flex-col group"
                   >
                     {/* Image Container */}
-                    <div className="relative h-48 bg-slate-950 overflow-hidden cursor-pointer" onClick={() => {
-                      setActiveProductModal(product);
-                      logEvent('view', product);
-                    }}>
+                    <div
+                      className="relative h-48 bg-slate-950 overflow-hidden cursor-pointer"
+                      onClick={() => {
+                        setActiveProductModal(product);
+                        logEvent('view', product);
+                      }}
+                    >
                       <img
                         src={product.imageUrl}
                         alt={localizedTitle}
@@ -648,9 +653,7 @@ export default function OdooEcommerceHub() {
                           {localizedTitle}
                         </h3>
 
-                        <p className="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">
-                          {localizedDesc}
-                        </p>
+                        <p className="text-xs text-slate-400 mt-1 line-clamp-2 leading-relaxed">{localizedDesc}</p>
                       </div>
 
                       {/* Pricing & Actions */}
@@ -711,11 +714,10 @@ export default function OdooEcommerceHub() {
                     Odoo JSON-RPC / REST 2.0
                   </span>
                 </div>
-                <h2 className="text-xl font-bold text-white">
-                  Native iOS & Android Odoo Storefront Client
-                </h2>
+                <h2 className="text-xl font-bold text-white">Native iOS & Android Odoo Storefront Client</h2>
                 <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-                  Streamlined mobile purchasing experience with 1-Tap Biometric Checkout (Apple Pay / Google Pay), offline-first SQLite cache, real-time push notifications, and multilingual/currency sync.
+                  Streamlined mobile purchasing experience with 1-Tap Biometric Checkout (Apple Pay / Google Pay),
+                  offline-first SQLite cache, real-time push notifications, and multilingual/currency sync.
                 </p>
               </div>
 
@@ -781,9 +783,7 @@ export default function OdooEcommerceHub() {
                         <div className="text-[10px] text-purple-400 font-bold uppercase tracking-wider">
                           Odoo Mobile Store
                         </div>
-                        <h4 className="text-sm font-extrabold text-white">
-                          {t('storefrontTitle')}
-                        </h4>
+                        <h4 className="text-sm font-extrabold text-white">{t('storefrontTitle')}</h4>
                       </div>
                       <div className="flex items-center gap-2">
                         <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">
@@ -834,9 +834,7 @@ export default function OdooEcommerceHub() {
                               key={cat}
                               onClick={() => setSelectedCategory(cat)}
                               className={`px-2.5 py-1 rounded-full whitespace-nowrap font-medium ${
-                                selectedCategory === cat
-                                  ? 'bg-purple-600 text-white'
-                                  : 'bg-slate-800 text-slate-400'
+                                selectedCategory === cat ? 'bg-purple-600 text-white' : 'bg-slate-800 text-slate-400'
                               }`}
                             >
                               {cat}
@@ -888,9 +886,7 @@ export default function OdooEcommerceHub() {
                         <div className="space-y-3">
                           <div className="text-xs font-bold text-white flex items-center justify-between">
                             <span>Your Cart ({cart.length} items)</span>
-                            <span className="text-[10px] text-emerald-400 font-mono">
-                              Odoo Checkout Bridge
-                            </span>
+                            <span className="text-[10px] text-emerald-400 font-mono">Odoo Checkout Bridge</span>
                           </div>
 
                           {cart.length === 0 ? (
@@ -906,7 +902,8 @@ export default function OdooEcommerceHub() {
                                 >
                                   <div className="min-w-0 flex-1">
                                     <div className="text-xs font-bold text-white truncate">
-                                      {item.product.title[currentLang.code as keyof typeof item.product.title] || item.product.title.en_US}
+                                      {item.product.title[currentLang.code as keyof typeof item.product.title] ||
+                                        item.product.title.en_US}
                                     </div>
                                     <div className="text-[10px] text-emerald-400 font-mono">
                                       {formatPrice(item.product.basePriceUSD)} × {item.quantity}
@@ -957,7 +954,7 @@ export default function OdooEcommerceHub() {
                                 triggerMobileToast(
                                   mobileOS === 'ios'
                                     ? 'Apple Pay authorized via FaceID!'
-                                    : 'Google Pay authorized via Fingerprint!'
+                                    : 'Google Pay authorized via Fingerprint!',
                                 );
                                 setTimeout(() => setCheckoutSuccess(false), 4000);
                               }}
@@ -1025,7 +1022,9 @@ export default function OdooEcommerceHub() {
                           </div>
                           <div className="flex justify-between">
                             <span className="text-slate-400">Billing Currency:</span>
-                            <span className="text-white font-medium">{currentCurr.code} ({currentCurr.symbol})</span>
+                            <span className="text-white font-medium">
+                              {currentCurr.code} ({currentCurr.symbol})
+                            </span>
                           </div>
                           <div className="flex justify-between">
                             <span className="text-slate-400">Biometrics Security:</span>
@@ -1099,10 +1098,12 @@ export default function OdooEcommerceHub() {
                         iOS Stack (SwiftUI 6)
                       </div>
                       <p className="text-slate-300 text-[11px] leading-relaxed">
-                        • Declarative SwiftUI with Swift 6 Concurrency (Actors, async/await).<br/>
-                        • Apple Pay PassKit tokenized checkout.<br/>
-                        • CoreData / SwiftData local offline catalog cache.<br/>
-                        • Dynamic Island live delivery tracking.
+                        • Declarative SwiftUI with Swift 6 Concurrency (Actors, async/await).
+                        <br />
+                        • Apple Pay PassKit tokenized checkout.
+                        <br />
+                        • CoreData / SwiftData local offline catalog cache.
+                        <br />• Dynamic Island live delivery tracking.
                       </p>
                     </div>
 
@@ -1112,10 +1113,12 @@ export default function OdooEcommerceHub() {
                         Android Stack (Jetpack Compose)
                       </div>
                       <p className="text-slate-300 text-[11px] leading-relaxed">
-                        • Jetpack Compose with Material 3 Adaptive Layouts.<br/>
-                        • Google Pay API integration with BiometricPrompt.<br/>
-                        • Room Database + Kotlin StateFlow offline sync.<br/>
-                        • Firebase Cloud Messaging (FCM) push alerts.
+                        • Jetpack Compose with Material 3 Adaptive Layouts.
+                        <br />
+                        • Google Pay API integration with BiometricPrompt.
+                        <br />
+                        • Room Database + Kotlin StateFlow offline sync.
+                        <br />• Firebase Cloud Messaging (FCM) push alerts.
                       </p>
                     </div>
 
@@ -1125,10 +1128,12 @@ export default function OdooEcommerceHub() {
                         Odoo Backend Connector
                       </div>
                       <p className="text-slate-300 text-[11px] leading-relaxed">
-                        • JSON-RPC 2.0 / REST API over HTTPS with JWT session auth.<br/>
-                        • Pricelist currency translation on `res.currency`.<br/>
-                        • Dynamic translation loader mapping `ir.translation`.<br/>
-                        • Real-time stock reservation on `stock.quant`.
+                        • JSON-RPC 2.0 / REST API over HTTPS with JWT session auth.
+                        <br />
+                        • Pricelist currency translation on `res.currency`.
+                        <br />
+                        • Dynamic translation loader mapping `ir.translation`.
+                        <br />• Real-time stock reservation on `stock.quant`.
                       </p>
                     </div>
 
@@ -1138,10 +1143,12 @@ export default function OdooEcommerceHub() {
                         Edge Recommendation Cache
                       </div>
                       <p className="text-slate-300 text-[11px] leading-relaxed">
-                        • Pre-computed co-purchase weights stored locally.<br/>
-                        • On-device clickstream tracker for instant personalization.<br/>
-                        • Sub-10ms recommendation retrieval on cold start.<br/>
-                        • Automatic background delta sync with Odoo server.
+                        • Pre-computed co-purchase weights stored locally.
+                        <br />
+                        • On-device clickstream tracker for instant personalization.
+                        <br />
+                        • Sub-10ms recommendation retrieval on cold start.
+                        <br />• Automatic background delta sync with Odoo server.
                       </p>
                     </div>
                   </div>
@@ -1160,9 +1167,11 @@ export default function OdooEcommerceHub() {
                   </div>
 
                   <div className="bg-slate-950 p-3.5 rounded-lg border border-slate-800 font-mono text-xs text-cyan-300 overflow-x-auto">
-                    <div className="text-slate-500">// GET /api/v1/mobile/storefront?lang={selectedLangCode}&currency={selectedCurrCode}</div>
+                    <div className="text-slate-500">
+                      // GET /api/v1/mobile/storefront?lang={selectedLangCode}&currency={selectedCurrCode}
+                    </div>
                     <pre className="mt-1 text-[11px] text-slate-300">
-{`{
+                      {`{
   "status": "success",
   "locale": { "lang": "${selectedLangCode}", "direction": "${currentLang.direction}" },
   "currency": { "code": "${selectedCurrCode}", "symbol": "${currentCurr.symbol}", "rate": ${currentCurr.rate} },
@@ -1197,11 +1206,10 @@ export default function OdooEcommerceHub() {
                       Live User Behavior Stream
                     </span>
                   </div>
-                  <h2 className="text-xl font-bold text-white">
-                    Odoo Behavioral Product Recommendation Engine
-                  </h2>
+                  <h2 className="text-xl font-bold text-white">Odoo Behavioral Product Recommendation Engine</h2>
                   <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-                    Analyzes real-time clickstream events (views, cart additions, purchases) and calculates item-to-item co-occurrence scores from historical Odoo sales orders (`sale.order.line`).
+                    Analyzes real-time clickstream events (views, cart additions, purchases) and calculates item-to-item
+                    co-occurrence scores from historical Odoo sales orders (`sale.order.line`).
                   </p>
                 </div>
 
@@ -1213,7 +1221,9 @@ export default function OdooEcommerceHub() {
                   </div>
                   <div className="bg-slate-800/80 border border-slate-700 px-3 py-2 rounded-lg text-center">
                     <div className="text-[10px] text-slate-400 font-medium">AOV Lift</div>
-                    <div className="text-base font-extrabold text-purple-400">+${(42.5 * currentCurr.rate).toFixed(0)}</div>
+                    <div className="text-base font-extrabold text-purple-400">
+                      +${(42.5 * currentCurr.rate).toFixed(0)}
+                    </div>
                   </div>
                   <div className="bg-slate-800/80 border border-slate-700 px-3 py-2 rounded-lg text-center">
                     <div className="text-[10px] text-slate-400 font-medium">Cart CVR</div>
@@ -1349,9 +1359,7 @@ export default function OdooEcommerceHub() {
                       <input
                         type="checkbox"
                         checked={algoConfig.boostDiscounted}
-                        onChange={(e) =>
-                          setAlgoConfig((prev) => ({ ...prev, boostDiscounted: e.target.checked }))
-                        }
+                        onChange={(e) => setAlgoConfig((prev) => ({ ...prev, boostDiscounted: e.target.checked }))}
                         className="rounded accent-purple-600"
                       />
                     </label>
@@ -1404,16 +1412,16 @@ export default function OdooEcommerceHub() {
                         className="bg-slate-800/60 p-2.5 rounded-lg border border-slate-800 flex items-center justify-between text-xs font-mono gap-3"
                       >
                         <div className="flex items-center gap-2 min-w-0">
-                          <span className={`px-2 py-0.5 rounded border text-[10px] font-bold flex items-center gap-1 ${badgeColor}`}>
+                          <span
+                            className={`px-2 py-0.5 rounded border text-[10px] font-bold flex items-center gap-1 ${badgeColor}`}
+                          >
                             {icon} {evt.type.toUpperCase()}
                           </span>
                           <span className="text-white font-sans font-medium truncate">
                             {evt.productTitle || 'Catalog Browse'}
                           </span>
                         </div>
-                        <div className="text-slate-500 text-[10px] whitespace-nowrap">
-                          {evt.timestamp}
-                        </div>
+                        <div className="text-slate-500 text-[10px] whitespace-nowrap">{evt.timestamp}</div>
                       </div>
                     );
                   })}
@@ -1442,17 +1450,17 @@ export default function OdooEcommerceHub() {
                         </span>
                       </div>
                       <h4 className="font-bold text-white text-sm">
-                        {rec.product.title[currentLang.code as keyof typeof rec.product.title] || rec.product.title.en_US}
+                        {rec.product.title[currentLang.code as keyof typeof rec.product.title] ||
+                          rec.product.title.en_US}
                       </h4>
                       <p className="text-xs text-slate-400 mt-1 line-clamp-2">
-                        {rec.product.description[currentLang.code as keyof typeof rec.product.description] || rec.product.description.en_US}
+                        {rec.product.description[currentLang.code as keyof typeof rec.product.description] ||
+                          rec.product.description.en_US}
                       </p>
                     </div>
 
                     <div className="pt-3 border-t border-slate-700/60 flex items-center justify-between">
-                      <div className="font-bold text-emerald-400 text-sm">
-                        {formatPrice(rec.product.basePriceUSD)}
-                      </div>
+                      <div className="font-bold text-emerald-400 text-sm">{formatPrice(rec.product.basePriceUSD)}</div>
                       <button
                         onClick={() => addToCart(rec.product, 1)}
                         className="px-3 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 text-white text-xs font-semibold"
@@ -1473,11 +1481,10 @@ export default function OdooEcommerceHub() {
         {subView === 'admin' && (
           <div className="space-y-6">
             <div className="bg-slate-900 border border-slate-800 rounded-xl p-6">
-              <h2 className="text-xl font-bold text-white">
-                Odoo E-Commerce Localization & Currency Admin Console
-              </h2>
+              <h2 className="text-xl font-bold text-white">Odoo E-Commerce Localization & Currency Admin Console</h2>
               <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-                Define supported storefront languages, right-to-left formatting, base currencies, and live exchange rate providers mapping directly to Odoo's `res.lang` and `res.currency` models.
+                Define supported storefront languages, right-to-left formatting, base currencies, and live exchange rate
+                providers mapping directly to Odoo's `res.lang` and `res.currency` models.
               </p>
             </div>
 
@@ -1511,9 +1518,13 @@ export default function OdooEcommerceHub() {
                             <span className="text-slate-500 font-mono text-[10px]">({lang.code})</span>
                           </div>
                           <div className="text-slate-400 text-[11px] mt-0.5 flex items-center gap-2">
-                            <span>Direction: <strong>{lang.direction.toUpperCase()}</strong></span>
+                            <span>
+                              Direction: <strong>{lang.direction.toUpperCase()}</strong>
+                            </span>
                             <span>•</span>
-                            <span>Coverage: <strong>{lang.translationCoverage}%</strong></span>
+                            <span>
+                              Coverage: <strong>{lang.translationCoverage}%</strong>
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -1525,9 +1536,7 @@ export default function OdooEcommerceHub() {
                             checked={lang.active}
                             onChange={(e) => {
                               setLanguages((prev) =>
-                                prev.map((l) =>
-                                  l.code === lang.code ? { ...l, active: e.target.checked } : l
-                                )
+                                prev.map((l) => (l.code === lang.code ? { ...l, active: e.target.checked } : l)),
                               );
                             }}
                             className="rounded accent-purple-600"
@@ -1553,7 +1562,7 @@ export default function OdooEcommerceHub() {
                         prev.map((c) => ({
                           ...c,
                           lastUpdated: 'Just Now (Synced)',
-                        }))
+                        })),
                       );
                     }}
                     className="text-xs text-emerald-400 hover:text-emerald-300 flex items-center gap-1 font-semibold"
@@ -1582,9 +1591,13 @@ export default function OdooEcommerceHub() {
                           )}
                         </div>
                         <div className="text-slate-400 text-[11px] mt-1 font-mono flex items-center gap-2">
-                          <span>Rate: 1 USD = <strong>{curr.rate}</strong> {curr.code}</span>
+                          <span>
+                            Rate: 1 USD = <strong>{curr.rate}</strong> {curr.code}
+                          </span>
                           <span>•</span>
-                          <span>Position: <strong>{curr.symbolPosition}</strong></span>
+                          <span>
+                            Position: <strong>{curr.symbolPosition}</strong>
+                          </span>
                         </div>
                       </div>
 
@@ -1600,9 +1613,7 @@ export default function OdooEcommerceHub() {
                                 const val = parseFloat(e.target.value);
                                 if (!isNaN(val)) {
                                   setCurrencies((prev) =>
-                                    prev.map((c) =>
-                                      c.code === curr.code ? { ...c, rate: val } : c
-                                    )
+                                    prev.map((c) => (c.code === curr.code ? { ...c, rate: val } : c)),
                                   );
                                 }
                               }}
@@ -1616,9 +1627,7 @@ export default function OdooEcommerceHub() {
                             checked={curr.active}
                             onChange={(e) => {
                               setCurrencies((prev) =>
-                                prev.map((c) =>
-                                  c.code === curr.code ? { ...c, active: e.target.checked } : c
-                                )
+                                prev.map((c) => (c.code === curr.code ? { ...c, active: e.target.checked } : c)),
                               );
                             }}
                             className="rounded accent-emerald-600"
@@ -1645,7 +1654,8 @@ export default function OdooEcommerceHub() {
                 Production Odoo 17/18 Backend Module Implementation
               </h2>
               <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-                Ready-to-deploy Python models for Odoo E-Commerce, handling multi-language translation caching, currency pricelists, behavioral recommendation engines, and REST/JSON-RPC mobile endpoints.
+                Ready-to-deploy Python models for Odoo E-Commerce, handling multi-language translation caching, currency
+                pricelists, behavioral recommendation engines, and REST/JSON-RPC mobile endpoints.
               </p>
             </div>
 
@@ -1701,7 +1711,7 @@ class ProductTemplate(models.Model):
         recommended_ids = [r[0] for r in results]
         return self.env['product.product'].browse(recommended_ids)
 `,
-                        'code-py-rec'
+                        'code-py-rec',
                       )
                     }
                     className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1 rounded text-cyan-300 transition-colors"
@@ -1718,7 +1728,7 @@ class ProductTemplate(models.Model):
                   </button>
                 </div>
                 <pre className="p-4 bg-slate-950 text-slate-300 text-xs font-mono overflow-x-auto leading-relaxed">
-{`# -*- coding: utf-8 -*-
+                  {`# -*- coding: utf-8 -*-
 from odoo import models, fields, api
 
 class ProductTemplate(models.Model):
@@ -1808,7 +1818,7 @@ class MobileStorefrontController(http.Controller):
             'products': payload
         }
 `,
-                        'code-py-ctrl'
+                        'code-py-ctrl',
                       )
                     }
                     className="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-xs px-3 py-1 rounded text-emerald-300 transition-colors"
@@ -1825,7 +1835,7 @@ class MobileStorefrontController(http.Controller):
                   </button>
                 </div>
                 <pre className="p-4 bg-slate-950 text-slate-300 text-xs font-mono overflow-x-auto leading-relaxed">
-{`# -*- coding: utf-8 -*-
+                  {`# -*- coding: utf-8 -*-
 from odoo import http, fields
 from odoo.http import request
 
@@ -1901,19 +1911,23 @@ class MobileStorefrontController(http.Controller):
                       <span>{activeProductModal.category}</span>
                     </div>
                     <h2 className="text-2xl font-bold text-white">
-                      {activeProductModal.title[currentLang.code as keyof typeof activeProductModal.title] || activeProductModal.title.en_US}
+                      {activeProductModal.title[currentLang.code as keyof typeof activeProductModal.title] ||
+                        activeProductModal.title.en_US}
                     </h2>
                     <div className="flex items-center gap-2 mt-2">
                       <div className="flex items-center text-amber-400">
                         <Star className="w-4 h-4 fill-amber-400" />
                         <span className="font-bold text-slate-200 text-sm ml-1">{activeProductModal.rating}</span>
                       </div>
-                      <span className="text-slate-500 text-xs">({activeProductModal.reviewCount} verified reviews)</span>
+                      <span className="text-slate-500 text-xs">
+                        ({activeProductModal.reviewCount} verified reviews)
+                      </span>
                     </div>
                   </div>
 
                   <p className="text-sm text-slate-300 leading-relaxed">
-                    {activeProductModal.description[currentLang.code as keyof typeof activeProductModal.description] || activeProductModal.description.en_US}
+                    {activeProductModal.description[currentLang.code as keyof typeof activeProductModal.description] ||
+                      activeProductModal.description.en_US}
                   </p>
 
                   <div className="bg-slate-850 p-4 rounded-xl border border-slate-800 space-y-2">
@@ -1982,7 +1996,8 @@ class MobileStorefrontController(http.Controller):
                         />
                         <div className="min-w-0">
                           <h4 className="text-xs font-bold text-white truncate">
-                            {rec.product.title[currentLang.code as keyof typeof rec.product.title] || rec.product.title.en_US}
+                            {rec.product.title[currentLang.code as keyof typeof rec.product.title] ||
+                              rec.product.title.en_US}
                           </h4>
                           <div className="text-xs font-extrabold text-emerald-400 mt-1">
                             {formatPrice(rec.product.basePriceUSD)}
@@ -2018,9 +2033,7 @@ class MobileStorefrontController(http.Controller):
               <div className="flex items-center gap-2">
                 <ShoppingCart className="w-5 h-5 text-purple-400" />
                 <h3 className="font-bold text-white text-base">{t('cartDrawerTitle')}</h3>
-                <span className="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">
-                  {cart.length}
-                </span>
+                <span className="text-xs bg-slate-800 text-slate-400 px-2 py-0.5 rounded font-mono">{cart.length}</span>
               </div>
               <button
                 onClick={() => setIsCartOpen(false)}
@@ -2049,7 +2062,8 @@ class MobileStorefrontController(http.Controller):
                     />
                     <div className="flex-1 min-w-0">
                       <h4 className="text-xs font-bold text-white truncate">
-                        {item.product.title[currentLang.code as keyof typeof item.product.title] || item.product.title.en_US}
+                        {item.product.title[currentLang.code as keyof typeof item.product.title] ||
+                          item.product.title.en_US}
                       </h4>
                       <div className="text-xs font-extrabold text-emerald-400 mt-0.5">
                         {formatPrice(item.product.basePriceUSD)}
@@ -2099,10 +2113,14 @@ class MobileStorefrontController(http.Controller):
                     >
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-bold text-white truncate">
-                          {rec.product.title[currentLang.code as keyof typeof rec.product.title] || rec.product.title.en_US}
+                          {rec.product.title[currentLang.code as keyof typeof rec.product.title] ||
+                            rec.product.title.en_US}
                         </div>
                         <div className="text-[11px] text-emerald-400 font-mono font-bold">
-                          {formatPrice(rec.product.basePriceUSD * 0.9)} <span className="line-through text-slate-500 text-[10px]">{formatPrice(rec.product.basePriceUSD)}</span>
+                          {formatPrice(rec.product.basePriceUSD * 0.9)}{' '}
+                          <span className="line-through text-slate-500 text-[10px]">
+                            {formatPrice(rec.product.basePriceUSD)}
+                          </span>
                         </div>
                       </div>
                       <button
@@ -2130,7 +2148,9 @@ class MobileStorefrontController(http.Controller):
                     <span className="font-mono">{formatPrice(cartTaxUSD)}</span>
                   </div>
                   <div className="flex justify-between text-sm font-extrabold text-white border-t border-slate-800 pt-2">
-                    <span>{t('total')} ({currentCurr.code})</span>
+                    <span>
+                      {t('total')} ({currentCurr.code})
+                    </span>
                     <span className="text-emerald-400 font-mono text-base">{formatPrice(cartTotalUSD)}</span>
                   </div>
                 </div>

@@ -1,18 +1,20 @@
 ---
 name: rooflo-opsis-cut-and-reach
-description: "RooFlow Autonomous Agent Loop & Clean-Room OPSis Cut & Reach Studio skill for Free Claude Code (`192.168.0.40:8082`), fcc-claude, fcc-opencode, fcc-hermes, fcc-agy, Codex (`GPT-6 Astra` / `GPT-6.1 Sol`), Gemini (`Gemini 4 Carbon`), Claude (`Opus 5.5` / `Fable`), and Hermes across Alienware (`192.168.0.40`) and T5500 (`192.168.0.15`). Enforces 100% Google/YouTube Data API v3 compliance, <= 59.0s Shorts gate, natural female voices, CapCut 9.7.0.4153 REA clean-room 6-stage timeline assembly, HubSpot clean-room inbound CRM, and 90% taxable / 10% corporate reserve accounting."
+description: 'RooFlow Autonomous Agent Loop & Clean-Room OPSis Cut & Reach Studio skill for Free Claude Code (`192.168.0.40:8082`), fcc-claude, fcc-opencode, fcc-hermes, fcc-agy, Codex (`GPT-6 Astra` / `GPT-6.1 Sol`), Gemini (`Gemini 4 Carbon`), Claude (`Opus 5.5` / `Fable`), and Hermes across Alienware (`192.168.0.40`) and T5500 (`192.168.0.15`). Enforces 100% Google/YouTube Data API v3 compliance, <= 59.0s Shorts gate, natural female voices, CapCut 9.7.0.4153 REA clean-room 6-stage timeline assembly, HubSpot clean-room inbound CRM, and 90% taxable / 10% corporate reserve accounting.'
 version: 2.0.0
 platforms: [windows]
 metadata:
-  fleet_nodes: ["Alienware", "T5500"]
-  repos: ["Trollz1004/dream-online", "Trollz1004/ANTIGRAVITY"]
-  fcc_admin_url: "http://192.168.0.40:8082/admin"
+  fleet_nodes: ['Alienware', 'T5500']
+  repos: ['Trollz1004/dream-online', 'Trollz1004/ANTIGRAVITY']
+  fcc_admin_url: 'http://192.168.0.40:8082/admin'
 ---
 
 # RooFlow Autonomous Loop & OPSis Cut & Reach Studio Skill (`2026-10-27`)
 
 ## 1. RooFlow 6-Phase Autonomous Execution Loop
+
 When invoked in Free Claude Code (`http://192.168.0.40:8082`), `fcc-claude`, `fcc-opencode`, `fcc-hermes`, `fcc-agy`, or Codex, execute tasks continuously through the 6-phase RooFlow loop without stopping for manual confirmation on intermediate steps:
+
 1. **SPEC**: Read `CLAUDE.md`, `.agents/skills/rooflo-opsis-cut-and-reach/SKILL.md`, and `docs/standards/AGENT-STANDARD.md`.
 2. **PLAN**: Decompose the module into deterministic, zero-dependency Node.js (`mjs`/`ts`) files and accessible high-contrast HTML/CSS views.
 3. **TDD**: Write `node:test` assertions first verifying every hard gate (`<= 59.0s` Shorts ceiling, zero robotic TTS, official YouTube Data API v3 only, `90%` taxable / `10%` deduction ceiling, and `XXXX` secret masking).
@@ -23,6 +25,7 @@ When invoked in Free Claude Code (`http://192.168.0.40:8082`), `fcc-claude`, `fc
 ---
 
 ## 2. Canonical Fleet, Repos, & Post-Tax-Law Revenue Rules
+
 1. **Two Nodes & Two Repos Only (`ops/fleet/fleet-map.json`)**:
    - **Alienware (`192.168.0.40`, Workshop)**: `Trollz1004/dream-online` (100% in-house `DREAM Engine` on `:9180` — zero external third-party engine runtime) and `Trollz1004/ANTIGRAVITY` Workshop (`LeadGen Desk` `:8392`, `Media/TTS Worker` `:8391` for `<= 59.0s` Shorts & female voices, `OPSis Studio` `:8390`, `Free Claude Code` `:8082`, `Ollama` `:11434`, `Obsidian MCP` `:27200`).
    - **T5500 (`192.168.0.15`, Front-of-House)**: `Trollz1004/ANTIGRAVITY` Production Domains, `Mission OS` (`:3130`), `Shared ai-memory` (`:49374`), `OmniRoute` (`:20128`), `Hermes` (`:8643` / `:9119`).
@@ -41,6 +44,7 @@ When invoked in Free Claude Code (`http://192.168.0.40:8082`), `fcc-claude`, `fc
 ## 4. HermesLeadGen Desktop App & YouTube Shorts Pipeline (`Alienware 192.168.0.40`)
 
 ### 4.1 App Architecture (Node / Electron on Windows)
+
 - **Location:** `%USERPROFILE%\antigravity\build\ANTIGRAVITY\apps\hermes-leadgen\` (or `C:\ANTIGRAVITY\apps\hermes-leadgen\`)
 - **Stack:** Node / Electron + HTML/CSS/JS, `npm start` to launch on `:8392`
 - **Cache fix:** On Windows, Electron fails with "Access is denied" for disk cache. Fix: `app.setPath('userData', path.join(__dirname, '.electron-data'))` and `app.setPath('cache', path.join(__dirname, '.electron-cache'))` in `main.js` BEFORE `app.whenReady()`.
@@ -51,6 +55,7 @@ When invoked in Free Claude Code (`http://192.168.0.40:8082`), `fcc-claude`, `fc
 - **Mission OS:** Read-only at `http://192.168.0.15:3130/live`. No write, no bind.
 
 ### 4.2 YouTube Shorts Pipeline (5-Step, VISUALIZE Gate)
+
 1. **Topic & Channel:** Select channel (@DreamOnlineMMO, @OnlineRecycleTech, @AIDreamTeamStudio) + voice (allowed only).
 2. **Script:** Generate via official `Gemini 4 Carbon`, `GPT-6 Astra` / `GPT-6.1 Sol`, `Opus 5.5` / `Fable`, or OmniRoute (`192.168.0.15:20128`). Target 45-58.5s spoken (~110-145 words). No AI-isms.
 3. **Render:** Local GPU render on Alienware (`192.168.0.40:8391`). Duration must be 45-58.5s, hard ceiling 59s.
@@ -58,12 +63,14 @@ When invoked in Free Claude Code (`http://192.168.0.40:8082`), `fcc-claude`, `fc
 5. **Publish:** YouTube Data API v3 (`private` only). Check 4-hour strike interval FIRST. If interval not met, mark card Blocked with next legal time. Do not bypass.
 
 ### 4.3 Agent Reach Installation (`Alienware 192.168.0.40`)
+
 - **Repo:** `Panniantong/Agent-Reach` (NOT the PyPI package — it's a different project).
 - **Install:** Clone from GitHub, then `pip install -e .` from the cloned directory.
 - **Setup:** Run `agent-reach setup` after install.
 - **Usage:** `agent-reach doctor --json` to check backend status per platform. Trusted models only (`Opus 5.5` / `Fable`, `Gemini 4 Carbon`); YouTube source stays off.
 
 ### 4.4 Harvey Cold Outreach Architecture (researched)
+
 - **Repo:** `ethanplusai/harvey` (2.8K★, MIT, Python). Autonomous AI sales agent.
 - **5 sub-agents:** Scout (prospect/score), Writer (3-email sequences), Sender (outbox drain), Handler (reply classification), Analyst (idle-cycle stats).
 - **Decision priority:** `handle replies > send campaigns > write campaigns > prospect > idle`.
@@ -75,14 +82,16 @@ When invoked in Free Claude Code (`http://192.168.0.40:8082`), `fcc-claude`, `fc
 - **Brain:** Runs on Claude (headless CLI) or Codex (ChatGPT subscription) — no API key needed.
 
 ### 4.5 Avatar Creation (free, all-ages, non-dating)
-| Option | Source | Credits | Best For |
-|--------|--------|---------|----------|
-| Google Flow + Gemini Omni Flash | `flow.google.com` | 50/day free | Quick avatar videos, @me in prompts |
-| Genies | `genies.com` | Free tier | Interactive NPC avatars (DREAM Online) |
-| Adobe Firefly | Adobe (free tier) | Free | Marketing avatar videos, text-to-avatar |
-| ComfyUI (local) | Alienware (`192.168.0.40`) GPU | Unlimited, 100% local | Bulk generation, privacy, full control |
+
+| Option                          | Source                         | Credits               | Best For                                |
+| ------------------------------- | ------------------------------ | --------------------- | --------------------------------------- |
+| Google Flow + Gemini Omni Flash | `flow.google.com`              | 50/day free           | Quick avatar videos, @me in prompts     |
+| Genies                          | `genies.com`                   | Free tier             | Interactive NPC avatars (DREAM Online)  |
+| Adobe Firefly                   | Adobe (free tier)              | Free                  | Marketing avatar videos, text-to-avatar |
+| ComfyUI (local)                 | Alienware (`192.168.0.40`) GPU | Unlimited, 100% local | Bulk generation, privacy, full control  |
 
 ### 4.6 HyperFrames + Emotion Skills (installed)
+
 - **HyperFrames:** `official/creative/hyperframes` — HTML → MP4/WebM via headless Chrome + FFmpeg. 7 skills (composition, CLI, registry, GSAP, captions, TTS, overlays).
 - **brag:** `official/creative/brag` — project launch video via Hyperframes.
 - **emotional-narrative:** `skills-sh/dylantarre/animation-principles` — emotional storytelling in animation.
@@ -90,12 +99,14 @@ When invoked in Free Claude Code (`http://192.168.0.40:8082`), `fcc-claude`, `fc
 - **CapCut:** Found at `%USERPROFILE%\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\CapCut\CapCut.lnk` — installed and available.
 
 ### 4.7 Legacy Coordination Engine (Retired)
+
 - **Status:** External legacy control planes (`:3100` / `:3917`) are retired by doctrine. HermesLeadGen (`192.168.0.40:8392`), OPSis Studio (`192.168.0.40:8390`), and Mission OS (`192.168.0.15:3130`) handle fleet orchestration.
 - **Patterns retained in-house:** Heartbeat loop, hierarchical task management, single-assignee atomic checkout, adapter model, budget tracking, goal alignment.
 
 ---
 
 ## 3. Zero Google / YouTube TOS Risk & CapCut (`9.7.0.4153`) REA Clean-Room Spec
+
 1. **Life-or-Death Google / YouTube Protection**:
    - **NEVER** use Playwright, Puppeteer, Selenium, cookie hijackers, or unofficial scrapers on YouTube or Google.
    - **ONLY** use the **Official Google YouTube Data API v3 (`videos.insert` OAuth2, `private` only)** with human One-Click Approval in the `OPSis Cut & Reach Studio` GUI (`:8390`), `selfDeclaredMadeForKids: false`, and `containsSyntheticMedia: true` (when realistic synthetic visuals/voices are present).
@@ -113,6 +124,7 @@ When invoked in Free Claude Code (`http://192.168.0.40:8082`), `fcc-claude`, `fc
 ---
 
 ## 5. Mandatory RooFlow + SpecKit Post-Work `git commit -> git push -> gh pr create` Gate
+
 1. **Why This Gate Exists**:
    - If an agent finishes code, soul, workflow, or media changes on a node (Alienware or T5500) and **does not push the branch and create/update the Pull Request**, the judge lane never receives the work to validate tests and review. Unpushed work is invisible and incomplete.
 2. **9-Stage RooFlow + SpecKit Autonomous Loop**:
@@ -122,10 +134,12 @@ When invoked in Free Claude Code (`http://192.168.0.40:8082`), `fcc-claude`, `fc
      - `powershell -NoProfile -ExecutionPolicy Bypass -File "%USERPROFILE%\antigravity\build\ANTIGRAVITY\apps\hermes-leadgen\scripts\node-auto-pr-push.ps1"`
      - Or `POST http://192.168.0.40:8392/api/hooks/push-pr`
    - This runs `node --test`, stages and commits modified project files (excluding `.env*`), pushes `HEAD:refs/heads/alienware/auto-pr-sync` to `origin`, and runs `gh pr create --repo Trollz1004/ANTIGRAVITY --base main --head alienware/auto-pr-sync` for review.
+
 - House rules: `docs/house/HOUSE-MOTION-RULE.md` and `docs/standards/AGENT-STANDARD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

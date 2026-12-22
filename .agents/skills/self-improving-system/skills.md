@@ -5,6 +5,7 @@ Secondary farm `C:\ANTIGRAVITY\skills\` is a partial mirror (18 with SKILL.md; r
 Read this index on session start. DO NOT preload skills — read the SKILL.md you need on demand.
 
 ## Standing / meta
+
 - **agent-reach** — Research/search anything; MUST USE for lookups
 - **self-improving-agent** — Multi-memory self-improvement (semantic/episodic/working)
 - **self-improving-system** — THIS skill: journal + index contract
@@ -25,6 +26,7 @@ Read this index on session start. DO NOT preload skills — read the SKILL.md yo
 - **t5500-node** — T5500 production node final state and verification
 
 ## Workflows
+
 - **writing-plans** — Plan before multi-step code tasks
 - **executing-plans** — Execute written plans with checkpoints
 - **subagent-driven-development** — Split work across subagents
@@ -38,10 +40,12 @@ Read this index on session start. DO NOT preload skills — read the SKILL.md yo
 - **orchestrator-to-hermes-openclaw-opencode** — Fan-out to 3 harnesses, present to judge
 
 ## YouTube / video (Hermes lane)
+
 - **hermes-youtube-faceless-news** — Faceless daily-news YouTube shorts from `content/yesterday-news/<date>/`
 - **hermes-youtube-avatar-head** — Scripted avatar-head talking videos (no real face)
 
 ## Testing
+
 - **test-driven-development** — TDD: failing test → minimal fix → verify
 - **tdd** — TDD variant
 - **webapp-testing** — Playwright webapp test toolkit
@@ -49,11 +53,13 @@ Read this index on session start. DO NOT preload skills — read the SKILL.md yo
 - **agent-browser** — Browser automation CLI
 
 ## Orchestration / Mission OS
+
 - **mission-control** — Mission OS on T5500 (`192.168.0.15:3130`)
 - **ceo-standing-session** — Executive / orchestrator standing loop
 - **omniroute** — Operate OmniRoute AI gateway (`192.168.0.15:20128`)
 
 ## Dateapp / platform
+
 - **dateapp-swarm** — YouAndINotAI launch swarm dispatch
 - **dateapp-gui-agent** / **dateapp-growth-agent** / **dateapp-ops-agent** / **dateapp-payments-agent** — swarm lanes
 - **fables-house** — Bring up/verify/heal full T5500 stack
@@ -67,23 +73,27 @@ Read this index on session start. DO NOT preload skills — read the SKILL.md yo
 - **ui-ux-pro-max** — UI/UX intelligence (styles, palettes, pairings)
 
 ## Supabase
+
 - **supabase** — Any Supabase task (DB, Auth, Edge Functions, Realtime, Storage, Vectors)
 - **supabase-postgres-best-practices** — Postgres best practices before writing SQL
 
 ## Azure
+
 - **azure-prepare** (default entry), **azure-ai**, **azure-aigateway**, **azure-cloud-migrate**, **azure-compliance**, **azure-compute**, **azure-cost-optimization**, **azure-deploy**, **azure-diagnostics**, **azure-hosted-copilot-sdk**, **azure-kusto**, **azure-messaging**, **azure-observability**, **azure-rbac**, **azure-resource-lookup**, **azure-resource-visualizer**, **azure-storage**, **azure-validate**, **appinsights-instrumentation**, **entra-app-registration**, **microsoft-foundry**
 
 ## Other
+
 - **system-connector** — Deterministic connector to any third-party system
 - **desktop-commander-guide** — Desktop Commander capability guide
 
 ## Journal locations (memory)
+
 - `.agents/journals/freebuff-ceo/STATE.md` — Freebuff CEO archived session memory
 - `.agents/journals/claude-judge/STATE.md`, `.agents/journals/codex/STATE.md` — judge-lane memories
 - `.agents/journals/hermes/STATE.md`, `.agents/journals/openclaw/STATE.md`, `.agents/journals/opencode/STATE.md`, `.agents/journals/emergent/STATE.md`, `.agents/journals/genspark/STATE.md` — lane memories
 
 ## Stale paths — do not use
+
 - `/mnt/c/antigravity/...` (WSL paths, dead)
 - `skills/self-learning`, `skills/pi-planning-with-files`, `skills/planning-with-files-*` (empty dirs)
 - Any path under the `skills/` farm that has no SKILL.md (stub)
-

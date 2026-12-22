@@ -3,6 +3,7 @@
 ## Pattern Name
 
 ## Context
+
 - Source skill:
 - Situation:
 
@@ -11,5 +12,6 @@
 ## Examples
 
 ## Confidence
+
 - Initial confidence:
 - Validation notes:

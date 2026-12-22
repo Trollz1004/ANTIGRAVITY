@@ -12,7 +12,7 @@ Skills are organized by category:
 | `growth-marketer`                  | Growth marketing, funnel optimization, viral growth               |
 | `hermes-evolution`                 | Self-improving agents - evaluate and propose enhancements         |
 | `mission-control`                  | Task tracking, agent reporting, status queries                    |
-| `payments`                         | Square primary + PayPal payment processing, checkout flows         |
+| `payments`                         | Square primary + PayPal payment processing, checkout flows        |
 | `revenue-model`                    | Business revenue guidance, pricing decisions                      |
 | `self-improving-system`            | Skills reference index to reduce context window usage             |
 | `sleek-design-mobile-apps`         | Mobile app design via Sleek platform                              |
@@ -20,7 +20,6 @@ Skills are organized by category:
 | `supabase`                         | Supabase database, auth, edge functions integration               |
 | `supabase-postgres-best-practices` | Postgres performance optimization                                 |
 | `ui-ux-pro-max`                    | UI/UX design across 10 technology stacks                          |
-
 
 ## Agency Skills — they exist, they were just never copied here
 
@@ -38,7 +37,7 @@ They live at:
 
 `Trollz1004/ANTIGRAVITY-v2` carries the same set. The install happened — on the
 laptop vault — and was simply never copied into `C:\ANTIGRAVITY`. The README that
-described them was accurate about the pack and stale only about *where it lived*.
+described them was accurate about the pack and stale only about _where it lived_.
 The honest fix was a path, not a demolition.
 
 The `agency-agents/` source tree the old "Regenerating" section pointed at is
@@ -64,4 +63,3 @@ ls -d .agents/skills/*/ | sed 's|.*/skills/||; s|/$||' | sort
 
 Any gitignored `--<hash>` directories are legacy materialized copies of an
 existing skill and are excluded from canonical inventory counts.
-

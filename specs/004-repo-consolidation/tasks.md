@@ -1,6 +1,5 @@
 ---
-
-description: "Task list for repository consolidation part 1 (folds) — part 2 (JARVIS rename, date app move, archive) is out of scope"
+description: 'Task list for repository consolidation part 1 (folds) — part 2 (JARVIS rename, date app move, archive) is out of scope'
 ---
 
 # Tasks: Repository Consolidation into One ANTIGRAVITY Repo (Part 1)
@@ -21,7 +20,7 @@ file-count comparison, and the ANTIGRAVITY commit guard, as described per task.
 ## Phase 1: Setup
 
 - [x] T001 Create `specs/004-repo-consolidation/{spec.md,plan.md,tasks.md}`
-  from `.specify/templates/` and commit them with explicit paths.
+      from `.specify/templates/` and commit them with explicit paths.
 
 ---
 
@@ -30,12 +29,12 @@ file-count comparison, and the ANTIGRAVITY commit guard, as described per task.
 **Purpose**: Confirm remote access and defaults before any fold runs.
 
 - [x] T002 Confirm default branches for all five source repos via
-  `gh repo view <owner>/<repo> --json defaultBranchRef` (hermes → `master`;
-  OnlineRecycle, ai-solutions, Ai, Jules dashboard → `main`).
+      `gh repo view <owner>/<repo> --json defaultBranchRef` (hermes → `master`;
+      OnlineRecycle, ai-solutions, Ai, Jules dashboard → `main`).
 - [x] T003 Confirm `git subtree` is available in Git Bash
-  (`git subtree --help`); note the working `git subtree add --prefix=<p> <url> <branch>`
-  syntax to use (no `--squash=false`, since that flag does not exist —
-  history-preserving default is the plain `add` form).
+      (`git subtree --help`); note the working `git subtree add --prefix=<p> <url> <branch>`
+      syntax to use (no `--squash=false`, since that flag does not exist —
+      history-preserving default is the plain `add` form).
 
 **Checkpoint**: Remote branches and subtree syntax confirmed before any fold.
 
@@ -50,21 +49,21 @@ intact.
 than the fold commit for a sampled file per fold.
 
 - [x] T004 [US1] Subtree-add Trollz1004/hermes (`master`) at `hermes/`; run the
-  commit guard; report SHA and `git ls-tree -r --name-only HEAD -- hermes | wc -l`.
+      commit guard; report SHA and `git ls-tree -r --name-only HEAD -- hermes | wc -l`.
 - [x] T005 [US1] Follow-up commit: delete `hermes/dashboard/jarvis` (stale copy)
-  and add `hermes/dashboard/jarvis/README.md` (3-line pointer to
-  `ops/dashboard-jarvis`), staged as explicit paths only.
+      and add `hermes/dashboard/jarvis/README.md` (3-line pointer to
+      `ops/dashboard-jarvis`), staged as explicit paths only.
 - [x] T006 [P] [US1] Subtree-add Trollz1004/OnlineRecycle (`main`) at
-  `domains/onlinerecycle.net/`; run the commit guard; report SHA and file count.
+      `domains/onlinerecycle.net/`; run the commit guard; report SHA and file count.
 - [x] T007 [P] [US1] Subtree-add Ai-Solutions-Store/ai-solutions (`main`) at
-  `domains/ai-solutions.store/`; run the commit guard; report SHA and file count.
+      `domains/ai-solutions.store/`; run the commit guard; report SHA and file count.
 - [x] T008 [US1] Inspect `Ai-Solutions-Store/Ai`; subtree-add (`main`) at
-  `domains/ai-solutions.store/Ai/` regardless of triviality; run the commit
-  guard; report SHA, file count, and what it holds.
+      `domains/ai-solutions.store/Ai/` regardless of triviality; run the commit
+      guard; report SHA, file count, and what it holds.
 - [x] T009 [P] [US1] Subtree-add
-  Trollz1004/Ai-Solutions-Jules-Code-Review-Agentic-Dashboard (`main`) at
-  `domains/ai-solutions.store/jules-code-review-dashboard/`; run the commit
-  guard; report SHA and file count.
+      Trollz1004/Ai-Solutions-Jules-Code-Review-Agentic-Dashboard (`main`) at
+      `domains/ai-solutions.store/jules-code-review-dashboard/`; run the commit
+      guard; report SHA and file count.
 
 **Checkpoint**: All five subtrees present with history; each has its own
 commit SHA reported.
@@ -81,12 +80,12 @@ unique, and relocate the one real copy out of the domain folder into
 the final report with an explicit verdict.
 
 - [x] T010 [US3] `git mv domains/ai-solutions.store/crosslisting-os
-  mission-control/crosslisting-os` in its own commit; leave a 3-line pointer
-  README at the old path; run the commit guard.
+mission-control/crosslisting-os` in its own commit; leave a 3-line pointer
+      README at the old path; run the commit guard.
 - [x] T011 [US3] Compare `Trollz1004/llc-crosslisting-os` and
-  `Ai-Solutions-Store/llc_crosslisting_os` against
-  `mission-control/crosslisting-os` using `git ls-tree -r --name-only HEAD |
-  wc -l` and a sample-file diff (no fold, no commit); report unique/not-unique.
+      `Ai-Solutions-Store/llc_crosslisting_os` against
+      `mission-control/crosslisting-os` using `git ls-tree -r --name-only HEAD |
+wc -l` and a sample-file diff (no fold, no commit); report unique/not-unique.
 
 **Checkpoint**: `mission-control/` contains exactly one thing.
 
@@ -102,25 +101,25 @@ updated and pointer READMEs for domains whose code hasn't moved yet.
 references.
 
 - [x] T012 [P] [US2] `git mv apps/landing/untilnokidinneed
-  domains/untilnokidinneed.com` and `git mv apps/landing/dream-online
-  domains/dream-online.net` if present (report if either path is absent);
-  commit with explicit paths.
+domains/untilnokidinneed.com` and `git mv apps/landing/dream-online
+domains/dream-online.net` if present (report if either path is absent);
+      commit with explicit paths.
 - [x] T013 [US2] Grep repo for `apps/landing` references in
-  `.md/.json/.mjs/.js/.yml/.ps1/.cmd` (excluding `node_modules` and `hermes/`)
-  and update real hits to the new `domains/` paths; commit with explicit paths.
+      `.md/.json/.mjs/.js/.yml/.ps1/.cmd` (excluding `node_modules` and `hermes/`)
+      and update real hits to the new `domains/` paths; commit with explicit paths.
 - [x] T014 [P] [US2] Write `domains/youandinotai.com/README.md` (pointer:
-  code at `backend/fastapi-app` + `frontend/react-app`, frozen/for-sale per
-  `ops/sale/`, tunnel maps `youandinotai.com`→:3200 and `api.`→:8000); run the
-  commit guard (this domain name is not itself a restricted literal, but
-  check anyway); commit.
+      code at `backend/fastapi-app` + `frontend/react-app`, frozen/for-sale per
+      `ops/sale/`, tunnel maps `youandinotai.com`→:3200 and `api.`→:8000); run the
+      commit guard (this domain name is not itself a restricted literal, but
+      check anyway); commit.
 - [x] T015 [P] [US2] Write `domains/aidoesitall.website/README.md` (apex/www
-  proxied through Cloudflare → 302 to ai-solutions.store; `dashboard.`/`api.`
-  subdomains; disabled Cloudflare redirect rule that must stay disabled — or
-  state UNVERIFIED where CLAUDE.md/docs don't confirm); commit.
+      proxied through Cloudflare → 302 to ai-solutions.store; `dashboard.`/`api.`
+      subdomains; disabled Cloudflare redirect rule that must stay disabled — or
+      state UNVERIFIED where CLAUDE.md/docs don't confirm); commit.
 - [x] T016 [US2] Write `domains/README.md` (one prose paragraph per domain:
-  folder, what serves it today, live/frozen/off-node state); run the
-  restricted-word grep against this file and the two pointer READMEs above;
-  commit.
+      folder, what serves it today, live/frozen/off-node state); run the
+      restricted-word grep against this file and the two pointer READMEs above;
+      commit.
 
 **Checkpoint**: `domains/` holds one folder per domain; no stale
 `apps/landing` references remain outside `hermes/`.
@@ -137,15 +136,15 @@ acting on it.
 workers were already editing at session start.
 
 - [x] T017 [US4] Run `ls -la ~/.hermes/skills | head -30` (Git Bash) and
-  `Get-Item C:\Users\joshi\.hermes\skills\* | Select-Object
-  Name,LinkType,Target -First 30` (PowerShell); report any symlink targets
-  pointing at `C:\Users\joshi\hermes` without changing them.
+      `Get-Item C:\Users\joshi\.hermes\skills\* | Select-Object
+Name,LinkType,Target -First 30` (PowerShell); report any symlink targets
+      pointing at `C:\Users\joshi\hermes` without changing them.
 - [x] T018 [US4] Run `git status --short`; confirm it is empty except for
-  paths already dirty at session start (`ops/dashboard-jarvis/server.mjs`,
-  `ops/dashboard-jarvis/lib/inbox.mjs`, `ops/dashboard-jarvis/tests/
-  inbox-routes.test.js`, `ops/dashboard-jarvis/tests/inbox.test.js`,
-  `ops/runbook/OBSIDIAN-SECOND-BRAIN-SURVEY-2026-09-17.md`,
-  `scripts/obsidian/`); list any unexpected entries.
+      paths already dirty at session start (`ops/dashboard-jarvis/server.mjs`,
+      `ops/dashboard-jarvis/lib/inbox.mjs`, `ops/dashboard-jarvis/tests/
+inbox-routes.test.js`, `ops/dashboard-jarvis/tests/inbox.test.js`,
+      `ops/runbook/OBSIDIAN-SECOND-BRAIN-SURVEY-2026-09-17.md`,
+      `scripts/obsidian/`); list any unexpected entries.
 
 **Checkpoint**: Ready to report; nothing pushed; nothing archived/deleted;
 protected paths untouched.

@@ -1,7 +1,7 @@
 ---
-title: "Why a Paid Membership Beats a Free Dating App for Serious Daters"
+title: 'Why a Paid Membership Beats a Free Dating App for Serious Daters'
 slug: paid-membership-vs-free-dating-apps
-description: "Why account-bound, paid membership on YouAndINotAI produces a different incentive structure than free, ad-supported dating apps."
+description: 'Why account-bound, paid membership on YouAndINotAI produces a different incentive structure than free, ad-supported dating apps.'
 keywords:
   - paid dating app
   - free dating apps problems

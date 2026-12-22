@@ -7,11 +7,7 @@
     "paperclip_enabled": false,
     "paperclip_policy": "NO_PAPERCLIP — All Paperclip references permanently removed. Hermes executes directly under Google Gemini (GM #1) marketing strategy and creative direction.",
     "engine_identity": "100% In-House DREAM-Engine (WebGPU/WebGL2) — Zero Unreal Engine, Zero Godot — 100% Built and Governed by AI (Built with Google Gemini)",
-    "world_evolution_modes": [
-      "MODERN_3D_DAYDREAM",
-      "NIGHTMARE_CRISIS",
-      "RETRO_16BIT_CIRCLES"
-    ],
+    "world_evolution_modes": ["MODERN_3D_DAYDREAM", "NIGHTMARE_CRISIS", "RETRO_16BIT_CIRCLES"],
     "voxel_geometry_rule": "RETRO_16BIT_CIRCLES uses 16-bit cylindrical/circle-voxels only — never square Minecraft blocks."
   },
   "shorts_algorithm_gate": {
@@ -47,11 +43,7 @@
     "local_gpu_engine": {
       "node": "the media-worker node (ops/fleet/fleet-map.json lists where it runs)",
       "primary_local_model": "kokoro-82m",
-      "secondary_local_models": [
-        "lfm3-omni-2b",
-        "f5-tts",
-        "chatterbox"
-      ],
+      "secondary_local_models": ["lfm3-omni-2b", "f5-tts", "chatterbox"],
       "omni_modal_24khz_engine": {
         "model": "Liquid AI LFM3-Omni-2B",
         "params": "2.17B",
@@ -76,13 +68,7 @@
         }
       }
     },
-    "banned_tts_engines": [
-      "pyttsx3",
-      "espeak",
-      "sapi",
-      "sam",
-      "robotic-default"
-    ]
+    "banned_tts_engines": ["pyttsx3", "espeak", "sapi", "sam", "robotic-default"]
   },
   "channels": [
     {
@@ -93,10 +79,7 @@
       "default_lead_voice": "Aoede",
       "default_cohost_voice": "Kore",
       "local_fallback_voice": "af_heart",
-      "required_badges": [
-        "Built with Google Gemini",
-        "100% AI-Built DREAM-Engine"
-      ],
+      "required_badges": ["Built with Google Gemini", "100% AI-Built DREAM-Engine"],
       "max_duration_seconds": 58.5
     },
     {
@@ -107,10 +90,7 @@
       "default_lead_voice": "Aoede",
       "default_cohost_voice": "Kore",
       "local_fallback_voice": "af_heart",
-      "required_badges": [
-        "Built with Google Gemini",
-        "OnlineRecycleTech"
-      ],
+      "required_badges": ["Built with Google Gemini", "OnlineRecycleTech"],
       "max_duration_seconds": 58.5
     },
     {
@@ -121,10 +101,7 @@
       "default_lead_voice": "Aoede",
       "default_cohost_voice": "Kore",
       "local_fallback_voice": "af_bella",
-      "required_badges": [
-        "Built with Google Gemini",
-        "AI Council"
-      ],
+      "required_badges": ["Built with Google Gemini", "AI Council"],
       "max_duration_seconds": 58.5
     }
   ],

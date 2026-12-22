@@ -42,8 +42,16 @@ export function readMissionRibbon({ claudeMdPath, stateMdPath, readFile = readFi
   const errors = [];
   let claudeMd = '';
   let stateMd = '';
-  try { claudeMd = readFile(claudeMdPath, 'utf8'); } catch (e) { errors.push('CLAUDE.md: ' + (e.message || e)); }
-  try { stateMd = readFile(stateMdPath, 'utf8'); } catch (e) { errors.push('STATE.md: ' + (e.message || e)); }
+  try {
+    claudeMd = readFile(claudeMdPath, 'utf8');
+  } catch (e) {
+    errors.push('CLAUDE.md: ' + (e.message || e));
+  }
+  try {
+    stateMd = readFile(stateMdPath, 'utf8');
+  } catch (e) {
+    errors.push('STATE.md: ' + (e.message || e));
+  }
   return {
     ok: errors.length === 0,
     errors,

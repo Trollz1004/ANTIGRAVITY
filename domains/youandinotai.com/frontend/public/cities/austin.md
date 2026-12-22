@@ -1,9 +1,9 @@
 ---
-title: "Dating in Austin without bots"
-description: "Dating in Austin without bots on YouAndINotAI. Every member passes one timed question and a $1 check before topic boards, messaging, or the USA group chat."
+title: 'Dating in Austin without bots'
+description: 'Dating in Austin without bots on YouAndINotAI. Every member passes one timed question and a $1 check before topic boards, messaging, or the USA group chat.'
 date: 2026-10-01
-city: "Austin"
-canonical: "https://youandinotai.com/cities/austin/"
+city: 'Austin'
+canonical: 'https://youandinotai.com/cities/austin/'
 ---
 
 # Dating in Austin without bots

@@ -14,14 +14,15 @@ conditions:
 
 🛑 **Blocked: that text contains what looks like a live credential.**
 
-This repo is **public by policy** (`SECRETS.md`: *"Restriction is not the remedy"*), and
+This repo is **public by policy** (`SECRETS.md`: _"Restriction is not the remedy"_), and
 12 real keys already had to be rotated after landing in git history on 2026-08-26.
 A secret written to any tracked file is published the moment the judge pushes.
 
 **Where it belongs instead:**
+
 - `.env` (gitignored) or the encrypted OneDrive vault
 - Referenced by **name** only from routines, scripts, and agents
 - Never: a repo file, an agent config row, an MCP stdio template argument, a journal, a packet
 
-If this is a *pattern* and not a value (a regex, a placeholder like `sk_live_xxx`), shorten the
+If this is a _pattern_ and not a value (a regex, a placeholder like `sk_live_xxx`), shorten the
 example so it no longer matches a real-key shape, or put it in a code block with `REDACTED`.

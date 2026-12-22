@@ -88,13 +88,22 @@ function cliProbe(rawBin, args = ['--version'], { timeoutMs = 15000 } = {}) {
   const t0 = Date.now();
   return new Promise((resolve) => {
     if (!fs.existsSync(bin)) {
-      return resolve({ ok: false, output: '', error: `Binary not found: ${rawBin}`, latencyMs: 0, missingBinary: true });
+      return resolve({
+        ok: false,
+        output: '',
+        error: `Binary not found: ${rawBin}`,
+        latencyMs: 0,
+        missingBinary: true,
+      });
     }
     const isCmd = bin.toLowerCase().endsWith('.cmd');
     const file = isCmd ? process.env.ComSpec || 'C:/Windows/System32/cmd.exe' : bin;
     const finalArgs = isCmd ? ['/d', '/s', '/c', bin, ...args] : args;
     execFile(file, finalArgs, { timeout: timeoutMs, windowsHide: true }, (err, stdout, stderr) => {
-      const out = String(stdout || stderr || '').trim().split(/\r?\n/)[0] || '';
+      const out =
+        String(stdout || stderr || '')
+          .trim()
+          .split(/\r?\n/)[0] || '';
       resolve({
         ok: !err && Boolean(out),
         output: out,
@@ -177,7 +186,11 @@ export function buildCatalog() {
       },
       bind_current: `${T5500_IP}:11434 (openclaw-sentry:latest) + local PowerShell watchdog (openclaw-sentry.ps1 & keepalive.ps1)`,
       bind_recommended: `Keep watchdog local on T5500; expose openclaw-sentry:latest via ${T5500_IP}:11434 and status via Mission OS (${missionOsHostPort})`,
-      auth: { method: 'local-watchdog+lan-token-gated', source: 'C:/ANTIGRAVITY/ops/t5500/openclaw-sentry.ps1 + ~/.openclaw/openclaw.json', configured: true },
+      auth: {
+        method: 'local-watchdog+lan-token-gated',
+        source: 'C:/ANTIGRAVITY/ops/t5500/openclaw-sentry.ps1 + ~/.openclaw/openclaw.json',
+        configured: true,
+      },
       identity_probe: {
         target: `C:/ANTIGRAVITY/ops/t5500/status.json (node === "T5500-2-XEON-72") + GET ${t5500OllamaUrl}/api/tags (model "openclaw-sentry:latest")`,
         expected_marker: 'status.node === "T5500-2-XEON-72" && tags.models includes "openclaw-sentry:latest"',
@@ -242,7 +255,11 @@ export function buildCatalog() {
       headless_command: 'agy.exe --print <prompt> --output-format stream-json',
       bind_current: `0.0.0.0:3130 (${missionOsHostPort} MISSION_OS_TOKEN guarded)`,
       bind_recommended: `0.0.0.0:3130 (${missionOsHostPort} MISSION_OS_TOKEN guarded)`,
-      auth: { method: 'google-ultra-oauth+mission-os-token', source: '~/.gemini/antigravity-cli + MISSION_OS_TOKEN', configured: true },
+      auth: {
+        method: 'google-ultra-oauth+mission-os-token',
+        source: '~/.gemini/antigravity-cli + MISSION_OS_TOKEN',
+        configured: true,
+      },
       identity_probe: {
         target: `GET ${missionOsUrl}/v1/models + agy.exe --version`,
         expected_marker: 'owned_by === "agy-google-ultra" && agy semver',
@@ -300,7 +317,12 @@ export function buildCatalog() {
       },
       bind_current: `0.0.0.0:8643 (${ALIENWARE_IP}:8643)`,
       bind_recommended: `Enable platforms.api_server on ${ALIENWARE_IP}:8643 with API_SERVER_KEY`,
-      auth: { method: 'bearer', header: 'Authorization: Bearer <API_SERVER_KEY>', source: 'Alienware ~/AppData/Local/hermes/config.yaml', configured: true },
+      auth: {
+        method: 'bearer',
+        header: 'Authorization: Bearer <API_SERVER_KEY>',
+        source: 'Alienware ~/AppData/Local/hermes/config.yaml',
+        configured: true,
+      },
       identity_probe: {
         target: `GET http://${ALIENWARE_IP}:8643/health (fallback: http://${ALIENWARE_IP}:9119/api/health)`,
         expected_marker: 'platform === "hermes-agent" || (ok === true && version)',
@@ -318,7 +340,12 @@ export function buildCatalog() {
       },
       bind_current: `0.0.0.0:18789 (${ALIENWARE_IP}:18789)`,
       bind_recommended: `${ALIENWARE_IP}:18789 (with gateway.auth.token required)`,
-      auth: { method: 'bearer-gateway-token', header: 'Authorization: Bearer <OPENCLAW_GATEWAY_TOKEN>', source: 'Alienware ~/.openclaw/openclaw.json', configured: true },
+      auth: {
+        method: 'bearer-gateway-token',
+        header: 'Authorization: Bearer <OPENCLAW_GATEWAY_TOKEN>',
+        source: 'Alienware ~/.openclaw/openclaw.json',
+        configured: true,
+      },
       identity_probe: {
         target: `GET http://${ALIENWARE_IP}:18789/`,
         expected_marker: 'data-openclaw-control-ui-build-id / OpenClaw Control',
@@ -495,7 +522,8 @@ export async function probeSingleEntry(
   if (id === 't5500/hermes') {
     const { key } = readHermesApiServerKey();
     const health = await httpProbe(`${t5500HermesBase}/health`, { fetchImpl });
-    const healthOk = health.ok && health.status === 200 && health.json?.platform === 'hermes-agent' && health.json?.status === 'ok';
+    const healthOk =
+      health.ok && health.status === 200 && health.json?.platform === 'hermes-agent' && health.json?.status === 'ok';
     if (!healthOk) {
       return {
         status: health.ok ? 'WRONG_SERVICE' : 'DOWN',
@@ -519,8 +547,13 @@ export async function probeSingleEntry(
       httpProbe(`${t5500HermesBase}/v1/capabilities`, { headers: authHeaders, fetchImpl }),
       httpProbe(`${t5500HermesBase}/api/sessions`, { headers: authHeaders, fetchImpl }),
     ]);
-    const capsOk = caps.ok && caps.status === 200 && caps.json?.object === 'hermes.api_server.capabilities' && caps.json?.platform === 'hermes-agent';
-    const sessOk = sessions.ok && sessions.status === 200 && sessions.json?.object === 'list' && Array.isArray(sessions.json?.data);
+    const capsOk =
+      caps.ok &&
+      caps.status === 200 &&
+      caps.json?.object === 'hermes.api_server.capabilities' &&
+      caps.json?.platform === 'hermes-agent';
+    const sessOk =
+      sessions.ok && sessions.status === 200 && sessions.json?.object === 'list' && Array.isArray(sessions.json?.data);
     const allOk = healthOk && capsOk && sessOk;
     return {
       status: allOk ? 'UP' : caps.status === 401 || sessions.status === 401 ? 'AUTH_MISSING' : 'DOWN',
@@ -534,7 +567,9 @@ export async function probeSingleEntry(
         session_count: sessOk ? sessions.json.data.length : null,
         discovered_tools: discoverDynamicTools(caps.json),
       },
-      error: allOk ? null : caps.error || sessions.error || `caps HTTP ${caps.status}, sessions HTTP ${sessions.status}`,
+      error: allOk
+        ? null
+        : caps.error || sessions.error || `caps HTTP ${caps.status}, sessions HTTP ${sessions.status}`,
       latency_ms: health.latencyMs + Math.max(caps.latencyMs || 0, sessions.latencyMs || 0),
       last_verified_at: checkedAt,
       last_ok_at: allOk ? checkedAt : undefined,
@@ -548,11 +583,19 @@ export async function probeSingleEntry(
       httpProbe(`${base}/api/version`, { fetchImpl }),
       httpProbe(`${base}/api/tags`, { fetchImpl }),
     ]);
-    const ok = ver.ok && ver.status === 200 && Boolean(ver.json?.version) && tags.ok && Array.isArray(tags.json?.models);
+    const ok =
+      ver.ok && ver.status === 200 && Boolean(ver.json?.version) && tags.ok && Array.isArray(tags.json?.models);
     const models = Array.isArray(tags.json?.models) ? tags.json.models.map((m) => m.name) : [];
     return {
       status: ok ? 'UP' : ver.ok ? 'WRONG_SERVICE' : 'DOWN',
-      observed_identity: ok ? { service: 'ollama', version: ver.json.version, model_count: models.length, sample_models: models.slice(0, 5) } : null,
+      observed_identity: ok
+        ? {
+            service: 'ollama',
+            version: ver.json.version,
+            model_count: models.length,
+            sample_models: models.slice(0, 5),
+          }
+        : null,
       error: ok ? null : ver.error || tags.error || `HTTP ${ver.status}`,
       latency_ms: Math.max(ver.latencyMs, tags.latencyMs),
       last_verified_at: checkedAt,
@@ -569,7 +612,9 @@ export async function probeSingleEntry(
     const ok = models.ok && models.status === 200 && models.json?.object === 'list' && Array.isArray(models.json?.data);
     return {
       status: ok ? 'UP' : models.status === 401 ? 'AUTH_MISSING' : 'DOWN',
-      observed_identity: ok ? { object: 'list', model_count: models.json.data.length, first_model: models.json.data[0]?.id || null } : null,
+      observed_identity: ok
+        ? { object: 'list', model_count: models.json.data.length, first_model: models.json.data[0]?.id || null }
+        : null,
       error: ok ? null : models.error || `HTTP ${models.status}`,
       latency_ms: models.latencyMs,
       last_verified_at: checkedAt,
@@ -583,11 +628,18 @@ export async function probeSingleEntry(
       httpProbe(`${missionOsBase}/v1/models`, { fetchImpl }),
       cliProbe('~/AppData/Local/Microsoft/WinGet/Links/agy.exe', ['--version']),
     ]);
-    const v1Ok = v1.ok && v1.status === 200 && v1.json?.object === 'list' && Array.isArray(v1.json?.data) && v1.json.data.some((m) => m.owned_by === 'agy-google-ultra');
+    const v1Ok =
+      v1.ok &&
+      v1.status === 200 &&
+      v1.json?.object === 'list' &&
+      Array.isArray(v1.json?.data) &&
+      v1.json.data.some((m) => m.owned_by === 'agy-google-ultra');
     const ok = v1Ok && cli.ok && /^\d+\.\d+\.\d+/.test(cli.output);
     return {
       status: ok ? 'UP' : cli.missingBinary ? 'NOT_INSTALLED' : 'DOWN',
-      observed_identity: ok ? { cli_version: `agy ${cli.output}`, v1_owned_by: 'agy-google-ultra', model_count: v1.json.data.length } : null,
+      observed_identity: ok
+        ? { cli_version: `agy ${cli.output}`, v1_owned_by: 'agy-google-ultra', model_count: v1.json.data.length }
+        : null,
       error: ok ? null : cli.error || v1.error || 'agy probe failed',
       latency_ms: Math.max(v1.latencyMs, cli.latencyMs),
       last_verified_at: checkedAt,
@@ -599,7 +651,13 @@ export async function probeSingleEntry(
   if (entry.node === 't5500' && entry.transport === 'cli') {
     const cli = await cliProbe(entry.address, ['--version']);
     if (cli.missingBinary) {
-      return { status: 'NOT_INSTALLED', observed_identity: null, error: cli.error, latency_ms: 0, last_verified_at: checkedAt };
+      return {
+        status: 'NOT_INSTALLED',
+        observed_identity: null,
+        error: cli.error,
+        latency_ms: 0,
+        last_verified_at: checkedAt,
+      };
     }
     const markerOk =
       (entry.lane === 'opencode' && /^\d+\.\d+\.\d+/.test(cli.output)) ||
@@ -661,10 +719,14 @@ export async function probeSingleEntry(
 
   // 7. Remote HTTP lanes on Alienware (hermes, openclaw)
   if (!NODES[entry.node]?.isLocal && entry.transport === 'http+cli') {
-    const r = await httpProbe(entry.lane === 'hermes' ? `${entry.address}/health` : `${entry.address}/`, { fetchImpl, timeoutMs: 2500 });
+    const r = await httpProbe(entry.lane === 'hermes' ? `${entry.address}/health` : `${entry.address}/`, {
+      fetchImpl,
+      timeoutMs: 2500,
+    });
     if (r.ok && r.status === 200) {
       const isHermes = entry.lane === 'hermes' && r.json?.platform === 'hermes-agent' && r.json?.status === 'ok';
-      const isOpenClaw = entry.lane === 'openclaw' && /OpenClaw Control|data-openclaw-control-ui-build-id/i.test(r.text);
+      const isOpenClaw =
+        entry.lane === 'openclaw' && /OpenClaw Control|data-openclaw-control-ui-build-id/i.test(r.text);
       const ok = isHermes || isOpenClaw;
       return {
         status: ok ? 'UP' : 'WRONG_SERVICE',
@@ -751,7 +813,7 @@ export async function verifyAllLanes(opts = {}) {
             last_ok_at: merged.last_ok_at,
           };
           return decorateFreshness(merged, opts.nowMs || Date.now());
-        })
+        }),
       );
       if (!opts.skipSave) savePersistedState(memoryState, opts.stateFile || STATE_FILE);
       return results;
@@ -762,7 +824,11 @@ export async function verifyAllLanes(opts = {}) {
   return verifyInFlight;
 }
 
-export async function getBridgeRegistry({ refresh = false, nowMs = Date.now(), staleAfterSeconds = DEFAULT_STALE_AFTER_SECONDS } = {}) {
+export async function getBridgeRegistry({
+  refresh = false,
+  nowMs = Date.now(),
+  staleAfterSeconds = DEFAULT_STALE_AFTER_SECONDS,
+} = {}) {
   const catalog = buildCatalog();
   if (refresh || Object.keys(memoryState).length === 0) {
     await verifyAllLanes({ nowMs });

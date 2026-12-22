@@ -10,6 +10,7 @@ Not OmniRoute. Not Hermes. Not OpenClaw. Not OpenCode. Not Codex. Not Claude. No
 - originalSignedAt: `2026-08-24` (updated Stage E2 path normalization)
 
 Active contract pointers:
+
 - `docs/standards/AGENT-STANDARD.md`
 - `.agents/skills/grok-standing/SKILL.md`
 - `ops/paperclip-ceo/X-GROK-STRATEGY.md`

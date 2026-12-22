@@ -12,9 +12,7 @@ export const TrustBar: React.FC = () => {
               <Cpu className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-sm font-semibold text-white">
-                Powered by Claude, Gemini, GPT & more
-              </div>
+              <div className="text-sm font-semibold text-white">Powered by Claude, Gemini, GPT & more</div>
               <div className="text-xs text-[#94a3b8] mt-0.5">
                 Frontier model orchestration with unified streaming API
               </div>
@@ -27,12 +25,8 @@ export const TrustBar: React.FC = () => {
               <Lock className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-sm font-semibold text-white">
-                100% local-first architecture
-              </div>
-              <div className="text-xs text-[#94a3b8] mt-0.5">
-                Your private API keys never leave your local machine
-              </div>
+              <div className="text-sm font-semibold text-white">100% local-first architecture</div>
+              <div className="text-xs text-[#94a3b8] mt-0.5">Your private API keys never leave your local machine</div>
             </div>
           </div>
 
@@ -42,9 +36,7 @@ export const TrustBar: React.FC = () => {
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
-              <div className="text-sm font-semibold text-white">
-                Jules Enterprise Code Audits
-              </div>
+              <div className="text-sm font-semibold text-white">Jules Enterprise Code Audits</div>
               <div className="text-xs text-[#94a3b8] mt-0.5">
                 Automated security scanning & OWASP vulnerability prevention
               </div>

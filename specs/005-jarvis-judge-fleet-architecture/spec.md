@@ -11,7 +11,7 @@
 the real review workstation"), scoped to the four units Joshua assigned this
 session: Judge Lanes, Fleet, archify Architecture, and validate.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Judge Lanes: a real two-lane review workstation (Priority: P1)
 
@@ -119,7 +119,7 @@ answers a `curl --noproxy '*'` probe.
 2. **Given** `git diff` on every file this task changed, **When** it is
    grepped for the restricted-word list, **Then** no hit ships unreworded.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -144,7 +144,7 @@ answers a `curl --noproxy '*'` probe.
   redacted before it leaves the server, per the existing `redact()` pass.
 - **FR-007**: `GET /api/fleet` MUST return one row per Hermes, OpenClaw,
   OpenCode with `{lane, status, currentTask, queueDepth, tokenSpendToday,
-  source}`, using an identity probe for `status`, the last `STATE.md` journal
+source}`, using an identity probe for `status`, the last `STATE.md` journal
   entry for `currentTask`/`queueDepth`, and an honest `null`/`"unavailable"`
   for token spend when no usage endpoint answers.
 - **FR-008**: `lib/architecture.mjs` MUST build typed JSON (nodes, services,
@@ -174,7 +174,7 @@ answers a `curl --noproxy '*'` probe.
   (House-stage-table entries), and edges (proxy relationships), rendered by
   archify or, on failure, as plain text.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

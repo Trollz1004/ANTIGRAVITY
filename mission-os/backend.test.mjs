@@ -168,7 +168,13 @@ test('LAN token guard refuses unauthenticated non-loopback requests, permits val
   const prevToken = process.env.MISSION_OS_TOKEN;
   process.env.MISSION_OS_TOKEN = 'test-mission-os-lan-token-999';
   try {
-    for (const route of ['/api/wheel', '/api/marketing/plans', '/api/live/agents', '/api/mos-state.json', '/v1/models']) {
+    for (const route of [
+      '/api/wheel',
+      '/api/marketing/plans',
+      '/api/live/agents',
+      '/api/mos-state.json',
+      '/v1/models',
+    ]) {
       const unauthed = await invokeMissionHandler({
         method: 'GET',
         url: route,
@@ -254,11 +260,7 @@ test('Stage E4 /health and /api/mos-state.json show only counts and nodeLight (s
     assert.equal(greenHealth.body.nodeLight, 'green');
     assert.equal(JSON.stringify(greenHealth.body).includes(fakeSecret), false);
 
-    fs.writeFileSync(
-      driftPath,
-      JSON.stringify({ driftedFiles: [{ file: 'CLAUDE.md', reason: 'stale' }] }),
-      'utf8',
-    );
+    fs.writeFileSync(driftPath, JSON.stringify({ driftedFiles: [{ file: 'CLAUDE.md', reason: 'stale' }] }), 'utf8');
     const mosState = await invokeMissionHandler({ url: '/api/mos-state.json' });
     assert.equal(mosState.statusCode, 200);
     assert.equal(mosState.body.nodeLight, 'amber');

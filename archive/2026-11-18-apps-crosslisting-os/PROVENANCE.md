@@ -2,8 +2,8 @@
 
 **Author:** Manus. **Delivered:** 2026-08-26 as `Cross-Listing on eBay Guide.zip`
 (334 KB, 42 files) to `~/Downloads`. **Folded into ANTIGRAVITY:** 2026-08-26 by the
-Claude judge lane, on Joshua's instruction: *"manus was working on crosslister put
-that in antigravity dont trash."*
+Claude judge lane, on Joshua's instruction: _"manus was working on crosslister put
+that in antigravity dont trash."_
 
 ## Why it lives here and not in its own repo
 
@@ -17,9 +17,9 @@ archived without loss now that these files are here.
 Manus exported all 42 files into a single directory with no folders. The tree here
 was rebuilt from the paths named in the delivered docs:
 
-- `README.md:50` — *"Database models live in `drizzle/schema.ts`. Backend procedures
+- `README.md:50` — _"Database models live in `drizzle/schema.ts`. Backend procedures
   are defined under `server/routers/`; the internal dashboard is under
-  `client/src/pages/`."*
+  `client/src/pages/`."_
 
 Everything else was placed by file type and role. **File contents are byte-identical
 to the export; only their paths were assigned.** Nothing was renamed, edited, merged,
@@ -28,14 +28,14 @@ or dropped — all 42 files are present.
 Placements that were inferred rather than documented, and so are the ones to
 re-check if something fails to resolve:
 
-| Path | Files | Basis |
-|---|---|---|
-| `server/` | `db.ts`, `index.ts`, `storage.ts`, `env.ts`, `llm.ts`, `ebayOAuth.ts` | server-side modules, imported by routers |
-| `server/__tests__/` | `operations.test.ts`, `ebay.credentials.test.ts` | test naming |
-| `client/src/layouts/` | `DashboardLayout.tsx` | layout component, sibling of `pages/` |
-| `research/` | `crosslistebay`, `Code.gs`, `pasted_content.txt`, `2026-08-26_*.txt` | raw research inputs, not application code |
-| `tools/` | three `*.py` scripts | build/validate helpers, not shipped code |
-| `assets/` | `.xlsx` template, `crosslisting_package.zip` | binary deliverables |
+| Path                  | Files                                                                 | Basis                                     |
+| --------------------- | --------------------------------------------------------------------- | ----------------------------------------- |
+| `server/`             | `db.ts`, `index.ts`, `storage.ts`, `env.ts`, `llm.ts`, `ebayOAuth.ts` | server-side modules, imported by routers  |
+| `server/__tests__/`   | `operations.test.ts`, `ebay.credentials.test.ts`                      | test naming                               |
+| `client/src/layouts/` | `DashboardLayout.tsx`                                                 | layout component, sibling of `pages/`     |
+| `research/`           | `crosslistebay`, `Code.gs`, `pasted_content.txt`, `2026-08-26_*.txt`  | raw research inputs, not application code |
+| `tools/`              | three `*.py` scripts                                                  | build/validate helpers, not shipped code  |
+| `assets/`             | `.xlsx` template, `crosslisting_package.zip`                          | binary deliverables                       |
 
 ## State: not wired up
 

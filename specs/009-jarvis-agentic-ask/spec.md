@@ -13,7 +13,7 @@ cannot call tools is removed from the picker. The Claude Code panel
 ("Claudian", headless `claude -p` with real file access, limited by Joshua's
 own Claude cap) stays as is.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - A tool-calling loop behind `POST /api/ask` (Priority: P1)
 
@@ -83,7 +83,7 @@ model select only lists `kept` entries plus the builtin Claude Code entry.
 3. **Given** `?force=1`, **When** `GET /api/ask/models` runs, **Then** it
    re-probes regardless of cache age.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 - **FR-001**: `lib/agent-tools.mjs` exposes an OpenAI-compatible tool set
   (`read_file`, `list_dir`, `search_repo`, `node_health`, `gods_eye`,

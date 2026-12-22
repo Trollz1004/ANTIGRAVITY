@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { 
-  Users, 
-  UsersRound, 
-  FileText, 
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import {
+  Users,
+  UsersRound,
+  FileText,
   MapPin,
   TrendingUp,
   RefreshCw,
@@ -11,13 +11,13 @@ import {
   Mail,
   Flame,
   Target,
-  DollarSign
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { toast } from "sonner";
+  DollarSign,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { toast } from 'sonner';
 import {
   BarChart,
   Bar,
@@ -32,19 +32,19 @@ import {
   FunnelChart,
   Funnel,
   LabelList,
-} from "recharts";
+} from 'recharts';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const CHART_COLORS = [
-  "hsl(145, 26%, 39%)",
-  "hsl(16, 66%, 60%)",
-  "hsl(210, 65%, 60%)",
-  "hsl(43, 74%, 49%)",
-  "hsl(280, 60%, 55%)",
+  'hsl(145, 26%, 39%)',
+  'hsl(16, 66%, 60%)',
+  'hsl(210, 65%, 60%)',
+  'hsl(43, 74%, 49%)',
+  'hsl(280, 60%, 55%)',
 ];
 
-const FUNNEL_COLORS = ["#4A7B59", "#5C9A6E", "#7AB889", "#A8D5BA", "#D4EFE0"];
+const FUNNEL_COLORS = ['#4A7B59', '#5C9A6E', '#7AB889', '#A8D5BA', '#D4EFE0'];
 
 export default function Dashboard() {
   const [stats, setStats] = useState(null);
@@ -62,8 +62,8 @@ export default function Dashboard() {
       setStats(dashboardRes.data);
       setCityStats(cityRes.data);
     } catch (error) {
-      console.error("Error fetching dashboard data:", error);
-      toast.error("Failed to load dashboard data");
+      console.error('Error fetching dashboard data:', error);
+      toast.error('Failed to load dashboard data');
     } finally {
       setLoading(false);
     }
@@ -76,7 +76,7 @@ export default function Dashboard() {
       toast.success(`Seeded ${res.data.groups_created} groups and ${res.data.leads_created} leads`);
       fetchData();
     } catch (error) {
-      toast.error("Failed to seed data");
+      toast.error('Failed to seed data');
     } finally {
       setSeeding(false);
     }
@@ -94,10 +94,11 @@ export default function Dashboard() {
       }))
     : [];
 
-  const topCitiesData = cityStats?.top_5?.map((city) => ({
-    name: city.name,
-    population: Math.round(city.population / 1000000),
-  })) || [];
+  const topCitiesData =
+    cityStats?.top_5?.map((city) => ({
+      name: city.name,
+      population: Math.round(city.population / 1000000),
+    })) || [];
 
   const funnelData = stats?.lead_funnel
     ? Object.entries(stats.lead_funnel).map(([name, value]) => ({
@@ -114,18 +115,11 @@ export default function Dashboard() {
           <h1 className="text-3xl md:text-4xl font-heading font-semibold tracking-tight text-foreground">
             Lead Generation CRM
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Automate outreach, track conversions, grow your community
-          </p>
+          <p className="text-muted-foreground mt-1">Automate outreach, track conversions, grow your community</p>
         </div>
         <div className="flex gap-3">
-          <Button
-            variant="outline"
-            onClick={fetchData}
-            disabled={loading}
-            data-testid="refresh-btn"
-          >
-            <RefreshCw className={`w-4 h-4 mr-2 ${loading ? "animate-spin" : ""}`} />
+          <Button variant="outline" onClick={fetchData} disabled={loading} data-testid="refresh-btn">
+            <RefreshCw className={`w-4 h-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </Button>
           <Button
@@ -134,7 +128,7 @@ export default function Dashboard() {
             className="bg-primary hover:bg-primary/90"
             data-testid="seed-data-btn"
           >
-            <Sparkles className={`w-4 h-4 mr-2 ${seeding ? "animate-pulse" : ""}`} />
+            <Sparkles className={`w-4 h-4 mr-2 ${seeding ? 'animate-pulse' : ''}`} />
             Seed Sample Data
           </Button>
         </div>
@@ -220,11 +214,11 @@ export default function Dashboard() {
               <div className="space-y-3">
                 {funnelData.map((item, index) => (
                   <div key={item.name} className="relative">
-                    <div 
+                    <div
                       className="h-10 rounded-lg flex items-center px-4 text-white font-medium"
-                      style={{ 
+                      style={{
                         backgroundColor: FUNNEL_COLORS[index % FUNNEL_COLORS.length],
-                        width: `${Math.max(20, 100 - index * 15)}%`
+                        width: `${Math.max(20, 100 - index * 15)}%`,
                       }}
                     >
                       {item.name}: {item.value}
@@ -249,26 +243,16 @@ export default function Dashboard() {
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={regionData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis 
-                      dataKey="name" 
-                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
-                    />
-                    <YAxis 
-                      tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
-                    />
-                    <Tooltip 
-                      contentStyle={{ 
-                        backgroundColor: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
-                        borderRadius: "8px"
+                    <XAxis dataKey="name" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
+                    <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: 'hsl(var(--card))',
+                        border: '1px solid hsl(var(--border))',
+                        borderRadius: '8px',
                       }}
                     />
-                    <Bar 
-                      dataKey="cities" 
-                      fill="hsl(145, 26%, 39%)" 
-                      radius={[4, 4, 0, 0]}
-                      name="Number of Cities"
-                    />
+                    <Bar dataKey="cities" fill="hsl(145, 26%, 39%)" radius={[4, 4, 0, 0]} name="Number of Cities" />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -322,12 +306,12 @@ export default function Dashboard() {
   );
 }
 
-function StatCard({ title, value, icon: Icon, loading, testId, color = "primary" }) {
+function StatCard({ title, value, icon: Icon, loading, testId, color = 'primary' }) {
   const colorClasses = {
-    primary: "bg-primary/10 text-primary",
-    accent: "bg-accent/10 text-accent",
+    primary: 'bg-primary/10 text-primary',
+    accent: 'bg-accent/10 text-accent',
   };
-  
+
   return (
     <Card className="stat-card" data-testid={testId}>
       <CardContent className="p-6">
@@ -356,7 +340,7 @@ function StatCard({ title, value, icon: Icon, loading, testId, color = "primary"
 
 function QuickActionCard({ title, description, href, icon: Icon, testId }) {
   return (
-    <a 
+    <a
       href={href}
       className="block p-4 rounded-xl border border-border bg-card hover:bg-muted/30 hover:-translate-y-0.5 transition-all duration-200"
       data-testid={testId}

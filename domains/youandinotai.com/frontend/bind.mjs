@@ -7,11 +7,21 @@ const __dirname = path.dirname(__filename);
 
 export function loadDateAppFrontendConfig() {
   try {
-    const fleetPath = path.resolve(__dirname, '..', '..', '..', 'ops', 'fleet', 'fleet-map.json');
+    const fleetPath = path.resolve(
+      __dirname,
+      '..',
+      '..',
+      '..',
+      'ops',
+      'fleet',
+      'fleet-map.json'
+    );
     const parsed = JSON.parse(fs.readFileSync(fleetPath, 'utf8'));
     const rawServices = parsed?.services;
     const svc = Array.isArray(rawServices)
-      ? rawServices.find((s) => s?.id === 'dateapp-frontend' || s?.id === 'date-app-web')
+      ? rawServices.find(
+          s => s?.id === 'dateapp-frontend' || s?.id === 'date-app-web'
+        )
       : rawServices?.['dateapp-frontend'] || rawServices?.['date-app-web'];
     if (svc) {
       return {
@@ -28,7 +38,11 @@ export function loadDateAppFrontendConfig() {
 
 export function resolveFrontendBind(
   env = process.env,
-  { port = Number(env?.PORT || 3200), bind = '0.0.0.0', warn = console.warn } = {}
+  {
+    port = Number(env?.PORT || 3200),
+    bind = '0.0.0.0',
+    warn = console.warn,
+  } = {}
 ) {
   const token = String(env?.FLEET_SHARED_TOKEN || '').trim();
   const explicit = String(env?.HOST || '').trim();

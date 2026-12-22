@@ -10,14 +10,7 @@ interface Props {
   onGoLibrary: () => void;
 }
 
-export default function SwarmEngine({
-  agents = [],
-  selected,
-  onToggleAgent,
-  tasks,
-  health,
-  onGoLibrary,
-}: Props) {
+export default function SwarmEngine({ agents = [], selected, onToggleAgent, tasks, health, onGoLibrary }: Props) {
   const [prompt, setPrompt] = useState('');
   const [title, setTitle] = useState('');
   const [mode, setMode] = useState<Mode>('reasoning');
@@ -87,7 +80,9 @@ export default function SwarmEngine({
                   type="button"
                   onClick={() => setMode('reasoning')}
                   className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider border ${
-                    mode === 'reasoning' ? 'bg-cyan-500 text-black border-cyan-400 font-bold' : 'border-neutral-800 text-neutral-400'
+                    mode === 'reasoning'
+                      ? 'bg-cyan-500 text-black border-cyan-400 font-bold'
+                      : 'border-neutral-800 text-neutral-400'
                   }`}
                 >
                   Reasoning (High-Depth)
@@ -96,7 +91,9 @@ export default function SwarmEngine({
                   type="button"
                   onClick={() => setMode('speed')}
                   className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider border ${
-                    mode === 'speed' ? 'bg-cyan-500 text-black border-cyan-400 font-bold' : 'border-neutral-800 text-neutral-400'
+                    mode === 'speed'
+                      ? 'bg-cyan-500 text-black border-cyan-400 font-bold'
+                      : 'border-neutral-800 text-neutral-400'
                   }`}
                 >
                   Speed (Low-Latency)
@@ -141,9 +138,15 @@ export default function SwarmEngine({
                 {Array.from(selected).map((id) => {
                   const agent = agents.find((a) => a.id === id);
                   return (
-                    <div key={id} className="flex justify-between items-center p-2 bg-neutral-800/60 border border-neutral-700 text-xs">
+                    <div
+                      key={id}
+                      className="flex justify-between items-center p-2 bg-neutral-800/60 border border-neutral-700 text-xs"
+                    >
                       <span className="font-bold text-white">{agent?.name ?? id}</span>
-                      <button onClick={() => onToggleAgent(id)} className="text-red-400 hover:text-red-300 text-[10px] font-mono">
+                      <button
+                        onClick={() => onToggleAgent(id)}
+                        className="text-red-400 hover:text-red-300 text-[10px] font-mono"
+                      >
                         REMOVE
                       </button>
                     </div>

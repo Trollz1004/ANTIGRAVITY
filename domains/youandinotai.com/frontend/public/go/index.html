@@ -17,7 +17,11 @@
         const parts = location.pathname.replace(/\/+$/, '').split('/');
         const slug = (parts[parts.length - 1] || '').toLowerCase();
         const entry = SLUGS[slug];
-        const ref = entry ? entry.ref : /^[a-z0-9-]{3,30}$/.test(slug) && slug !== 'go' ? slug : '';
+        const ref = entry
+          ? entry.ref
+          : /^[a-z0-9-]{3,30}$/.test(slug) && slug !== 'go'
+            ? slug
+            : '';
         location.replace(ref ? '/?ref=' + encodeURIComponent(ref) : '/');
       })();
     </script>

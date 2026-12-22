@@ -6,6 +6,7 @@ runtime: %USERPROFILE%/.grok/bin/grok.exe
 identity: official grok.com CLI
 not: OmniRoute, Hermes, OpenClaw, OpenCode, Codex, Claude, Gemini, X Developer API, third-party X poster
 -->
+
 # X.com Strategy — Grok Exclusive (`youandinotai.com`)
 
 **Rule:** Anything associated with X.com (search, thread fetch, mentions, replies, posts, polls, DMs, media) is **Grok only**. Other agent lanes (`Opus 5.5` / `Fable`, `Gemini 4 Carbon`, `GPT-6 Astra` / `GPT-6.1 Sol` / `Codex`, `OPSis` / `Hermes`, `OpenClaw`, `OpenCode`) assign X work to the official `Grok` lane rather than calling X directly.
@@ -27,12 +28,12 @@ Commercial growth and paid memberships/verification on `youandinotai.com` (and B
 
 ## Cadence (Grok-Native, Rate-Aware)
 
-| Lane | Who | Tool | Volume |
-| --- | --- | --- | --- |
-| Research / listen | X Marketing (`Grok`) | `grok.com` `x_keyword_search`, `x_semantic_search`, `x_thread_fetch`, `x_user_search` | High-signal discovery without X API quotas |
-| Draft | X Marketing (`Grok`) | `ops/marketing-inbox/` JSON drop | Daily only when preflight checks are green |
-| Publish | X Marketing (`Grok`) after Founder approval | `grok.com` native post (never `POST /2/tweets`) | Sparse: quality threads only |
-| Verify | Grok Judge when X artifact check is needed | `grok.com` native read-only tools | Read-only unless directed otherwise |
+| Lane              | Who                                         | Tool                                                                                  | Volume                                     |
+| ----------------- | ------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Research / listen | X Marketing (`Grok`)                        | `grok.com` `x_keyword_search`, `x_semantic_search`, `x_thread_fetch`, `x_user_search` | High-signal discovery without X API quotas |
+| Draft             | X Marketing (`Grok`)                        | `ops/marketing-inbox/` JSON drop                                                      | Daily only when preflight checks are green |
+| Publish           | X Marketing (`Grok`) after Founder approval | `grok.com` native post (never `POST /2/tweets`)                                       | Sparse: quality threads only               |
+| Verify            | Grok Judge when X artifact check is needed  | `grok.com` native read-only tools                                                     | Read-only unless directed otherwise        |
 
 Never use `twitter-cli`, `OpenCLI` twitter scrapers, `agent-reach` writes, browser posting from non-Grok lanes, or OmniRoute for X access.
 

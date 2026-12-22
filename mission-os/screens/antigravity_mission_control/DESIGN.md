@@ -136,9 +136,9 @@ spacing:
 
 ## Brand & Style
 
-This design system drives an orbital-grade operational cockpit designed for high-throughput autonomous agent orchestration. The visual language balances severe technical utility with sensory precision: deep void surfaces, hard-edged instrument lines, and phosphorescent telemetry indicators. 
+This design system drives an orbital-grade operational cockpit designed for high-throughput autonomous agent orchestration. The visual language balances severe technical utility with sensory precision: deep void surfaces, hard-edged instrument lines, and phosphorescent telemetry indicators.
 
-Engineered specifically to solve high-stress cognitive overload and ADHD executive fragmentation, the aesthetic avoids ambient noise in favor of instantaneous optical triage. The system achieves a **2-second glance threshold**—every critical operational state (agent health, blockades, execution streams, model routing) resolves immediately through structured contrast hierarchy, spatial rhythm, and photonic status accents. 
+Engineered specifically to solve high-stress cognitive overload and ADHD executive fragmentation, the aesthetic avoids ambient noise in favor of instantaneous optical triage. The system achieves a **2-second glance threshold**—every critical operational state (agent health, blockades, execution streams, model routing) resolves immediately through structured contrast hierarchy, spatial rhythm, and photonic status accents.
 
 The aesthetic merges aerospace mission-critical interfaces with modern developer ergonomics: ultra-dark baseline surfaces, laser-thin structural dividers, muted synthetic purples signifying synthetic intelligence, and piercing electric cyan for active operator interventions.
 
@@ -147,12 +147,14 @@ The aesthetic merges aerospace mission-critical interfaces with modern developer
 The palette establishes an absolute luminance floor to reduce retinal exhaustion while maximizing the dynamic punch of vital telemetry markers.
 
 ### Core Architecture
+
 - **Deep Space Base (`#0B0F17`)**: The primary viewport void. Zero glare, pure absorbency.
 - **Surface Elevation 1 (`#121826`)**: Operational panels, sidebars, and structural modules.
 - **Surface Elevation 2 (`#1A2234`)**: Hover states, interactive cards, and active cell groupings.
 - **Structural Lineage (`#1F2A3D`)**: 1px structural hairpins and divider rules defining spatial sectors.
 
 ### Chromatic Telemetry
+
 - **Primary / Operator Cyan (`#22D3EE`)**: Manual overrides, active targets, interactive links, primary action triggers. Glow vector: `rgba(34, 211, 238, 0.25)`.
 - **Secondary / Agent Violet (`#8B5CF6`)**: Synthetic cognition traces, autonomous execution pipelines, LLM inference badges, neural memory buffers. Glow vector: `rgba(139, 92, 246, 0.25)`.
 - **Warning Amber (`#F59E0B`)**: Rate limits, degraded throughput, attention pending operator confirmation.
@@ -163,19 +165,22 @@ The palette establishes an absolute luminance floor to reduce retinal exhaustion
 ## Typography
 
 Typography establishes an absolute separation of cognitive concerns:
+
 - **Inter** commands structural UI, interface hierarchy, system operations, and natural language communication.
 - **JetBrains Mono** locks down raw telemetry: memory addresses, microsecond timestamps, ports, agent run hashes, system states, and stdout/stderr execution feeds.
 
 ### Typographic Rules
+
 - Always render status flags, tokens, run IDs, and hardware telemetry in uppercase JetBrains Mono with elevated letter spacing (`label-status` or `label-code-sm`).
 - Tabular figures (`font-variant-numeric: tabular-nums`) must be activated for all real-time counters, metrics, and terminal latency monitors to prevent layout jitter during data streaming.
 - Body text remains dense (12px–14px) with controlled line-heights to support simultaneous multi-pane agent supervision without vertical scrolling fatigue.
 
 ## Layout & Spacing
 
-The layout model is an anchored multi-panel dashboard architecture engineered for dense, real-time command surfaces. 
+The layout model is an anchored multi-panel dashboard architecture engineered for dense, real-time command surfaces.
 
 ### Grid & Layout Strategy
+
 - **Command Layout**: Fixed or collapsible operator docks (240px–300px), a variable-width agent canvas or node graph, and a persistent right-rail diagnostic monitor (320px–400px).
 - **Sub-Grid Rhythm**: 12-column sub-grids inside module views using tight `0.75rem` (12px) gutters to preserve maximal visual information density per square inch.
 - **Compact Scannability**: Element gaps favor `space-xs` (4px) and `space-sm` (8px) within functional clusters to keep dependent indicators visually grouped into singular cognitive units.
@@ -186,13 +191,16 @@ The layout model is an anchored multi-panel dashboard architecture engineered fo
 Depth is established strictly through planar luminance offsets and razor-sharp borders rather than heavy ambient blur shadows.
 
 ### Elevation Levels
+
 - **Floor Zero (`#0B0F17`)**: The root application backdrop.
 - **Tier 1 Instrument Panels (`#121826`)**: Encapsulated by a crisp `1px solid #1F2A3D` boundary. Zero drop-shadow. Provides structural boundaries for charts, execution lists, and logs.
 - **Tier 2 Active Modules & Hover Overlays (`#1A2234`)**: Applied to hovered rows, draggable nodes, or active card states. Outlined with `1px solid #2B3A54`.
 - **Tier 3 Overlays & Modals (`#121826` with 80% opacity)**: Paired with `backdrop-filter: blur(12px)` and bordered by `1px solid rgba(34, 211, 238, 0.2)` to convey elevated focus over live agent graphs.
 
 ### Optical Photonic Signatures (Glows)
+
 Shadows are reserved for active status signals to enable immediate peripheral recognition:
+
 - **Active Agent**: `0 0 12px -2px rgba(139, 92, 246, 0.4)`
 - **Nominal Loop**: `0 0 10px -2px rgba(34, 197, 94, 0.4)`
 - **System Breach / Block**: `0 0 14px -1px rgba(239, 68, 68, 0.5)`
@@ -200,9 +208,10 @@ Shadows are reserved for active status signals to enable immediate peripheral re
 
 ## Shapes
 
-The design system standardizes on a structural 12px (`0.75rem`) border radius for all primary panels, metric cards, dialog surfaces, and overlay windows. 
+The design system standardizes on a structural 12px (`0.75rem`) border radius for all primary panels, metric cards, dialog surfaces, and overlay windows.
 
 ### Geometric Hierarchy
+
 - **Panels & Modules**: `12px` radius creates a unified console feel without looking childish or overly bulbous.
 - **Interactive Controls (Inputs, Selectors, Action Buttons)**: Scaled down to `6px`–`8px` to maintain surgical instrument precision.
 - **Telemetry Pills & Status Tokens**: Full pill radius (`9999px`) to immediately distinguish ephemeral runtime metrics from static structural containers.
@@ -211,29 +220,35 @@ The design system standardizes on a structural 12px (`0.75rem`) border radius fo
 ## Components
 
 ### Buttons
+
 - **Primary Action (Operator Directive)**: Solid `#22D3EE` background, `#0B0F17` ultra-bold Inter text, 6px border-radius, hover brightness increase with an active electric cyan peripheral glow (`0 0 12px rgba(34, 211, 238, 0.4)`).
 - **Secondary Action (Agent / Neural Trigger)**: Background `#8B5CF6` at 15% opacity, `1px solid #8B5CF6`, text `#8B5CF6`. On hover: solid `#8B5CF6` with white text and violet aura.
 - **Tertiary / Utility**: Ghost appearance with background `transparent`, `1px solid #1F2A3D`, text `#64748B`. On hover: border `#64748B`, text `#F8FAFC`.
 - **Destructive (Kill / Terminate)**: Background `rgba(239, 68, 68, 0.1)`, `1px solid #EF4444`, text `#EF4444`. On hover: solid `#EF4444`, text `#FFFFFF`, glow `0 0 12px rgba(239, 68, 68, 0.5)`.
 
 ### Status Dots & Telemetry Pills
+
 - **Pulsing Status Dots**: 6px diameter with a pseudo-element animation ring for dynamic states. Solid green (`#22C55E`) for idle/nominal loops; solid violet (`#8B5CF6`) with a radiating ping for active LLM generation; solid red (`#EF4444`) with high-frequency strobe for blocked execution.
 - **Telemetry Pills**: Fully rounded pill shapes (`9999px`), padding `2px 8px`, using `label-status` typography. Built with a translucent dark base (15% tint of state color), matching `1px` border, and high-saturation text (e.g., `#22D3EE` text over `rgba(34, 211, 238, 0.1)`).
 
 ### Input Fields & Terminal Consoles
+
 - **Inputs**: Height 36px, background `#0B0F17`, border `1px solid #1F2A3D`, radius 6px, text `#F8FAFC`. Focus state: border `#22D3EE` accompanied by a micro inner shadow and cyan glow ring.
 - **Terminal Execution Feed**: Background `#0B0F17`, `1px solid #1F2A3D`, 12px radius. Content formatted in JetBrains Mono (`label-code-md`) with muted gray metadata timestamps (`#64748B`) and syntax-highlighted agent payloads (Agent IDs in `#8B5CF6`, payload keys in `#22D3EE`).
 
 ### Cards & Panels
+
 - Background `#121826`, border `1px solid #1F2A3D`, corner radius `12px`.
 - Panel headers feature a fixed 40px height, inner border-bottom `1px solid #1F2A3D`, uppercase status indicator on the far right, and compact `headline-sm` labeling on the left.
 
 ### Data Grids & Agent Lists
+
 - Row height: 38px for ultra-dense data scanning.
 - Borderless cell edges internally; subtle bottom separator `1px solid #1F2A3D`.
 - Hover row state shifts to `#1A2234` with an active 2px left border accent in `#22D3EE` (manual select) or `#8B5CF6` (agent trace).
 - Agent IDs, memory addresses, and ping rates always format strictly in `label-code-md`.
 
 ### Checkboxes & Switches
+
 - **Checkboxes**: 16x16px square, radius 4px, border `1px solid #1F2A3D`, background `#0B0F17`. Checked: solid `#22D3EE` fill with a `#0B0F17` checkmark.
 - **Toggle Switches**: Compact track 28x16px, background `#1F2A3D`. Active state: `#8B5CF6` track with a glowing white toggle nub.

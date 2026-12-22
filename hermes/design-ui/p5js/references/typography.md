@@ -28,11 +28,11 @@ function setup() {
 ### Google Fonts via CSS
 
 ```html
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet" />
 <script>
-function setup() {
-  textFont('Inter');
-}
+  function setup() {
+    textFont('Inter');
+  }
 </script>
 ```
 
@@ -45,27 +45,27 @@ Google Fonts work without `loadFont()` but only for `text()` — not for `textTo
 ```javascript
 textSize(32);
 textAlign(CENTER, CENTER);
-text('Hello World', width/2, height/2);
+text('Hello World', width / 2, height / 2);
 ```
 
 ### Text Properties
 
 ```javascript
-textSize(48);                    // pixel size
-textAlign(LEFT, TOP);            // horizontal: LEFT, CENTER, RIGHT
-                                 // vertical: TOP, CENTER, BOTTOM, BASELINE
-textLeading(40);                 // line spacing (for multi-line text)
-textStyle(BOLD);                 // NORMAL, BOLD, ITALIC, BOLDITALIC
-textWrap(WORD);                  // WORD or CHAR (for text() with max width)
+textSize(48); // pixel size
+textAlign(LEFT, TOP); // horizontal: LEFT, CENTER, RIGHT
+// vertical: TOP, CENTER, BOTTOM, BASELINE
+textLeading(40); // line spacing (for multi-line text)
+textStyle(BOLD); // NORMAL, BOLD, ITALIC, BOLDITALIC
+textWrap(WORD); // WORD or CHAR (for text() with max width)
 ```
 
 ### Text Metrics
 
 ```javascript
-let w = textWidth('Hello');      // pixel width of string
-let a = textAscent();            // height above baseline
-let d = textDescent();           // height below baseline
-let totalH = a + d;              // full line height
+let w = textWidth('Hello'); // pixel width of string
+let a = textAscent(); // height above baseline
+let d = textDescent(); // height below baseline
+let totalH = a + d; // full line height
 ```
 
 ### Text Bounding Box
@@ -96,14 +96,14 @@ let font;
 let points;
 
 function preload() {
-  font = loadFont('font.otf');  // MUST be loadFont, not CSS
+  font = loadFont('font.otf'); // MUST be loadFont, not CSS
 }
 
 function setup() {
   createCanvas(1200, 600);
   points = font.textToPoints('HELLO', 100, 400, 200, {
-    sampleFactor: 0.1,  // lower = more points (0.1-0.5 typical)
-    simplifyThreshold: 0
+    sampleFactor: 0.1, // lower = more points (0.1-0.5 typical)
+    simplifyThreshold: 0,
   });
 }
 
@@ -208,7 +208,7 @@ class Typewriter {
     this.str = str;
     this.x = x;
     this.y = y;
-    this.speed = speed;  // ms per character
+    this.speed = speed; // ms per character
     this.startTime = millis();
     this.cursor = true;
   }
@@ -228,7 +228,9 @@ class Typewriter {
     }
   }
 
-  isDone() { return millis() - this.startTime >= this.str.length * this.speed; }
+  isDone() {
+    return millis() - this.startTime >= this.str.length * this.speed;
+  }
 }
 ```
 
@@ -270,7 +272,7 @@ function setup() {
   textBuffer.fill(255);
   textBuffer.textSize(200);
   textBuffer.textAlign(CENTER, CENTER);
-  textBuffer.text('MASK', width/2, height/2);
+  textBuffer.text('MASK', width / 2, height / 2);
 }
 
 function draw() {
@@ -282,8 +284,8 @@ function draw() {
   loadPixels();
   textBuffer.loadPixels();
   for (let i = 0; i < pixels.length; i += 4) {
-    let maskVal = textBuffer.pixels[i];  // white = show, black = hide
-    pixels[i + 3] = maskVal;  // set alpha from mask
+    let maskVal = textBuffer.pixels[i]; // white = show, black = hide
+    pixels[i + 3] = maskVal; // set alpha from mask
   }
   updatePixels();
 }
@@ -298,5 +300,5 @@ function responsiveTextSize(baseSize, baseWidth = 1920) {
 
 // Usage
 textSize(responsiveTextSize(48));
-text('Scales with canvas', width/2, height/2);
+text('Scales with canvas', width / 2, height / 2);
 ```

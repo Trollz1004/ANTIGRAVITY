@@ -55,7 +55,10 @@ Wire hooks to capture errors and session-end signals:
       {
         "matcher": "Bash|Write|Edit",
         "hooks": [
-          { "type": "command", "command": "bash ${SKILLS_DIR}/self-improving-agent/hooks/pre-tool.sh \"$TOOL_NAME\" \"$TOOL_INPUT\"" }
+          {
+            "type": "command",
+            "command": "bash ${SKILLS_DIR}/self-improving-agent/hooks/pre-tool.sh \"$TOOL_NAME\" \"$TOOL_INPUT\""
+          }
         ]
       }
     ],
@@ -63,16 +66,17 @@ Wire hooks to capture errors and session-end signals:
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "bash ${SKILLS_DIR}/self-improving-agent/hooks/post-bash.sh \"$TOOL_OUTPUT\" \"$EXIT_CODE\"" }
+          {
+            "type": "command",
+            "command": "bash ${SKILLS_DIR}/self-improving-agent/hooks/post-bash.sh \"$TOOL_OUTPUT\" \"$EXIT_CODE\""
+          }
         ]
       }
     ],
     "Stop": [
       {
         "matcher": "",
-        "hooks": [
-          { "type": "command", "command": "bash ${SKILLS_DIR}/self-improving-agent/hooks/session-end.sh" }
-        ]
+        "hooks": [{ "type": "command", "command": "bash ${SKILLS_DIR}/self-improving-agent/hooks/session-end.sh" }]
       }
     ]
   }
@@ -82,7 +86,9 @@ Wire hooks to capture errors and session-end signals:
 ## Triggering
 
 ### Host-Supported Follow-up
+
 When the host runtime supports hook follow-ups, this skill can be recorded or run after high-signal workflows such as:
+
 - prd-planner
 - code-reviewer
 - debugger
@@ -90,6 +96,7 @@ When the host runtime supports hook follow-ups, this skill can be recorded or ru
 - etc.
 
 ### Manual
+
 ```
 "自我进化"
 "self-improve"
@@ -100,6 +107,7 @@ When the host runtime supports hook follow-ups, this skill can be recorded or ru
 ## Example Learning
 
 ### Episode
+
 ```yaml
 Skill: debugger
 Situation: Form submission doesn't refresh data
@@ -109,10 +117,12 @@ Confidence: 0.95 → Proposals: debugger, prd-implementation-precheck
 ```
 
 ### Skill Update
+
 ```markdown
 ## Proposed Update (2025-01-11)
 
 ### Pattern Added
+
 **Callback Verification**: Always verify that callback functions
 passed as props are not empty and actually execute logic.
 
@@ -129,6 +139,7 @@ passed as props are not empty and actually execute logic.
 ## Templates
 
 Reusable templates live in `skills/self-improving-agent/templates`:
+
 - `pattern-template.md`
 - `correction-template.md`
 - `validation-template.md`

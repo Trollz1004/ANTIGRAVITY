@@ -1,6 +1,6 @@
 ---
 name: songwriting-and-ai-music
-description: "Songwriting craft and Suno AI music prompts."
+description: 'Songwriting craft and Suno AI music prompts.'
 version: 1.0.0
 author: Teknium (teknium1), Hermes Agent
 license: MIT
@@ -35,12 +35,13 @@ AAA     Verse/Verse/Verse (strophic, no chorus)     (folk, storytelling)
 ```
 
 The six building blocks:
-- Intro      — set the mood, pull the listener in
-- Verse      — the story, the details, the world-building
+
+- Intro — set the mood, pull the listener in
+- Verse — the story, the details, the world-building
 - Pre-Chorus — optional tension ramp before the payoff
-- Chorus     — the emotional core, the part people remember
-- Bridge     — a detour, a shift in perspective or key
-- Outro      — the farewell, can echo or subvert the rest
+- Chorus — the emotional core, the part people remember
+- Bridge — a detour, a shift in perspective or key
+- Outro — the farewell, can echo or subvert the rest
 
 You don't need all of these. Some great songs are just one section
 that evolves. Structure serves the emotion, not the other way around.
@@ -50,6 +51,7 @@ that evolves. Structure serves the emotion, not the other way around.
 ## 2. Rhyme, Meter, and Sound
 
 RHYME TYPES (from tight to loose):
+
 - Perfect: lean/mean
 - Family: crate/braid
 - Assonance: had/glass (same vowels, different endings)
@@ -60,10 +62,11 @@ Mix them. All perfect rhymes can sound like a nursery rhyme.
 All slant rhymes can sound lazy. The blend is where it lives.
 
 INTERNAL RHYME: Rhyming within a line, not just at the ends.
-  "We pruned the lies from bleeding trees / Distilled the storm
-   from entropy" — "lies/flies," "trees/entropy" create internal echoes.
+"We pruned the lies from bleeding trees / Distilled the storm
+from entropy" — "lies/flies," "trees/entropy" create internal echoes.
 
 METER: The rhythm of stressed vs unstressed syllables.
+
 - Matching syllable counts between parallel lines helps singability
 - The STRESSED syllables matter more than total count
 - Say it out loud. If you stumble, the meter needs work.
@@ -76,10 +79,11 @@ METER: The rhythm of stressed vs unstressed syllables.
 Think of a song as a journey, not a flat road.
 
 ENERGY MAPPING (rough idea, not prescription):
-  Intro: 2-3  |  Verse: 5-6  |  Pre-Chorus: 7
-  Chorus: 8-9  |  Bridge: varies  |  Final Chorus: 9-10
+Intro: 2-3 | Verse: 5-6 | Pre-Chorus: 7
+Chorus: 8-9 | Bridge: varies | Final Chorus: 9-10
 
 The most powerful dynamic trick: CONTRAST.
+
 - Whisper before a scream hits harder than just screaming
 - Sparse before dense. Slow before fast. Low before high.
 - The drop only works because of the buildup
@@ -93,17 +97,20 @@ strip back to vulnerability. Works for ballads, epics, anthems.
 ## 4. Writing Lyrics That Work
 
 SHOW, DON'T TELL (usually):
+
 - "I was sad" = flat
 - "Your hoodie's still on the hook by the door" = alive
 - But sometimes "I give my life" said plainly IS the power
 
 THE HOOK:
+
 - The line people remember, hum, repeat
 - Usually the title or core phrase
 - Works best when melody + lyric + emotion all align
 - Place it where it lands hardest (often first/last line of chorus)
 
 PROSODY — lyrics and music supporting each other:
+
 - Stable feelings (resolution, peace) pair with settled melodies,
   perfect rhymes, resolved chords
 - Unstable feelings (longing, doubt) pair with wandering melodies,
@@ -112,6 +119,7 @@ PROSODY — lyrics and music supporting each other:
 - But flip this if it serves the song
 
 AVOID (unless you're doing it on purpose):
+
 - Cliches on autopilot ("heart of gold" without earning it)
 - Forcing word order to hit a rhyme ("Yoda-speak")
 - Same energy in every section (flat dynamics)
@@ -124,22 +132,25 @@ AVOID (unless you're doing it on purpose):
 When rewriting an existing song with new lyrics:
 
 THE SKELETON: Map the original's structure first.
+
 - Count syllables per line
 - Mark the rhyme scheme (ABAB, AABB, etc.)
 - Identify which syllables are STRESSED
 - Note where held/sustained notes fall
 
 FITTING NEW WORDS:
+
 - Match stressed syllables to the same beats as the original
 - Total syllable count can flex by 1-2 unstressed syllables
 - On long held notes, try to match the VOWEL SOUND of the original
   (if original holds "LOOOVE" with an "oo" vowel, "FOOOD" fits
-   better than "LIFE")
+  better than "LIFE")
 - Monosyllabic swaps in key spots keep rhythm intact
   (Crime -> Code, Snake -> Noose)
 - Sing your new words over the original — if you stumble, revise
 
 CONCEPT:
+
 - Pick a concept strong enough to sustain the whole song
 - Start from the title/hook and build outward
 - Generate lots of raw material (puns, phrases, images) FIRST,
@@ -157,7 +168,7 @@ intact adds recognizability and lets the audience feel the connection.
 ### Style/Genre Description Field
 
 FORMULA (adapt as needed):
-  Genre + Mood + Era + Instruments + Vocal Style + Production + Dynamics
+Genre + Mood + Era + Instruments + Vocal Style + Production + Dynamics
 
 ```
 BAD:  "sad rock song"
@@ -168,6 +179,7 @@ GOOD: "Cinematic orchestral spy thriller, 1960s Cold War era, smoky
 ```
 
 DESCRIBE THE JOURNEY, not just the genre:
+
 ```
 "Begins as a haunting whisper over sparse piano. Gradually layers
  in muted brass. Builds through the chorus with full orchestra.
@@ -176,6 +188,7 @@ DESCRIBE THE JOURNEY, not just the genre:
 ```
 
 TIPS:
+
 - V4.5+ supports up to 1,000 chars in Style field — use them
 - NO artist names or trademarks. Describe the sound instead.
   "1960s Cold War spy thriller brass" not "James Bond style"
@@ -186,42 +199,43 @@ TIPS:
   "Appalachian gothic", "chiptune jazz"
 - Build a vocal PERSONA, not just a gender:
   "A weathered torch singer with a smoky alto, slight rasp,
-   who starts vulnerable and builds to devastating power"
+  who starts vulnerable and builds to devastating power"
 
 ### Metatags (place in [brackets] inside lyrics field)
 
 STRUCTURE:
-  [Intro] [Verse] [Verse 1] [Pre-Chorus] [Chorus]
-  [Post-Chorus] [Hook] [Bridge] [Interlude]
-  [Instrumental] [Instrumental Break] [Guitar Solo]
-  [Breakdown] [Build-up] [Outro] [Silence] [End]
+[Intro] [Verse] [Verse 1] [Pre-Chorus] [Chorus]
+[Post-Chorus] [Hook] [Bridge] [Interlude]
+[Instrumental] [Instrumental Break] [Guitar Solo]
+[Breakdown] [Build-up] [Outro] [Silence] [End]
 
 VOCAL PERFORMANCE:
-  [Whispered] [Spoken Word] [Belted] [Falsetto] [Powerful]
-  [Soulful] [Raspy] [Breathy] [Smooth] [Gritty]
-  [Staccato] [Legato] [Vibrato] [Melismatic]
-  [Harmonies] [Choir] [Harmonized Chorus]
+[Whispered] [Spoken Word] [Belted] [Falsetto] [Powerful]
+[Soulful] [Raspy] [Breathy] [Smooth] [Gritty]
+[Staccato] [Legato] [Vibrato] [Melismatic]
+[Harmonies] [Choir] [Harmonized Chorus]
 
 DYNAMICS:
-  [High Energy] [Low Energy] [Building Energy] [Explosive]
-  [Emotional Climax] [Gradual swell] [Orchestral swell]
-  [Quiet arrangement] [Falling tension] [Slow Down]
+[High Energy] [Low Energy] [Building Energy] [Explosive]
+[Emotional Climax] [Gradual swell] [Orchestral swell]
+[Quiet arrangement] [Falling tension] [Slow Down]
 
 GENDER:
-  [Female Vocals] [Male Vocals]
+[Female Vocals] [Male Vocals]
 
 ATMOSPHERE:
-  [Melancholic] [Euphoric] [Nostalgic] [Aggressive]
-  [Dreamy] [Intimate] [Dark Atmosphere]
+[Melancholic] [Euphoric] [Nostalgic] [Aggressive]
+[Dreamy] [Intimate] [Dark Atmosphere]
 
 SFX:
-  [Vinyl Crackle] [Rain] [Applause] [Static] [Thunder]
+[Vinyl Crackle] [Rain] [Applause] [Static] [Thunder]
 
 Put tags in BOTH style field AND lyrics for reinforcement.
 Keep to 5-8 tags per section max — too many confuses the AI.
 Don't contradict yourself ([Calm] + [Aggressive] in same section).
 
 ### Custom Mode
+
 - Always use Custom Mode for serious work (separate Style + Lyrics)
 - Lyrics field limit: ~3,000 chars (~40-60 lines)
 - Always add structural tags — without them Suno defaults to
@@ -234,18 +248,21 @@ Don't contradict yourself ([Calm] + [Aggressive] in same section).
 AI vocalists don't read — they pronounce. Help them:
 
 PHONETIC RESPELLING:
+
 - Spell words as they SOUND: "through" -> "thru"
 - Proper nouns are highest failure rate — test early
 - "Nous" -> "Noose" (forces correct pronunciation)
 - Hyphenate to guide syllables: "Re-search", "bio-engineering"
 
 DELIVERY CONTROL:
+
 - ALL CAPS = louder, more intense
 - Vowel extension: "lo-o-o-ove" = sustained/melisma
 - Ellipses: "I... need... you" = dramatic pauses
 - Hyphenated stretch: "ne-e-ed" = emotional stretch
 
 ALWAYS:
+
 - Spell out numbers: "24/7" -> "twenty four seven"
 - Space acronyms: "AI" -> "A I" or "A-I"
 - Test proper nouns/unusual words in a short 30-second clip first
@@ -308,6 +325,7 @@ heartmula too — its input format is lyrics with bracketed structure
 tags plus comma-separated style tags.
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

@@ -1,5 +1,5 @@
 ---
-title: "Safety and Verification on a Small Dating Platform, Stated Plainly"
+title: 'Safety and Verification on a Small Dating Platform, Stated Plainly'
 slug: dating-app-safety-and-verification
 description: "What YouAndINotAI actually checks, what it doesn't, and how its verification, payments, and location handling work in plain terms."
 keywords:

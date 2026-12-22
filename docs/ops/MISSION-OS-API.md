@@ -285,6 +285,7 @@ Exposes continuous fleet watchdog state (including the 300-second red-light aler
     "lastError": "connect ECONNREFUSED 192.168.0.15:9119"
   }
   ```
+
   - `node` (required): `"t5500" | "alienware"`
   - `serviceId` (required): non-empty string identifying the failing service
   - `reason` (optional): string summary

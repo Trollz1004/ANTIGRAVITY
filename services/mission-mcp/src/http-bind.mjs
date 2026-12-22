@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
 
 function isLoopbackBindHost(host) {
-  const h = String(host || '').trim().toLowerCase();
+  const h = String(host || '')
+    .trim()
+    .toLowerCase();
   return h === '127.0.0.1' || h === 'localhost' || h === '::1';
 }
 
@@ -28,21 +30,21 @@ export function readMcpGuardToken(env = process.env) {
 
 export function resolveMissionMcpBind(
   env = process.env,
-  { port = parseInt(env?.MISSION_MCP_PORT ?? '3901', 10), warn = console.warn } = {}
+  { port = parseInt(env?.MISSION_MCP_PORT ?? '3901', 10), warn = console.warn } = {},
 ) {
   const token = readMcpGuardToken(env);
   const explicit = String(env?.MISSION_MCP_HOST || '').trim();
   if (explicit) {
     if (!token && !isLoopbackBindHost(explicit)) {
       throw new Error(
-        `[mission-mcp] Refusing to bind ${explicit} on port ${port} without MISSION_MCP_TOKEN or MISSION_OS_TOKEN configured.`
+        `[mission-mcp] Refusing to bind ${explicit} on port ${port} without MISSION_MCP_TOKEN or MISSION_OS_TOKEN configured.`,
       );
     }
     return explicit;
   }
   if (!token) {
     warn?.(
-      `[mission-mcp] WARNING: MISSION_MCP_TOKEN / MISSION_OS_TOKEN is not set; binding 127.0.0.1 on port ${port} (this machine only).`
+      `[mission-mcp] WARNING: MISSION_MCP_TOKEN / MISSION_OS_TOKEN is not set; binding 127.0.0.1 on port ${port} (this machine only).`,
     );
     return '127.0.0.1';
   }

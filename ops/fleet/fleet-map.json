@@ -11,21 +11,8 @@
       "ip": "192.168.0.40",
       "role": "workshop",
       "githubAccount": "Trollz1004",
-      "repos": [
-        "Trollz1004/dream-online",
-        "Trollz1004/swarm-command",
-        "Trollz1004/ANTIGRAVITY"
-      ],
-      "harnesses": [
-        "agy",
-        "claude-code",
-        "codex",
-        "gemini",
-        "hermes",
-        "openclaw",
-        "freebuff",
-        "free-claude-code"
-      ]
+      "repos": ["Trollz1004/dream-online", "Trollz1004/swarm-command", "Trollz1004/ANTIGRAVITY"],
+      "harnesses": ["agy", "claude-code", "codex", "gemini", "hermes", "openclaw", "freebuff", "free-claude-code"]
     },
     "t5500": {
       "id": "t5500",
@@ -36,19 +23,8 @@
       "ram": "72 GB",
       "role": "front-of-house",
       "githubAccount": "Trollz1004",
-      "repos": [
-        "Trollz1004/ANTIGRAVITY",
-        "Trollz1004/dream-online"
-      ],
-      "harnesses": [
-        "agy",
-        "claude-code",
-        "codex",
-        "gemini",
-        "hermes",
-        "openclaw",
-        "omniroute"
-      ]
+      "repos": ["Trollz1004/ANTIGRAVITY", "Trollz1004/dream-online"],
+      "harnesses": ["agy", "claude-code", "codex", "gemini", "hermes", "openclaw", "omniroute"]
     },
     "studio-4070ti": {
       "id": "studio-4070ti",

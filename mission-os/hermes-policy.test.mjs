@@ -51,12 +51,7 @@ test('docs/memory-layer/agent-workflow-graphy.json is valid JSON and enforces Ta
   assert.equal(perNode?.Sabretooth, 'C:\\Ai-Dream-Team\\Antigravity');
 
   const obsSkills = mem?.obsidianVaults?.skills || [];
-  assert.deepEqual(obsSkills, [
-    'obsidian-save',
-    'obsidian-think',
-    'obsidian-wiki-fold',
-    'obsidian-markdown',
-  ]);
+  assert.deepEqual(obsSkills, ['obsidian-save', 'obsidian-think', 'obsidian-wiki-fold', 'obsidian-markdown']);
   for (const s of obsSkills) {
     assert.ok(!s.includes(':'), `Skill ${s} must be Hermes-loadable (no claude-obsidian:* colon names)`);
     const skillMdPath = path.join(ROOT, '.agents', 'skills', s, 'SKILL.md');

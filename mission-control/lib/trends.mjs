@@ -41,7 +41,11 @@ export function loadTrends(path, { readFile = readFileSync } = {}) {
   try {
     const text = readFile(path, 'utf8');
     let nb;
-    try { nb = JSON.parse(text); } catch { return { ok: false, error: 'parse error: file is not JSON' }; }
+    try {
+      nb = JSON.parse(text);
+    } catch {
+      return { ok: false, error: 'parse error: file is not JSON' };
+    }
     const summary = parseTrendsNotebook(nb);
     return { ok: true, source: path, summary };
   } catch (e) {

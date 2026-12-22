@@ -5,7 +5,11 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { checkMcpAuth, handleMcpRequest, MCP_TOOL_NAMES } from '../lib/mcp-server.mjs';
 
 function readBody(req) {
-  return new Promise((resolve) => { const chunks = []; req.on('data', (c) => chunks.push(c)); req.on('end', () => resolve(Buffer.concat(chunks))); });
+  return new Promise((resolve) => {
+    const chunks = [];
+    req.on('data', (c) => chunks.push(c));
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+  });
 }
 
 const TOKEN = 'test-mcp-token-abc123';
@@ -15,16 +19,23 @@ const deps = {
   getProposals: async () => [{ id: 'p1', state: 'PROPOSED' }],
   getBridges: async () => ({ bridges: [{ id: 'claude', status: 'UP' }], at: '2026-09-17T00:00:00Z' }),
   listRunbooks: async () => [{ id: 'T5500-NODE-RUNBOOK' }],
-  readRunbook: async (name) => (name === 'T5500-NODE-RUNBOOK' ? { ok: true, markdown: '# Runbook' } : { ok: false, error: 'not found' }),
+  readRunbook: async (name) =>
+    name === 'T5500-NODE-RUNBOOK' ? { ok: true, markdown: '# Runbook' } : { ok: false, error: 'not found' },
   listStateRecords: async () => [{ id: 'NODE-STATE-2026-09-17' }],
-  readStateRecord: async (name) => (name === 'NODE-STATE-2026-09-17' ? { ok: true, text: 'signed state text' } : { ok: false, error: 'not found' }),
+  readStateRecord: async (name) =>
+    name === 'NODE-STATE-2026-09-17' ? { ok: true, text: 'signed state text' } : { ok: false, error: 'not found' },
   getBoardRoom: async () => ({
     lanes: [{ id: 'codex', status: 'UP', apiKey: 'sk-ant-fake1234' }],
     driftBoard: [{ repo: 'antigravity', branches: [{ name: 'main', class: 'LIVE' }], openPullRequests: 1 }],
     vote: { where: 'docs/VOTE.md' },
   }),
-  getBackupHealth: async () => ({ overall: 'GREEN', ranAt: '2026-09-28T03:00:00Z', items: [{ id: 'state', status: 'GREEN', note: 'ok, mailed to ops@example.com' }] }),
-  getHouseMap: async () => '# ultracode-house\n\nnodes, tools, MCP servers, dashboards, brains, memory, journals, lanes, rulings',
+  getBackupHealth: async () => ({
+    overall: 'GREEN',
+    ranAt: '2026-09-28T03:00:00Z',
+    items: [{ id: 'state', status: 'GREEN', note: 'ok, mailed to ops@example.com' }],
+  }),
+  getHouseMap: async () =>
+    '# ultracode-house\n\nnodes, tools, MCP servers, dashboards, brains, memory, journals, lanes, rulings',
 };
 
 describe('checkMcpAuth', () => {
@@ -44,22 +55,34 @@ describe('checkMcpAuth', () => {
 describe('handleMcpRequest — auth gate over real HTTP', () => {
   let server, port;
   beforeAll(async () => {
-    server = createServer((req, res) => { void handleMcpRequest(req, res, { token: TOKEN, deps, readBody }); });
+    server = createServer((req, res) => {
+      void handleMcpRequest(req, res, { token: TOKEN, deps, readBody });
+    });
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     port = server.address().port;
   });
   afterAll(() => new Promise((r) => server.close(r)));
 
   it('401s a request with no bearer token', async () => {
-    const r = await fetch(`http://127.0.0.1:${port}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    const r = await fetch(`http://127.0.0.1:${port}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    });
     expect(r.status).toBe(401);
   });
 
   it('503s when the server has no token configured', async () => {
-    const s2 = createServer((req, res) => { void handleMcpRequest(req, res, { token: '', deps, readBody }); });
+    const s2 = createServer((req, res) => {
+      void handleMcpRequest(req, res, { token: '', deps, readBody });
+    });
     await new Promise((r) => s2.listen(0, '127.0.0.1', r));
     const p2 = s2.address().port;
-    const r = await fetch(`http://127.0.0.1:${p2}/mcp`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    const r = await fetch(`http://127.0.0.1:${p2}/mcp`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: '{}',
+    });
     expect(r.status).toBe(503);
     await new Promise((res2) => s2.close(res2));
   });
@@ -68,7 +91,9 @@ describe('handleMcpRequest — auth gate over real HTTP', () => {
 describe('MCP handshake — a real SDK client against the real transport', () => {
   let server, port, client;
   beforeAll(async () => {
-    server = createServer((req, res) => { void handleMcpRequest(req, res, { token: TOKEN, deps, readBody }); });
+    server = createServer((req, res) => {
+      void handleMcpRequest(req, res, { token: TOKEN, deps, readBody });
+    });
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     port = server.address().port;
     const transport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), {
@@ -77,7 +102,12 @@ describe('MCP handshake — a real SDK client against the real transport', () =>
     client = new Client({ name: 'test-client', version: '1.0.0' });
     await client.connect(transport);
   });
-  afterAll(async () => { try { await client.close(); } catch {} await new Promise((r) => server.close(r)); });
+  afterAll(async () => {
+    try {
+      await client.close();
+    } catch {}
+    await new Promise((r) => server.close(r));
+  });
 
   it('lists exactly the nine read-only tools, including boardroom, backup_health and house_map', async () => {
     const { tools } = await client.listTools();
@@ -142,14 +172,23 @@ describe('MCP handshake — a real SDK client against the real transport', () =>
   it('house_map returns the skill text as plain text, not JSON-wrapped', async () => {
     const r = await client.callTool({ name: 'house_map', arguments: {} });
     expect(r.isError).toBeFalsy();
-    expect(r.content[0].text).toBe('# ultracode-house\n\nnodes, tools, MCP servers, dashboards, brains, memory, journals, lanes, rulings');
+    expect(r.content[0].text).toBe(
+      '# ultracode-house\n\nnodes, tools, MCP servers, dashboards, brains, memory, journals, lanes, rulings',
+    );
   });
 
   it('a string result is masked at this layer too: a bearer pasted into the map never leaves the process', async () => {
-    const deps2 = { ...deps, getHouseMap: async () => 'attach: --header "Authorization: Bearer ghp_fakeTEST999PASTED"' };
-    const s2 = createServer((req, res) => { void handleMcpRequest(req, res, { token: TOKEN, deps: deps2, readBody }); });
+    const deps2 = {
+      ...deps,
+      getHouseMap: async () => 'attach: --header "Authorization: Bearer ghp_fakeTEST999PASTED"',
+    };
+    const s2 = createServer((req, res) => {
+      void handleMcpRequest(req, res, { token: TOKEN, deps: deps2, readBody });
+    });
     await new Promise((r) => s2.listen(0, '127.0.0.1', r));
-    const transport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${s2.address().port}/mcp`), { requestInit: { headers: { authorization: `Bearer ${TOKEN}` } } });
+    const transport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${s2.address().port}/mcp`), {
+      requestInit: { headers: { authorization: `Bearer ${TOKEN}` } },
+    });
     const c2 = new Client({ name: 'test-client-2', version: '1.0.0' });
     await c2.connect(transport);
     try {
@@ -157,7 +196,12 @@ describe('MCP handshake — a real SDK client against the real transport', () =>
       expect(r.isError).toBeFalsy();
       expect(r.content[0].text).not.toContain('ghp_fakeTEST999PASTED');
       expect(r.content[0].text).toContain('Authorization: Bearer ');
-    } finally { try { await c2.close(); } catch {} await new Promise((r) => s2.close(r)); }
+    } finally {
+      try {
+        await c2.close();
+      } catch {}
+      await new Promise((r) => s2.close(r));
+    }
   });
 });
 
@@ -165,7 +209,9 @@ describe('the three Board Room tools answer honestly when a dep is not wired', (
   let server, port, client;
   beforeAll(async () => {
     const bare = { getHealth: deps.getHealth };
-    server = createServer((req, res) => { void handleMcpRequest(req, res, { token: TOKEN, deps: bare, readBody }); });
+    server = createServer((req, res) => {
+      void handleMcpRequest(req, res, { token: TOKEN, deps: bare, readBody });
+    });
     await new Promise((r) => server.listen(0, '127.0.0.1', r));
     port = server.address().port;
     const transport = new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`), {
@@ -174,7 +220,12 @@ describe('the three Board Room tools answer honestly when a dep is not wired', (
     client = new Client({ name: 'test-client', version: '1.0.0' });
     await client.connect(transport);
   });
-  afterAll(async () => { try { await client.close(); } catch {} await new Promise((r) => server.close(r)); });
+  afterAll(async () => {
+    try {
+      await client.close();
+    } catch {}
+    await new Promise((r) => server.close(r));
+  });
 
   it.each([
     ['boardroom', 'getBoardRoom'],
@@ -188,14 +239,30 @@ describe('the three Board Room tools answer honestly when a dep is not wired', (
   });
 
   it('a dep that throws is an error result too', async () => {
-    const s2 = createServer((req, res) => { void handleMcpRequest(req, res, { token: TOKEN, deps: { getBoardRoom: async () => { throw new Error('board read failed'); } }, readBody }); });
+    const s2 = createServer((req, res) => {
+      void handleMcpRequest(req, res, {
+        token: TOKEN,
+        deps: {
+          getBoardRoom: async () => {
+            throw new Error('board read failed');
+          },
+        },
+        readBody,
+      });
+    });
     await new Promise((r) => s2.listen(0, '127.0.0.1', r));
     const c2 = new Client({ name: 'test-client', version: '1.0.0' });
-    await c2.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${s2.address().port}/mcp`), { requestInit: { headers: { authorization: `Bearer ${TOKEN}` } } }));
+    await c2.connect(
+      new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${s2.address().port}/mcp`), {
+        requestInit: { headers: { authorization: `Bearer ${TOKEN}` } },
+      }),
+    );
     const r = await c2.callTool({ name: 'boardroom', arguments: {} });
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toContain('board read failed');
-    try { await c2.close(); } catch {}
+    try {
+      await c2.close();
+    } catch {}
     await new Promise((res2) => s2.close(res2));
   });
 });

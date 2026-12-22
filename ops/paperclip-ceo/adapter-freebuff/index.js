@@ -20,27 +20,27 @@
  *      removes its own wake file so the wakes dir does not accumulate (the
  *      bridge never deletes them).
  */
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const ADAPTER_TYPE = "freebuff_local";
+const ADAPTER_TYPE = 'freebuff_local';
 const DEFAULT_TIMEOUT_SEC = 900;
 const POLL_INTERVAL_MS = 2000;
 
 const pkgDir = path.dirname(fileURLToPath(import.meta.url));
-const DEFAULT_WAKES_DIR = path.resolve(pkgDir, "..", "wakes");
+const DEFAULT_WAKES_DIR = path.resolve(pkgDir, '..', 'wakes');
 
 function readJson(file) {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch {
     return null;
   }
 }
 
 function safeName(runId) {
-  return String(runId).replace(/[^A-Za-z0-9._-]/g, "_");
+  return String(runId).replace(/[^A-Za-z0-9._-]/g, '_');
 }
 
 function sleep(ms) {
@@ -53,17 +53,13 @@ async function execute(ctx) {
   const timeoutSec = Number(config.timeoutSec || DEFAULT_TIMEOUT_SEC);
   const runId = safeName(ctx.runId);
 
-  const prompt =
-    ctx.context?.prompt ??
-    ctx.context?.instructions ??
-    ctx.config?.instructionsFilePath ??
-    null;
+  const prompt = ctx.context?.prompt ?? ctx.context?.instructions ?? ctx.config?.instructionsFilePath ?? null;
   if (!prompt) {
     return {
       exitCode: 1,
       signal: null,
       timedOut: false,
-      errorMessage: "no prompt/instructions in execution context",
+      errorMessage: 'no prompt/instructions in execution context',
     };
   }
 
@@ -73,25 +69,25 @@ async function execute(ctx) {
     wakeFile,
     JSON.stringify(
       {
-        kind: "adapter",
+        kind: 'adapter',
         // `status: "pending"` is required: the Freebuff session only picks up
         // wakes whose status is exactly "pending" (paperclip-ceo skill).
         // The bridge writes "done"/"failed" into this same field when the
         // session POSTs /wakes/:runId/done or /fail — execute() polls for it.
-        status: "pending",
+        status: 'pending',
         runId: ctx.runId,
         agentId: ctx.agent?.id ?? null,
         agentName: ctx.agent?.name ?? null,
         prompt,
-        workspace: ctx.executionTarget?.kind === "local" ? process.cwd() : null,
+        workspace: ctx.executionTarget?.kind === 'local' ? process.cwd() : null,
         createdAt: new Date().toISOString(),
       },
       null,
       2,
     ),
-    "utf8",
+    'utf8',
   );
-  await ctx.onLog?.("stdout", `[freebuff-adapter] wake written: ${wakeFile}`);
+  await ctx.onLog?.('stdout', `[freebuff-adapter] wake written: ${wakeFile}`);
 
   // Poll the wake file's `status` field: the bridge writes "done"/"failed"
   // when the session POSTs /wakes/:runId/done or /fail. A wake with no
@@ -102,10 +98,10 @@ async function execute(ctx) {
     await sleep(POLL_INTERVAL_MS);
 
     const wake = readJson(wakeFile);
-    if (wake?.status === "done") {
+    if (wake?.status === 'done') {
       outcome = { ok: true, errorMessage: null, summary: null, resultJson: null };
-    } else if (wake?.status === "failed") {
-      const err = wake.errorMessage || wake.summary || "freebuff session reported failure";
+    } else if (wake?.status === 'failed') {
+      const err = wake.errorMessage || wake.summary || 'freebuff session reported failure';
       outcome = { ok: false, errorMessage: String(err), summary: wake.summary ?? null, resultJson: null };
     }
   }
@@ -150,42 +146,43 @@ async function testEnvironment(ctx) {
   } catch (err) {
     dirOk = false;
     checks.push({
-      code: "WAKES_DIR",
-      level: "error",
+      code: 'WAKES_DIR',
+      level: 'error',
       message: `wakes dir not writable: ${wakesDir}`,
       detail: String(err?.message || err),
     });
   }
   if (dirOk) {
     checks.push({
-      code: "WAKES_DIR",
-      level: "info",
+      code: 'WAKES_DIR',
+      level: 'info',
       message: `wakes dir writable: ${wakesDir}`,
     });
   }
 
   let bridge = null;
   try {
-    const res = await fetch("http://127.0.0.1:3140/health", { signal: AbortSignal.timeout(4000) });
+    const res = await fetch('http://127.0.0.1:3140/health', { signal: AbortSignal.timeout(4000) });
     bridge = await res.json();
   } catch {
     /* bridge optional for adapter execution */
   }
-  if (bridge?.status === "UP") {
+  if (bridge?.status === 'UP') {
     checks.push({
-      code: "BRIDGE",
-      level: "info",
+      code: 'BRIDGE',
+      level: 'info',
       message: `CEO bridge UP (${bridge.service})`,
     });
   } else {
     checks.push({
-      code: "BRIDGE",
-      level: "warn",
-      message: "CEO bridge (:3140) not answering — wake files still work, but bridge-side automation (task top-up, push relay) is down",
+      code: 'BRIDGE',
+      level: 'warn',
+      message:
+        'CEO bridge (:3140) not answering — wake files still work, but bridge-side automation (task top-up, push relay) is down',
     });
   }
 
-  const status = dirOk ? (checks.some((c) => c.level === "warn") ? "warn" : "pass") : "fail";
+  const status = dirOk ? (checks.some((c) => c.level === 'warn') ? 'warn' : 'pass') : 'fail';
   return { adapterType: ADAPTER_TYPE, status, checks, testedAt: new Date().toISOString() };
 }
 
@@ -193,20 +190,21 @@ function getConfigSchema() {
   return {
     fields: [
       {
-        key: "wakesDir",
-        label: "Wakes directory",
-        type: "string",
+        key: 'wakesDir',
+        label: 'Wakes directory',
+        type: 'string',
         required: false,
         default: DEFAULT_WAKES_DIR,
         description: "Directory the Freebuff session watches for wake files (defaults to the CEO bridge's wakes dir).",
       },
       {
-        key: "timeoutSec",
-        label: "Run timeout (seconds)",
-        type: "number",
+        key: 'timeoutSec',
+        label: 'Run timeout (seconds)',
+        type: 'number',
         required: false,
         default: DEFAULT_TIMEOUT_SEC,
-        description: "How long execute() waits for the Freebuff session to complete the wake (via POST /wakes/:runId/done or /fail) before failing the run.",
+        description:
+          'How long execute() waits for the Freebuff session to complete the wake (via POST /wakes/:runId/done or /fail) before failing the run.',
       },
     ],
   };
@@ -215,12 +213,12 @@ function getConfigSchema() {
 export function createServerAdapter() {
   return {
     type: ADAPTER_TYPE,
-    label: "Freebuff (Buffy CEO)",
+    label: 'Freebuff (Buffy CEO)',
     execute,
     testEnvironment,
     getConfigSchema,
     supportsInstructionsBundle: false,
-    models: [{ id: "freebuff-session", label: "Freebuff session (cloud models)" }],
+    models: [{ id: 'freebuff-session', label: 'Freebuff session (cloud models)' }],
   };
 }
 

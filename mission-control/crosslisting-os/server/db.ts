@@ -758,7 +758,8 @@ export async function addProductMedia(input: {
 
 export async function verifyProductMedia(
   mediaIdOrInput:
-    number | { mediaId: number; productId?: number; actorUserId: number },
+    | number
+    | { mediaId: number; productId?: number; actorUserId: number },
   actorUserIdArg?: number
 ) {
   const db = await getDb();
@@ -864,7 +865,12 @@ export async function recordOperationsActivity(input: {
   actorUserId: number;
   correlationId: string;
   outcome:
-    "requested" | "approved" | "rejected" | "succeeded" | "failed" | "blocked";
+    | "requested"
+    | "approved"
+    | "rejected"
+    | "succeeded"
+    | "failed"
+    | "blocked";
   details: Record<string, unknown>;
 }) {
   const db = await getDb();
@@ -1197,7 +1203,9 @@ export async function applyDraftToCatalogProduct(input: {
   description?: string | null;
   categoryHint?: string | null;
   attributes?:
-    Array<{ name: string; value: string }> | Record<string, unknown> | null;
+    | Array<{ name: string; value: string }>
+    | Record<string, unknown>
+    | null;
   actorUserId: number;
 }) {
   const db = await getDb();

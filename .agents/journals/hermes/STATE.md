@@ -5,9 +5,9 @@
 ## 2026-08-24 — YouTube automation lane assigned
 
 - Task: ANT-77 — faceless daily-news shorts from `content/yesterday-news/`
-  + avatar-head videos. Skills: `hermes-youtube-faceless-news`,
-  `hermes-youtube-avatar-head` (wired into `hermes.yaml` conditional preflight
-  and `SKILLS.md` focus lane).
+  - avatar-head videos. Skills: `hermes-youtube-faceless-news`,
+    `hermes-youtube-avatar-head` (wired into `hermes.yaml` conditional preflight
+    and `SKILLS.md` focus lane).
 - Source: `content/yesterday-news/<YYYYMMDD>/` (metadata.json + script.txt).
 - Output: `ops/marketing-inbox/` (PENDING, no publish without Joshua) +
   `ops/packets/hermes-youtube-<date>/` (evidence).
@@ -74,7 +74,7 @@
   deleted → 2 failed; restored → 4 passed.
   Clean reproduction of the original defect: my test file copied UNMODIFIED into a detached
   worktree at parent `33361087` → 4 failed with `AttributeError: 'AuthRegisterRequest' object
-  has no attribute 'referral_code'`; at HEAD → 4 passed. Same harness, same DB, one variable.
+has no attribute 'referral_code'`; at HEAD → 4 passed. Same harness, same DB, one variable.
   Backend suite 965 passed / 4 failed / 16 skipped; the 4 (`test_discovery_like_requires_auth`,
   `test_discovery_preview_public`, `test_launch_audit_protected_http_routes`,
   `test_main_app_root_health`) proven pre-existing at the parent commit. Frontend 37 passed.

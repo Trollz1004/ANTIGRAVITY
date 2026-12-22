@@ -1,5 +1,5 @@
 /* Hallmark · fixture: tailwind-pass · theme: fixture (by request) · posture: restrained · nav: N1 · footer: none · hero: Settled */
-@import "tailwindcss";
+@import 'tailwindcss';
 
 @theme {
   --color-paper: oklch(97.5% 0.006 240);
@@ -10,6 +10,6 @@
   --color-accent: oklch(48% 0.15 255);
   --color-accent-strong: oklch(42% 0.15 255);
   --color-accent-ink: oklch(98.5% 0.005 255);
-  --font-display: "Fraunces", serif;
-  --font-body: "Public Sans", sans-serif;
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Public Sans', sans-serif;
 }

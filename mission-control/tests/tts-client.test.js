@@ -2,7 +2,11 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 function freshStorage() {
   const m = new Map();
-  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+  return {
+    getItem: (k) => (m.has(k) ? m.get(k) : null),
+    setItem: (k, v) => m.set(k, String(v)),
+    removeItem: (k) => m.delete(k),
+  };
 }
 
 beforeEach(() => {
@@ -52,7 +56,10 @@ describe('tts-client — speak()', () => {
   it('plays server audio on a 200 response', async () => {
     const { speak } = await load();
     const playMock = vi.fn().mockResolvedValue(undefined);
-    const AudioCtor = vi.fn(function (url) { this.url = url; this.play = playMock; });
+    const AudioCtor = vi.fn(function (url) {
+      this.url = url;
+      this.play = playMock;
+    });
     const createObjectURL = vi.fn(() => 'blob:fake');
     const fetchImpl = vi.fn(async () => ({ status: 200, ok: true, blob: async () => new Blob(['x']) }));
     const fallbackSpeak = vi.fn();
@@ -74,7 +81,9 @@ describe('tts-client — speak()', () => {
 
   it('falls back to the browser voice on a network error', async () => {
     const { speak } = await load();
-    const fetchImpl = vi.fn(async () => { throw new Error('ECONNREFUSED'); });
+    const fetchImpl = vi.fn(async () => {
+      throw new Error('ECONNREFUSED');
+    });
     const fallbackSpeak = vi.fn();
     const r = await speak('hi', { fetchImpl, fallbackSpeak, muted: false });
     expect(r.via).toBe('browser-fallback');

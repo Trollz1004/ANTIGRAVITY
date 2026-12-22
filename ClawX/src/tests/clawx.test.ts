@@ -95,7 +95,9 @@ describe('Gemini official ballot bridge', () => {
           requestBody = JSON.parse(String(init?.body));
           return new Response(
             JSON.stringify({
-              candidates: [{ content: { parts: [{ text: '{"decision":"abstain","reasoning":"No production action."}' }] } }],
+              candidates: [
+                { content: { parts: [{ text: '{"decision":"abstain","reasoning":"No production action."}' }] } },
+              ],
               usageMetadata: { promptTokenCount: 6, candidatesTokenCount: 8 },
             }),
             { status: 200, headers: { 'Content-Type': 'application/json' } },

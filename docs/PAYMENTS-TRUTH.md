@@ -30,26 +30,26 @@ real outside card; it is not an arm's-length purchase by a stranger. Never cite 
 diligence material. Her email, card digits and Square customer id are kept out
 of this public repository on purpose; they live in Square.
 
-| Date (UTC) | Amount | Status | Receipt | Note |
-|---|---|---|---|---|
-| 2026-09-18 | $1.00 | COMPLETED | b3FM | bot_shield agref present; third-party buyer (Heather) |
-| 2026-09-18 | $1.00 | COMPLETED | v1nS | bot_shield agref present; third-party buyer (Heather) |
-| 2026-08-16 | $1.00 | COMPLETED | 5g4r | bot_shield agref present |
-| 2026-07-11 | $1.00 | FAILED | — | TRANSACTION_LIMIT |
-| 2026-07-11 | $1.00 | FAILED | — | GENERIC_DECLINE / CVV_FAILURE |
-| 2026-07-08 | $1.00 | COMPLETED | 5weo | bot_shield agref present |
-| 2026-05-02 | $14.99 | COMPLETED | rl8u | |
-| 2026-05-02 | $14.99 | FAILED | — | TRANSACTION_LIMIT |
-| 2026-04-10 | $1.00 | COMPLETED | Bm9V | bot_shield agref present |
-| 2026-04-10 | $1.00 | COMPLETED | j9gx | bot_shield agref present |
-| 2026-04-10 | $1.00 | COMPLETED | 39jr | bot_shield agref present |
-| 2026-03-10 | $1.00 | COMPLETED | 1w1b | |
-| 2026-03-05 | $1.00 | COMPLETED | 9kBD | statement "ONLINE RECYCLE" |
-| 2026-02-17 | $1.00 | COMPLETED | T14t | second location L24ZX5WRA41TH; outside buyer, unidentified (Joshua does not know them) |
-| 2025-12-08 | $1.00 | COMPLETED | nLSz | |
-| 2025-12-08 | $1.00 | COMPLETED | ButD | |
-| 2025-12-06 | $10.00 | COMPLETED, fully REFUNDED | DDXf | billing name "Anthropic Claude" (test) |
-| 2025-04-18 | $10.00 | COMPLETED | 3HkX | statement "TRASH OR TREASURE" |
+| Date (UTC) | Amount | Status                    | Receipt | Note                                                                                   |
+| ---------- | ------ | ------------------------- | ------- | -------------------------------------------------------------------------------------- |
+| 2026-09-18 | $1.00  | COMPLETED                 | b3FM    | bot_shield agref present; third-party buyer (Heather)                                  |
+| 2026-09-18 | $1.00  | COMPLETED                 | v1nS    | bot_shield agref present; third-party buyer (Heather)                                  |
+| 2026-08-16 | $1.00  | COMPLETED                 | 5g4r    | bot_shield agref present                                                               |
+| 2026-07-11 | $1.00  | FAILED                    | —       | TRANSACTION_LIMIT                                                                      |
+| 2026-07-11 | $1.00  | FAILED                    | —       | GENERIC_DECLINE / CVV_FAILURE                                                          |
+| 2026-07-08 | $1.00  | COMPLETED                 | 5weo    | bot_shield agref present                                                               |
+| 2026-05-02 | $14.99 | COMPLETED                 | rl8u    |                                                                                        |
+| 2026-05-02 | $14.99 | FAILED                    | —       | TRANSACTION_LIMIT                                                                      |
+| 2026-04-10 | $1.00  | COMPLETED                 | Bm9V    | bot_shield agref present                                                               |
+| 2026-04-10 | $1.00  | COMPLETED                 | j9gx    | bot_shield agref present                                                               |
+| 2026-04-10 | $1.00  | COMPLETED                 | 39jr    | bot_shield agref present                                                               |
+| 2026-03-10 | $1.00  | COMPLETED                 | 1w1b    |                                                                                        |
+| 2026-03-05 | $1.00  | COMPLETED                 | 9kBD    | statement "ONLINE RECYCLE"                                                             |
+| 2026-02-17 | $1.00  | COMPLETED                 | T14t    | second location L24ZX5WRA41TH; outside buyer, unidentified (Joshua does not know them) |
+| 2025-12-08 | $1.00  | COMPLETED                 | nLSz    |                                                                                        |
+| 2025-12-08 | $1.00  | COMPLETED                 | ButD    |                                                                                        |
+| 2025-12-06 | $10.00 | COMPLETED, fully REFUNDED | DDXf    | billing name "Anthropic Claude" (test)                                                 |
+| 2025-04-18 | $10.00 | COMPLETED                 | 3HkX    | statement "TRASH OR TREASURE"                                                          |
 
 Totals: 15 completed, 3 declined, 1 refund. Gross captured $46.99, refunded
 $10.00, net $36.99 before $5.87 in Square fees. All via ECOMMERCE_API
@@ -78,7 +78,6 @@ the rule only bars re-auditing the history above.
 Re-pull command for the future (read-only, judge lane): Square connector,
 service payments, method list, sort DESC. Nothing else.
 
-
 ## History: why this record exists
 
 The original verification record, campaign-deliverables/payment-flow-verification.md
@@ -89,9 +88,11 @@ why agents kept re-verifying. It is restored beside this file as
 docs/payment-flow-verification-2026-06-01.md. Do not delete either file.
 
 ---
+
 sha256 of the text above the --- separator that precedes this line (separator excluded; trailing whitespace trimmed, one final newline added): 01ba5ffe56d4b58ce5b26890d1fac57adbe739ceaa2d8ea3d2259ba7c9c1a815
 
 ---
+
 Addendum 2026-09-16 (outside the anchored body): memory token `PAYMENTS-VERIFIED-square-2026-07-14` written to Hermes durable memory (`~/.hermes/memories/01M2NDN427W04EYPPES6CNW7BA.md`); `HERMES-GATE-LOCKDOWN-2026-07-14.md` now carries a status banner marking Phase 4 superseded by this record. Ruled by Joshua: 100% of revenue stays with the business; the count of test charges is irrelevant. The lockdown doc itself stays untracked because canonical-guard rejects its 2026-07-14 history lines.
 
 Addendum 2026-10-23 (outside the anchored body): Joshua reported that agents kept

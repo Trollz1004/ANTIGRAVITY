@@ -230,7 +230,7 @@ Mission Control must render retry/duplicate state honestly.
 
 Mission Control must visualize observed reality, not expected reality.
 
-Do not animate a routing pulse because routing *should* have occurred. Animate after an observed event proves it.
+Do not animate a routing pulse because routing _should_ have occurred. Animate after an observed event proves it.
 
 Recommended sanitized correlation envelope:
 

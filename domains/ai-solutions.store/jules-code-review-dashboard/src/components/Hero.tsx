@@ -19,13 +19,10 @@ interface HeroProps {
   onLaunchWorkstation: () => void;
 }
 
-export const Hero: React.FC<HeroProps> = ({
-  onOpenCheckout,
-  onLaunchWorkstation,
-}) => {
+export const Hero: React.FC<HeroProps> = ({ onOpenCheckout, onLaunchWorkstation }) => {
   const [activeTab, setActiveTab] = useState<'both' | 'alpha' | 'beta'>('both');
   const [sampleTask, setSampleTask] = useState(
-    'Create an optimized Stripe Webhook endpoint with signature verification & Jules security check'
+    'Create an optimized Stripe Webhook endpoint with signature verification & Jules security check',
   );
 
   return (
@@ -72,8 +69,8 @@ export const Hero: React.FC<HeroProps> = ({
           </h1>
 
           <p className="mx-auto mt-6 max-w-2xl text-lg text-[#94a3b8] sm:text-xl font-normal leading-relaxed">
-            OpusPawClaw gives you dual AI agents, code editing, media creation,
-            and research — in a single premium desktop app.
+            OpusPawClaw gives you dual AI agents, code editing, media creation, and research — in a single premium
+            desktop app.
           </p>
 
           {/* Action CTAs */}
@@ -127,9 +124,7 @@ export const Hero: React.FC<HeroProps> = ({
               <div className="h-3 w-3 rounded-full bg-[#ef4444]/90" />
               <div className="h-3 w-3 rounded-full bg-[#f59e0b]/90" />
               <div className="h-3 w-3 rounded-full bg-[#10b981]/90" />
-              <span className="ml-3 font-mono text-xs text-[#64748b]">
-                OpusPawClaw Desktop — Dual-Agent Boss Mode
-              </span>
+              <span className="ml-3 font-mono text-xs text-[#64748b]">OpusPawClaw Desktop — Dual-Agent Boss Mode</span>
             </div>
             <div className="flex items-center gap-2">
               <span className="rounded bg-[#1e293b] px-2 py-0.5 font-mono text-[10px] text-[#38bdf8]">
@@ -164,9 +159,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 onClick={() => setActiveTab('both')}
                 className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-                  activeTab === 'both'
-                    ? 'bg-[#00d4ff] text-slate-950 font-bold'
-                    : 'text-[#64748b] hover:text-white'
+                  activeTab === 'both' ? 'bg-[#00d4ff] text-slate-950 font-bold' : 'text-[#64748b] hover:text-white'
                 }`}
               >
                 Broadcast Both
@@ -174,9 +167,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 onClick={() => setActiveTab('alpha')}
                 className={`px-2 py-1 rounded text-xs font-medium ${
-                  activeTab === 'alpha'
-                    ? 'bg-[#d97706] text-white'
-                    : 'text-[#64748b] hover:text-white'
+                  activeTab === 'alpha' ? 'bg-[#d97706] text-white' : 'text-[#64748b] hover:text-white'
                 }`}
               >
                 Alpha Only
@@ -184,9 +175,7 @@ export const Hero: React.FC<HeroProps> = ({
               <button
                 onClick={() => setActiveTab('beta')}
                 className={`px-2 py-1 rounded text-xs font-medium ${
-                  activeTab === 'beta'
-                    ? 'bg-[#e040fb] text-white'
-                    : 'text-[#64748b] hover:text-white'
+                  activeTab === 'beta' ? 'bg-[#e040fb] text-white' : 'text-[#64748b] hover:text-white'
                 }`}
               >
                 Beta Only
@@ -205,35 +194,25 @@ export const Hero: React.FC<HeroProps> = ({
               <div className="flex items-center justify-between border-b border-[#1e293b] pb-2 mb-3">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-[#d97706]" />
-                  <span className="font-semibold text-xs text-[#d97706]">
-                    ALPHA — Claude 3.7 Sonnet
-                  </span>
+                  <span className="font-semibold text-xs text-[#d97706]">ALPHA — Claude 3.7 Sonnet</span>
                 </div>
-                <span className="text-[10px] text-[#64748b] font-mono">
-                  Streaming 92 t/s • 420 tokens
-                </span>
+                <span className="text-[10px] text-[#64748b] font-mono">Streaming 92 t/s • 420 tokens</span>
               </div>
 
               <p className="text-xs text-[#cbd5e1] mb-2 leading-relaxed">
-                Implemented Stripe subscription webhook endpoint with cryptographically
-                safe signature verification using `stripe.webhooks.constructEvent`.
+                Implemented Stripe subscription webhook endpoint with cryptographically safe signature verification
+                using `stripe.webhooks.constructEvent`.
               </p>
 
               <div className="rounded-lg bg-[#020617] border border-[#1e293b] p-3 font-mono text-[11px] text-[#38bdf8] overflow-x-auto">
                 <div className="text-[#64748b] pb-1">// server/api/stripe-webhook.ts</div>
                 <div>export async function handleWebhook(req, res) &#123;</div>
-                <div className="pl-3 text-[#10b981]">
-                  const sig = req.headers['stripe-signature'];
-                </div>
+                <div className="pl-3 text-[#10b981]">const sig = req.headers['stripe-signature'];</div>
                 <div className="pl-3 text-[#cbd5e1]">
                   const event = stripe.webhooks.constructEvent(req.rawBody, sig, STRIPE_SECRET);
                 </div>
-                <div className="pl-3 text-[#cbd5e1]">
-                  if (event.type === 'customer.subscription.created') &#123;
-                </div>
-                <div className="pl-6 text-[#ffb300]">
-                  const license = await issueLicense(event.data.object);
-                </div>
+                <div className="pl-3 text-[#cbd5e1]">if (event.type === 'customer.subscription.created') &#123;</div>
+                <div className="pl-6 text-[#ffb300]">const license = await issueLicense(event.data.object);</div>
                 <div className="pl-3">&#125;</div>
                 <div>&#125;</div>
               </div>
@@ -243,10 +222,7 @@ export const Hero: React.FC<HeroProps> = ({
                   <CheckCircle2 className="h-3.5 w-3.5" />
                   <span>Verified Syntax</span>
                 </div>
-                <button
-                  onClick={onLaunchWorkstation}
-                  className="text-xs text-[#38bdf8] hover:underline font-medium"
-                >
+                <button onClick={onLaunchWorkstation} className="text-xs text-[#38bdf8] hover:underline font-medium">
                   Inspect in Code Editor &rarr;
                 </button>
               </div>
@@ -261,18 +237,14 @@ export const Hero: React.FC<HeroProps> = ({
               <div className="flex items-center justify-between border-b border-[#1e293b] pb-2 mb-3">
                 <div className="flex items-center gap-2">
                   <div className="h-2 w-2 rounded-full bg-[#00d4ff]" />
-                  <span className="font-semibold text-xs text-[#00d4ff]">
-                    BETA — Gemini 2.5 Pro
-                  </span>
+                  <span className="font-semibold text-xs text-[#00d4ff]">BETA — Gemini 2.5 Pro</span>
                 </div>
-                <span className="text-[10px] text-[#64748b] font-mono">
-                  Streaming 110 t/s • 390 tokens
-                </span>
+                <span className="text-[10px] text-[#64748b] font-mono">Streaming 110 t/s • 390 tokens</span>
               </div>
 
               <p className="text-xs text-[#cbd5e1] mb-2 leading-relaxed">
-                Created edge-compatible Cloudflare Worker handler with streaming response
-                and integrated Jules security scanner validation.
+                Created edge-compatible Cloudflare Worker handler with streaming response and integrated Jules security
+                scanner validation.
               </p>
 
               <div className="rounded-lg bg-[#020617] border border-[#1e293b] p-3 font-mono text-[11px] text-[#e040fb] overflow-x-auto">
@@ -282,12 +254,8 @@ export const Hero: React.FC<HeroProps> = ({
                 <div className="pl-6 text-[#00d4ff]">
                   const valid = await crypto.subtle.verify('HMAC', key, sig, body);
                 </div>
-                <div className="pl-6 text-[#10b981]">
-                  const audit = await runJulesCodeCheck(bodyText);
-                </div>
-                <div className="pl-6 text-[#cbd5e1]">
-                  return Response.json(&#123; status: 'ok', audit &#125;);
-                </div>
+                <div className="pl-6 text-[#10b981]">const audit = await runJulesCodeCheck(bodyText);</div>
+                <div className="pl-6 text-[#cbd5e1]">return Response.json(&#123; status: 'ok', audit &#125;);</div>
                 <div className="pl-3">&#125;</div>
                 <div>&#125;</div>
               </div>
@@ -297,12 +265,8 @@ export const Hero: React.FC<HeroProps> = ({
                 <div className="flex items-center gap-2">
                   <ShieldAlert className="h-4 w-4 text-[#00e676]" />
                   <div>
-                    <div className="text-[11px] font-semibold text-white">
-                      Jules Enterprise Code Check Available
-                    </div>
-                    <div className="text-[10px] text-[#94a3b8]">
-                      Free instant vulnerability and compliance audit
-                    </div>
+                    <div className="text-[11px] font-semibold text-white">Jules Enterprise Code Check Available</div>
+                    <div className="text-[10px] text-[#94a3b8]">Free instant vulnerability and compliance audit</div>
                   </div>
                 </div>
                 <button

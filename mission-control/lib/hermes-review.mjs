@@ -48,10 +48,13 @@ export function hermesLocalReview(proposal) {
   const score = Number(cs.score);
   const tripped = Array.isArray(cs.tripped) ? cs.tripped : [];
   if (score !== 5 || tripped.length > 0) {
-    reasons.push(`copyScore: ${score}/5 with ${tripped.length} trip(s) — ${tripped.map((t) => t.rule || t.category || '?').join(', ')}`);
+    reasons.push(
+      `copyScore: ${score}/5 with ${tripped.length} trip(s) — ${tripped.map((t) => t.rule || t.category || '?').join(', ')}`,
+    );
   }
 
-  if (reasons.length === 0) return { status: 'approved', reasons: ['hermes-local rubric: 4/4 mechanical pass + copyScore 5/5'] };
+  if (reasons.length === 0)
+    return { status: 'approved', reasons: ['hermes-local rubric: 4/4 mechanical pass + copyScore 5/5'] };
   return { status: 'rejected', reasons };
 }
 

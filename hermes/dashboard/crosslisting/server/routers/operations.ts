@@ -1,6 +1,9 @@
 import { router, protectedProcedure } from "../_core/trpc";
 import { getOperationsOverview, getUnifiedActivityLedger } from "../db";
-import { buildSafeChannelStatus, validateListingPreflight } from "../operations";
+import {
+  buildSafeChannelStatus,
+  validateListingPreflight,
+} from "../operations";
 import { z } from "zod";
 
 const preflightSchema = z.object({
@@ -19,5 +22,7 @@ export const operationsRouter = router({
   overview: protectedProcedure.query(async () => getOperationsOverview()),
   ledger: protectedProcedure.query(async () => getUnifiedActivityLedger()),
   channels: protectedProcedure.query(() => buildSafeChannelStatus()),
-  preflightListing: protectedProcedure.input(preflightSchema).query(({ input }) => validateListingPreflight(input)),
+  preflightListing: protectedProcedure
+    .input(preflightSchema)
+    .query(({ input }) => validateListingPreflight(input)),
 });

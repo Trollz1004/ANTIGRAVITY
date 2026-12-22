@@ -1,6 +1,6 @@
 ---
 name: agent-workflow
-description: "Multi-agent orchestration, subagent dispatch, autonomous loops, plan-execute-verify."
+description: 'Multi-agent orchestration, subagent dispatch, autonomous loops, plan-execute-verify.'
 version: 1.0.0
 author: Joshua (joshlcoleman), Hermes Agent
 license: MIT
@@ -22,12 +22,12 @@ metadata:
 
 ## Quick Reference
 
-| Task | Approach |
-|------|----------|
-| Parallel research | delegate_task with multiple goals |
-| Code implementation | delegate_task with TDD context |
-| Review/QA | delegate_task with review checklist |
-| Long-running | terminal(background=true) + process |
+| Task                | Approach                            |
+| ------------------- | ----------------------------------- |
+| Parallel research   | delegate_task with multiple goals   |
+| Code implementation | delegate_task with TDD context      |
+| Review/QA           | delegate_task with review checklist |
+| Long-running        | terminal(background=true) + process |
 
 ## The Plan-Execute-Verify Loop
 
@@ -115,6 +115,7 @@ delegate_task(tasks=[
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

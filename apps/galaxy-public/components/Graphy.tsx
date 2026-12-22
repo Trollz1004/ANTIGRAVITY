@@ -19,7 +19,7 @@ import {
   X,
   HelpCircle,
   Maximize2,
-  Music
+  Music,
 } from 'lucide-react';
 import SpaceAudioDock from './SpaceAudioDock';
 import { spaceAudio } from './spaceAudioEngine';
@@ -77,11 +77,7 @@ const COLOR_PALETTES: ColorPalette[] = [
     badgeColor: '#00e5ff',
     bgGradStart: '#0a1026',
     bgGradMid: '#050814',
-    nebulaColors: [
-      'rgba(0, 229, 255, 0.09)',
-      'rgba(236, 72, 153, 0.08)',
-      'rgba(245, 158, 11, 0.07)'
-    ],
+    nebulaColors: ['rgba(0, 229, 255, 0.09)', 'rgba(236, 72, 153, 0.08)', 'rgba(245, 158, 11, 0.07)'],
     nodeColors: {
       'nexus-core': { color: '#00f2fe', glow: '#38bdf8' },
       'authentic-community': { color: '#ec4899', glow: '#f472b6' },
@@ -92,9 +88,9 @@ const COLOR_PALETTES: ColorPalette[] = [
       'spatial-synapse': { color: '#06b6d4', glow: '#22d3ee' },
       'live-discovery': { color: '#f43f5e', glow: '#fb7185' },
       'adaptive-presence': { color: '#14b8a6', glow: '#2dd4bf' },
-      'human-first': { color: '#eab308', glow: '#fde047' }
+      'human-first': { color: '#eab308', glow: '#fde047' },
     },
-    linkDefaultColor: '#38bdf8'
+    linkDefaultColor: '#38bdf8',
   },
   {
     id: 'solar-flare',
@@ -102,11 +98,7 @@ const COLOR_PALETTES: ColorPalette[] = [
     badgeColor: '#f97316',
     bgGradStart: '#1a0800',
     bgGradMid: '#0d0400',
-    nebulaColors: [
-      'rgba(249, 115, 22, 0.11)',
-      'rgba(239, 68, 68, 0.09)',
-      'rgba(234, 179, 8, 0.08)'
-    ],
+    nebulaColors: ['rgba(249, 115, 22, 0.11)', 'rgba(239, 68, 68, 0.09)', 'rgba(234, 179, 8, 0.08)'],
     nodeColors: {
       'nexus-core': { color: '#fbbf24', glow: '#fef08a' },
       'authentic-community': { color: '#f97316', glow: '#fdba74' },
@@ -117,9 +109,9 @@ const COLOR_PALETTES: ColorPalette[] = [
       'spatial-synapse': { color: '#ea580c', glow: '#fb923c' },
       'live-discovery': { color: '#dc2626', glow: '#f87171' },
       'adaptive-presence': { color: '#fb923c', glow: '#fed7aa' },
-      'human-first': { color: '#facc15', glow: '#fef08a' }
+      'human-first': { color: '#facc15', glow: '#fef08a' },
     },
-    linkDefaultColor: '#fb923c'
+    linkDefaultColor: '#fb923c',
   },
   {
     id: 'neon-cyber',
@@ -127,11 +119,7 @@ const COLOR_PALETTES: ColorPalette[] = [
     badgeColor: '#d946ef',
     bgGradStart: '#160424',
     bgGradMid: '#0b0214',
-    nebulaColors: [
-      'rgba(217, 70, 239, 0.12)',
-      'rgba(6, 182, 212, 0.09)',
-      'rgba(244, 63, 94, 0.09)'
-    ],
+    nebulaColors: ['rgba(217, 70, 239, 0.12)', 'rgba(6, 182, 212, 0.09)', 'rgba(244, 63, 94, 0.09)'],
     nodeColors: {
       'nexus-core': { color: '#c084fc', glow: '#e879f9' },
       'authentic-community': { color: '#f43f5e', glow: '#fda4af' },
@@ -142,9 +130,9 @@ const COLOR_PALETTES: ColorPalette[] = [
       'spatial-synapse': { color: '#e879f9', glow: '#f5d0fe' },
       'live-discovery': { color: '#ec4899', glow: '#fbcfe8' },
       'adaptive-presence': { color: '#38bdf8', glow: '#bae6fd' },
-      'human-first': { color: '#c084fc', glow: '#f3e8ff' }
+      'human-first': { color: '#c084fc', glow: '#f3e8ff' },
     },
-    linkDefaultColor: '#c084fc'
+    linkDefaultColor: '#c084fc',
   },
   {
     id: 'emerald-aurora',
@@ -152,11 +140,7 @@ const COLOR_PALETTES: ColorPalette[] = [
     badgeColor: '#10b981',
     bgGradStart: '#021812',
     bgGradMid: '#010d0a',
-    nebulaColors: [
-      'rgba(16, 185, 129, 0.11)',
-      'rgba(6, 182, 212, 0.09)',
-      'rgba(132, 204, 22, 0.08)'
-    ],
+    nebulaColors: ['rgba(16, 185, 129, 0.11)', 'rgba(6, 182, 212, 0.09)', 'rgba(132, 204, 22, 0.08)'],
     nodeColors: {
       'nexus-core': { color: '#34d399', glow: '#6ee7b7' },
       'authentic-community': { color: '#10b981', glow: '#a7f3d0' },
@@ -167,10 +151,10 @@ const COLOR_PALETTES: ColorPalette[] = [
       'spatial-synapse': { color: '#2dd4bf', glow: '#99f6e4' },
       'live-discovery': { color: '#22c55e', glow: '#86efac' },
       'adaptive-presence': { color: '#0d9488', glow: '#2dd4bf' },
-      'human-first': { color: '#a3e635', glow: '#bef264' }
+      'human-first': { color: '#a3e635', glow: '#bef264' },
     },
-    linkDefaultColor: '#34d399'
-  }
+    linkDefaultColor: '#34d399',
+  },
 ];
 
 const SPEED_OPTIONS = [0.5, 1, 1.5, 2, 3];
@@ -188,11 +172,12 @@ const PUBLIC_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 
     tilt: 0,
     category: 'Singularity Core',
     details: {
-      description: 'The central kinetic nexus powering genuine real-world interactions and authentic social discovery for youandinotai.com.',
+      description:
+        'The central kinetic nexus powering genuine real-world interactions and authentic social discovery for youandinotai.com.',
       role: 'Human Connection Singularity',
       metrics: 'Zero-Latency Sync · Infinite Scalability',
-      status: 'OPERATIONAL'
-    }
+      status: 'OPERATIONAL',
+    },
   },
   {
     id: 'authentic-community',
@@ -206,11 +191,12 @@ const PUBLIC_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 
     tilt: 0.22,
     category: 'Social Engine',
     details: {
-      description: 'Facilitates verified, organic connections between real people through shared interests and mutual values.',
+      description:
+        'Facilitates verified, organic connections between real people through shared interests and mutual values.',
       role: 'Organic Relationship Mesh',
       metrics: '100% Real Identity · Bot-Free Ecosystem',
-      status: 'ACTIVE'
-    }
+      status: 'ACTIVE',
+    },
   },
   {
     id: 'real-world-meetups',
@@ -227,8 +213,8 @@ const PUBLIC_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 
       description: 'Coordinates local gatherings, volunteer opportunities, and face-to-face community events.',
       role: 'Local Event Coordinator',
       metrics: 'Spatial Proximity · Safe Zones',
-      status: 'ACTIVE'
-    }
+      status: 'ACTIVE',
+    },
   },
   {
     id: 'kinetic-intelligence',
@@ -242,11 +228,12 @@ const PUBLIC_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 
     tilt: 0.38,
     category: 'Visual & Neural',
     details: {
-      description: 'Multi-spectral visual intelligence engine providing real-time spatial graph rendering and ambient visualization.',
+      description:
+        'Multi-spectral visual intelligence engine providing real-time spatial graph rendering and ambient visualization.',
       role: 'Visual Synthesis & Kinetic Geometry',
       metrics: '60 FPS 3D Stream · Multi-Chromatics',
-      status: 'SYNCHRONIZED'
-    }
+      status: 'SYNCHRONIZED',
+    },
   },
   {
     id: 'verified-trust',
@@ -263,8 +250,8 @@ const PUBLIC_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 
       description: 'End-to-end cryptographic verification ensuring account authenticity and privacy protection.',
       role: 'Privacy & Reputation Verification',
       metrics: 'Deterministic Security · PII Shielded',
-      status: 'VERIFIED'
-    }
+      status: 'VERIFIED',
+    },
   },
   {
     id: 'organic-social-graph',
@@ -281,8 +268,8 @@ const PUBLIC_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 
       description: 'Dynamic graph clustering mapping natural human networks without invasive data monetization.',
       role: 'Topological Relationship Visualizer',
       metrics: 'Graph Density 99.8% · Zero Ad-Tracking',
-      status: 'OPTIMIZED'
-    }
+      status: 'OPTIMIZED',
+    },
   },
   {
     id: 'spatial-synapse',
@@ -296,11 +283,12 @@ const PUBLIC_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 
     tilt: -0.32,
     category: 'Visual & Neural',
     details: {
-      description: 'Audio-reactive kinetic waveform generator synthesizing live acoustic resonance and orbital pulse rhythms.',
+      description:
+        'Audio-reactive kinetic waveform generator synthesizing live acoustic resonance and orbital pulse rhythms.',
       role: 'Resonance Visualizer',
       metrics: 'Harmonic Modulation · 44.1kHz Loop',
-      status: 'RESONATING'
-    }
+      status: 'RESONATING',
+    },
   },
   {
     id: 'live-discovery',
@@ -314,11 +302,12 @@ const PUBLIC_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 
     tilt: 0.18,
     category: 'Social Engine',
     details: {
-      description: 'Instant discovery feed highlighting trending community initiatives and live neighborhood activities.',
+      description:
+        'Instant discovery feed highlighting trending community initiatives and live neighborhood activities.',
       role: 'Real-Time Activity Stream',
       metrics: 'Instant Broadcast · Sub-second Latency',
-      status: 'STREAMING'
-    }
+      status: 'STREAMING',
+    },
   },
   {
     id: 'adaptive-presence',
@@ -335,8 +324,8 @@ const PUBLIC_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 
       description: 'Low-energy spatial beacon network enabling context-aware proximity alerts when friends are nearby.',
       role: 'Proximity Awareness Network',
       metrics: 'Precision Mesh · Battery Optimized',
-      status: 'ACTIVE'
-    }
+      status: 'ACTIVE',
+    },
   },
   {
     id: 'human-first',
@@ -350,12 +339,13 @@ const PUBLIC_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz' | 
     tilt: 0.3,
     category: 'Security & Safety',
     details: {
-      description: 'Core architectural principle prioritizing real human wellbeing and meaningful interactions over algorithmic engagement loops.',
+      description:
+        'Core architectural principle prioritizing real human wellbeing and meaningful interactions over algorithmic engagement loops.',
       role: 'Ethical Platform Foundation',
       metrics: 'Wellbeing Centric · Zero Dark Patterns',
-      status: 'PROTECTED'
-    }
-  }
+      status: 'PROTECTED',
+    },
+  },
 ];
 
 const PUBLIC_LINKS: SpaceLink[] = [
@@ -372,7 +362,7 @@ const PUBLIC_LINKS: SpaceLink[] = [
   { source: 'kinetic-intelligence', target: 'spatial-synapse', strength: 0.9, color: '#00e5ff', animated: true },
   { source: 'organic-social-graph', target: 'adaptive-presence', strength: 0.75, color: '#14b8a6', animated: false },
   { source: 'live-discovery', target: 'real-world-meetups', strength: 0.8, color: '#f59e0b', animated: false },
-  { source: 'human-first', target: 'verified-trust', strength: 0.85, color: '#10b981', animated: false }
+  { source: 'human-first', target: 'verified-trust', strength: 0.85, color: '#10b981', animated: false },
 ];
 
 export interface GraphyProps {
@@ -397,7 +387,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
         vy: 0,
         vz: 0,
         angle,
-        pulsePhase: Math.random() * Math.PI * 2
+        pulsePhase: Math.random() * Math.PI * 2,
       };
     });
   });
@@ -490,7 +480,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
         setShowOrbitTrails((prev) => !prev);
       } else if (e.key === 'b' || e.key === 'B') {
         setEnableBloomShader((prev) => !prev);
-      } else if (e.key === '[' ) {
+      } else if (e.key === '[') {
         setBloomIntensity((prev) => Math.max(0.1, Number((prev - 0.1).toFixed(2))));
       } else if (e.key === ']') {
         setBloomIntensity((prev) => Math.min(1.0, Number((prev + 0.1).toFixed(2))));
@@ -545,7 +535,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
         size: Math.random() * 1.8 + 0.4,
         alpha: Math.random() * 0.75 + 0.25,
         twinkleSpeed: Math.random() * 0.03 + 0.008,
-        hue: Math.random() > 0.6 ? 190 : Math.random() > 0.4 ? 280 : 45
+        hue: Math.random() > 0.6 ? 190 : Math.random() > 0.4 ? 280 : 45,
       });
     }
     return s;
@@ -587,7 +577,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
         100 * zoom,
         centerX,
         centerY,
-        Math.max(width, height) * 0.85
+        Math.max(width, height) * 0.85,
       );
       bgGrad.addColorStop(0, currentPalette.bgGradStart);
       bgGrad.addColorStop(0.35, currentPalette.bgGradMid);
@@ -655,7 +645,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
         // Apply dynamic palette colors
         const paletteNodeColor = currentPalette.nodeColors[node.id] || {
           color: node.color,
-          glow: node.glow
+          glow: node.glow,
         };
 
         // Orbit coordinates
@@ -689,7 +679,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
           screenY,
           depth: rz,
           scale: perspective,
-          currentAngle
+          currentAngle,
         };
       });
 
@@ -710,7 +700,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
               node.orbitR * Math.abs(Math.sin(currentRotX)) * zoom * 0.95,
               currentRotY * 0.1,
               0,
-              Math.PI * 2
+              Math.PI * 2,
             );
             ctx.strokeStyle = `${node.color}25`;
             ctx.lineWidth = 1.2;
@@ -758,7 +748,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
               node.screenX - 80 * node.scale,
               node.screenY - 80 * node.scale,
               node.screenX,
-              node.screenY
+              node.screenY,
             );
             trailGrad.addColorStop(0, 'transparent');
             trailGrad.addColorStop(0.7, `${node.color}66`);
@@ -808,7 +798,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
             sourceNode.screenX,
             sourceNode.screenY,
             targetNode.screenX,
-            targetNode.screenY
+            targetNode.screenY,
           );
           linkGrad.addColorStop(0, `${sourceNode.color}dd`);
           linkGrad.addColorStop(0.5, `${currentPalette.linkDefaultColor}99`);
@@ -832,8 +822,14 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
             const photonCount = 2;
             for (let p = 0; p < photonCount; p++) {
               const prog = (time * (1.2 + link.strength * 0.8) + (p * 1) / photonCount) % 1;
-              const px = (1 - prog) * (1 - prog) * sourceNode.screenX + 2 * (1 - prog) * prog * midX + prog * prog * targetNode.screenX;
-              const py = (1 - prog) * (1 - prog) * sourceNode.screenY + 2 * (1 - prog) * prog * midY + prog * prog * targetNode.screenY;
+              const px =
+                (1 - prog) * (1 - prog) * sourceNode.screenX +
+                2 * (1 - prog) * prog * midX +
+                prog * prog * targetNode.screenX;
+              const py =
+                (1 - prog) * (1 - prog) * sourceNode.screenY +
+                2 * (1 - prog) * prog * midY +
+                prog * prog * targetNode.screenY;
 
               ctx.beginPath();
               ctx.arc(px, py, 2.5 * sourceNode.scale, 0, Math.PI * 2);
@@ -868,14 +864,20 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
           ctx.globalAlpha = (isDimmed ? 0.22 : 1) * bloomIntensity;
 
           // Pass 1: Wide Soft Atmospheric Diffusion Halo (Calibrated radius)
-          const wideBloomRadius = radius * (isCore ? (3.5 + bloomIntensity * 3.5) : isSelected ? (2.6 + bloomIntensity * 2.2) : (2.0 + bloomIntensity * 1.6));
+          const wideBloomRadius =
+            radius *
+            (isCore
+              ? 3.5 + bloomIntensity * 3.5
+              : isSelected
+                ? 2.6 + bloomIntensity * 2.2
+                : 2.0 + bloomIntensity * 1.6);
           const wideBloomGrad = ctx.createRadialGradient(
             node.screenX,
             node.screenY,
             radius * 0.2,
             node.screenX,
             node.screenY,
-            wideBloomRadius
+            wideBloomRadius,
           );
           wideBloomGrad.addColorStop(0, isCore ? `${node.glow}99` : `${node.glow}55`);
           wideBloomGrad.addColorStop(0.35, isCore ? `${node.color}44` : `${node.color}25`);
@@ -888,14 +890,14 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
           ctx.fill();
 
           // Pass 2: High-Intensity Radiant Specular Core Corona
-          const coreBloomRadius = radius * (isCore ? (2.2 + bloomIntensity * 1.4) : (1.4 + bloomIntensity * 0.8));
+          const coreBloomRadius = radius * (isCore ? 2.2 + bloomIntensity * 1.4 : 1.4 + bloomIntensity * 0.8);
           const coreBloomGrad = ctx.createRadialGradient(
             node.screenX,
             node.screenY,
             0,
             node.screenX,
             node.screenY,
-            coreBloomRadius
+            coreBloomRadius,
           );
           coreBloomGrad.addColorStop(0, `rgba(255, 255, 255, ${0.4 + bloomIntensity * 0.45})`);
           coreBloomGrad.addColorStop(0.3, `${node.color}99`);
@@ -909,7 +911,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
 
           // Pass 3: Subtle Anamorphic Lens Flare Streak (Core & Selected Nodes)
           if (isCore || isSelected) {
-            const streakWidth = radius * (isCore ? (4.0 + bloomIntensity * 4.5) : (2.5 + bloomIntensity * 2.5));
+            const streakWidth = radius * (isCore ? 4.0 + bloomIntensity * 4.5 : 2.5 + bloomIntensity * 2.5);
             const streakHeight = radius * 0.35;
             const streakGrad = ctx.createRadialGradient(
               node.screenX,
@@ -917,7 +919,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
               0,
               node.screenX,
               node.screenY,
-              streakWidth
+              streakWidth,
             );
             streakGrad.addColorStop(0, `rgba(255, 255, 255, ${0.5 + bloomIntensity * 0.4})`);
             streakGrad.addColorStop(0.25, `${node.color}77`);
@@ -940,7 +942,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
             radius * 0.3,
             node.screenX,
             node.screenY,
-            glowRadius
+            glowRadius,
           );
           glowGrad.addColorStop(0, `${node.glow}88`);
           glowGrad.addColorStop(0.5, `${node.color}33`);
@@ -956,16 +958,18 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
           ctx.save();
           const starAngle = time * (isCore ? 0.75 : 0.45);
           const starPulse = Math.sin(time * 3 + node.pulsePhase) * 0.25 + 1;
-          const starRadius = radius * ((isCore ? (2.0 + bloomIntensity * 1.0) : 1.5) * starPulse);
+          const starRadius = radius * ((isCore ? 2.0 + bloomIntensity * 1.0 : 1.5) * starPulse);
 
           ctx.translate(node.screenX, node.screenY);
           ctx.rotate(starAngle);
 
           // Multi-Ray Optical Diffraction Starburst
           const rayCount = isCore ? 4 : 2;
-          ctx.fillStyle = enableBloomShader ? `rgba(255, 255, 255, ${0.4 + bloomIntensity * 0.45})` : 'rgba(255, 255, 255, 0.6)';
+          ctx.fillStyle = enableBloomShader
+            ? `rgba(255, 255, 255, ${0.4 + bloomIntensity * 0.45})`
+            : 'rgba(255, 255, 255, 0.6)';
           ctx.shadowColor = node.color;
-          ctx.shadowBlur = enableBloomShader ? (10 + bloomIntensity * 12) : 8;
+          ctx.shadowBlur = enableBloomShader ? 10 + bloomIntensity * 12 : 8;
 
           for (let s = 0; s < rayCount; s++) {
             ctx.rotate(Math.PI / rayCount);
@@ -1015,7 +1019,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
           radius * 0.1,
           node.screenX,
           node.screenY,
-          radius
+          radius,
         );
 
         bodyGrad.addColorStop(0, '#ffffff');
@@ -1159,7 +1163,11 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
 
         ctx.fillStyle = currentPalette.badgeColor;
         ctx.font = 'bold 11px "JetBrains Mono", monospace';
-        ctx.fillText(`ORBIT: ${(rotYRef.current % (Math.PI * 2)).toFixed(2)} rad | ZOOM: ${zoom.toFixed(2)}x | ${nodes.length} NODES`, brX + 18, height - 74);
+        ctx.fillText(
+          `ORBIT: ${(rotYRef.current % (Math.PI * 2)).toFixed(2)} rad | ZOOM: ${zoom.toFixed(2)}x | ${nodes.length} NODES`,
+          brX + 18,
+          height - 74,
+        );
         ctx.fillStyle = '#cbd5e1';
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillText('✨ Built with Google AI Studio & Gemini Models', brX + 18, height - 56);
@@ -1192,7 +1200,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
     currentPalette,
     showOrbitTrails,
     enableBloomShader,
-    bloomIntensity
+    bloomIntensity,
   ]);
 
   // Mouse Interaction Handlers for 3D Drag & Selection
@@ -1230,7 +1238,10 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
       for (let i = 0; i < nodes.length; i++) {
         const node = nodes[i];
         const rad = Math.max(14, node.size * (zoomRef.current || 1));
-        const dist = Math.hypot((node as unknown as { screenX: number }).screenX - mouseX, (node as unknown as { screenY: number }).screenY - mouseY);
+        const dist = Math.hypot(
+          (node as unknown as { screenX: number }).screenX - mouseX,
+          (node as unknown as { screenY: number }).screenY - mouseY,
+        );
         if (dist <= rad + 10) {
           found = node;
           if (hoveredNode?.id !== node.id) {
@@ -1259,7 +1270,10 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
     for (let i = 0; i < nodes.length; i++) {
       const node = nodes[i];
       const rad = Math.max(14, node.size * (zoomRef.current || 1));
-      const dist = Math.hypot((node as unknown as { screenX: number }).screenX - mouseX, (node as unknown as { screenY: number }).screenY - mouseY);
+      const dist = Math.hypot(
+        (node as unknown as { screenX: number }).screenX - mouseX,
+        (node as unknown as { screenY: number }).screenY - mouseY,
+      );
       if (dist <= rad + 12) {
         clicked = node;
         spaceAudio.playNodeChime(i);
@@ -1309,7 +1323,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
     { key: '0', desc: 'Reset Camera Zoom & Orientation', group: 'Camera' },
     { key: 'F', desc: 'Toggle Fullscreen Mode', group: 'Display' },
     { key: '? / K', desc: 'Show / Hide Keyboard Shortcuts Guide', group: 'Navigation' },
-    { key: 'Esc', desc: 'Close Drawers / Exit Screensaver', group: 'Navigation' }
+    { key: 'Esc', desc: 'Close Drawers / Exit Screensaver', group: 'Navigation' },
   ];
 
   return (
@@ -1341,7 +1355,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
                 className="w-10 h-10 rounded-xl p-0.5 shadow-lg flex items-center justify-center transition-colors duration-500"
                 style={{
                   background: `linear-gradient(135deg, ${currentPalette.badgeColor}, #3b82f6, #9333ea)`,
-                  boxShadow: `0 0 16px ${currentPalette.badgeColor}40`
+                  boxShadow: `0 0 16px ${currentPalette.badgeColor}40`,
                 }}
               >
                 <Orbit className="w-6 h-6 text-white animate-spin-slow" />
@@ -1354,7 +1368,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
                     style={{
                       backgroundColor: `${currentPalette.badgeColor}20`,
                       color: currentPalette.badgeColor,
-                      borderColor: `${currentPalette.badgeColor}50`
+                      borderColor: `${currentPalette.badgeColor}50`,
                     }}
                   >
                     3D GALAXY
@@ -1379,8 +1393,12 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
                   <Sparkles className="w-3 h-3 text-white animate-pulse" />
                 </div>
                 <div className="flex flex-col text-left">
-                  <span className="text-[9px] font-mono text-indigo-300 font-bold leading-none tracking-wider uppercase">Built with</span>
-                  <span className="text-[11px] font-bold text-white group-hover:text-cyan-300 leading-tight">AI Studio & Gemini</span>
+                  <span className="text-[9px] font-mono text-indigo-300 font-bold leading-none tracking-wider uppercase">
+                    Built with
+                  </span>
+                  <span className="text-[11px] font-bold text-white group-hover:text-cyan-300 leading-tight">
+                    AI Studio & Gemini
+                  </span>
                 </div>
                 <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-white transition-colors" />
               </a>
@@ -1395,7 +1413,9 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
               >
                 <Keyboard className="w-4 h-4 text-cyan-400" />
                 <span className="hidden sm:inline">Shortcuts</span>
-                <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">?</span>
+                <span className="text-[10px] font-mono px-1 py-0.2 rounded bg-slate-800 text-slate-400 border border-slate-700">
+                  ?
+                </span>
               </button>
 
               {/* Cosmic Audio Ambient Soundscape Toggle */}
@@ -1455,7 +1475,7 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
                   className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-full"
                   style={{
                     backgroundColor: `${currentPalette.badgeColor}20`,
-                    color: currentPalette.badgeColor
+                    color: currentPalette.badgeColor,
                   }}
                 >
                   {currentPalette.name}
@@ -1478,7 +1498,9 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
                 title="Toggle galaxy camera continuous auto-rotation [Shortcut: R]"
               >
                 <div className="flex items-center gap-1.5">
-                  <Compass className={`w-3.5 h-3.5 ${autoRotate ? 'text-cyan-400 animate-spin-slow' : 'text-slate-500'}`} />
+                  <Compass
+                    className={`w-3.5 h-3.5 ${autoRotate ? 'text-cyan-400 animate-spin-slow' : 'text-slate-500'}`}
+                  />
                   <span className="text-[11px]">Auto-Rotate</span>
                 </div>
                 <span
@@ -1572,7 +1594,9 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
 
                 <div className="flex items-center gap-1 text-[10px] font-mono text-slate-400">
                   <span>Level:</span>
-                  <span className="font-bold text-amber-300">{enableBloomShader ? `${Math.round(bloomIntensity * 100)}%` : 'OFF'}</span>
+                  <span className="font-bold text-amber-300">
+                    {enableBloomShader ? `${Math.round(bloomIntensity * 100)}%` : 'OFF'}
+                  </span>
                 </div>
               </div>
 
@@ -1784,12 +1808,17 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
                     className="flex items-center gap-1.5 text-slate-400 hover:text-cyan-300 transition-colors group"
                   >
                     <Sparkles className="w-3.5 h-3.5 text-indigo-400 group-hover:text-cyan-300" />
-                    <span>Built with <strong className="text-slate-200 group-hover:text-white">Google AI Studio & Gemini</strong></span>
+                    <span>
+                      Built with{' '}
+                      <strong className="text-slate-200 group-hover:text-white">Google AI Studio & Gemini</strong>
+                    </span>
                     <ExternalLink className="w-3 h-3 text-slate-500" />
                   </a>
 
                   <div className="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-end">
-                    <span>💡 Press <kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-cyan-400">Esc</kbd> to close</span>
+                    <span>
+                      💡 Press <kbd className="px-1.5 py-0.5 bg-slate-800 rounded text-cyan-400">Esc</kbd> to close
+                    </span>
                     <button
                       type="button"
                       onClick={() => setShowShortcutsModal(false)}
@@ -1814,13 +1843,19 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
                     style={{
                       background: `linear-gradient(135deg, ${selectedNode.color}40, ${selectedNode.glow}90)`,
                       border: `1px solid ${selectedNode.color}80`,
-                      boxShadow: `0 0 20px ${selectedNode.glow}40`
+                      boxShadow: `0 0 20px ${selectedNode.glow}40`,
                     }}
                   >
-                    <Orbit className="w-5 h-5 text-white" style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' }} />
+                    <Orbit
+                      className="w-5 h-5 text-white"
+                      style={{ filter: 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))' }}
+                    />
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-[10px] font-mono uppercase tracking-wider" style={{ color: selectedNode.color }}>
+                    <span
+                      className="text-[10px] font-mono uppercase tracking-wider"
+                      style={{ color: selectedNode.color }}
+                    >
                       {selectedNode.category}
                     </span>
                     <h3 className="text-sm font-bold text-white leading-tight">{selectedNode.label}</h3>
@@ -1840,16 +1875,12 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
               <div className="p-4 space-y-4">
                 <div>
                   <h4 className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mb-1">Primary Role</h4>
-                  <p className="text-xs text-slate-200 font-medium leading-relaxed">
-                    {selectedNode.details.role}
-                  </p>
+                  <p className="text-xs text-slate-200 font-medium leading-relaxed">{selectedNode.details.role}</p>
                 </div>
-                
+
                 <div>
                   <h4 className="text-[10px] font-mono text-slate-500 uppercase tracking-wider mb-1">Description</h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
-                    {selectedNode.details.description}
-                  </p>
+                  <p className="text-xs text-slate-300 leading-relaxed">{selectedNode.details.description}</p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 pt-2">
@@ -1857,10 +1888,18 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
                     <h4 className="text-[9px] font-mono text-slate-500 uppercase tracking-wider mb-1">Status</h4>
                     <div className="flex items-center gap-1.5">
                       <span className="relative flex h-2 w-2">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75" style={{ backgroundColor: selectedNode.color }}></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2" style={{ backgroundColor: selectedNode.glow }}></span>
+                        <span
+                          className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
+                          style={{ backgroundColor: selectedNode.color }}
+                        ></span>
+                        <span
+                          className="relative inline-flex rounded-full h-2 w-2"
+                          style={{ backgroundColor: selectedNode.glow }}
+                        ></span>
                       </span>
-                      <span className="text-[11px] font-mono font-bold text-slate-200">{selectedNode.details.status}</span>
+                      <span className="text-[11px] font-mono font-bold text-slate-200">
+                        {selectedNode.details.status}
+                      </span>
                     </div>
                   </div>
 
@@ -1868,18 +1907,20 @@ export default function Graphy({ isStandalone = true }: GraphyProps) {
                     <h4 className="text-[9px] font-mono text-slate-500 uppercase tracking-wider mb-1">Telemetry</h4>
                     <p className="text-[10px] font-mono text-slate-300 leading-tight">
                       {selectedNode.details.metrics.split(' · ').map((m, i) => (
-                        <span key={i} className="block">{m}</span>
+                        <span key={i} className="block">
+                          {m}
+                        </span>
                       ))}
                     </p>
                   </div>
                 </div>
 
                 <div className="pt-2">
-                  <button 
+                  <button
                     className="w-full py-2.5 rounded-xl font-bold text-xs text-slate-950 transition-all shadow-lg hover:scale-[1.02]"
                     style={{
                       background: `linear-gradient(to right, ${selectedNode.color}, ${selectedNode.glow})`,
-                      boxShadow: `0 4px 14px ${selectedNode.color}40`
+                      boxShadow: `0 4px 14px ${selectedNode.color}40`,
                     }}
                     onClick={() => {
                       triggerSupernova();

@@ -4,27 +4,27 @@
 
 ## Origin/Main Integration
 
-| Check | Result |
-|---|---|
-| Current `origin/main` at comparison | `57cc9289` |
-| Controlled branch before integration | `e7cda6cf` |
-| Divergence before integration | Main had 2 commits unavailable to the controlled branch; the controlled branch had 9 commits not in main. |
-| Merge simulation | Git write-tree simulation completed with no conflict markers. |
-| Integration method | Conflict-free merge of `origin/main` into `manus/call-layer`. |
-| Merge commit | `c18f39bc` |
-| Imported scope | `services/onemin-shim` plus the corresponding synthesis-record update. |
+| Check                                | Result                                                                                                    |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| Current `origin/main` at comparison  | `57cc9289`                                                                                                |
+| Controlled branch before integration | `e7cda6cf`                                                                                                |
+| Divergence before integration        | Main had 2 commits unavailable to the controlled branch; the controlled branch had 9 commits not in main. |
+| Merge simulation                     | Git write-tree simulation completed with no conflict markers.                                             |
+| Integration method                   | Conflict-free merge of `origin/main` into `manus/call-layer`.                                             |
+| Merge commit                         | `c18f39bc`                                                                                                |
+| Imported scope                       | `services/onemin-shim` plus the corresponding synthesis-record update.                                    |
 
 The merge preserves the controlled branch-only delivery posture. It does not modify `main` and does not authorize runtime execution.
 
 ## Verification After Integration
 
-| Surface | Result |
-|---|---|
-| onemin-shim | 5 mocked translation and fail-closed tests passed. |
-| Mission Control server | 11 focused tests passed; TypeScript type-check passed. |
-| ClawX | 12 focused tests passed; production build passed. |
+| Surface                 | Result                                                                             |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| onemin-shim             | 5 mocked translation and fail-closed tests passed.                                 |
+| Mission Control server  | 11 focused tests passed; TypeScript type-check passed.                             |
+| ClawX                   | 12 focused tests passed; production build passed.                                  |
 | ClawX build observation | A bundle-size warning remains; it is a performance follow-up, not a build failure. |
-| S1 runtime state | **BLOCKED**; no launcher was run. |
+| S1 runtime state        | **BLOCKED**; no launcher was run.                                                  |
 
 ## Excluded Work
 

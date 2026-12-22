@@ -14,11 +14,46 @@ const STATE_CLASS: Record<OfficialSeatState, string> = {
 const EMPTY_VIEW: OfficialVoteView = {
   roster: { state: 'missing', bindingEnabled: false },
   seats: [
-    { id: 'gemini', name: 'Gemini CLI', platform: 'google-gemini', label: 'Gemini Pro (Max Reasoning)', state: 'AVAILABLE', actualModel: 'gemini-1.5-pro' },
-    { id: 'claude', name: 'Claude Code', platform: 'anthropic-claude', label: 'Claude (Max Tier)', state: 'AVAILABLE', actualModel: 'claude-3-opus' },
-    { id: 'grok', name: 'Grok', platform: 'xai-grok', label: 'Grok (Max Reasoning)', state: 'AVAILABLE', actualModel: 'grok-reasoning' },
-    { id: 'copilot', name: 'GitHub Copilot', platform: 'github-copilot', label: 'Copilot (Capable Model)', state: 'AVAILABLE', actualModel: 'gpt-4o' },
-    { id: 'codex', name: 'OpenAI Codex', platform: 'openai-codex', label: 'OpenAI (Max Reasoning)', state: 'AVAILABLE', actualModel: 'o1' }
+    {
+      id: 'gemini',
+      name: 'Gemini CLI',
+      platform: 'google-gemini',
+      label: 'Gemini Pro (Max Reasoning)',
+      state: 'AVAILABLE',
+      actualModel: 'gemini-1.5-pro',
+    },
+    {
+      id: 'claude',
+      name: 'Claude Code',
+      platform: 'anthropic-claude',
+      label: 'Claude (Max Tier)',
+      state: 'AVAILABLE',
+      actualModel: 'claude-3-opus',
+    },
+    {
+      id: 'grok',
+      name: 'Grok',
+      platform: 'xai-grok',
+      label: 'Grok (Max Reasoning)',
+      state: 'AVAILABLE',
+      actualModel: 'grok-reasoning',
+    },
+    {
+      id: 'copilot',
+      name: 'GitHub Copilot',
+      platform: 'github-copilot',
+      label: 'Copilot (Capable Model)',
+      state: 'AVAILABLE',
+      actualModel: 'gpt-4o',
+    },
+    {
+      id: 'codex',
+      name: 'OpenAI Codex',
+      platform: 'openai-codex',
+      label: 'OpenAI (Max Reasoning)',
+      state: 'AVAILABLE',
+      actualModel: 'o1',
+    },
   ],
   ballots: [],
   events: [],
@@ -55,10 +90,14 @@ export default function CouncilPanel({ load = api.officialVoteView }: CouncilPan
       <div className="council__toolbar">
         <div>
           <span className="label">INDEPENDENT JUDGES</span>
-          <p className="council__hint">OFFICIAL ACCOUNT-AUTHENTICATED CLIENTS · ADVISORY EVIDENCE · NO ROUTED FALLBACKS</p>
+          <p className="council__hint">
+            OFFICIAL ACCOUNT-AUTHENTICATED CLIENTS · ADVISORY EVIDENCE · NO ROUTED FALLBACKS
+          </p>
         </div>
         <div className="council__toolbar-actions">
-          <span className={`brain-card__status ${view?.roster?.bindingEnabled ? 'council-seat__state--up' : 'council-seat__state--not-configured'}`}>
+          <span
+            className={`brain-card__status ${view?.roster?.bindingEnabled ? 'council-seat__state--up' : 'council-seat__state--not-configured'}`}
+          >
             {view?.roster?.bindingEnabled ? 'ROSTER SIGNED' : 'ROSTER PENDING'}
           </span>
           <button className="btn" onClick={() => void refresh()} disabled={loading}>

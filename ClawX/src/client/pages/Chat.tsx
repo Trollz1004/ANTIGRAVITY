@@ -248,7 +248,11 @@ export default function Chat() {
               <Badge
                 key={`availability-${provider.slug}`}
                 variant="outline"
-                className={isReady ? 'border-green-500/50 text-green-600 dark:text-green-400' : 'border-amber-500/50 text-amber-600 dark:text-amber-400'}
+                className={
+                  isReady
+                    ? 'border-green-500/50 text-green-600 dark:text-green-400'
+                    : 'border-amber-500/50 text-amber-600 dark:text-amber-400'
+                }
               >
                 <Icon className="mr-1 h-3 w-3" />
                 {provider.slug}: {isReady ? `READY · ${provider.executionRoute}` : 'NOT CONFIGURED'}

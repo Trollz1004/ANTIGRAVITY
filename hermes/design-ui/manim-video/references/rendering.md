@@ -20,11 +20,11 @@ manim -ql --format=gif script.py Scene1     # GIF output
 
 ## Quality Presets
 
-| Flag | Resolution | FPS | Use case |
-|------|-----------|-----|----------|
-| `-ql` | 854x480 | 15 | Draft iteration (layout, timing) |
-| `-qm` | 1280x720 | 30 | Preview (use for text-heavy scenes) |
-| `-qh` | 1920x1080 | 60 | Production |
+| Flag  | Resolution | FPS | Use case                            |
+| ----- | ---------- | --- | ----------------------------------- |
+| `-ql` | 854x480    | 15  | Draft iteration (layout, timing)    |
+| `-qm` | 1280x720   | 30  | Preview (use for text-heavy scenes) |
+| `-qh` | 1920x1080  | 60  | Production                          |
 
 **Text rendering quality:** `-ql` (480p15) produces noticeably poor text kerning and readability. For scenes with significant text, preview stills at `-qm` to catch issues invisible at 480p. Use `-ql` only for testing layout and animation timing.
 

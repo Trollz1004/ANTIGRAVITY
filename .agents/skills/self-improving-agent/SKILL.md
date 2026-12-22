@@ -7,21 +7,21 @@ metadata:
     before_start:
       - trigger: session-logger
         mode: auto
-        context: "Start {skill_name}"
+        context: 'Start {skill_name}'
     after_complete:
       - trigger: create-pr
         mode: ask_first
         condition: skills_modified
-        reason: "Submit improvements to repository"
+        reason: 'Submit improvements to repository'
       - trigger: session-logger
         mode: auto
-        context: "Self-improvement cycle complete"
+        context: 'Self-improvement cycle complete'
     # Note: on_error intentionally only logs to session to avoid infinite recursion
     # Self-correction is triggered by other skills (debugger, code-reviewer) completing their work
     on_error:
       - trigger: session-logger
         mode: auto
-        context: "Error captured in {skill_name}"
+        context: 'Error captured in {skill_name}'
 ---
 
 # Self-Improving Agent
@@ -42,12 +42,12 @@ This is a **universal self-improvement system** that learns from ALL skill exper
 
 Based on 2025 research:
 
-| Research | Key Insight | Application |
-|----------|-------------|-------------|
-| [SimpleMem](https://arxiv.org/html/2601.02553v1) | Efficient lifelong memory | Pattern accumulation system |
-| [Multi-Memory Survey](https://dl.acm.org/doi/10.1145/3748302) | Semantic + Episodic memory | World knowledge + experiences |
-| [Lifelong Learning](https://arxiv.org/html/2501.07278v1) | Continuous task stream learning | Learn from every skill use |
-| [Evo-Memory](https://shothota.medium.com/evo-memory-deepminds-new-benchmark) | Test-time lifelong learning | Real-time adaptation |
+| Research                                                                     | Key Insight                     | Application                   |
+| ---------------------------------------------------------------------------- | ------------------------------- | ----------------------------- |
+| [SimpleMem](https://arxiv.org/html/2601.02553v1)                             | Efficient lifelong memory       | Pattern accumulation system   |
+| [Multi-Memory Survey](https://dl.acm.org/doi/10.1145/3748302)                | Semantic + Episodic memory      | World knowledge + experiences |
+| [Lifelong Learning](https://arxiv.org/html/2501.07278v1)                     | Continuous task stream learning | Learn from every skill use    |
+| [Evo-Memory](https://shothota.medium.com/evo-memory-deepminds-new-benchmark) | Test-time lifelong learning     | Real-time adaptation          |
 
 ## The Self-Improvement Loop
 
@@ -79,11 +79,11 @@ Based on 2025 research:
 
 ### Automatic Triggers (via hooks)
 
-| Event | Trigger | Action |
-|-------|---------|--------|
-| **before_start** | Any skill starts | Log session start |
-| **after_complete** | Any skill completes | Extract patterns, update skills |
-| **on_error** | Bash returns non-zero exit | Capture error context, trigger self-correction |
+| Event              | Trigger                    | Action                                         |
+| ------------------ | -------------------------- | ---------------------------------------------- |
+| **before_start**   | Any skill starts           | Log session start                              |
+| **after_complete** | Any skill completes        | Extract patterns, update skills                |
+| **on_error**       | Bash returns non-zero exit | Capture error context, trigger self-correction |
 
 ### Manual Triggers
 
@@ -95,18 +95,18 @@ Based on 2025 research:
 
 Trigger evolution when new reusable knowledge appears:
 
-| Trigger | Target Skill | Priority | Action |
-|---------|--------------|----------|--------|
-| New PRD pattern discovered | prd-planner | High | Add to quality checklist |
-| Architecture tradeoff clarified | architecting-solutions | High | Add to decision patterns |
-| API design rule learned | api-designer | High | Update template |
-| Debugging fix discovered | debugger | High | Add to anti-patterns |
-| Review checklist gap | code-reviewer | High | Add checklist item |
-| Perf/security insight | performance-engineer, security-auditor | High | Add to patterns |
-| UI/UX spec issue | prd-planner, architecting-solutions | High | Add visual spec requirements |
-| React/state pattern | debugger, refactoring-specialist | Medium | Add to patterns |
-| Test strategy improvement | test-automator, qa-expert | Medium | Update approach |
-| CI/deploy fix | deployment-engineer | Medium | Add to troubleshooting |
+| Trigger                         | Target Skill                           | Priority | Action                       |
+| ------------------------------- | -------------------------------------- | -------- | ---------------------------- |
+| New PRD pattern discovered      | prd-planner                            | High     | Add to quality checklist     |
+| Architecture tradeoff clarified | architecting-solutions                 | High     | Add to decision patterns     |
+| API design rule learned         | api-designer                           | High     | Update template              |
+| Debugging fix discovered        | debugger                               | High     | Add to anti-patterns         |
+| Review checklist gap            | code-reviewer                          | High     | Add checklist item           |
+| Perf/security insight           | performance-engineer, security-auditor | High     | Add to patterns              |
+| UI/UX spec issue                | prd-planner, architecting-solutions    | High     | Add visual spec requirements |
+| React/state pattern             | debugger, refactoring-specialist       | Medium   | Add to patterns              |
+| Test strategy improvement       | test-automator, qa-expert              | Medium   | Update approach              |
+| CI/deploy fix                   | deployment-engineer                    | Medium   | Add to troubleshooting       |
 
 ## Multi-Memory Architecture
 
@@ -183,30 +183,30 @@ After any skill completes, extract:
 
 ```yaml
 What happened:
-  skill_used: {which skill}
-  task: {what was being done}
-  outcome: {success|partial|failure}
+  skill_used: { which skill }
+  task: { what was being done }
+  outcome: { success|partial|failure }
 
 Key Insights:
   what_went_well: [what worked]
   what_went_wrong: [what didn't work]
-  root_cause: {underlying issue if applicable}
+  root_cause: { underlying issue if applicable }
 
 User Feedback:
-  rating: {1-10 if provided}
-  comments: {specific feedback}
+  rating: { 1-10 if provided }
+  comments: { specific feedback }
 ```
 
 ### Phase 2: Pattern Abstraction
 
 Convert experiences to reusable patterns:
 
-| Concrete Experience | Abstract Pattern | Target Skill |
-|--------------------|------------------|--------------|
-| "User forgot to save PRD notes" | "Always persist thinking to files" | prd-planner |
-| "Code review missed SQL injection" | "Add security checklist item" | code-reviewer |
-| "Callback was empty, didn't work" | "Verify callback implementations" | debugger |
-| "Net APY position ambiguous" | "UI specs need exact relative positions" | prd-planner |
+| Concrete Experience                | Abstract Pattern                         | Target Skill  |
+| ---------------------------------- | ---------------------------------------- | ------------- |
+| "User forgot to save PRD notes"    | "Always persist thinking to files"       | prd-planner   |
+| "Code review missed SQL injection" | "Add security checklist item"            | code-reviewer |
+| "Callback was empty, didn't work"  | "Verify callback implementations"        | debugger      |
+| "Net APY position ambiguous"       | "UI specs need exact relative positions" | prd-planner   |
 
 **Abstraction Rules:**
 
@@ -244,23 +244,27 @@ Update the appropriate skill files with **evolution markers**:
 **Confidence**: 0.95
 
 ### Updated Checklist
+
 - [ ] Verify all callbacks have implementations
 - [ ] Test callback execution paths
 ```
 
 **Correction Markers** (when fixing wrong guidance):
 
-```markdown
+````markdown
 <!-- Correction: 2025-01-12 | was: "Use callback chain" | reason: caused stale refresh -->
 
 ## Corrected Guidance
 
 Use direct state monitoring instead of callback chains:
+
 ```typescript
 // ✅ Do: Direct state monitoring
 const prevPendingCount = usePrevious(pendingCount);
 ```
-```
+````
+
+````
 
 ### Phase 4: Memory Consolidation
 
@@ -327,7 +331,7 @@ Triggered when:
 5. Promote
    - Apply the skill/doc/code change after validation or explicit approval
    - Keep the source episode/proposal id in the change note
-```
+````
 
 **Example:**
 
@@ -357,7 +361,7 @@ metadata:
     after_complete:
       - trigger: self-improving-agent
         mode: background
-        reason: "Extract patterns"
+        reason: 'Extract patterns'
 ```
 
 Treat `metadata.hooks` as the source of truth. Do not maintain a second hardcoded hook map in runtime code. This keeps skill behavior auditable and lets Skill Creator style reviews inspect the same file that the agent executes.
@@ -462,6 +466,7 @@ After a high-signal skill workflow completes, this agent can:
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

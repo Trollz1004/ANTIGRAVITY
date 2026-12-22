@@ -20,11 +20,7 @@ interface JulesCodeCheckProps {
   onDismiss?: () => void;
 }
 
-export const JulesCodeCheck: React.FC<JulesCodeCheckProps> = ({
-  codeSnippet,
-  onCodePatched,
-  onDismiss,
-}) => {
+export const JulesCodeCheck: React.FC<JulesCodeCheckProps> = ({ codeSnippet, onCodePatched, onDismiss }) => {
   const [status, setStatus] = useState<'prompt' | 'scanning' | 'complete' | 'dismissed'>('prompt');
   const [scanResult, setScanResult] = useState<JulesScanResult | null>(null);
   const [showDetails, setShowDetails] = useState(false);
@@ -47,15 +43,12 @@ export const JulesCodeCheck: React.FC<JulesCodeCheckProps> = ({
     // Apply automated remediation patch
     let fixed = codeSnippet;
     // Fix hardcoded secret if present
-    fixed = fixed.replace(
-      /'sk-[a-zA-Z0-9_-]{20,}'|"sk-[a-zA-Z0-9_-]{20,}"/g,
-      'process.env.STRIPE_SECRET_KEY'
-    );
+    fixed = fixed.replace(/'sk-[a-zA-Z0-9_-]{20,}'|"sk-[a-zA-Z0-9_-]{20,}"/g, 'process.env.STRIPE_SECRET_KEY');
     // Wrap async in try catch if missing
     if (fixed.includes('async function') && !fixed.includes('try {')) {
       fixed = fixed.replace(
         /(async function[^{]+\{)([\s\S]+?)(\}\s*$)/,
-        '$1\n  try {\n  $2\n  } catch (error) {\n    console.error("Execution error:", error);\n    throw error;\n  }\n$3'
+        '$1\n  try {\n  $2\n  } catch (error) {\n    console.error("Execution error:", error);\n    throw error;\n  }\n$3',
       );
     }
     setPatched(true);
@@ -77,9 +70,7 @@ export const JulesCodeCheck: React.FC<JulesCodeCheckProps> = ({
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <div className="font-bold text-white text-sm">
-                Would you like a free Enterprise-level CODE CHECK?
-              </div>
+              <div className="font-bold text-white text-sm">Would you like a free Enterprise-level CODE CHECK?</div>
               <div className="mt-0.5 text-[#94a3b8] text-[11px] leading-relaxed">
                 The founder is personally providing this code security check as a complimentary service.
               </div>
@@ -112,9 +103,7 @@ export const JulesCodeCheck: React.FC<JulesCodeCheckProps> = ({
         <div className="flex items-center gap-3 py-2 text-[#38bdf8]">
           <Loader2 className="h-5 w-5 animate-spin" />
           <div>
-            <div className="font-semibold text-white">
-              Jules Security Engine analyzing AST & security boundaries...
-            </div>
+            <div className="font-semibold text-white">Jules Security Engine analyzing AST & security boundaries...</div>
             <div className="text-[11px] text-[#64748b]">
               Auditing OWASP Top 10, secret detection, XSS sinks, memory leaks, and timing flaws
             </div>
@@ -139,9 +128,7 @@ export const JulesCodeCheck: React.FC<JulesCodeCheckProps> = ({
               <div>
                 <span
                   className={`font-bold text-xs ${
-                    scanResult.status === 'approved'
-                      ? 'text-[#00e676]'
-                      : 'text-[#f59e0b]'
+                    scanResult.status === 'approved' ? 'text-[#00e676]' : 'text-[#f59e0b]'
                   }`}
                 >
                   {scanResult.verifiedBadge || 'Jules Code Sentinel Advisory'}
@@ -174,18 +161,12 @@ export const JulesCodeCheck: React.FC<JulesCodeCheckProps> = ({
                 className="flex items-center gap-1 text-[11px] text-[#8ba3c7] hover:text-white"
               >
                 <span>{showDetails ? 'Hide details' : 'View checks'}</span>
-                {showDetails ? (
-                  <ChevronUp className="h-3 w-3" />
-                ) : (
-                  <ChevronDown className="h-3 w-3" />
-                )}
+                {showDetails ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
               </button>
             </div>
           </div>
 
-          <p className="mt-2 text-[11px] text-[#cbd5e1] leading-relaxed">
-            {scanResult.summary}
-          </p>
+          <p className="mt-2 text-[11px] text-[#cbd5e1] leading-relaxed">{scanResult.summary}</p>
 
           {/* Breakdown of checks */}
           {showDetails && (
@@ -214,9 +195,7 @@ export const JulesCodeCheck: React.FC<JulesCodeCheckProps> = ({
 
                   <span
                     className={`text-[9px] uppercase px-1.5 py-0.5 rounded font-mono ${
-                      check.passed
-                        ? 'bg-[#00e676]/10 text-[#00e676]'
-                        : 'bg-[#ef4444]/20 text-[#ef4444]'
+                      check.passed ? 'bg-[#00e676]/10 text-[#00e676]' : 'bg-[#ef4444]/20 text-[#ef4444]'
                     }`}
                   >
                     {check.passed ? 'PASSED' : check.severity}

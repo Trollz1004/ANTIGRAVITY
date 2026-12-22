@@ -21,8 +21,8 @@
  * to the browser's own speechSynthesis when the server has none. Mute and
  * the chosen voice persist in localStorage as per-viewer conveniences only.
  */
-import { speak as ttsSpeak, isMuted, setMuted, getEdgeVoice, setEdgeVoice } from './tts-client.js'
-import { speak as browserSpeak } from './voice-picker.js'
+import { speak as ttsSpeak, isMuted, setMuted, getEdgeVoice, setEdgeVoice } from './tts-client.js';
+import { speak as browserSpeak } from './voice-picker.js';
 
 export const EDGE_VOICE_CHOICES = [
   { id: 'en-US-GuyNeural', label: 'Guy' },
@@ -31,40 +31,52 @@ export const EDGE_VOICE_CHOICES = [
   { id: 'en-US-AriaNeural', label: 'Aria' },
   { id: 'en-US-JennyNeural', label: 'Jenny' },
   { id: 'en-US-ChristopherNeural', label: 'Christopher' },
-]
+];
 
 function speechRecognitionCtor() {
-  return (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)) || null
+  return (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)) || null;
 }
 
 /** Push-to-talk: mousedown starts listening, mouseup stops. Transcript only fills the input box. */
 function wirePushToTalk(micButton, inputEl) {
-  const Ctor = speechRecognitionCtor()
+  const Ctor = speechRecognitionCtor();
   if (!Ctor) {
-    micButton.disabled = true
-    micButton.title = 'voice input needs Chrome or the HTTPS tunnel'
-    return null
+    micButton.disabled = true;
+    micButton.title = 'voice input needs Chrome or the HTTPS tunnel';
+    return null;
   }
-  const rec = new Ctor()
-  rec.continuous = true
-  rec.interimResults = true
-  rec.lang = 'en-US'
-  let active = false
+  const rec = new Ctor();
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.lang = 'en-US';
+  let active = false;
   rec.onresult = (e) => {
-    let text = ''
-    for (let i = 0; i < e.results.length; i++) text += e.results[i][0]?.transcript || ''
-    if (inputEl) inputEl.value = text.trim() // shown, never auto-sent
-  }
-  rec.onend = () => { active = false; micButton.classList.remove('active') }
-  rec.onerror = () => { active = false; micButton.classList.remove('active') }
+    let text = '';
+    for (let i = 0; i < e.results.length; i++) text += e.results[i][0]?.transcript || '';
+    if (inputEl) inputEl.value = text.trim(); // shown, never auto-sent
+  };
+  rec.onend = () => {
+    active = false;
+    micButton.classList.remove('active');
+  };
+  rec.onerror = () => {
+    active = false;
+    micButton.classList.remove('active');
+  };
   micButton.addEventListener('mousedown', () => {
-    if (active) return
-    active = true
-    micButton.classList.add('active')
-    try { rec.start() } catch {}
-  })
-  micButton.addEventListener('mouseup', () => { try { rec.stop() } catch {} })
-  return rec
+    if (active) return;
+    active = true;
+    micButton.classList.add('active');
+    try {
+      rec.start();
+    } catch {}
+  });
+  micButton.addEventListener('mouseup', () => {
+    try {
+      rec.stop();
+    } catch {}
+  });
+  return rec;
 }
 
 function parseSseChunk(buffer) {
@@ -82,7 +94,9 @@ function parseSseChunk(buffer) {
     if (!dataLines.length) continue;
     const raw = dataLines.join('\n');
     let data = raw;
-    try { data = JSON.parse(raw); } catch {}
+    try {
+      data = JSON.parse(raw);
+    } catch {}
     events.push({ event, data });
   }
   return { events, rest };
@@ -119,7 +133,8 @@ export async function loadDockModels(fetchImpl = fetch) {
     const r = await fetchImpl('/api/ask/models');
     const j = await r.json().catch(() => null);
     const kept = (j && Array.isArray(j.kept) ? j.kept : []).map((id) => ({ id, label: id }));
-    const builtin = (j && Array.isArray(j.builtin) ? j.builtin : [{ id: CLAUDE_ENGINE, label: 'Claude Code (Claudian)' }]);
+    const builtin =
+      j && Array.isArray(j.builtin) ? j.builtin : [{ id: CLAUDE_ENGINE, label: 'Claude Code (Claudian)' }];
     const options = [...builtin, ...kept];
     select.innerHTML = options.map((m) => `<option value="${m.id}">${m.label}</option>`).join('');
     select.value = CLAUDE_ENGINE;
@@ -138,12 +153,13 @@ function log(target, who, text) {
   b.textContent = who + ': ';
   const span = document.createElement('span');
   span.textContent = text;
-  row.appendChild(b); row.appendChild(span);
+  row.appendChild(b);
+  row.appendChild(span);
   target.appendChild(row);
 }
 
 function dockButtons() {
-  return Array.from((document.querySelectorAll('.dock-toggle') || []));
+  return Array.from(document.querySelectorAll('.dock-toggle') || []);
 }
 
 export function mountDock({ fetchImpl = fetch } = {}) {
@@ -169,11 +185,13 @@ export function mountDock({ fetchImpl = fetch } = {}) {
   close.className = 'btn dock-close';
   close.textContent = '×';
   close.addEventListener('click', () => closeDock());
-  head.appendChild(title); head.appendChild(close);
+  head.appendChild(title);
+  head.appendChild(close);
   const capability = document.createElement('p');
   capability.id = 'dock-capability';
   capability.className = 'tab-desc';
-  capability.textContent = 'JARVIS can read this repo, search it, see node health, God’s Eye, and the Inbox — and file a proposal for anything that would change the world. Approvals are Joshua’s alone.';
+  capability.textContent =
+    'JARVIS can read this repo, search it, see node health, God’s Eye, and the Inbox — and file a proposal for anything that would change the world. Approvals are Joshua’s alone.';
   const modelRow = document.createElement('div');
   modelRow.className = 'gen-row';
   const modelLabel = document.createElement('span');
@@ -183,7 +201,8 @@ export function mountDock({ fetchImpl = fetch } = {}) {
   modelSelect.className = 'select-input';
   modelSelect.title = 'Only tool-calling ("agentic") models are offered — see GET /api/ask/models';
   modelSelect.innerHTML = `<option value="${CLAUDE_ENGINE}">Claude Code (Claudian)</option>`;
-  modelRow.appendChild(modelLabel); modelRow.appendChild(modelSelect);
+  modelRow.appendChild(modelLabel);
+  modelRow.appendChild(modelSelect);
   const logEl = document.createElement('div');
   logEl.id = 'dock-log';
   logEl.className = 'dock-log';
@@ -208,7 +227,9 @@ export function mountDock({ fetchImpl = fetch } = {}) {
   send.textContent = 'Send';
   const row = document.createElement('div');
   row.className = 'chat-input-row';
-  row.appendChild(mic); row.appendChild(input); row.appendChild(send);
+  row.appendChild(mic);
+  row.appendChild(input);
+  row.appendChild(send);
 
   // Voice settings: mute toggle, a short list of natural voices, a test button.
   const voiceRow = document.createElement('div');
@@ -216,14 +237,20 @@ export function mountDock({ fetchImpl = fetch } = {}) {
   const mute = document.createElement('button');
   mute.id = 'dock-mute';
   mute.className = 'btn dock-mute';
-  const refreshMute = () => { mute.textContent = isMuted() ? '\u{1F507} Muted' : '\u{1F50A} Voice on'; };
+  const refreshMute = () => {
+    mute.textContent = isMuted() ? '\u{1F507} Muted' : '\u{1F50A} Voice on';
+  };
   refreshMute();
-  mute.addEventListener('click', () => { setMuted(!isMuted()); refreshMute(); });
+  mute.addEventListener('click', () => {
+    setMuted(!isMuted());
+    refreshMute();
+  });
   const voiceSelect = document.createElement('select');
   voiceSelect.id = 'dock-voice-select';
   for (const v of EDGE_VOICE_CHOICES) {
     const opt = document.createElement('option');
-    opt.value = v.id; opt.textContent = v.label;
+    opt.value = v.id;
+    opt.textContent = v.label;
     voiceSelect.appendChild(opt);
   }
   voiceSelect.value = getEdgeVoice();
@@ -233,16 +260,34 @@ export function mountDock({ fetchImpl = fetch } = {}) {
   testVoice.className = 'btn';
   testVoice.textContent = 'Test voice';
   testVoice.addEventListener('click', () => {
-    void ttsSpeak('This is JARVIS, testing the selected voice.', { voice: voiceSelect.value, muted: false, fallbackSpeak: (t) => browserSpeak(t) });
+    void ttsSpeak('This is JARVIS, testing the selected voice.', {
+      voice: voiceSelect.value,
+      muted: false,
+      fallbackSpeak: (t) => browserSpeak(t),
+    });
   });
-  voiceRow.appendChild(mute); voiceRow.appendChild(voiceSelect); voiceRow.appendChild(testVoice);
+  voiceRow.appendChild(mute);
+  voiceRow.appendChild(voiceSelect);
+  voiceRow.appendChild(testVoice);
 
-  panel.appendChild(head); panel.appendChild(capability); panel.appendChild(modelRow); panel.appendChild(logEl); panel.appendChild(status); panel.appendChild(row); panel.appendChild(voiceRow);
+  panel.appendChild(head);
+  panel.appendChild(capability);
+  panel.appendChild(modelRow);
+  panel.appendChild(logEl);
+  panel.appendChild(status);
+  panel.appendChild(row);
+  panel.appendChild(voiceRow);
   document.body.appendChild(panel);
   void loadDockModels(fetchImpl);
   // Send paths use the current global fetch (tests swap it after mount).
-  send.addEventListener('click', () => { void sendFromDock(); });
-  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { void sendFromDock(); } });
+  send.addEventListener('click', () => {
+    void sendFromDock();
+  });
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      void sendFromDock();
+    }
+  });
 
   // Ask-JARVIS buttons on live panels: open the drawer and fire the pre-armed
   // question pinned to that panel's tab (the preamble names the same tab).
@@ -268,7 +313,9 @@ export function closeDock() {
   if (panel) panel.hidden = true;
 }
 
-export function isDockOpen() { return dock.open; }
+export function isDockOpen() {
+  return dock.open;
+}
 
 /** Collapsible tool-call trace under a finished answer — never fabricated, built only from real 'tool' events. */
 function renderToolTrace(logEl, trace) {
@@ -312,37 +359,55 @@ export async function sendFromDock({ fetchImpl = fetch, tab } = {}) {
   const status = document.getElementById('dock-status');
   const modelSelect = document.getElementById('dock-model');
   const engine = (modelSelect && modelSelect.value) || CLAUDE_ENGINE;
-  const prompt = String(input && input.value || '').trim();
+  const prompt = String((input && input.value) || '').trim();
   if (!prompt || dock.busy) return;
   dock.busy = true;
   if (input) input.value = '';
-  if (status) { status.textContent = 'THINKING'; status.className = 'voice-status voice-status-busy'; }
+  if (status) {
+    status.textContent = 'THINKING';
+    status.className = 'voice-status voice-status-busy';
+  }
   log(logEl, 'You', prompt);
-  const live = logEl ? (() => {
-    const row = document.createElement('div');
-    row.className = 'dock-row dock-jarvis';
-    const b = document.createElement('b');
-    b.textContent = 'JARVIS: ';
-    const span = document.createElement('span');
-    row.appendChild(b); row.appendChild(span);
-    logEl.appendChild(row);
-    return span;
-  })() : null;
+  const live = logEl
+    ? (() => {
+        const row = document.createElement('div');
+        row.className = 'dock-row dock-jarvis';
+        const b = document.createElement('b');
+        b.textContent = 'JARVIS: ';
+        const span = document.createElement('span');
+        row.appendChild(b);
+        row.appendChild(span);
+        logEl.appendChild(row);
+        return span;
+      })()
+    : null;
   let currentTab = 'hud';
   try {
-    currentTab = tab || (document.querySelector('.nav-tab.active')?.dataset?.tab) || 'hud';
+    currentTab = tab || document.querySelector('.nav-tab.active')?.dataset?.tab || 'hud';
   } catch {}
   try {
     const headers = { 'Content-Type': 'application/json' };
     const isOmni = engine !== CLAUDE_ENGINE;
     const body = isOmni
       ? { bridge: 'omniroute', question: prompt, model: engine }
-      : (() => { const b = { prompt, persona: 'jarvis', hud: true, tab: currentTab }; if (dock.sessionId) b.sessionId = dock.sessionId; return b; })();
-    const response = await fetchImpl(isOmni ? '/api/ask' : '/api/claude/chat', { method: 'POST', headers, body: JSON.stringify(body) });
+      : (() => {
+          const b = { prompt, persona: 'jarvis', hud: true, tab: currentTab };
+          if (dock.sessionId) b.sessionId = dock.sessionId;
+          return b;
+        })();
+    const response = await fetchImpl(isOmni ? '/api/ask' : '/api/claude/chat', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(body),
+    });
     if (!response.ok) {
       const text = `${isOmni ? 'Ask-JARVIS' : 'Claude bridge'} refused (${response.status})`;
-      if (live) live.textContent = text; else log(logEl, 'JARVIS', text);
-      if (status) { status.textContent = 'ERROR'; status.className = 'voice-status voice-status-error'; }
+      if (live) live.textContent = text;
+      else log(logEl, 'JARVIS', text);
+      if (status) {
+        status.textContent = 'ERROR';
+        status.className = 'voice-status voice-status-error';
+      }
       return;
     }
     let resultText = '';
@@ -360,13 +425,23 @@ export async function sendFromDock({ fetchImpl = fetch, tab } = {}) {
       if (event === 'error' && live) live.textContent += `\n[error] ${data?.message || 'unknown'}`;
     });
     if (live && resultText) live.textContent = resultText;
-    if (isOmni) { renderToolTrace(logEl, trace); renderProposalsChip(logEl, proposals); }
-    if (status) { status.textContent = 'IDLE'; status.className = 'voice-status voice-status-idle'; }
+    if (isOmni) {
+      renderToolTrace(logEl, trace);
+      renderProposalsChip(logEl, proposals);
+    }
+    if (status) {
+      status.textContent = 'IDLE';
+      status.className = 'voice-status voice-status-idle';
+    }
     if (resultText) void ttsSpeak(resultText, { fetchImpl, fallbackSpeak: (t) => browserSpeak(t) });
   } catch (e) {
     const text = 'Error: ' + String(e.message || e);
-    if (live) live.textContent = text; else log(logEl, 'JARVIS', text);
-    if (status) { status.textContent = 'ERROR'; status.className = 'voice-status voice-status-error'; }
+    if (live) live.textContent = text;
+    else log(logEl, 'JARVIS', text);
+    if (status) {
+      status.textContent = 'ERROR';
+      status.className = 'voice-status voice-status-error';
+    }
   } finally {
     dock.busy = false;
   }

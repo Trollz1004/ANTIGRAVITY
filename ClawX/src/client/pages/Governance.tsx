@@ -91,9 +91,10 @@ export default function Governance() {
   const { data: proposals, refetch: refetchProposals } = trpc.governance.proposals.list.useQuery(
     filterStatus !== 'all' ? { status: filterStatus } : {},
   );
-  const activeOperationalFaults = operationalIntegrations?.filter((integration) =>
-    ['offline', 'mismatch', 'auth-required'].includes(integration.status),
-  ) ?? [];
+  const activeOperationalFaults =
+    operationalIntegrations?.filter((integration) =>
+      ['offline', 'mismatch', 'auth-required'].includes(integration.status),
+    ) ?? [];
 
   return (
     <div className="space-y-6">
@@ -190,24 +191,33 @@ export default function Governance() {
             Official Platform Bridge Visibility
           </CardTitle>
           <p className="text-xs text-muted-foreground">
-            Governance votes use each platform&apos;s designated official bridge. OmniRoute is excluded from vote execution and
-            cannot substitute an official platform response.
+            Governance votes use each platform&apos;s designated official bridge. OmniRoute is excluded from vote
+            execution and cannot substitute an official platform response.
           </p>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
             {OFFICIAL_GOVERNANCE_BRIDGES.map((platform) => {
               const providerSlug = OFFICIAL_BRIDGE_PROVIDER_SLUGS[platform];
-              const operationalProvider = providerSlug ? providers?.find((provider) => provider.slug === providerSlug) : null;
+              const operationalProvider = providerSlug
+                ? providers?.find((provider) => provider.slug === providerSlug)
+                : null;
               const operationalReady = operationalProvider?.isAvailable === true;
               return (
                 <div key={platform} className="border border-border/60 bg-secondary/10 p-2 text-center">
                   <p className="text-[11px] font-semibold leading-tight">{platform}</p>
-                  <Badge variant="outline" className="mt-1.5 text-[9px] px-1.5 py-0 border-amber-500/50 text-amber-600 dark:text-amber-400">
+                  <Badge
+                    variant="outline"
+                    className="mt-1.5 text-[9px] px-1.5 py-0 border-amber-500/50 text-amber-600 dark:text-amber-400"
+                  >
                     OFFICIAL VOTE PATH
                   </Badge>
-                  <p className={`mt-1 text-[9px] ${operationalReady ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`}>
-                    {operationalProvider ? `chat ${operationalReady ? 'ready' : 'not configured'}` : 'chat state unavailable'}
+                  <p
+                    className={`mt-1 text-[9px] ${operationalReady ? 'text-green-600 dark:text-green-400' : 'text-muted-foreground'}`}
+                  >
+                    {operationalProvider
+                      ? `chat ${operationalReady ? 'ready' : 'not configured'}`
+                      : 'chat state unavailable'}
                   </p>
                 </div>
               );
@@ -216,14 +226,17 @@ export default function Governance() {
         </CardContent>
       </Card>
 
-      <Card className={activeOperationalFaults.length > 0 ? 'border-red-500/50 bg-red-500/[0.03]' : 'bg-card border-border'}>
+      <Card
+        className={activeOperationalFaults.length > 0 ? 'border-red-500/50 bg-red-500/[0.03]' : 'bg-card border-border'}
+      >
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Activity className="h-4 w-4 text-primary" />
             Governance Workflow Service Health
           </CardTitle>
           <p className="text-xs text-muted-foreground">
-            Hermes and OpenClaw status checks distinguish no service, an authorization boundary, and an unexpected service identity. They do not execute or substitute official governance votes.
+            Hermes and OpenClaw status checks distinguish no service, an authorization boundary, and an unexpected
+            service identity. They do not execute or substitute official governance votes.
           </p>
         </CardHeader>
         <CardContent>
@@ -232,20 +245,29 @@ export default function Governance() {
               <div key={integration.id} className="border border-border/60 bg-secondary/10 p-3">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-semibold">{integration.name}</span>
-                  <Badge variant="outline" className={operationalStatusStyles[integration.status] ?? 'border-border text-muted-foreground'}>
+                  <Badge
+                    variant="outline"
+                    className={operationalStatusStyles[integration.status] ?? 'border-border text-muted-foreground'}
+                  >
                     {integration.status.replace('-', ' ').toUpperCase()}
                   </Badge>
                 </div>
                 <p className="mt-1 text-xs text-muted-foreground">{integration.detail}</p>
-                <p className="mt-1 text-[10px] text-muted-foreground/70">Last seen: {integration.lastSeen ? new Date(integration.lastSeen).toLocaleString() : 'not observed'}</p>
+                <p className="mt-1 text-[10px] text-muted-foreground/70">
+                  Last seen: {integration.lastSeen ? new Date(integration.lastSeen).toLocaleString() : 'not observed'}
+                </p>
               </div>
             ))}
-            {!operationalIntegrations && <p className="text-sm text-muted-foreground">Checking operational integrations…</p>}
+            {!operationalIntegrations && (
+              <p className="text-sm text-muted-foreground">Checking operational integrations…</p>
+            )}
           </div>
           {activeOperationalFaults.length > 0 && (
             <div className="mt-3 flex items-center gap-2 text-xs text-red-600 dark:text-red-400">
               <AlertTriangle className="h-4 w-4 shrink-0" />
-              {activeOperationalFaults.length} operational integration {activeOperationalFaults.length === 1 ? 'requires' : 'require'} review before work in its affected lane continues.
+              {activeOperationalFaults.length} operational integration{' '}
+              {activeOperationalFaults.length === 1 ? 'requires' : 'require'} review before work in its affected lane
+              continues.
             </div>
           )}
         </CardContent>
@@ -515,26 +537,26 @@ function ProposalVoteDetail({
                   {existingVote?.vote === 'approve' ? 'YES' : 'NO'}
                 </span>
               ) : status === 'pending' ? (
-              authenticatedVoter?.voterSlug === voter.slug ? (
-                <div className="flex gap-1">
-                  <button
-                    className="h-5 w-5 rounded bg-green-500/20 hover:bg-green-500/40 flex items-center justify-center transition-colors"
-                    onClick={() => castVote.mutate({ proposalId, voterSlug: voter.slug, vote: 'approve' })}
-                    disabled={castVote.isPending}
-                  >
-                    <CheckCircle2 className="h-3 w-3 text-green-500" />
-                  </button>
-                  <button
-                    className="h-5 w-5 rounded bg-red-500/20 hover:bg-red-500/40 flex items-center justify-center transition-colors"
-                    onClick={() => castVote.mutate({ proposalId, voterSlug: voter.slug, vote: 'reject' })}
-                    disabled={castVote.isPending}
-                  >
-                    <XCircle className="h-3 w-3 text-red-500" />
-                  </button>
-                </div>
-              ) : (
-                <span className="text-[9px] text-muted-foreground">OFFICIAL BRIDGE</span>
-              )
+                authenticatedVoter?.voterSlug === voter.slug ? (
+                  <div className="flex gap-1">
+                    <button
+                      className="h-5 w-5 rounded bg-green-500/20 hover:bg-green-500/40 flex items-center justify-center transition-colors"
+                      onClick={() => castVote.mutate({ proposalId, voterSlug: voter.slug, vote: 'approve' })}
+                      disabled={castVote.isPending}
+                    >
+                      <CheckCircle2 className="h-3 w-3 text-green-500" />
+                    </button>
+                    <button
+                      className="h-5 w-5 rounded bg-red-500/20 hover:bg-red-500/40 flex items-center justify-center transition-colors"
+                      onClick={() => castVote.mutate({ proposalId, voterSlug: voter.slug, vote: 'reject' })}
+                      disabled={castVote.isPending}
+                    >
+                      <XCircle className="h-3 w-3 text-red-500" />
+                    </button>
+                  </div>
+                ) : (
+                  <span className="text-[9px] text-muted-foreground">OFFICIAL BRIDGE</span>
+                )
               ) : (
                 <span className="text-[9px] text-muted-foreground">—</span>
               )}

@@ -22,14 +22,39 @@ import { hostname, tmpdir } from 'node:os';
 import { existsSync, readFileSync, writeFileSync, unlinkSync, readdirSync, mkdirSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { spawn as nodeSpawn } from 'node:child_process';
-import { runClaude, resolveClaudeBinary, bridgeAccess, isSameOrigin, sse, killTree as defaultKillTree, effectivePermissionMode, PERMISSION_MODES, PERSONAS } from './claude-bridge.mjs';
+import {
+  runClaude,
+  resolveClaudeBinary,
+  bridgeAccess,
+  isSameOrigin,
+  sse,
+  killTree as defaultKillTree,
+  effectivePermissionMode,
+  PERMISSION_MODES,
+  PERSONAS,
+} from './claude-bridge.mjs';
 import { hudContext, promptWithContext } from './hud-context.mjs';
 import { readMemory, appendMemory, memoryBlock } from './jarvis-memory.mjs';
 import { parseVote, tally } from './board.mjs';
 import { pickOllamaModel, streamOllamaChat, resolveOllamaBase } from './ollama.mjs';
 
-const DENY_STATIC = [/^\/lib(\/|$)/, /^\/tests(\/|$)/, /^\/server\.mjs$/, /^\/package(-lock)?\.json$/, /^\/vitest\.config\.js$/, /^\/node_modules(\/|$)/, /^\/\.git(\/|$)/, /^\/\.env/, /^\/data(\/|$)/];
-const SSE_HEADERS = { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' };
+const DENY_STATIC = [
+  /^\/lib(\/|$)/,
+  /^\/tests(\/|$)/,
+  /^\/server\.mjs$/,
+  /^\/package(-lock)?\.json$/,
+  /^\/vitest\.config\.js$/,
+  /^\/node_modules(\/|$)/,
+  /^\/\.git(\/|$)/,
+  /^\/\.env/,
+  /^\/data(\/|$)/,
+];
+const SSE_HEADERS = {
+  'content-type': 'text/event-stream',
+  'cache-control': 'no-store',
+  connection: 'keep-alive',
+  'x-accel-buffering': 'no',
+};
 const state = { current: null }; // one Claude run at a time: { run, startedAt, persona }
 const hermesState = { current: null, lastLatencyMs: null };
 
@@ -53,13 +78,21 @@ function readOwnerFileDefault(env = process.env) {
 }
 /** First word of the first non-empty line, only when it looks like a given name. */
 export function ownerNameFrom(text) {
-  const line = String(text || '').split(/\r?\n/).map((l) => l.trim()).find(Boolean) || '';
+  const line =
+    String(text || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .find(Boolean) || '';
   const word = line.split(/\s+/)[0] || '';
   return /^[A-Z][a-z]{1,30}$/.test(word) ? word : '';
 }
 /** A Hermes one-shot prints the reply plus a session trailer; keep only the reply. */
 export function cleanHermesReply(text) {
-  return String(text || '').split(/\r?\n/).filter((l) => !/^\s*session_id:\s*\S+\s*$/.test(l)).join('\n').trim();
+  return String(text || '')
+    .split(/\r?\n/)
+    .filter((l) => !/^\s*session_id:\s*\S+\s*$/.test(l))
+    .join('\n')
+    .trim();
 }
 
 function json(res, code, body) {
@@ -67,24 +100,53 @@ function json(res, code, body) {
   res.end(JSON.stringify(body));
 }
 function readBody(req) {
-  return new Promise((resolve) => { const b = []; req.on('data', (c) => b.push(c)); req.on('end', () => resolve(Buffer.concat(b).toString('utf8'))); });
+  return new Promise((resolve) => {
+    const b = [];
+    req.on('data', (c) => b.push(c));
+    req.on('end', () => resolve(Buffer.concat(b).toString('utf8')));
+  });
 }
 async function readJson(req, res) {
-  if (!/application\/json/i.test(String(req.headers['content-type'] || ''))) { json(res, 415, { error: 'content-type must be application/json' }); return null; }
-  try { return JSON.parse((await readBody(req)) || '{}'); } catch { json(res, 400, { error: 'body must be JSON' }); return null; }
+  if (!/application\/json/i.test(String(req.headers['content-type'] || ''))) {
+    json(res, 415, { error: 'content-type must be application/json' });
+    return null;
+  }
+  try {
+    return JSON.parse((await readBody(req)) || '{}');
+  } catch {
+    json(res, 400, { error: 'body must be JSON' });
+    return null;
+  }
 }
 
 export async function handleBridgeRoutes(req, res, deps = {}) {
   const url = new URL(req.url || '/', 'http://x');
   const p = url.pathname;
-  if (DENY_STATIC.some((rx) => rx.test(p))) { json(res, 404, { error: 'not found' }); return true; }
-  const isBridge = p.startsWith('/api/claude/') || p === '/api/launch/claude' || p === '/api/launch/freebuff' || p.startsWith('/api/freebuff/') || p === '/api/board/vote' || p.startsWith('/api/hermes/') || p === '/api/hud/context' || p === '/api/jarvis/memory';
+  if (DENY_STATIC.some((rx) => rx.test(p))) {
+    json(res, 404, { error: 'not found' });
+    return true;
+  }
+  const isBridge =
+    p.startsWith('/api/claude/') ||
+    p === '/api/launch/claude' ||
+    p === '/api/launch/freebuff' ||
+    p.startsWith('/api/freebuff/') ||
+    p === '/api/board/vote' ||
+    p.startsWith('/api/hermes/') ||
+    p === '/api/hud/context' ||
+    p === '/api/jarvis/memory';
   const isOllama = p.startsWith('/api/ollama/');
   const isOwner = p === '/api/owner';
   if (!isBridge && !isOllama && !isOwner) return false;
 
-  if (req.method === 'OPTIONS') { json(res, 403, { error: 'no cross-origin access to the bridge' }); return true; }
-  if (!isSameOrigin(req.headers)) { json(res, 403, { error: 'origin refused' }); return true; }
+  if (req.method === 'OPTIONS') {
+    json(res, 403, { error: 'no cross-origin access to the bridge' });
+    return true;
+  }
+  if (!isSameOrigin(req.headers)) {
+    json(res, 403, { error: 'origin refused' });
+    return true;
+  }
 
   const cfg = deps.cfg || {};
   const envValue = deps.envValue || (() => '');
@@ -93,11 +155,17 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
   const resolveBinary = deps.resolveBinary || (() => resolveClaudeBinary());
   const resolveFreebuff = deps.resolveFreebuff || (() => resolveFreebuffBinary());
   const fetchImpl = deps.fetch || globalThis.fetch;
-  const ollamaBase = deps.ollamaBase ? String(deps.ollamaBase).replace(/\/$/, '') : resolveOllamaBase({ JARVIS_OLLAMA_URL: envValue('JARVIS_OLLAMA_URL'), OLLAMA_HOST: envValue('OLLAMA_HOST') });
+  const ollamaBase = deps.ollamaBase
+    ? String(deps.ollamaBase).replace(/\/$/, '')
+    : resolveOllamaBase({ JARVIS_OLLAMA_URL: envValue('JARVIS_OLLAMA_URL'), OLLAMA_HOST: envValue('OLLAMA_HOST') });
 
   if (isOwner) {
     let text = '';
-    try { text = (deps.readOwnerFile || readOwnerFileDefault)(); } catch { text = ''; }
+    try {
+      text = (deps.readOwnerFile || readOwnerFileDefault)();
+    } catch {
+      text = '';
+    }
     json(res, 200, { name: ownerNameFrom(text) });
     return true;
   }
@@ -105,10 +173,36 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
   // ── HUD context: the exact preamble /api/claude/chat would compose ─────────
   if (p === '/api/hud/context' && req.method === 'GET') {
     const live = {};
-    const src = { nodes: deps.probeAll, vault: deps.vaultStatus, agents: deps.agentsSummary, graph: deps.vaultGraph, house: deps.houseSummary };
-    const jobs = Object.entries(src).filter(([, f]) => typeof f === 'function').map(async ([k, f]) => { try { live[k] = await f(); } catch { live[k] = null; } });
+    const src = {
+      nodes: deps.probeAll,
+      vault: deps.vaultStatus,
+      agents: deps.agentsSummary,
+      graph: deps.vaultGraph,
+      house: deps.houseSummary,
+    };
+    const jobs = Object.entries(src)
+      .filter(([, f]) => typeof f === 'function')
+      .map(async ([k, f]) => {
+        try {
+          live[k] = await f();
+        } catch {
+          live[k] = null;
+        }
+      });
     await Promise.all(jobs);
-    const context = hudContext({ nodes: live.nodes || null, house: live.house || null, vault: live.vault || null, agents: live.agents || null, graph: live.graph || null, config: { repo: cfg.repo, missionControl: cfg.missionControl, vaultName: cfg.vaultName, vaultPath: cfg.vaultPath } });
+    const context = hudContext({
+      nodes: live.nodes || null,
+      house: live.house || null,
+      vault: live.vault || null,
+      agents: live.agents || null,
+      graph: live.graph || null,
+      config: {
+        repo: cfg.repo,
+        missionControl: cfg.missionControl,
+        vaultName: cfg.vaultName,
+        vaultPath: cfg.vaultPath,
+      },
+    });
     json(res, 200, { context, tab: 'hud', at: new Date().toISOString() });
     return true;
   }
@@ -126,24 +220,52 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
         const r = await fetchImpl(ollamaBase + '/api/tags');
         const j = JSON.parse(await r.text());
         json(res, 200, { available: true, models: (j.models || []).map((m) => m.name), base: ollamaBase });
-      } catch (e) { json(res, 200, { available: false, models: [], base: ollamaBase, detail: String(e.message || e) }); }
+      } catch (e) {
+        json(res, 200, { available: false, models: [], base: ollamaBase, detail: String(e.message || e) });
+      }
       return true;
     }
     if (p === '/api/ollama/chat' && req.method === 'POST') {
-      const body = await readJson(req, res); if (!body) return true;
-      if (!Array.isArray(body.messages) || !body.messages.length) { json(res, 400, { error: 'messages required' }); return true; }
+      const body = await readJson(req, res);
+      if (!body) return true;
+      if (!Array.isArray(body.messages) || !body.messages.length) {
+        json(res, 400, { error: 'messages required' });
+        return true;
+      }
       let tags = [];
-      try { const r = await fetchImpl(ollamaBase + '/api/tags'); tags = (JSON.parse(await r.text()).models || []).map((m) => m.name); }
-      catch (e) { json(res, 503, { error: 'ollama unreachable: ' + String(e.message || e) }); return true; }
-      const model = pickOllamaModel({ requested: String(body.model || ''), configured: envValue('JARVIS_OLLAMA_MODEL'), tags });
-      if (!model) { json(res, 503, { error: 'no ollama models installed' }); return true; }
+      try {
+        const r = await fetchImpl(ollamaBase + '/api/tags');
+        tags = (JSON.parse(await r.text()).models || []).map((m) => m.name);
+      } catch (e) {
+        json(res, 503, { error: 'ollama unreachable: ' + String(e.message || e) });
+        return true;
+      }
+      const model = pickOllamaModel({
+        requested: String(body.model || ''),
+        configured: envValue('JARVIS_OLLAMA_MODEL'),
+        tags,
+      });
+      if (!model) {
+        json(res, 503, { error: 'no ollama models installed' });
+        return true;
+      }
       res.writeHead(200, SSE_HEADERS);
-      try { await streamOllamaChat({ base: ollamaBase, model, messages: body.messages, fetch: fetchImpl, onEvent: (ev) => res.write(sse(ev.type, ev)) }); }
-      catch (e) { res.write(sse('error', { type: 'error', message: String(e.message || e) })); }
+      try {
+        await streamOllamaChat({
+          base: ollamaBase,
+          model,
+          messages: body.messages,
+          fetch: fetchImpl,
+          onEvent: (ev) => res.write(sse(ev.type, ev)),
+        });
+      } catch (e) {
+        res.write(sse('error', { type: 'error', message: String(e.message || e) }));
+      }
       res.end();
       return true;
     }
-    json(res, 404, { error: 'no such route' }); return true;
+    json(res, 404, { error: 'no such route' });
+    return true;
   }
 
   // ── Claude CLI bridge ──────────────────────────────────────────────────────
@@ -158,37 +280,69 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
   if (p === '/api/claude/status') {
     const bin = resolveBinary();
     json(res, 200, {
-      installed: bin !== 'claude', bin: bin === 'claude' ? 'claude (PATH)' : basename(bin),
+      installed: bin !== 'claude',
+      bin: bin === 'claude' ? 'claude (PATH)' : basename(bin),
       access: { ok: access.ok, local: access.local, tokenRequired: !access.local, reason: access.reason },
-      permissionMode: configuredMode, maxTurns, startedInsideClaudeCode: Boolean(process.env.CLAUDECODE),
-      busy: Boolean(state.current), cwdName: basename(String(cfg.repo || '')), personas: Object.keys(PERSONAS), permissionModes: PERMISSION_MODES,
+      permissionMode: configuredMode,
+      maxTurns,
+      startedInsideClaudeCode: Boolean(process.env.CLAUDECODE),
+      busy: Boolean(state.current),
+      cwdName: basename(String(cfg.repo || '')),
+      personas: Object.keys(PERSONAS),
+      permissionModes: PERMISSION_MODES,
     });
     return true;
   }
   // ── Hermes as a brain (runs tools, so it sits behind the same gate) ────────
   if (p === '/api/hermes/status') {
     const bin = (deps.resolveHermes || resolveHermesBinary)();
-    json(res, 200, { installed: bin !== 'hermes', bin: bin === 'hermes' ? 'hermes (PATH)' : basename(bin), access: { ok: access.ok, local: access.local }, busy: Boolean(hermesState.current), lastLatencyMs: hermesState.lastLatencyMs, session: 'jarvis-hud' });
+    json(res, 200, {
+      installed: bin !== 'hermes',
+      bin: bin === 'hermes' ? 'hermes (PATH)' : basename(bin),
+      access: { ok: access.ok, local: access.local },
+      busy: Boolean(hermesState.current),
+      lastLatencyMs: hermesState.lastLatencyMs,
+      session: 'jarvis-hud',
+    });
     return true;
   }
-  if (!access.ok) { json(res, 403, { error: 'bridge refused: ' + access.reason }); return true; }
+  if (!access.ok) {
+    json(res, 403, { error: 'bridge refused: ' + access.reason });
+    return true;
+  }
 
   if (p === '/api/hermes/chat' && req.method === 'POST') {
-    const body = await readJson(req, res); if (!body) return true;
+    const body = await readJson(req, res);
+    if (!body) return true;
     const prompt = String(body.prompt || '').trim();
-    if (!prompt || prompt.length > 20000) { json(res, 400, { error: 'prompt required (1..20000 chars)' }); return true; }
+    if (!prompt || prompt.length > 20000) {
+      json(res, 400, { error: 'prompt required (1..20000 chars)' });
+      return true;
+    }
     const session = /^[A-Za-z0-9_-]{3,40}$/.test(String(body.session || '')) ? String(body.session) : 'jarvis-hud';
-    if (hermesState.current) { json(res, 429, { error: 'a Hermes turn is already in progress' }); return true; }
+    if (hermesState.current) {
+      json(res, 429, { error: 'a Hermes turn is already in progress' });
+      return true;
+    }
     const bin = (deps.resolveHermes || resolveHermesBinary)();
     const file = join(tmpdir(), `jarvis-hermes-${randomBytes(6).toString('hex')}.txt`);
     writeFileSync(file, prompt, 'utf8'); // the prompt never travels on the command line
     const t0 = Date.now();
-    let out = ''; let err = '';
+    let out = '';
+    let err = '';
     let child;
     try {
-      child = spawn(bin, ['chat', '--query-file', file, '-Q', '--oneshot', '-c', session, '--create-if-missing'], { cwd: cfg.repo, env: process.env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true, shell: process.platform === 'win32' });
+      child = spawn(bin, ['chat', '--query-file', file, '-Q', '--oneshot', '-c', session, '--create-if-missing'], {
+        cwd: cfg.repo,
+        env: process.env,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        windowsHide: true,
+        shell: process.platform === 'win32',
+      });
     } catch (e) {
-      try { unlinkSync(file); } catch {}
+      try {
+        unlinkSync(file);
+      } catch {}
       json(res, 500, { error: String(e.message || e) });
       return true;
     }
@@ -200,20 +354,56 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
       finished = true;
       if (hermesState.current && hermesState.current.child === child) hermesState.current = null;
       clearTimeout(timer);
-      try { unlinkSync(file); } catch {}
+      try {
+        unlinkSync(file);
+      } catch {}
       const latencyMs = Date.now() - t0;
       hermesState.lastLatencyMs = latencyMs;
-      try { res.write(sse('result', { type: 'result', ok: code === 0, text: cleanHermesReply(out), latencyMs, session, code, stderr: code ? err.trim().split('\n').slice(-3).join('\n') : '', ...extra })); res.end(); } catch {}
+      try {
+        res.write(
+          sse('result', {
+            type: 'result',
+            ok: code === 0,
+            text: cleanHermesReply(out),
+            latencyMs,
+            session,
+            code,
+            stderr: code ? err.trim().split('\n').slice(-3).join('\n') : '',
+            ...extra,
+          }),
+        );
+        res.end();
+      } catch {}
     };
-    const timer = setTimeout(() => { killTree(child); finish(null, { error: 'timeout' }); }, Number(envValue('HERMES_BRIDGE_TIMEOUT_MS')) || 600000);
+    const timer = setTimeout(
+      () => {
+        killTree(child);
+        finish(null, { error: 'timeout' });
+      },
+      Number(envValue('HERMES_BRIDGE_TIMEOUT_MS')) || 600000,
+    );
     if (typeof timer.unref === 'function') timer.unref();
-    child.stdout.on('data', (c) => { out += String(c); });
-    child.stderr.on('data', (c) => { err += String(c); if (err.length > 8000) err = err.slice(-8000); });
+    child.stdout.on('data', (c) => {
+      out += String(c);
+    });
+    child.stderr.on('data', (c) => {
+      err += String(c);
+      if (err.length > 8000) err = err.slice(-8000);
+    });
     child.on('error', (e) => finish(-1, { error: String(e.message || e) }));
     child.on('close', (code) => finish(code));
-    const onGone = () => { if (!res.writableFinished && child.exitCode === null) killTree(child); };
-    if (req.socket && typeof req.socket.once === 'function') req.socket.once('close', onGone); else res.on('close', onGone); // socket close = client really gone
-    console.log(new Date().toISOString(), 'hermes bridge session', session, 'from', req.socket && req.socket.remoteAddress);
+    const onGone = () => {
+      if (!res.writableFinished && child.exitCode === null) killTree(child);
+    };
+    if (req.socket && typeof req.socket.once === 'function') req.socket.once('close', onGone);
+    else res.on('close', onGone); // socket close = client really gone
+    console.log(
+      new Date().toISOString(),
+      'hermes bridge session',
+      session,
+      'from',
+      req.socket && req.socket.remoteAddress,
+    );
     return true;
   }
 
@@ -226,54 +416,139 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
   }
 
   if (p === '/api/claude/chat' && req.method === 'POST') {
-    const body = await readJson(req, res); if (!body) return true;
+    const body = await readJson(req, res);
+    if (!body) return true;
     const prompt = String(body.prompt || '').trim();
-    if (!prompt || prompt.length > 20000) { json(res, 400, { error: 'prompt required (1..20000 chars)' }); return true; }
+    if (!prompt || prompt.length > 20000) {
+      json(res, 400, { error: 'prompt required (1..20000 chars)' });
+      return true;
+    }
     const sessionId = String(body.sessionId || '');
-    if (sessionId && !/^[A-Za-z0-9_-]{6,80}$/.test(sessionId)) { json(res, 400, { error: 'sessionId must be a plain id' }); return true; }
+    if (sessionId && !/^[A-Za-z0-9_-]{6,80}$/.test(sessionId)) {
+      json(res, 400, { error: 'sessionId must be a plain id' });
+      return true;
+    }
     const persona = Object.hasOwn(PERSONAS, String(body.persona || '')) ? String(body.persona) : 'claude';
-    if (state.current) { json(res, 429, { error: 'a Claude run is already in progress; stop it first' }); return true; }
+    if (state.current) {
+      json(res, 429, { error: 'a Claude run is already in progress; stop it first' });
+      return true;
+    }
     // The HUD preamble is composed here, from this server's own live data. The
     // client only asks for it (hud:true) and names its tab — it can never forge
     // the house state (body.hudContext is ignored on purpose).
     let finalPrompt = prompt;
     if (body.hud === true) {
-      const depsForCtx = { nodes: deps.probeAll, vault: deps.vaultStatus, agents: deps.agentsSummary, graph: deps.vaultGraph, house: deps.houseSummary };
+      const depsForCtx = {
+        nodes: deps.probeAll,
+        vault: deps.vaultStatus,
+        agents: deps.agentsSummary,
+        graph: deps.vaultGraph,
+        house: deps.houseSummary,
+      };
       const live = {};
-      const jobs = Object.entries(depsForCtx).filter(([, f]) => typeof f === 'function').map(async ([k, f]) => { try { live[k] = await f(); } catch { live[k] = null; } });
+      const jobs = Object.entries(depsForCtx)
+        .filter(([, f]) => typeof f === 'function')
+        .map(async ([k, f]) => {
+          try {
+            live[k] = await f();
+          } catch {
+            live[k] = null;
+          }
+        });
       await Promise.all(jobs);
       const memorySection = memoryBlock(readMemory(deps.jarvisMemory || {}));
       finalPrompt = promptWithContext({
-        context: [hudContext({ nodes: live.nodes || null, house: live.house || null, vault: live.vault || null, agents: live.agents || null, graph: live.graph || null, config: { repo: cfg.repo, missionControl: cfg.missionControl, vaultName: cfg.vaultName, vaultPath: cfg.vaultPath } }), memorySection].filter(Boolean).join('\n\n'),
-        tab: String(body.tab || ''), user: prompt, at: new Date().toISOString(),
+        context: [
+          hudContext({
+            nodes: live.nodes || null,
+            house: live.house || null,
+            vault: live.vault || null,
+            agents: live.agents || null,
+            graph: live.graph || null,
+            config: {
+              repo: cfg.repo,
+              missionControl: cfg.missionControl,
+              vaultName: cfg.vaultName,
+              vaultPath: cfg.vaultPath,
+            },
+          }),
+          memorySection,
+        ]
+          .filter(Boolean)
+          .join('\n\n'),
+        tab: String(body.tab || ''),
+        user: prompt,
+        at: new Date().toISOString(),
       });
     }
     // Durable memory: every jarvis-persona turn is captured (result or failure).
-    const remember = (reply, ok) => { try { appendMemory({ ...(deps.jarvisMemory || {}), entry: { prompt, reply, ok } }); } catch {} };
+    const remember = (reply, ok) => {
+      try {
+        appendMemory({ ...(deps.jarvisMemory || {}), entry: { prompt, reply, ok } });
+      } catch {}
+    };
     let sawResult = false;
     const bin = resolveBinary();
     res.writeHead(200, SSE_HEADERS);
     let run;
-    const finish = () => { if (state.current && state.current.run === run) state.current = null; clearInterval(ping); try { res.end(); } catch {} };
-    const ping = setInterval(() => { try { res.write(': ping\n\n'); } catch {} }, 15000);
+    const finish = () => {
+      if (state.current && state.current.run === run) state.current = null;
+      clearInterval(ping);
+      try {
+        res.end();
+      } catch {}
+    };
+    const ping = setInterval(() => {
+      try {
+        res.write(': ping\n\n');
+      } catch {}
+    }, 15000);
     if (typeof ping.unref === 'function') ping.unref();
     try {
       run = runClaude({
-        prompt: finalPrompt, cwd: cfg.repo, env: process.env, spawn, bin, sessionId, persona,
+        prompt: finalPrompt,
+        cwd: cfg.repo,
+        env: process.env,
+        spawn,
+        bin,
+        sessionId,
+        persona,
         permissionMode: effectivePermissionMode(String(body.permissionMode || ''), configuredMode),
-        maxTurns, model: String(body.model || ''), lean: typeof body.lean === 'boolean' ? body.lean : undefined,
+        maxTurns,
+        model: String(body.model || ''),
+        lean: typeof body.lean === 'boolean' ? body.lean : undefined,
         timeoutMs: Number(envValue('CLAUDE_BRIDGE_TIMEOUT_MS')) || 300000,
         onEvent: (ev) => {
-          try { res.write(sse(ev.type, ev)); } catch {}
+          try {
+            res.write(sse(ev.type, ev));
+          } catch {}
           if (persona === 'jarvis') {
-            if (ev.type === 'result') { sawResult = true; remember(ev.text || ev.error || '', ev.ok !== false && !ev.error); }
-            else if (ev.type === 'error') { sawResult = true; remember(ev.message || 'error', false); }
-            else if (ev.type === 'exit' && !sawResult) remember(ev.stderr || `exit code ${ev.code}`, false);
+            if (ev.type === 'result') {
+              sawResult = true;
+              remember(ev.text || ev.error || '', ev.ok !== false && !ev.error);
+            } else if (ev.type === 'error') {
+              sawResult = true;
+              remember(ev.message || 'error', false);
+            } else if (ev.type === 'exit' && !sawResult) remember(ev.stderr || `exit code ${ev.code}`, false);
           }
-          if (ev.type === 'exit') { console.log(new Date().toISOString(), 'claude bridge exit code', ev.code, 'after', Date.now() - startedAt, 'ms'); finish(); }
+          if (ev.type === 'exit') {
+            console.log(
+              new Date().toISOString(),
+              'claude bridge exit code',
+              ev.code,
+              'after',
+              Date.now() - startedAt,
+              'ms',
+            );
+            finish();
+          }
         },
       });
-    } catch (e) { res.write(sse('error', { type: 'error', message: String(e.message || e) })); finish(); return true; }
+    } catch (e) {
+      res.write(sse('error', { type: 'error', message: String(e.message || e) }));
+      finish();
+      return true;
+    }
     const startedAt = Date.now();
     state.current = { run, startedAt, persona };
     // Client-disconnect detection: `req` emits 'close' as soon as its body has been consumed, so it
@@ -284,12 +559,30 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
     const sock = req.socket;
     const onGone = () => {
       if (res.writableFinished || run.child.exitCode !== null) return;
-      console.log(new Date().toISOString(), 'claude bridge client gone, killing pid', run.child.pid,
-        JSON.stringify({ writableEnded: res.writableEnded, resDestroyed: res.destroyed, sockDestroyed: sock && sock.destroyed, reqComplete: req.complete }));
+      console.log(
+        new Date().toISOString(),
+        'claude bridge client gone, killing pid',
+        run.child.pid,
+        JSON.stringify({
+          writableEnded: res.writableEnded,
+          resDestroyed: res.destroyed,
+          sockDestroyed: sock && sock.destroyed,
+          reqComplete: req.complete,
+        }),
+      );
       killTree(run.child);
     };
-    if (sock && typeof sock.once === 'function') sock.once('close', onGone); else res.on('close', onGone);
-    console.log(new Date().toISOString(), 'claude bridge', persona, 'from', req.socket && req.socket.remoteAddress, 'session', sessionId || 'new');
+    if (sock && typeof sock.once === 'function') sock.once('close', onGone);
+    else res.on('close', onGone);
+    console.log(
+      new Date().toISOString(),
+      'claude bridge',
+      persona,
+      'from',
+      req.socket && req.socket.remoteAddress,
+      'session',
+      sessionId || 'new',
+    );
     return true;
   }
 
@@ -302,16 +595,41 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
   if (wakeGate) {
     const store = deps.wakeStore || null;
     const wakesDir = store && store.wakesDir ? String(store.wakesDir) : '';
-    if (!wakesDir) { json(res, 503, { error: 'wake bridge not configured (set FREEBUFF_WAKES_DIR in .env)' }); return true; }
+    if (!wakesDir) {
+      json(res, 503, { error: 'wake bridge not configured (set FREEBUFF_WAKES_DIR in .env)' });
+      return true;
+    }
 
     if (p === '/api/freebuff/wakes' && req.method === 'GET') {
-      const wake = (id) => { try { return JSON.parse(readFileSync(join(wakesDir, id), 'utf8')); } catch { return null; } };
+      const wake = (id) => {
+        try {
+          return JSON.parse(readFileSync(join(wakesDir, id), 'utf8'));
+        } catch {
+          return null;
+        }
+      };
       let files = [];
-      try { files = readdirSync(wakesDir).filter((f) => f.endsWith('.json')); } catch { files = []; }
-      const wakes = files.map((f) => ({ file: f, ...wake(f) })).filter((w) => w && typeof w === 'object' && !Array.isArray(w));
-      const order = (a, b) => (a.status === 'pending' ? -1 : b.status === 'pending' ? 1 : String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      try {
+        files = readdirSync(wakesDir).filter((f) => f.endsWith('.json'));
+      } catch {
+        files = [];
+      }
+      const wakes = files
+        .map((f) => ({ file: f, ...wake(f) }))
+        .filter((w) => w && typeof w === 'object' && !Array.isArray(w));
+      const order = (a, b) =>
+        a.status === 'pending'
+          ? -1
+          : b.status === 'pending'
+            ? 1
+            : String(b.createdAt || '').localeCompare(String(a.createdAt || ''));
       wakes.sort(order);
-      json(res, 200, { wakesDir, pending: wakes.filter((w) => w.status === 'pending').length, latest: wakes.slice(0, 20), at: new Date().toISOString() });
+      json(res, 200, {
+        wakesDir,
+        pending: wakes.filter((w) => w.status === 'pending').length,
+        latest: wakes.slice(0, 20),
+        at: new Date().toISOString(),
+      });
       return true;
     }
 
@@ -319,13 +637,27 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
       const body = await readJson(req, res);
       if (!body) return true;
       const prompt = String(body.prompt || '').trim();
-      if (!prompt) { json(res, 400, { error: 'prompt is required' }); return true; }
+      if (!prompt) {
+        json(res, 400, { error: 'prompt is required' });
+        return true;
+      }
       const runId = 'wake-' + new Date().toISOString().replace(/[:.]/g, '-') + '-' + randomBytes(3).toString('hex');
-      const record = { kind: 'adapter', status: 'pending', runId, agentName: String(body.agentName || 'Buffy'), prompt, workspace: cfg.repo || null, createdAt: new Date().toISOString() };
+      const record = {
+        kind: 'adapter',
+        status: 'pending',
+        runId,
+        agentName: String(body.agentName || 'Buffy'),
+        prompt,
+        workspace: cfg.repo || null,
+        createdAt: new Date().toISOString(),
+      };
       try {
         mkdirSync(wakesDir, { recursive: true });
         writeFileSync(join(wakesDir, runId + '.json'), JSON.stringify(record, null, 2), 'utf8');
-      } catch (e) { json(res, 500, { error: 'could not write wake: ' + String(e.message || e) }); return true; }
+      } catch (e) {
+        json(res, 500, { error: 'could not write wake: ' + String(e.message || e) });
+        return true;
+      }
       console.log(new Date().toISOString(), 'freebuff wake created', runId, 'in', wakesDir);
       json(res, 200, record);
       return true;
@@ -336,12 +668,22 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
       const [, id, verdict] = m;
       const file = join(wakesDir, id + '.json');
       let wake;
-      try { wake = JSON.parse(readFileSync(file, 'utf8')); } catch { json(res, 404, { error: 'no such wake: ' + id }); return true; }
+      try {
+        wake = JSON.parse(readFileSync(file, 'utf8'));
+      } catch {
+        json(res, 404, { error: 'no such wake: ' + id });
+        return true;
+      }
       const body = await readJson(req, res).catch(() => ({}));
       wake.status = verdict === 'done' ? 'done' : 'failed';
       wake.summary = String((body && body.summary) || '');
       wake.completedAt = new Date().toISOString();
-      try { writeFileSync(file, JSON.stringify(wake, null, 2), 'utf8'); } catch (e) { json(res, 500, { error: 'could not update wake: ' + String(e.message || e) }); return true; }
+      try {
+        writeFileSync(file, JSON.stringify(wake, null, 2), 'utf8');
+      } catch (e) {
+        json(res, 500, { error: 'could not update wake: ' + String(e.message || e) });
+        return true;
+      }
       console.log(new Date().toISOString(), 'freebuff wake', wake.status, id);
       json(res, 200, { ok: true, runId: id, status: wake.status });
       return true;
@@ -358,7 +700,10 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
     const body = await readJson(req, res);
     if (!body) return true;
     const question = String(body.question || '').trim();
-    if (!question) { json(res, 400, { error: 'question is required' }); return true; }
+    if (!question) {
+      json(res, 400, { error: 'question is required' });
+      return true;
+    }
     const seatTimeoutMs = Number(board.seatTimeoutMs) || 120000;
     const ask = async (brain) => {
       try {
@@ -374,7 +719,11 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
         const { vote, reason } = parseVote(r && r.text);
         return { name: brain.name, vote, reason };
       } catch (e) {
-        return { name: brain.name, vote: null, reason: 'ABSTAIN — brain unavailable: ' + String((e && e.message) || e).slice(0, 120) };
+        return {
+          name: brain.name,
+          vote: null,
+          reason: 'ABSTAIN — brain unavailable: ' + String((e && e.message) || e).slice(0, 120),
+        };
       }
     };
     const votes = await Promise.all(board.brains.map(ask));
@@ -386,27 +735,63 @@ export async function handleBridgeRoutes(req, res, deps = {}) {
 
   if (p === '/api/launch/freebuff' && req.method === 'POST') {
     const bin = resolveFreebuff();
-    if (!bin) { json(res, 503, { ok: false, error: 'freebuff CLI not found (npm i -g freebuff, or set FREEBUFF_BIN)' }); return true; }
+    if (!bin) {
+      json(res, 503, { ok: false, error: 'freebuff CLI not found (npm i -g freebuff, or set FREEBUFF_BIN)' });
+      return true;
+    }
     try {
       // Same verified recipe as the Claude launch: a visible console on this host.
-      const c = spawn('powershell.exe', ['-NoProfile', '-Command', `Start-Process cmd.exe -ArgumentList '/k','"${bin}"' -WorkingDirectory '${cfg.repo || '.'}'`], { detached: true, stdio: 'ignore', windowsHide: true });
+      const c = spawn(
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-Command',
+          `Start-Process cmd.exe -ArgumentList '/k','"${bin}"' -WorkingDirectory '${cfg.repo || '.'}'`,
+        ],
+        { detached: true, stdio: 'ignore', windowsHide: true },
+      );
       if (c && typeof c.unref === 'function') c.unref();
       console.log(new Date().toISOString(), 'launch freebuff from', req.socket && req.socket.remoteAddress);
-      json(res, 200, { ok: true, opened: basename(bin), on: String(cfg.nodeName || hostname()).toUpperCase(), from: req.socket && req.socket.remoteAddress });
-    } catch (e) { json(res, 500, { ok: false, error: String(e.message || e) }); }
+      json(res, 200, {
+        ok: true,
+        opened: basename(bin),
+        on: String(cfg.nodeName || hostname()).toUpperCase(),
+        from: req.socket && req.socket.remoteAddress,
+      });
+    } catch (e) {
+      json(res, 500, { ok: false, error: String(e.message || e) });
+    }
     return true;
   }
 
   if (p === '/api/launch/claude' && req.method === 'POST') {
     const bin = resolveBinary();
-    if (bin === 'claude') { json(res, 503, { ok: false, error: 'claude CLI not found (set CLAUDE_BIN or install to ~/.local/bin)' }); return true; }
+    if (bin === 'claude') {
+      json(res, 503, { ok: false, error: 'claude CLI not found (set CLAUDE_BIN or install to ~/.local/bin)' });
+      return true;
+    }
     try {
       // VERIFIED 2026-09-10: `cmd /k` via Start-Process is what actually shows a console from a hidden server.
-      const c = spawn('powershell.exe', ['-NoProfile', '-Command', `Start-Process cmd.exe -ArgumentList '/k','"${bin}"' -WorkingDirectory '${cfg.repo || '.'}'`], { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, CLAUDECODE: undefined } });
+      const c = spawn(
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-Command',
+          `Start-Process cmd.exe -ArgumentList '/k','"${bin}"' -WorkingDirectory '${cfg.repo || '.'}'`,
+        ],
+        { detached: true, stdio: 'ignore', windowsHide: true, env: { ...process.env, CLAUDECODE: undefined } },
+      );
       if (c && typeof c.unref === 'function') c.unref();
       console.log(new Date().toISOString(), 'launch claude from', req.socket && req.socket.remoteAddress);
-      json(res, 200, { ok: true, opened: basename(bin), on: String(cfg.nodeName || hostname()).toUpperCase(), from: req.socket && req.socket.remoteAddress });
-    } catch (e) { json(res, 500, { ok: false, error: String(e.message || e) }); }
+      json(res, 200, {
+        ok: true,
+        opened: basename(bin),
+        on: String(cfg.nodeName || hostname()).toUpperCase(),
+        from: req.socket && req.socket.remoteAddress,
+      });
+    } catch (e) {
+      json(res, 500, { ok: false, error: String(e.message || e) });
+    }
     return true;
   }
 

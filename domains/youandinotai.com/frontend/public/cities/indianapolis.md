@@ -1,9 +1,9 @@
 ---
-title: "Dating in Indianapolis without bots"
-description: "Dating in Indianapolis without bots. YouAndINotAI uses one timed question and a $1 check before swiping, topic boards, or the nationwide USA group chat."
+title: 'Dating in Indianapolis without bots'
+description: 'Dating in Indianapolis without bots. YouAndINotAI uses one timed question and a $1 check before swiping, topic boards, or the nationwide USA group chat.'
 date: 2026-10-01
-city: "Indianapolis"
-canonical: "https://youandinotai.com/cities/indianapolis/"
+city: 'Indianapolis'
+canonical: 'https://youandinotai.com/cities/indianapolis/'
 ---
 
 # Dating in Indianapolis without bots

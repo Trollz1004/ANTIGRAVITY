@@ -28,7 +28,9 @@ async function wireEmbed() {
     const r = await fetch('/api/config', { headers: { accept: 'application/json' } });
     const cfg = await r.json();
     base = cfg && cfg.crosslisting && cfg.crosslisting.base ? cfg.crosslisting.base : null;
-  } catch { /* status badge already reports DOWN */ }
+  } catch {
+    /* status badge already reports DOWN */
+  }
   if (frame && !frame.getAttribute('src')) {
     frame.src = base || EMBED_URL;
   }
@@ -58,18 +60,20 @@ async function probeCrosslisting() {
     badge.textContent = up ? 'UP' : 'DOWN';
     badge.className = 'voice-status ' + (up ? 'voice-status-listening' : 'voice-status-error');
     if (detail) {
-      detail.textContent = `${j.state || (up ? 'UP' : 'DOWN')} — ${j.detail || ''}${j.url ? ' (' + j.url + ')' : ''}`
-              + (up ? '' : ' Start with: cd mission-control/crosslisting-os && npm run dev');
-          }
-        } catch (e) {
-          badge.textContent = 'DOWN';
-          badge.className = 'voice-status voice-status-error';
-          if (detail) {
-            const reason = e.name === 'AbortError' ? 'timeout' : e.message;
-            detail.textContent = 'Status unavailable: ' + reason + '. Start with: cd mission-control/crosslisting-os && npm run dev';
-          }
-        }
-      }
+      detail.textContent =
+        `${j.state || (up ? 'UP' : 'DOWN')} — ${j.detail || ''}${j.url ? ' (' + j.url + ')' : ''}` +
+        (up ? '' : ' Start with: cd mission-control/crosslisting-os && npm run dev');
+    }
+  } catch (e) {
+    badge.textContent = 'DOWN';
+    badge.className = 'voice-status voice-status-error';
+    if (detail) {
+      const reason = e.name === 'AbortError' ? 'timeout' : e.message;
+      detail.textContent =
+        'Status unavailable: ' + reason + '. Start with: cd mission-control/crosslisting-os && npm run dev';
+    }
+  }
+}
 
 function initCrosslisting() {
   document.querySelector('#crosslisting-refresh')?.addEventListener('click', probeCrosslisting);

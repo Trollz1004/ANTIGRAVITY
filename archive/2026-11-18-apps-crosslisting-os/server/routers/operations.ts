@@ -1,17 +1,17 @@
-import { router, protectedProcedure } from "../_core/trpc";
-import { getOperationsOverview, getUnifiedActivityLedger } from "../db";
-import { buildSafeChannelStatus, validateListingPreflight } from "../operations";
-import { z } from "zod";
+import { router, protectedProcedure } from '../_core/trpc';
+import { getOperationsOverview, getUnifiedActivityLedger } from '../db';
+import { buildSafeChannelStatus, validateListingPreflight } from '../operations';
+import { z } from 'zod';
 
 const preflightSchema = z.object({
-  verificationStatus: z.enum(["needs_review", "verified", "blocked"]),
+  verificationStatus: z.enum(['needs_review', 'verified', 'blocked']),
   title: z.string().nullable().optional(),
   description: z.string().nullable().optional(),
   price: z.number().positive().nullable().optional(),
   availableQuantity: z.number().int().nonnegative().nullable().optional(),
   imageCount: z.number().int().nonnegative().nullable().optional(),
-  approvalStatus: z.enum(["pending", "approved", "rejected"]),
-  capability: z.enum(["api", "conditional", "prepared"]),
+  approvalStatus: z.enum(['pending', 'approved', 'rejected']),
+  capability: z.enum(['api', 'conditional', 'prepared']),
   channelEnabled: z.boolean(),
 });
 

@@ -18,13 +18,13 @@ Sources noted inline. Compiled 2026-09-17.
 
 **A. "Living worlds" optimism** — the idea that persistent-memory AI agents turn NPCs into participants rather than dialogue trees. Klang Games' **SEED** (social MMO simulation, entered early access July 2026) is the reference point people cite for what a "living" AI-populated world could look like. [Medium / Ludonode Studios](https://ludonodestudios.medium.com/how-ai-powered-npcs-are-revolutionizing-emergent-narrative-in-2026-767345697f0c), [lineage2ai.com](https://lineage2ai.com/en/ai-gaming)
 
-**B. Corporate-slop backlash** — a defensive narrative that "AI NPC" is executive-driven cost-cutting dressed as innovation. PC Gamer's widely shared piece: *"The bigwigs who want AI-generated NPCs and writing think you're too dumb to appreciate a good story—don't prove them right."* [PC Gamer](https://www.pcgamer.com/gaming-industry/game-development/the-bigwigs-who-want-ai-generated-npcs-and-writing-think-youre-too-dumb-to-appreciate-a-good-story-dont-prove-them-right/)
+**B. Corporate-slop backlash** — a defensive narrative that "AI NPC" is executive-driven cost-cutting dressed as innovation. PC Gamer's widely shared piece: _"The bigwigs who want AI-generated NPCs and writing think you're too dumb to appreciate a good story—don't prove them right."_ [PC Gamer](https://www.pcgamer.com/gaming-industry/game-development/the-bigwigs-who-want-ai-generated-npcs-and-writing-think-youre-too-dumb-to-appreciate-a-good-story-dont-prove-them-right/)
 
 **C. Viral demo-reaction clips** — short clips of people talking to an AI NPC and it doing something chaotic, funny, or oddly emotional, spreading on TikTok/YouTube independent of any actual game release (Nvidia's "Covert Protocol" voice-driven detective demo is the most-cited recent example). [Yahoo/Tom's Guide coverage](https://tech.yahoo.com/computing/articles/nvidia-ai-game-demo-puts-220013983.html), [Tom's Guide forums](https://forums.tomsguide.com/threads/nvidia-ai-npcs-freak-me-out-but-they-might-be-the-next-big-thing-for-video-games.526612/latest)
 
 ## 3. What players say they hate about AI in games right now
 
-- *"The bigwigs who want AI-generated NPCs and writing think you're too dumb to appreciate a good story—don't prove them right."* — PC Gamer, summarizing community sentiment. [PC Gamer](https://www.pcgamer.com/gaming-industry/game-development/the-bigwigs-who-want-ai-generated-npcs-and-writing-think-youre-too-dumb-to-appreciate-a-good-story-dont-prove-them-right/)
+- _"The bigwigs who want AI-generated NPCs and writing think you're too dumb to appreciate a good story—don't prove them right."_ — PC Gamer, summarizing community sentiment. [PC Gamer](https://www.pcgamer.com/gaming-industry/game-development/the-bigwigs-who-want-ai-generated-npcs-and-writing-think-youre-too-dumb-to-appreciate-a-good-story-dont-prove-them-right/)
 - Steam Community discussion thread titled plainly **"npc ai is the dumbest thing in gaming"** — representative of forum-level dismissal of the concept as a gimmick. [Steam Community](https://steamcommunity.com/discussions/forum/12/3283699032276915143/?l=czech)
 - A **2024 GDC-adjacent survey figure still cited through 2026**: 67% of players expressed concern about AI-generated content in games, and 43% said they'd avoid a game that used AI without disclosure — the disclosure/trust gap, not the tech itself, is the recurring complaint. [KnowTechie](https://knowtechie.com/gamers-backlash-ai-gaming/)
 - Underlying fear driving the backlash: AI tools read as **management using AI to squeeze more from workers, justify layoffs, and sneak "low-effort AI slop" past players** — a labor and authenticity complaint more than a technical one. [KnowTechie](https://knowtechie.com/gamers-backlash-ai-gaming/)
@@ -35,6 +35,7 @@ The campaign answers this by never using the word "AI-generated content" alone �
 ## 4. Outlets most likely to cover a game like this
 
 **Subreddits:**
+
 1. **r/MMORPG** — the default gathering point for MMO crowdfunding news and is where Massively OP's own coverage of AQWI, SpiritVale, and Hollowed Oath gets cross-posted and argued over. [r/MMORPG](https://www.reddit.com/r/MMORPG/)
 2. **r/IndieGaming** — general indie-launch audience, useful for the demo-clip and Open Collective announcement.
 3. **r/gamedev** — developers who will engage with the "every NPC is a cloud-routed agent" technical framing and can amplify it professionally.
@@ -42,11 +43,13 @@ The campaign answers this by never using the word "AI-generated content" alone �
 5. **r/patientgamers** — skeptical, longer-attention-span players whose approval reads as credibility to the MMORPG crowd, and who are the toughest and most valuable audience to win over on the trust question in item 3.
 
 **YouTube channels:**
+
 1. **Massively Overpowered** (also runs the MMO news site) — covers every notable MMO Kickstarter as a matter of course. [massivelyop.com](https://massivelyop.com/)
 2. **AI and Games**, hosted by Dr. Tommy Thompson — a decade-plus, academically credible channel specifically about AI techniques in games; already reviewed Convai's NPC builder. [AI and Games on X](https://x.com/aiandgames?lang=en), [Convai review](https://convai.com/blog/tommy-thompson-of-ai-and-games-reviews-convais-ai-npc-builder)
 3. A **Mindcraft/Emergent-Garden-style AI-Minecraft demo channel** — this content style (viral AI-agent-in-a-sandbox clips) is the closest existing audience behavior to what a DREAM Online gameplay clip needs to imitate to travel. [Frisson Labs](https://www.frisson-labs.com/ai-npcs-2026)
 
 **X accounts:**
+
 1. **@MassivelyOP** — same rationale as the YouTube channel; first mover on MMO crowdfunding news. [x.com/MassivelyOP](https://x.com/MassivelyOP)
 2. **@pcgamer** — already the outlet whose staff writer produced the most-quoted AI-NPC backlash piece; covering the story from the "we're doing disclosure right" angle is a direct rebuttal opportunity. [x.com/pcgamer](https://x.com/pcgamer/status/1617049415268634624)
 3. **@AIandGames** — same rationale as its YouTube channel, gives access to the AI-technical audience separate from the MMO audience. [x.com/AIandGames](https://x.com/aiandgames?lang=en)

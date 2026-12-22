@@ -8,7 +8,8 @@ const audit = await requestProviderBallot({
   ballotId: 'nonproduction-gemini-bridge-validation-20260819',
   proposal:
     'Validation only: confirm that Gemini can return one advisory decision through the direct official ballot bridge. This ballot changes no governance record, code, configuration, or deployment.',
-  context: 'This is an isolated provider-path validation. The required response has no authority beyond proving the request and response contract.',
+  context:
+    'This is an isolated provider-path validation. The required response has no authority beyond proving the request and response contract.',
 });
 
 await mkdir(resolve(process.cwd(), 'docs/audit'), { recursive: true });

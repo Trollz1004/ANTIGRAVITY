@@ -1,1 +1,6 @@
-export class OrbitControls { constructor() { this.target = { set() {} } } update() {} }
+export class OrbitControls {
+  constructor() {
+    this.target = { set() {} };
+  }
+  update() {}
+}

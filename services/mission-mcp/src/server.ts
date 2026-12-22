@@ -20,7 +20,7 @@ type EnvHelpers = {
   logStartupEnvCheck: (
     manifestOrDir: string,
     env?: Record<string, string | undefined>,
-    warn?: (msg: string) => void
+    warn?: (msg: string) => void,
   ) => unknown;
   buildHealthEnvLight: (opts: {
     manifestDir: string;
@@ -35,9 +35,7 @@ type EnvHelpers = {
 };
 
 function findManifestDir(baseDir: string): string {
-  return fs.existsSync(path.join(baseDir, 'env.required.json'))
-    ? baseDir
-    : path.resolve(baseDir, '..');
+  return fs.existsSync(path.join(baseDir, 'env.required.json')) ? baseDir : path.resolve(baseDir, '..');
 }
 
 function loadMissionMcpEnvHelpers(): EnvHelpers {
@@ -180,7 +178,7 @@ async function startHttp() {
 }
 
 const IS_MAIN_MODULE = Boolean(
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url)),
 );
 const transport = process.env.MISSION_MCP_TRANSPORT;
 

@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import {
-  X,
-  Key,
-  Shield,
-  Save,
-  CheckCircle2,
-  HardDrive,
-  Cpu,
-  Lock,
-  Sparkles,
-} from 'lucide-react';
+import { X, Key, Shield, Save, CheckCircle2, HardDrive, Cpu, Lock, Sparkles } from 'lucide-react';
 import { UserApiKeys } from '../types';
 
 interface SettingsModalProps {
@@ -18,11 +8,7 @@ interface SettingsModalProps {
   onSaveKeys: (keys: UserApiKeys) => void;
 }
 
-export const SettingsModal: React.FC<SettingsModalProps> = ({
-  isOpen,
-  onClose,
-  onSaveKeys,
-}) => {
+export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose, onSaveKeys }) => {
   const [keys, setKeys] = useState<UserApiKeys>({
     anthropic: '',
     google: '',
@@ -54,7 +40,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     e.preventDefault();
     localStorage.setItem('opus_user_keys', JSON.stringify(keys));
     localStorage.setItem('opus_platform_contribution', allocation);
-    
+
     // Securely log the user's preference locally
     console.log('[OpusPawClaw Local Vault] Platform contribution preference recorded locally:', {
       selection: allocation,
@@ -85,12 +71,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <Key className="h-5 w-5" />
           </div>
           <div>
-            <h3 className="text-lg font-bold text-white tracking-tight">
-              Workstation Engine & BYOK Keys
-            </h3>
-            <p className="text-xs text-[#64748b]">
-              Keys stay 100% on your machine in encrypted local storage
-            </p>
+            <h3 className="text-lg font-bold text-white tracking-tight">Workstation Engine & BYOK Keys</h3>
+            <p className="text-xs text-[#64748b]">Keys stay 100% on your machine in encrypted local storage</p>
           </div>
         </div>
 
@@ -168,9 +150,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="flex items-center gap-3">
               <Shield className="h-5 w-5 text-[#ffb300]" />
               <div>
-                <div className="text-xs font-semibold text-white">
-                  Use Cloudflare Edge Proxy (Subscribers)
-                </div>
+                <div className="text-xs font-semibold text-white">Use Cloudflare Edge Proxy (Subscribers)</div>
                 <div className="text-[10px] text-[#64748b]">
                   api.aidoesitall.website/v1/chat (Uses your pooled monthly credits)
                 </div>
@@ -196,7 +176,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </span>
             </div>
             <p className="text-[11px] text-[#94a3b8] leading-relaxed">
-              Select your preference for the 10% platform contribution allocation. This choice is optional and does not affect core product functionality, license validity, or application performance.
+              Select your preference for the 10% platform contribution allocation. This choice is optional and does not
+              affect core product functionality, license validity, or application performance.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
@@ -210,12 +191,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 }`}
               >
                 <div className="flex items-center justify-between w-full">
-                  <span className="text-xs font-bold text-white">
-                    Pediatric Medical Care
-                  </span>
-                  {allocation === 'pediatric' && (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#00d4ff]" />
-                  )}
+                  <span className="text-xs font-bold text-white">Pediatric Medical Care</span>
+                  {allocation === 'pediatric' && <CheckCircle2 className="h-3.5 w-3.5 text-[#00d4ff]" />}
                 </div>
                 <span className="text-[10px] text-[#64748b] mt-1">
                   Direct healthcare and support for children in need
@@ -235,9 +212,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <span className="text-xs font-bold text-white">
                     Free Market Advocacy (Political Action Committee)
                   </span>
-                  {allocation === 'pac' && (
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#ffb300]" />
-                  )}
+                  {allocation === 'pac' && <CheckCircle2 className="h-3.5 w-3.5 text-[#ffb300]" />}
                 </div>
                 <span className="text-[10px] text-[#64748b] mt-1">
                   Advocacy for decentralized enterprise and economic freedom

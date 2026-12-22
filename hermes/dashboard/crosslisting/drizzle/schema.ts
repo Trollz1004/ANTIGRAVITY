@@ -36,7 +36,11 @@ export const products = mysqlTable(
     format: varchar("format", { length: 80 }),
     attributes: json("attributes"),
     description: text("description"),
-    verificationStatus: mysqlEnum("verificationStatus", ["needs_review", "verified", "blocked"])
+    verificationStatus: mysqlEnum("verificationStatus", [
+      "needs_review",
+      "verified",
+      "blocked",
+    ])
       .default("needs_review")
       .notNull(),
     verifiedAt: timestamp("verifiedAt"),
@@ -44,7 +48,10 @@ export const products = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("products_sku_unique").on(table.sku), index("products_upc_index").on(table.upc)]
+  table => [
+    uniqueIndex("products_sku_unique").on(table.sku),
+    index("products_upc_index").on(table.upc),
+  ]
 );
 
 export const productMedia = mysqlTable(
@@ -54,7 +61,9 @@ export const productMedia = mysqlTable(
     productId: int("productId").notNull(),
     url: text("url").notNull(),
     altText: varchar("altText", { length: 255 }),
-    mediaType: mysqlEnum("mediaType", ["image", "video", "document"]).default("image").notNull(),
+    mediaType: mysqlEnum("mediaType", ["image", "video", "document"])
+      .default("image")
+      .notNull(),
     isPrimary: boolean("isPrimary").default(false).notNull(),
     verified: boolean("verified").default(false).notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -69,7 +78,9 @@ export const inventoryRecords = mysqlTable(
     productId: int("productId").notNull(),
     onHandQuantity: int("onHandQuantity").default(0).notNull(),
     reservedQuantity: int("reservedQuantity").default(0).notNull(),
-    locationKey: varchar("locationKey", { length: 128 }).default("llc-primary").notNull(),
+    locationKey: varchar("locationKey", { length: 128 })
+      .default("llc-primary")
+      .notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
   table => [uniqueIndex("inventory_records_product_unique").on(table.productId)]
@@ -80,8 +91,13 @@ export const inventoryMovements = mysqlTable(
   {
     id: int("id").autoincrement().primaryKey(),
     productId: int("productId").notNull(),
-    movementType: mysqlEnum("movementType", ["receive", "reserve", "release", "sale", "adjustment"])
-      .notNull(),
+    movementType: mysqlEnum("movementType", [
+      "receive",
+      "reserve",
+      "release",
+      "sale",
+      "adjustment",
+    ]).notNull(),
     onHandDelta: int("onHandDelta").default(0).notNull(),
     reservedDelta: int("reservedDelta").default(0).notNull(),
     reason: varchar("reason", { length: 255 }).notNull(),
@@ -89,15 +105,23 @@ export const inventoryMovements = mysqlTable(
     actorUserId: int("actorUserId"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [index("inventory_movements_product_index").on(table.productId), index("inventory_movements_correlation_index").on(table.correlationId)]
+  table => [
+    index("inventory_movements_product_index").on(table.productId),
+    index("inventory_movements_correlation_index").on(table.correlationId),
+  ]
 );
 
 export const marketplaceChannels = mysqlTable(
   "marketplace_channels",
   {
     id: int("id").autoincrement().primaryKey(),
-    code: mysqlEnum("code", ["ebay", "google_merchant", "facebook_marketplace", "mercari", "poshmark"])
-      .notNull(),
+    code: mysqlEnum("code", [
+      "ebay",
+      "google_merchant",
+      "facebook_marketplace",
+      "mercari",
+      "poshmark",
+    ]).notNull(),
     displayName: varchar("displayName", { length: 100 }).notNull(),
     capability: mysqlEnum("capability", ["api", "conditional", "prepared"])
       .default("prepared")
@@ -122,13 +146,23 @@ export const credentialConnections = mysqlTable(
     secretRef: varchar("secretRef", { length: 512 }),
     configured: boolean("configured").default(false).notNull(),
     lastVerifiedAt: timestamp("lastVerifiedAt"),
-    lastVerificationStatus: mysqlEnum("lastVerificationStatus", ["not_checked", "valid", "invalid", "unavailable"])
+    lastVerificationStatus: mysqlEnum("lastVerificationStatus", [
+      "not_checked",
+      "valid",
+      "invalid",
+      "unavailable",
+    ])
       .default("not_checked")
       .notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("credential_connections_channel_key_unique").on(table.channelId, table.secretKeyName)]
+  table => [
+    uniqueIndex("credential_connections_channel_key_unique").on(
+      table.channelId,
+      table.secretKeyName
+    ),
+  ]
 );
 
 export const policyMappings = mysqlTable(
@@ -136,8 +170,14 @@ export const policyMappings = mysqlTable(
   {
     id: int("id").autoincrement().primaryKey(),
     channelId: int("channelId").notNull(),
-    policyType: mysqlEnum("policyType", ["fulfillment", "return", "payment", "location", "category", "listing_rule"])
-      .notNull(),
+    policyType: mysqlEnum("policyType", [
+      "fulfillment",
+      "return",
+      "payment",
+      "location",
+      "category",
+      "listing_rule",
+    ]).notNull(),
     policyKey: varchar("policyKey", { length: 128 }).notNull(),
     policyValue: text("policyValue").notNull(),
     active: boolean("active").default(true).notNull(),
@@ -154,7 +194,16 @@ export const channelListings = mysqlTable(
     productId: int("productId").notNull(),
     channelId: int("channelId").notNull(),
     externalListingId: varchar("externalListingId", { length: 160 }),
-    state: mysqlEnum("state", ["draft", "review", "approved", "submitted", "active", "sold", "ended", "error"])
+    state: mysqlEnum("state", [
+      "draft",
+      "review",
+      "approved",
+      "submitted",
+      "active",
+      "sold",
+      "ended",
+      "error",
+    ])
       .default("draft")
       .notNull(),
     payload: json("payload"),
@@ -164,7 +213,13 @@ export const channelListings = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("channel_listings_product_channel_unique").on(table.productId, table.channelId), index("channel_listings_state_index").on(table.state)]
+  table => [
+    uniqueIndex("channel_listings_product_channel_unique").on(
+      table.productId,
+      table.channelId
+    ),
+    index("channel_listings_state_index").on(table.state),
+  ]
 );
 
 export const channelSaleEvents = mysqlTable(
@@ -176,21 +231,33 @@ export const channelSaleEvents = mysqlTable(
     externalEventId: varchar("externalEventId", { length: 160 }).notNull(),
     externalListingId: varchar("externalListingId", { length: 160 }).notNull(),
     quantity: int("quantity").notNull(),
-    status: mysqlEnum("status", ["received", "applied", "duplicate", "blocked"]).default("received").notNull(),
+    status: mysqlEnum("status", ["received", "applied", "duplicate", "blocked"])
+      .default("received")
+      .notNull(),
     details: json("details"),
     occurredAt: timestamp("occurredAt").notNull(),
     reconciledAt: timestamp("reconciledAt"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [uniqueIndex("channel_sale_events_channel_external_unique").on(table.channelId, table.externalEventId), index("channel_sale_events_product_index").on(table.productId)]
+  table => [
+    uniqueIndex("channel_sale_events_channel_external_unique").on(
+      table.channelId,
+      table.externalEventId
+    ),
+    index("channel_sale_events_product_index").on(table.productId),
+  ]
 );
 
 export const approvalRequests = mysqlTable(
   "approval_requests",
   {
     id: int("id").autoincrement().primaryKey(),
-    subjectType: mysqlEnum("subjectType", ["listing", "inventory", "profile", "channel"])
-      .notNull(),
+    subjectType: mysqlEnum("subjectType", [
+      "listing",
+      "inventory",
+      "profile",
+      "channel",
+    ]).notNull(),
     subjectId: int("subjectId").notNull(),
     action: varchar("action", { length: 100 }).notNull(),
     status: mysqlEnum("status", ["pending", "approved", "rejected", "expired"])
@@ -199,32 +266,62 @@ export const approvalRequests = mysqlTable(
     requestedByUserId: int("requestedByUserId"),
     decidedByUserId: int("decidedByUserId"),
     decisionNote: text("decisionNote"),
-    correlationId: varchar("correlationId", { length: 128 }).default("system").notNull(),
+    correlationId: varchar("correlationId", { length: 128 })
+      .default("system")
+      .notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     decidedAt: timestamp("decidedAt"),
   },
-  table => [index("approval_requests_status_index").on(table.status), index("approval_requests_subject_index").on(table.subjectType, table.subjectId), index("approval_requests_correlation_index").on(table.correlationId)]
+  table => [
+    index("approval_requests_status_index").on(table.status),
+    index("approval_requests_subject_index").on(
+      table.subjectType,
+      table.subjectId
+    ),
+    index("approval_requests_correlation_index").on(table.correlationId),
+  ]
 );
 
 export const exceptionQueue = mysqlTable(
   "exception_queue",
   {
     id: int("id").autoincrement().primaryKey(),
-    subjectType: mysqlEnum("subjectType", ["product", "listing", "inventory", "channel", "profile"])
-      .notNull(),
+    subjectType: mysqlEnum("subjectType", [
+      "product",
+      "listing",
+      "inventory",
+      "channel",
+      "profile",
+    ]).notNull(),
     subjectId: int("subjectId").notNull(),
-    category: mysqlEnum("category", ["incomplete", "unsupported", "validation", "submission", "inventory", "security"])
+    category: mysqlEnum("category", [
+      "incomplete",
+      "unsupported",
+      "validation",
+      "submission",
+      "inventory",
+      "security",
+    ]).notNull(),
+    severity: mysqlEnum("severity", ["low", "medium", "high", "critical"])
+      .default("medium")
       .notNull(),
-    severity: mysqlEnum("severity", ["low", "medium", "high", "critical"]).default("medium").notNull(),
     message: text("message").notNull(),
     details: json("details"),
-    status: mysqlEnum("status", ["open", "resolved", "dismissed"]).default("open").notNull(),
+    status: mysqlEnum("status", ["open", "resolved", "dismissed"])
+      .default("open")
+      .notNull(),
     resolvedByUserId: int("resolvedByUserId"),
     resolvedAt: timestamp("resolvedAt"),
-    correlationId: varchar("correlationId", { length: 128 }).default("system").notNull(),
+    correlationId: varchar("correlationId", { length: 128 })
+      .default("system")
+      .notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [index("exception_queue_status_index").on(table.status), index("exception_queue_severity_index").on(table.severity), index("exception_queue_correlation_index").on(table.correlationId)]
+  table => [
+    index("exception_queue_status_index").on(table.status),
+    index("exception_queue_severity_index").on(table.severity),
+    index("exception_queue_correlation_index").on(table.correlationId),
+  ]
 );
 
 export const automationProfiles = mysqlTable(
@@ -261,27 +358,46 @@ export const externalComponents = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("external_components_source_unique").on(table.sourceUrl)]
+  table => [
+    uniqueIndex("external_components_source_unique").on(table.sourceUrl),
+  ]
 );
 
 export const activityLogs = mysqlTable(
   "activity_logs",
   {
     id: int("id").autoincrement().primaryKey(),
-    category: mysqlEnum("category", ["catalog", "inventory", "listing", "approval", "channel", "profile", "system"])
-      .notNull(),
+    category: mysqlEnum("category", [
+      "catalog",
+      "inventory",
+      "listing",
+      "approval",
+      "channel",
+      "profile",
+      "system",
+    ]).notNull(),
     action: varchar("action", { length: 160 }).notNull(),
     subjectType: varchar("subjectType", { length: 80 }).notNull(),
     subjectId: int("subjectId"),
     actorUserId: int("actorUserId"),
     profileId: int("profileId"),
     correlationId: varchar("correlationId", { length: 128 }).notNull(),
-    outcome: mysqlEnum("outcome", ["requested", "approved", "rejected", "succeeded", "failed", "blocked"])
-      .notNull(),
+    outcome: mysqlEnum("outcome", [
+      "requested",
+      "approved",
+      "rejected",
+      "succeeded",
+      "failed",
+      "blocked",
+    ]).notNull(),
     details: json("details"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [index("activity_logs_category_index").on(table.category), index("activity_logs_correlation_index").on(table.correlationId), index("activity_logs_created_index").on(table.createdAt)]
+  table => [
+    index("activity_logs_category_index").on(table.category),
+    index("activity_logs_correlation_index").on(table.correlationId),
+    index("activity_logs_created_index").on(table.createdAt),
+  ]
 );
 
 export type User = typeof users.$inferSelect;

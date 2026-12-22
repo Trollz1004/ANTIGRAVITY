@@ -9,7 +9,8 @@
 import { connect } from 'node:net';
 
 // Header names (case-insensitive) that could carry a session, auth, or cookie value.
-const SESSION_HEADER_RE = /^(set-cookie|cookie|authorization|proxy-authorization|x-session-id|x-session-token|x-auth-token|x-api-key)$/i;
+const SESSION_HEADER_RE =
+  /^(set-cookie|cookie|authorization|proxy-authorization|x-session-id|x-session-token|x-auth-token|x-api-key)$/i;
 
 /** Strip session/auth/cookie headers from a plain object or a Headers-like iterable. Returns a plain object. */
 export function sanitizeHeaders(headers) {
@@ -27,7 +28,12 @@ export function sanitizeHeaders(headers) {
 export function tcpProbe(host, port, timeoutMs = 3000) {
   return new Promise((resolve) => {
     const socket = connect({ host, port, timeout: timeoutMs });
-    const done = (open) => { try { socket.destroy(); } catch {} resolve(open); };
+    const done = (open) => {
+      try {
+        socket.destroy();
+      } catch {}
+      resolve(open);
+    };
     socket.on('connect', () => done(true));
     socket.on('timeout', () => done(false));
     socket.on('error', () => done(false));
@@ -52,7 +58,11 @@ export async function probeService({ url, host, port, fetchImpl = fetch, timeout
     const text = await r.text();
     if (/application\/json/i.test(contentType)) {
       let json = null;
-      try { json = JSON.parse(text); } catch { /* fall through to html */ }
+      try {
+        json = JSON.parse(text);
+      } catch {
+        /* fall through to html */
+      }
       if (json) return { reachable: true, status: r.status, kind: 'json', data: json };
     }
     const tcp = await tcpProbe(host, port, timeoutMs);

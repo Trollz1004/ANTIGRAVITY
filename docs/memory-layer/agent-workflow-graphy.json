@@ -16,10 +16,7 @@
   "paymentsRecord": {
     "updated": "2026-10-17 (Joshua)",
     "status": "SETTLED - read the record, never re-test",
-    "record": [
-      "docs/PAYMENTS-TRUTH.md",
-      "docs/payment-flow-verification-2026-06-01.md"
-    ],
+    "record": ["docs/PAYMENTS-TRUTH.md", "docs/payment-flow-verification-2026-06-01.md"],
     "processor": "Square only on youandinotai.com",
     "history": "Payments are settled; the full record is docs/PAYMENTS-TRUTH.md. Read it there; never restate it here.",
     "notABlocker": "Past test charges are not a blocker and their count is irrelevant; 100% of revenue stays with the business",
@@ -148,47 +145,32 @@
           {
             "node": "T5500",
             "path": "C:\\ANTIGRAVITY\\Antigravity",
-            "shared_by": [
-              "ANT (ANTIGRAVITY Marketing Co, youandinotai.com)",
-              "AIS (Ai-Solutions.Store)"
-            ],
+            "shared_by": ["ANT (ANTIGRAVITY Marketing Co, youandinotai.com)", "AIS (Ai-Solutions.Store)"],
             "entry": "00 HOME.md",
             "sync": "Obsidian Sync"
           },
           {
             "node": "Alienware",
             "path": "C:\\DREAM\\Antigravity",
-            "shared_by": [
-              "ANT (ANTIGRAVITY Marketing Co, youandinotai.com)",
-              "AIS (Ai-Solutions.Store)"
-            ],
+            "shared_by": ["ANT (ANTIGRAVITY Marketing Co, youandinotai.com)", "AIS (Ai-Solutions.Store)"],
             "entry": "00 HOME.md",
             "sync": "Obsidian Sync"
           },
           {
             "node": "Sabretooth",
             "path": "C:\\Ai-Dream-Team\\Antigravity",
-            "shared_by": [
-              "ANT (ANTIGRAVITY Marketing Co, youandinotai.com)"
-            ],
+            "shared_by": ["ANT (ANTIGRAVITY Marketing Co, youandinotai.com)"],
             "entry": "00 HOME.md",
             "sync": "Obsidian Sync"
           },
           {
             "node": "Alienware-DRE",
             "path": "C:\\DREAM\\dream-online\\DREAM-ONLINE",
-            "shared_by": [
-              "DRE (DREAM Online MMORPG)"
-            ],
+            "shared_by": ["DRE (DREAM Online MMORPG)"],
             "note": "game-only vault, separate from the ANT/AIS vault"
           }
         ],
-        "skills": [
-          "obsidian-save",
-          "obsidian-think",
-          "obsidian-wiki-fold",
-          "obsidian-markdown"
-        ],
+        "skills": ["obsidian-save", "obsidian-think", "obsidian-wiki-fold", "obsidian-markdown"],
         "claudeCodePluginSkills": [
           "claude-obsidian:save",
           "claude-obsidian:think",
@@ -212,10 +194,7 @@
       "recall": {
         "where": "Supermemory (containerTag repo_antigravity__02249b9e7104105f)",
         "containerTag": "repo_antigravity__02249b9e7104105f",
-        "tools": [
-          "search_memory",
-          "add_memory"
-        ],
+        "tools": ["search_memory", "add_memory"],
         "authoritative": false,
         "why": "Fast cross-session recall. NEVER authoritative — it auto-injects, so a false fact re-injects forever. When it disagrees with git, git wins and the memory is FORGOTTEN, not left."
       },
@@ -298,12 +277,7 @@
       "role": "Watchdog / Node Sentry (T5500 only)",
       "heartbeatLocation": ".agents/journals/openclaw/STATE.md",
       "claudeFile": "CLAUDE.md",
-      "skillsToLoad": [
-        "t5500-node",
-        "t5500-ops",
-        "fables-house",
-        "systematic-debugging"
-      ],
+      "skillsToLoad": ["t5500-node", "t5500-ops", "fables-house", "systematic-debugging"],
       "tools": "ALL (unlimited access)",
       "dailyResearchArea": "service health, self-healing, uptime monitoring"
     },
@@ -504,10 +478,7 @@
         "id": "daily-01-seo-keyword-audit",
         "name": "SEO keyword-gap + on-page audit",
         "owner": "memory/system agent",
-        "skills": [
-          "agent-reach",
-          "growth-marketer"
-        ],
+        "skills": ["agent-reach", "growth-marketer"],
         "dailyStep": "Audit 3 keywords from seo.keywordQueue against live pages (title/meta/H1/alt/intent); score 5-point; log to vault SEO-Audit-Log; drop worst fix to marketing-inbox PENDING",
         "vaultNote": "SEO-Audit-Log",
         "minutes": 10
@@ -516,10 +487,7 @@
         "id": "daily-02-faceless-short",
         "name": "Hermes faceless short pipeline",
         "owner": "hermes",
-        "skills": [
-          "hermes-youtube-faceless-news",
-          "social-growth-engineer"
-        ],
+        "skills": ["hermes-youtube-faceless-news", "social-growth-engineer"],
         "dailyStep": "Render ONE faceless short from newest content/yesterday-news/<date>/; 3 hook variants, best wins; validate file; drop draft+evidence PENDING; log to vault YouTube-Content-Log",
         "vaultNote": "YouTube-Content-Log",
         "minutes": 15
@@ -528,10 +496,7 @@
         "id": "daily-03-avatar-live-readiness",
         "name": "Animated avatar live-stream readiness",
         "owner": "hermes/ops",
-        "skills": [
-          "hermes-youtube-avatar-head",
-          "system-connector"
-        ],
+        "skills": ["hermes-youtube-avatar-head", "system-connector"],
         "dailyStep": "Probe avatar renderer + audio + stream key + lifeline with real calls; log UP/DOWN/NEEDS-FIX with evidence to vault Live-Readiness-Log; if DOWN file mission issue, never stream blind",
         "vaultNote": "Live-Readiness-Log",
         "minutes": 10
@@ -540,10 +505,7 @@
         "id": "daily-04-funnel-experiment",
         "name": "AARRR funnel metric + ICE experiment",
         "owner": "xmarketing (Grok)",
-        "skills": [
-          "growth-marketer",
-          "supabase"
-        ],
+        "skills": ["growth-marketer", "supabase"],
         "dailyStep": "Rotate AARRR stage; measure one metric from analytics/Supabase; write hypothesis + ICE-score; append to vault Funnel-Experiments; ICE>=7 drop PENDING",
         "vaultNote": "Funnel-Experiments",
         "minutes": 10
@@ -552,10 +514,7 @@
         "id": "daily-05-skill-research-trim",
         "name": "Daily skill research + context-bloat trim",
         "owner": "all agents",
-        "skills": [
-          "self-improving-system",
-          "find-skills"
-        ],
+        "skills": ["self-improving-system", "find-skills"],
         "dailyStep": "find-skills {role-topic}; prove candidate with real call; record keep/reject 1 line in STATE.md; trim heartbeat to locations-only per heartbeat-template.md; sync preloaded skills",
         "vaultNote": "Agent-State",
         "minutes": 10
@@ -605,13 +564,7 @@
     "openviking"
   ],
   "toolsAvailable": {
-    "always": [
-      "find-skills",
-      "create-skills",
-      "skills.sh",
-      "clawhub",
-      "hermes-skill-hub"
-    ],
+    "always": ["find-skills", "create-skills", "skills.sh", "clawhub", "hermes-skill-hub"],
     "perRole": "Refer to agent.skillsToLoad above"
   },
   "contextOptimization": {
@@ -655,13 +608,7 @@
       "github-pr-workflow",
       "architecture-diagram"
     ],
-    "content-creative": [
-      "design-md",
-      "comfyui",
-      "manim-video",
-      "humanizer",
-      "motion-design"
-    ],
+    "content-creative": ["design-md", "comfyui", "manim-video", "humanizer", "motion-design"],
     "marketing-growth": [
       "growth-marketer",
       "social-growth-engineer",

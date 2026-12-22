@@ -29,7 +29,10 @@ const EXIT = { OK: 0, BAD_INPUT: 1, TARGET_DOWN: 2, AUTH: 3 };
 // every path sets process.exitCode and lets the event loop drain naturally,
 // with control flow via this ExitSignal instead of an abrupt exit.
 class ExitSignal extends Error {
-  constructor(code) { super('exit:' + code); this.code = code; }
+  constructor(code) {
+    super('exit:' + code);
+    this.code = code;
+  }
 }
 
 function fail(code, msg) {
@@ -62,7 +65,12 @@ function parseArgs(argv) {
 const portOpen = (port, ms = 1500) =>
   new Promise((res) => {
     const s = connect({ host: '127.0.0.1', port });
-    const done = (v) => { try { s.destroy(); } catch {} res(v); };
+    const done = (v) => {
+      try {
+        s.destroy();
+      } catch {}
+      res(v);
+    };
     s.setTimeout(ms);
     s.on('connect', () => done(true));
     s.on('timeout', () => done(false));
@@ -73,7 +81,12 @@ const redisPing = (ms = 2500) =>
   new Promise((res) => {
     const s = connect({ host: '127.0.0.1', port: 6379 });
     let buf = '';
-    const done = (v) => { try { s.destroy(); } catch {} res(v); };
+    const done = (v) => {
+      try {
+        s.destroy();
+      } catch {}
+      res(v);
+    };
     s.setTimeout(ms);
     s.on('connect', () => s.write('PING\r\n'));
     s.on('data', (d) => {
@@ -105,7 +118,9 @@ async function httpCheck(url, identity, ms) {
     return { up: true, detail: 'HTTP ' + r.status + (identity ? ' · identity ok' : '') };
   } catch (e) {
     return { up: false, detail: String(e.name === 'AbortError' ? 'timeout' : e.message).slice(0, 90) };
-  } finally { clearTimeout(t); }
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 async function probeTarget(t) {
@@ -169,21 +184,35 @@ Exit code is the PowerShell process's own exit code (0 = bring-up completed).`);
 
 async function cmdHouse(argv) {
   const args = parseArgs(argv);
-  if (args.help || args.h) { helpHouse(); process.exitCode = EXIT.OK; return; }
+  if (args.help || args.h) {
+    helpHouse();
+    process.exitCode = EXIT.OK;
+    return;
+  }
   if (args.watch) {
-    fail(EXIT.BAD_INPUT,
+    fail(
+      EXIT.BAD_INPUT,
       'fable house --watch is not supported: a silent watchdog already runs FABLES-HOUSE.ps1 ' +
-      'from the Startup folder (see FABLES-HOUSE.ps1 -Watchdog). Run "fable house" for a one-shot pass; ' +
-      'run "fable audit" any time to see current state instead of starting a second watchdog.');
+        'from the Startup folder (see FABLES-HOUSE.ps1 -Watchdog). Run "fable house" for a one-shot pass; ' +
+        'run "fable audit" any time to see current state instead of starting a second watchdog.',
+    );
   }
   const script = join(REPO, 'scripts', 'fables-house', 'FABLES-HOUSE.ps1');
   if (!existsSync(script)) fail(EXIT.TARGET_DOWN, 'fable: FABLES-HOUSE.ps1 not found at ' + script);
   // -Once matches the script's own documented single-pass invocation
   // (its header comment: "-Once  (single pass, no watchdog)").
   await new Promise((resolve) => {
-    const child = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, '-Once'], { stdio: 'inherit' });
-    child.on('exit', (code) => { process.exitCode = code ?? EXIT.OK; resolve(); });
-    child.on('error', () => { process.exitCode = EXIT.TARGET_DOWN; resolve(); });
+    const child = spawn('powershell', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', script, '-Once'], {
+      stdio: 'inherit',
+    });
+    child.on('exit', (code) => {
+      process.exitCode = code ?? EXIT.OK;
+      resolve();
+    });
+    child.on('error', () => {
+      process.exitCode = EXIT.TARGET_DOWN;
+      resolve();
+    });
   });
 }
 
@@ -204,7 +233,11 @@ A port answering is never reported as UP by itself — see targets.json's
 
 async function cmdAudit(argv) {
   const args = parseArgs(argv);
-  if (args.help || args.h) { helpAudit(); process.exitCode = EXIT.OK; return; }
+  if (args.help || args.h) {
+    helpAudit();
+    process.exitCode = EXIT.OK;
+    return;
+  }
 
   const targetsPath = join(REPO, 'mission-control', 'config', 'sentry-targets.json');
   if (!existsSync(targetsPath)) fail(EXIT.TARGET_DOWN, 'fable: targets.json not found at ' + targetsPath);
@@ -268,7 +301,9 @@ async function omniFetch(path, opts = {}, timeoutMs = 120000) {
   try {
     const r = await fetch(url, { ...opts, signal: c.signal });
     return r;
-  } finally { clearTimeout(t); }
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 function classifyHttpError(status) {
@@ -280,7 +315,12 @@ function classifyHttpError(status) {
 async function omniModels({ limit = 20 } = {}) {
   const r = await omniFetch('/models', { headers: omniHeaders({}) }, 120000);
   const body = await r.json().catch(() => ({}));
-  return { ok: r.ok, status: r.status, data: body, summary: r.ok ? `${body.data?.length ?? 0} models` : `HTTP ${r.status}` };
+  return {
+    ok: r.ok,
+    status: r.status,
+    data: body,
+    summary: r.ok ? `${body.data?.length ?? 0} models` : `HTTP ${r.status}`,
+  };
 }
 
 async function omniChat({ model, message, system, messagesFile, stream, maxTokens, temperature }) {
@@ -323,7 +363,10 @@ async function omniChat({ model, message, system, messagesFile, stream, maxToken
         try {
           const j = JSON.parse(data);
           const delta = j.choices?.[0]?.delta?.content;
-          if (delta) { process.stdout.write(delta); full += delta; }
+          if (delta) {
+            process.stdout.write(delta);
+            full += delta;
+          }
         } catch {}
       }
     }
@@ -332,7 +375,12 @@ async function omniChat({ model, message, system, messagesFile, stream, maxToken
   }
 
   const text = await r.text();
-  let json; try { json = JSON.parse(text); } catch { json = null; }
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = null;
+  }
   const content = json?.choices?.[0]?.message?.content;
   return {
     ok: r.ok,
@@ -350,7 +398,12 @@ async function omniImage({ image, prompt, model }) {
   if (model) fd.append('model', model);
   const r = await omniFetch('/images/edits', { method: 'POST', headers: omniHeaders({}), body: fd });
   const text = await r.text();
-  return { ok: r.ok, status: r.status, data: { raw: text.slice(0, 500) }, summary: r.ok ? 'OK' : `HTTP ${r.status}: ${text.slice(0, 300)}` };
+  return {
+    ok: r.ok,
+    status: r.status,
+    data: { raw: text.slice(0, 500) },
+    summary: r.ok ? 'OK' : `HTTP ${r.status}: ${text.slice(0, 300)}`,
+  };
 }
 
 async function omniImageGen({ prompt, model, size, out, n }) {
@@ -360,11 +413,32 @@ async function omniImageGen({ prompt, model, size, out, n }) {
   // with 400 "Invalid image model ... Use format: provider/model" — the route validates
   // against its own image-provider list, not the chat catalog. Keep the default here.
   if (!prompt) return { ok: false, status: 0, summary: '--prompt <text> is required' };
-  const body = { model: model || 'antigravity/gemini-3.1-flash-image', prompt, n: Number(n) || 1, size: size || '1024x1024', response_format: 'b64_json' };
-  const r = await omniFetch('/images/generations', { method: 'POST', headers: omniHeaders({ 'content-type': 'application/json' }), body: JSON.stringify(body) }, 300000);
+  const body = {
+    model: model || 'antigravity/gemini-3.1-flash-image',
+    prompt,
+    n: Number(n) || 1,
+    size: size || '1024x1024',
+    response_format: 'b64_json',
+  };
+  const r = await omniFetch(
+    '/images/generations',
+    { method: 'POST', headers: omniHeaders({ 'content-type': 'application/json' }), body: JSON.stringify(body) },
+    300000,
+  );
   const text = await r.text();
-  let json; try { json = JSON.parse(text); } catch { json = null; }
-  if (!r.ok || !json?.data?.length) return { ok: false, status: r.status, data: { raw: text.slice(0, 500) }, summary: `HTTP ${r.status}: ${text.slice(0, 300)}` };
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = null;
+  }
+  if (!r.ok || !json?.data?.length)
+    return {
+      ok: false,
+      status: r.status,
+      data: { raw: text.slice(0, 500) },
+      summary: `HTTP ${r.status}: ${text.slice(0, 300)}`,
+    };
   const files = [];
   if (out) {
     mkdirSync(dirname(out), { recursive: true });
@@ -375,9 +449,13 @@ async function omniImageGen({ prompt, model, size, out, n }) {
       files.push(dest);
     });
   }
-  const bytes = json.data.map((d) => (d.b64_json ? Math.round(d.b64_json.length * 3 / 4) : 0));
-  return { ok: true, status: r.status, data: { model: body.model, files, bytes, urls: json.data.map((d) => d.url).filter(Boolean) },
-    summary: `OK — ${json.data.length} image(s) from ${body.model}, ${bytes.join('/')} bytes${files.length ? ' -> ' + files.join(', ') : ' (no --out, not saved)'}` };
+  const bytes = json.data.map((d) => (d.b64_json ? Math.round((d.b64_json.length * 3) / 4) : 0));
+  return {
+    ok: true,
+    status: r.status,
+    data: { model: body.model, files, bytes, urls: json.data.map((d) => d.url).filter(Boolean) },
+    summary: `OK — ${json.data.length} image(s) from ${body.model}, ${bytes.join('/')} bytes${files.length ? ' -> ' + files.join(', ') : ' (no --out, not saved)'}`,
+  };
 }
 
 async function omniTranscribe({ file, model }) {
@@ -387,8 +465,18 @@ async function omniTranscribe({ file, model }) {
   fd.append('model', model || 'whisper-1');
   const r = await omniFetch('/audio/transcriptions', { method: 'POST', headers: omniHeaders({}), body: fd });
   const text = await r.text();
-  let json; try { json = JSON.parse(text); } catch { json = null; }
-  return { ok: r.ok, status: r.status, data: json ?? { raw: text.slice(0, 500) }, summary: r.ok ? (json?.text ?? 'OK') : `HTTP ${r.status}: ${text.slice(0, 300)}` };
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = null;
+  }
+  return {
+    ok: r.ok,
+    status: r.status,
+    data: json ?? { raw: text.slice(0, 500) },
+    summary: r.ok ? (json?.text ?? 'OK') : `HTTP ${r.status}: ${text.slice(0, 300)}`,
+  };
 }
 
 async function omniVideo({ prompt, model, seconds }) {
@@ -397,32 +485,69 @@ async function omniVideo({ prompt, model, seconds }) {
   // has not been confirmed against a live call.
   const body = { model: model || 'auto/best-fast', prompt };
   if (seconds) body.seconds = Number(seconds);
-  const r = await omniFetch('/videos', { method: 'POST', headers: omniHeaders({ 'content-type': 'application/json' }), body: JSON.stringify(body) });
+  const r = await omniFetch('/videos', {
+    method: 'POST',
+    headers: omniHeaders({ 'content-type': 'application/json' }),
+    body: JSON.stringify(body),
+  });
   const text = await r.text();
-  return { ok: r.ok, status: r.status, data: { raw: text.slice(0, 500) }, summary: r.ok ? 'OK (route UNVERIFIED)' : `HTTP ${r.status}: ${text.slice(0, 300)}` };
+  return {
+    ok: r.ok,
+    status: r.status,
+    data: { raw: text.slice(0, 500) },
+    summary: r.ok ? 'OK (route UNVERIFIED)' : `HTTP ${r.status}: ${text.slice(0, 300)}`,
+  };
 }
 
 async function omniEmbed({ input, model }) {
   // UNVERIFIED route — same caveat as /videos.
   const body = { model: model || 'auto/best-fast', input };
-  const r = await omniFetch('/embeddings', { method: 'POST', headers: omniHeaders({ 'content-type': 'application/json' }), body: JSON.stringify(body) });
+  const r = await omniFetch('/embeddings', {
+    method: 'POST',
+    headers: omniHeaders({ 'content-type': 'application/json' }),
+    body: JSON.stringify(body),
+  });
   const text = await r.text();
-  let json; try { json = JSON.parse(text); } catch { json = null; }
-  return { ok: r.ok, status: r.status, data: json ?? { raw: text.slice(0, 500) }, summary: r.ok ? 'OK (route UNVERIFIED)' : `HTTP ${r.status}: ${text.slice(0, 300)}` };
+  let json;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    json = null;
+  }
+  return {
+    ok: r.ok,
+    status: r.status,
+    data: json ?? { raw: text.slice(0, 500) },
+    summary: r.ok ? 'OK (route UNVERIFIED)' : `HTTP ${r.status}: ${text.slice(0, 300)}`,
+  };
 }
 
 async function omniModeration({ input }) {
   // UNVERIFIED route.
-  const r = await omniFetch('/moderations', { method: 'POST', headers: omniHeaders({ 'content-type': 'application/json' }), body: JSON.stringify({ input }) });
+  const r = await omniFetch('/moderations', {
+    method: 'POST',
+    headers: omniHeaders({ 'content-type': 'application/json' }),
+    body: JSON.stringify({ input }),
+  });
   const text = await r.text();
-  return { ok: r.ok, status: r.status, data: { raw: text.slice(0, 500) }, summary: r.ok ? 'OK (route UNVERIFIED)' : `HTTP ${r.status}: ${text.slice(0, 300)}` };
+  return {
+    ok: r.ok,
+    status: r.status,
+    data: { raw: text.slice(0, 500) },
+    summary: r.ok ? 'OK (route UNVERIFIED)' : `HTTP ${r.status}: ${text.slice(0, 300)}`,
+  };
 }
 
 async function omniBatches() {
   // UNVERIFIED route.
   const r = await omniFetch('/batches', { headers: omniHeaders({}) });
   const text = await r.text();
-  return { ok: r.ok, status: r.status, data: { raw: text.slice(0, 500) }, summary: r.ok ? 'OK (route UNVERIFIED)' : `HTTP ${r.status}: ${text.slice(0, 300)}` };
+  return {
+    ok: r.ok,
+    status: r.status,
+    data: { raw: text.slice(0, 500) },
+    summary: r.ok ? 'OK (route UNVERIFIED)' : `HTTP ${r.status}: ${text.slice(0, 300)}`,
+  };
 }
 
 const OMNI_ACTIONS = {
@@ -463,11 +588,19 @@ Known combos: auto/best-coding, auto/best-reasoning, auto/best-fast all work
 
 async function cmdOmni(argv) {
   const [action, ...rest] = argv;
-  if (!action || action === '--help' || action === '-h') { helpOmni(); process.exitCode = EXIT.OK; return; }
+  if (!action || action === '--help' || action === '-h') {
+    helpOmni();
+    process.exitCode = EXIT.OK;
+    return;
+  }
   const fn = OMNI_ACTIONS[action];
   if (!fn) fail(EXIT.BAD_INPUT, `fable omni: unknown action "${action}". Run "fable omni --help".`);
   const args = parseArgs(rest);
-  if (args.help || args.h) { helpOmni(); process.exitCode = EXIT.OK; return; }
+  if (args.help || args.h) {
+    helpOmni();
+    process.exitCode = EXIT.OK;
+    return;
+  }
   try {
     const result = await fn(args);
     console.log(result.summary);
@@ -488,13 +621,15 @@ function interpolate(value, store) {
   if (m) return getPath(store, m[1]) ?? value;
   return value.replace(/\$\{([\w.]+)\}/g, (_, path) => {
     const v = getPath(store, path);
-    return v === undefined ? '' : (typeof v === 'string' ? v : JSON.stringify(v));
+    return v === undefined ? '' : typeof v === 'string' ? v : JSON.stringify(v);
   });
 }
 
 function helpWorkflow() {
   const names = existsSync(WORKFLOWS_DIR)
-    ? readdirSync(WORKFLOWS_DIR).filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''))
+    ? readdirSync(WORKFLOWS_DIR)
+        .filter((f) => f.endsWith('.json'))
+        .map((f) => f.replace(/\.json$/, ''))
     : [];
   console.log(`fable workflow <name> — run scripts/fable/workflows/<name>.json
 
@@ -506,7 +641,11 @@ Available: ${names.join(', ') || '(none found)'}`);
 
 async function cmdWorkflow(argv) {
   const [name, ...rest] = argv;
-  if (!name || name === '--help' || name === '-h') { helpWorkflow(); process.exitCode = EXIT.OK; return; }
+  if (!name || name === '--help' || name === '-h') {
+    helpWorkflow();
+    process.exitCode = EXIT.OK;
+    return;
+  }
   const path = existsSync(name) ? name : join(WORKFLOWS_DIR, name.endsWith('.json') ? name : name + '.json');
   if (!existsSync(path)) fail(EXIT.BAD_INPUT, `fable workflow: not found: ${path}`);
   const def = JSON.parse(readFileSync(path, 'utf8'));
@@ -514,14 +653,21 @@ async function cmdWorkflow(argv) {
   let failed = false;
   for (const [i, step] of (def.steps || []).entries()) {
     const fn = OMNI_ACTIONS[step.omni];
-    if (!fn) { console.error(`step ${i}: unknown omni action "${step.omni}"`); failed = true; break; }
+    if (!fn) {
+      console.error(`step ${i}: unknown omni action "${step.omni}"`);
+      failed = true;
+      break;
+    }
     const args = {};
     for (const [k, v] of Object.entries(step.args || {})) args[k] = interpolate(v, store);
     console.log(`--- step ${i}: omni ${step.omni} ---`);
     const result = await fn(args);
     console.log(result.summary);
     if (step.saveAs) store[step.saveAs] = result.data ?? result;
-    if (!result.ok) { failed = true; break; }
+    if (!result.ok) {
+      failed = true;
+      break;
+    }
   }
   process.exitCode = failed ? EXIT.TARGET_DOWN : EXIT.OK;
 }
@@ -538,12 +684,17 @@ Usage: fable mcp`);
 function listMcpFile(path, label) {
   if (!existsSync(path)) return [];
   let d;
-  try { d = JSON.parse(readFileSync(path, 'utf8')); } catch { return []; }
+  try {
+    d = JSON.parse(readFileSync(path, 'utf8'));
+  } catch {
+    return [];
+  }
   const servers = d.mcpServers || {};
   const rows = [];
   for (const [name, cfg] of Object.entries(servers)) {
     if (!cfg || typeof cfg !== 'object') continue;
-    let transport, scriptPresent = '';
+    let transport,
+      scriptPresent = '';
     if (cfg.url) {
       transport = 'http: ' + String(cfg.url).replace(/\?.*$/, '').slice(0, 50);
     } else if (cfg.command) {
@@ -560,7 +711,11 @@ function listMcpFile(path, label) {
 
 async function cmdMcp(argv) {
   const args = parseArgs(argv);
-  if (args.help || args.h) { helpMcp(); process.exitCode = EXIT.OK; return; }
+  if (args.help || args.h) {
+    helpMcp();
+    process.exitCode = EXIT.OK;
+    return;
+  }
 
   const rows = [
     ...listMcpFile(join(REPO, '.mcp.json'), '.mcp.json'),
@@ -650,13 +805,21 @@ function resolveBash() {
 
 async function cmdLedger(argv) {
   const args = parseArgs(argv);
-  if (args.help || args.h) { helpLedger(); process.exitCode = EXIT.OK; return; }
+  if (args.help || args.h) {
+    helpLedger();
+    process.exitCode = EXIT.OK;
+    return;
+  }
 
   if (args.tail !== undefined) {
     const n = args.tail === true ? '30' : String(args.tail);
     const sh = toBashPath(join(REPO, 'ops', 'buzz', 'ledger-tail.sh'));
     const r = await runScript(resolveBash(), [sh, n]);
-    if (r.missing) fail(EXIT.TARGET_DOWN, 'fable ledger --tail: bash not found — cannot run ledger-tail.sh (no PowerShell tail script exists).');
+    if (r.missing)
+      fail(
+        EXIT.TARGET_DOWN,
+        'fable ledger --tail: bash not found — cannot run ledger-tail.sh (no PowerShell tail script exists).',
+      );
     process.exitCode = r.code;
     return;
   }
@@ -665,7 +828,10 @@ async function cmdLedger(argv) {
   if (!text) fail(EXIT.BAD_INPUT, 'fable ledger: no message text given');
   const shSh = toBashPath(join(REPO, 'ops', 'buzz', 'ledger.sh'));
   const r1 = await runScript(resolveBash(), [shSh, text]);
-  if (!r1.missing) { process.exitCode = r1.code; return; }
+  if (!r1.missing) {
+    process.exitCode = r1.code;
+    return;
+  }
 
   console.error('fable ledger: bash not found, falling back to PowerShell');
   const ps1 = join(REPO, 'ops', 'buzz', 'ledger.ps1');
@@ -676,11 +842,20 @@ async function cmdLedger(argv) {
 
 // ══════════════════════════════════════════════════════════════ dns ══════
 const DNS_DOMAINS = [
-  'aidoesitall.info', 'aidoesitall.online', 'aidoesitall.store', 'aidoesitall.website',
+  'aidoesitall.info',
+  'aidoesitall.online',
+  'aidoesitall.store',
+  'aidoesitall.website',
   'ai-solutions.store',
-  'dream-online.info', 'dream-online.net', 'dream-online.org', 'dream-online.store',
+  'dream-online.info',
+  'dream-online.net',
+  'dream-online.org',
+  'dream-online.store',
   'onlinerecycle.net',
-  'untilnokidinneed.com', 'untilnokidinneed.online', 'untilnokidinneed.org', 'untilnokidinneed.store',
+  'untilnokidinneed.com',
+  'untilnokidinneed.online',
+  'untilnokidinneed.org',
+  'untilnokidinneed.store',
 ];
 
 function nslookupNS(domain) {
@@ -712,7 +887,11 @@ Usage: fable dns`);
 
 async function cmdDns(argv) {
   const args = parseArgs(argv);
-  if (args.help || args.h) { helpDns(); process.exitCode = EXIT.OK; return; }
+  if (args.help || args.h) {
+    helpDns();
+    process.exitCode = EXIT.OK;
+    return;
+  }
 
   const results = await Promise.all(DNS_DOMAINS.map(nslookupNS));
   const rows = results.map((r) => [r.domain, classifyNS(r.servers), r.servers.join(', ') || '(none)']);
@@ -749,13 +928,27 @@ async function main() {
         topHelp();
         process.exitCode = EXIT.OK;
         break;
-      case 'house': await cmdHouse(rest); break;
-      case 'audit': await cmdAudit(rest); break;
-      case 'omni': await cmdOmni(rest); break;
-      case 'workflow': await cmdWorkflow(rest); break;
-      case 'mcp': await cmdMcp(rest); break;
-      case 'ledger': await cmdLedger(rest); break;
-      case 'dns': await cmdDns(rest); break;
+      case 'house':
+        await cmdHouse(rest);
+        break;
+      case 'audit':
+        await cmdAudit(rest);
+        break;
+      case 'omni':
+        await cmdOmni(rest);
+        break;
+      case 'workflow':
+        await cmdWorkflow(rest);
+        break;
+      case 'mcp':
+        await cmdMcp(rest);
+        break;
+      case 'ledger':
+        await cmdLedger(rest);
+        break;
+      case 'dns':
+        await cmdDns(rest);
+        break;
       default:
         console.error(`fable: unknown subcommand "${cmd}"\n`);
         topHelp();

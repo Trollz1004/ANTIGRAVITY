@@ -236,7 +236,12 @@ export const appRouter = router({
           ...config,
           isAvailable: hasKey,
           status: hasKey ? ('ready' as const) : ('no-key' as const),
-          keySource: hasUserKey && availability.route === 'direct' ? ('user' as const) : hasKey ? ('env' as const) : ('none' as const),
+          keySource:
+            hasUserKey && availability.route === 'direct'
+              ? ('user' as const)
+              : hasKey
+                ? ('env' as const)
+                : ('none' as const),
           executionRoute: availability.route,
           keyHint: userKey?.keyHint ?? null,
         };
@@ -305,7 +310,9 @@ export const appRouter = router({
         .input(z.object({ proposalId: z.number() }))
         .query(({ input }) => getVotesForProposal(input.proposalId)),
 
-      identity: protectedProcedure.query(({ ctx }) => ({ voterSlug: getAuthenticatedVoterSlug(ctx.user.email) ?? null })),
+      identity: protectedProcedure.query(({ ctx }) => ({
+        voterSlug: getAuthenticatedVoterSlug(ctx.user.email) ?? null,
+      })),
 
       cast: protectedProcedure
         .input(
@@ -343,9 +350,7 @@ function getAuthenticatedVoterSlug(email: string): string | undefined {
   try {
     const mapping = JSON.parse(rawMapping) as Record<string, unknown>;
     const voterSlug = mapping[email.trim().toLowerCase()];
-    return typeof voterSlug === 'string' && VOTERS.some((voter) => voter.slug === voterSlug)
-      ? voterSlug
-      : undefined;
+    return typeof voterSlug === 'string' && VOTERS.some((voter) => voter.slug === voterSlug) ? voterSlug : undefined;
   } catch {
     return undefined;
   }

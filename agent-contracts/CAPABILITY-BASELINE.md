@@ -6,13 +6,13 @@ The shared floor of tools and skills every agent runs with, so a worker is as ca
 
 Available to every agent. For FreeBuff and its subagents these live in `~/.agents/mcp.json` (global, approved once). Each separate harness runtime (Hermes, OpenClaw, OpenCode) wires the same servers into its own MCP config and proves it can call them.
 
-| Server | Command | Purpose |
-|--------|---------|---------|
-| `brain-mcp` | `node C:\ANTIGRAVITY\brain-mcp\dist\index.js` (env `HOME=C:\Users\joshi`) | Repo truth, active context, operational telemetry |
-| `mission-mcp` | `node C:\ANTIGRAVITY\services\mission-mcp\dist\server.js` (env `HOME=C:\Users\joshi`) | Tasks, agents, files, memory in Mission Control |
-| `antigravity-files` | `npx -y @modelcontextprotocol/server-filesystem C:\ANTIGRAVITY` | Filesystem scoped to the one repo root — never outside it |
-| `playwright` | `npx -y @playwright/mcp@latest` | Browser automation for verification and webapp testing |
-| `openviking` | streamable HTTP `http://127.0.0.1:1933/mcp` (server started by `.freebuff/startup.sh`) | Context database — semantic recall (`find`/`search`), L0/L1 hierarchical reads, session memory (`remember`/`write`). Seeded: `.agents`, Obsidian vault, briefings, paperclip ops, CRM. Full protocol in `.agents/skills/openviking/SKILL.md` |
+| Server              | Command                                                                                | Purpose                                                                                                                                                                                                                                      |
+| ------------------- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `brain-mcp`         | `node C:\ANTIGRAVITY\brain-mcp\dist\index.js` (env `HOME=C:\Users\joshi`)              | Repo truth, active context, operational telemetry                                                                                                                                                                                            |
+| `mission-mcp`       | `node C:\ANTIGRAVITY\services\mission-mcp\dist\server.js` (env `HOME=C:\Users\joshi`)  | Tasks, agents, files, memory in Mission Control                                                                                                                                                                                              |
+| `antigravity-files` | `npx -y @modelcontextprotocol/server-filesystem C:\ANTIGRAVITY`                        | Filesystem scoped to the one repo root — never outside it                                                                                                                                                                                    |
+| `playwright`        | `npx -y @playwright/mcp@latest`                                                        | Browser automation for verification and webapp testing                                                                                                                                                                                       |
+| `openviking`        | streamable HTTP `http://127.0.0.1:1933/mcp` (server started by `.freebuff/startup.sh`) | Context database — semantic recall (`find`/`search`), L0/L1 hierarchical reads, session memory (`remember`/`write`). Seeded: `.agents`, Obsidian vault, briefings, paperclip ops, CRM. Full protocol in `.agents/skills/openviking/SKILL.md` |
 
 `supabase` is available read-first for docs and inspection, but any live database write routes through the Supabase seat and the judge path — the read-first allowlist is still pending judge review. A worker never gets standing write access to production data.
 
@@ -32,10 +32,10 @@ Capture learnings in your journal and `para-memory-files`. A change you want to 
 
 AGENTS.md carries repo-wide doctrine only and is not edited per agent. Per-agent identity lives natively with the agent, and Mission Control's Graphy reads it from `.agents/subagents/<id>/`:
 
-| Harness | Identity home | Capability |
-|---------|---------------|------------|
-| **Hermes** | `.agents/subagents/hermes/` — SOUL · HEARTBEAT · TOOLS · SKILLS, plus `.agents/harness-config/hermes.yaml` | inherits this file |
-| **OpenClaw** | `.agents/subagents/openclaw/` — SOUL · HEARTBEAT · TOOLS · SKILLS | inherits this file |
+| Harness      | Identity home                                                                                                                                        | Capability         |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| **Hermes**   | `.agents/subagents/hermes/` — SOUL · HEARTBEAT · TOOLS · SKILLS, plus `.agents/harness-config/hermes.yaml`                                           | inherits this file |
+| **OpenClaw** | `.agents/subagents/openclaw/` — SOUL · HEARTBEAT · TOOLS · SKILLS                                                                                    | inherits this file |
 | **OpenCode** | `.opencode/agent/opencode.md` — Claude-native skill loading: it reads the skills directory and auto-loads; there is no per-skill picker to configure | inherits this file |
 
 SOUL and HEARTBEAT are Joshua's to set — mission and status. TOOLS and SKILLS **reference this baseline rather than restating it**, so a capability change lands here once and every agent inherits it. HEARTBEAT reports `GREEN:` / `YELLOW:` / `RED:` with an evidence handle; the dashboard reads the last real status line, never the format example.

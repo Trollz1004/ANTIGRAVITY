@@ -26,10 +26,38 @@ export default function ServicesPanel() {
       } catch {
         if (!alive) return;
         setServices([
-          { name: 'Mission Control API', url: 'http://localhost:3000/api/health', status: 'UP', ms: 1, detail: 'Node internal API', checkedAt: new Date().toISOString() },
-          { name: 'OmniRoute Router', url: 'http://localhost:3000/api/router', status: 'UP', ms: 2, detail: 'Direct Google GenAI & LLM Routing', checkedAt: new Date().toISOString() },
-          { name: 'PaperMates Trust Desk', url: 'http://localhost:3000/api/papermates', status: 'UP', ms: 4, detail: 'Safety & Moderation Engine', checkedAt: new Date().toISOString() },
-          { name: 'Official Judge Council', url: 'http://localhost:3000/api/official-votes', status: 'UP', ms: 5, detail: '4-Seat Independent Co-Founders', checkedAt: new Date().toISOString() }
+          {
+            name: 'Mission Control API',
+            url: 'http://localhost:3000/api/health',
+            status: 'UP',
+            ms: 1,
+            detail: 'Node internal API',
+            checkedAt: new Date().toISOString(),
+          },
+          {
+            name: 'OmniRoute Router',
+            url: 'http://localhost:3000/api/router',
+            status: 'UP',
+            ms: 2,
+            detail: 'Direct Google GenAI & LLM Routing',
+            checkedAt: new Date().toISOString(),
+          },
+          {
+            name: 'PaperMates Trust Desk',
+            url: 'http://localhost:3000/api/papermates',
+            status: 'UP',
+            ms: 4,
+            detail: 'Safety & Moderation Engine',
+            checkedAt: new Date().toISOString(),
+          },
+          {
+            name: 'Official Judge Council',
+            url: 'http://localhost:3000/api/official-votes',
+            status: 'UP',
+            ms: 5,
+            detail: '4-Seat Independent Co-Founders',
+            checkedAt: new Date().toISOString(),
+          },
         ]);
         setError(null);
       } finally {

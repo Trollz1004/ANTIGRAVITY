@@ -1,9 +1,9 @@
 ---
-title: "Fake profiles on dating apps and the one fix that works"
-description: "Why fake profiles on dating apps keep multiplying on free services and how requiring a timed question plus a $1 check before messaging stops them."
+title: 'Fake profiles on dating apps and the one fix that works'
+description: 'Why fake profiles on dating apps keep multiplying on free services and how requiring a timed question plus a $1 check before messaging stops them.'
 date: 2026-09-25
-keyword: "fake profiles on dating apps"
-canonical: "https://youandinotai.com/blog/fake-profiles-on-dating-apps/"
+keyword: 'fake profiles on dating apps'
+canonical: 'https://youandinotai.com/blog/fake-profiles-on-dating-apps/'
 ---
 
 # Fake profiles on dating apps and the one fix that works

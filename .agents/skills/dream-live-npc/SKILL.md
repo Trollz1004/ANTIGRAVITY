@@ -28,12 +28,12 @@ into the world, and its memory persists. The world evolves because NPCs remember
 
 ## NPC Tiers (cost routing is a design constraint, not an afterthought)
 
-| Tier | Class | Brain | Memory | Budget |
-|---|---|---|---|---|
-| T0 | Ambient (crowds, vendors) | Canned pools + Ollama local for flavor lines | none persistent | $0 |
-| T1 | Named (quest givers, shopkeeps) | Ollama Cloud / OpenRouter free | per-NPC persona + episodic | free tier |
-| T2 | Story-critical (faction leaders, arcs) | Sub-based routing per THE-WHEEL | full graph memory | budget-gated |
-| T3 | World actors (economy, weather-of-politics) | Scheduled batch, not event-driven | world-state ledger | batched, $0-low |
+| Tier | Class                                       | Brain                                        | Memory                     | Budget          |
+| ---- | ------------------------------------------- | -------------------------------------------- | -------------------------- | --------------- |
+| T0   | Ambient (crowds, vendors)                   | Canned pools + Ollama local for flavor lines | none persistent            | $0              |
+| T1   | Named (quest givers, shopkeeps)             | Ollama Cloud / OpenRouter free               | per-NPC persona + episodic | free tier       |
+| T2   | Story-critical (faction leaders, arcs)      | Sub-based routing per THE-WHEEL              | full graph memory          | budget-gated    |
+| T3   | World actors (economy, weather-of-politics) | Scheduled batch, not event-driven            | world-state ledger         | batched, $0-low |
 
 Promotion/demotion is dynamic: a T1 NPC players obsess over gets promoted to T2 by
 the orchestrator; ignored T2s demote. Attention allocates budget.
@@ -47,7 +47,7 @@ Canonical event types, versioned, small payloads:
 - `npc.witnessed` {npc_id, event_type, actors[], location} — theft, combat, gift, death
 - `npc.affected` {npc_id, effect, source} — robbed, helped, saved, insulted
 - `world.tick` {region, day_phase, economy_deltas} — T3 batch input
-- `npc.idle_heartbeat` {npc_id} — low-frequency; lets NPCs *initiate* (write letters,
+- `npc.idle_heartbeat` {npc_id} — low-frequency; lets NPCs _initiate_ (write letters,
   move house, start rumors) instead of only reacting
 
 Payloads carry IDs and deltas, never full state — the agent pulls what it needs
@@ -65,7 +65,7 @@ Response ≤2s for T1 (else fallback), ≤5s T2:
 
 Fallback law: if the agent misses budget, the NPC plays a tier-appropriate canned
 line and the trigger is queued for async memory write anyway — the NPC still
-*remembers* the encounter even when it couldn't improvise in the moment. Players
+_remembers_ the encounter even when it couldn't improvise in the moment. Players
 never see a timeout; they see a terse NPC.
 
 ## Memory Schema (persistent, per NPC)
@@ -89,7 +89,7 @@ contending output against world invariants (quest integrity, economy caps, ratin
 compliance), tallies numbered scores, and breaks ties by the tally system —
 deterministic, logged, no re-rolls. This is the multi-agent tiered-judge pattern
 Joshua Coleman published over a year before this file; it is native here because
-NPC societies are multi-agent systems and *something* must outrank improvisation.
+NPC societies are multi-agent systems and _something_ must outrank improvisation.
 Judge rulings write to the world ledger so the losing NPC remembers losing.
 
 ## Safety Rails (absolute)
@@ -120,10 +120,12 @@ design invariants. Copy one piece and it falls over. That's the design.
 4. Tier routing + fallback under load — prove the ≤2s law at 100 concurrent triggers.
 5. `npc.idle_heartbeat` — prove an NPC initiates something unprompted. That's the
    demo that sells the game.
+
 - House rules: `docs/house/HOUSE-MOTION-RULE.md` and `docs/standards/AGENT-STANDARD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

@@ -92,7 +92,7 @@
   }
 
   function escHtml(s) {
-    return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    return String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   }
 
   // 1. Stream-safe cleanup: remove any blocking modal overlay & scrub mock key fragments
@@ -185,7 +185,10 @@
       const sel = document.getElementById('mos-jarvis-select');
       sel.addEventListener('change', (e) => setActiveBrain(e.target.value));
       document.getElementById('mos-jarvis-ask-btn').addEventListener('click', () => {
-        if (/^\/(index\.html)?$/.test(window.location.pathname) || window.location.pathname.includes('mission_control_jarvis_command_console')) {
+        if (
+          /^\/(index\.html)?$/.test(window.location.pathname) ||
+          window.location.pathname.includes('mission_control_jarvis_command_console')
+        ) {
           const inp = document.getElementById('input-jarvis-prompt');
           if (inp) inp.focus();
         } else {
@@ -214,7 +217,9 @@
     }
 
     // Fix layout of JARVIS Command Console so prompt input + RUN button are always visible above the fold
-    const onConsole = /^\/(index\.html)?$/.test(window.location.pathname) || window.location.pathname.includes('mission_control_jarvis_command_console');
+    const onConsole =
+      /^\/(index\.html)?$/.test(window.location.pathname) ||
+      window.location.pathname.includes('mission_control_jarvis_command_console');
     if (onConsole) {
       const dupVram = document.getElementById('stat-vram-usage');
       if (dupVram) dupVram.style.display = 'none';
@@ -383,9 +388,7 @@
     const authPill = document.getElementById('mos-jarvis-auth-pill');
     if (authPill) {
       const isUp = !bInfo || bInfo.status === 'UP';
-      authPill.textContent = isUp
-        ? `${bInfo?.version || 'ONLINE'} · OAUTH OK`
-        : `${bInfo?.status || 'CHECK'}`;
+      authPill.textContent = isUp ? `${bInfo?.version || 'ONLINE'} · OAUTH OK` : `${bInfo?.status || 'CHECK'}`;
       authPill.style.color = isUp ? '#4ade80' : '#f87171';
     }
 
@@ -511,10 +514,7 @@
   // 5. Hydrate live status & fix stale hardcoded "Codex BLOCKED" cards
   async function refreshTelemetry() {
     try {
-      const [stateRes, bridgesRes] = await Promise.all([
-        fetch('/api/mos-state.json'),
-        fetch('/api/bridges'),
-      ]);
+      const [stateRes, bridgesRes] = await Promise.all([fetch('/api/mos-state.json'), fetch('/api/bridges')]);
       if (stateRes.ok) latestState = await stateRes.json();
       if (bridgesRes.ok) {
         const bData = await bridgesRes.json();
@@ -560,7 +560,8 @@
         codexRow.querySelectorAll('span').forEach((s) => {
           if (s.textContent.trim() === 'BLOCKED') {
             s.textContent = 'ONLINE';
-            s.className = 'px-1.5 py-0.2 rounded bg-primary-container/20 text-primary font-label-status text-label-status uppercase';
+            s.className =
+              'px-1.5 py-0.2 rounded bg-primary-container/20 text-primary font-label-status text-label-status uppercase';
           }
           if (/Token expired|github-copilot-cli|ERR_TOKEN_STALE/i.test(s.textContent)) {
             if (/github-copilot-cli/i.test(s.textContent)) s.textContent = codexBridge.version || 'codex-cli 0.162.0';
@@ -648,7 +649,8 @@
     document.querySelectorAll('section .rounded-xl').forEach((card) => {
       if (/Fleet Health/i.test(card.textContent)) {
         const big = card.querySelector('.font-headline-xl');
-        if (big) big.innerHTML = `${servicesUp}<span class="text-on-surface-variant/50 font-normal">/${servicesTotal}</span>`;
+        if (big)
+          big.innerHTML = `${servicesUp}<span class="text-on-surface-variant/50 font-normal">/${servicesTotal}</span>`;
       }
       if (/Blockades/i.test(card.textContent) && codexBridge?.status === 'UP') {
         const big = card.querySelector('.font-headline-xl');
@@ -697,9 +699,15 @@
   // --- OVERVIEW TAB ---
   async function renderLiveOverviewTab(main) {
     const [stRes, mktRes, nodeRes] = await Promise.all([
-      fetch('/api/mos-state.json').then((r) => r.json()).catch(() => ({})),
-      fetch('/api/marketing/plans').then((r) => r.json()).catch(() => ({})),
-      fetch('/api/live/node').then((r) => r.json()).catch(() => ({})),
+      fetch('/api/mos-state.json')
+        .then((r) => r.json())
+        .catch(() => ({})),
+      fetch('/api/marketing/plans')
+        .then((r) => r.json())
+        .catch(() => ({})),
+      fetch('/api/live/node')
+        .then((r) => r.json())
+        .catch(() => ({})),
     ]);
     const services = stRes.services || [];
     const domains = stRes.domains || [];
@@ -755,7 +763,9 @@
         <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
           <h2 class="text-sm font-bold text-cyan-300 font-mono">LIVE T5500 PRODUCTION SERVICES (${services.length})</h2>
           <div class="divide-y divide-slate-800/80 text-xs">
-            ${services.map((s) => `
+            ${services
+              .map(
+                (s) => `
               <div class="py-2 flex items-center justify-between gap-2">
                 <div>
                   <span class="font-bold text-white">${escHtml(s.id)}</span>
@@ -767,7 +777,9 @@
                   ${s.url ? `<a href="${escHtml(s.url)}" target="_blank" rel="noopener" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 font-mono text-[10px]">open ↗</a>` : ''}
                 </div>
               </div>
-            `).join('')}
+            `,
+              )
+              .join('')}
           </div>
         </div>
 
@@ -775,7 +787,9 @@
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <h2 class="text-sm font-bold text-emerald-300 font-mono">PUBLIC DOMAINS (CLOUDFLARE TUNNEL)</h2>
             <div class="space-y-2 text-xs">
-              ${domains.map((d) => `
+              ${domains
+                .map(
+                  (d) => `
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
                   <div>
                     <div class="font-bold text-white">https://${escHtml(d.domain)}</div>
@@ -786,14 +800,18 @@
                     <a href="https://${escHtml(d.domain)}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 font-mono text-xs">Visit ↗</a>
                   </div>
                 </div>
-              `).join('')}
+              `,
+                )
+                .join('')}
             </div>
           </div>
 
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <h2 class="text-sm font-bold text-purple-300 font-mono">6 OFFICIAL OAUTH AI BRIDGES</h2>
             <div class="space-y-2 text-xs">
-              ${bridges.map((b) => `
+              ${bridges
+                .map(
+                  (b) => `
                 <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
                   <div>
                     <div class="font-bold text-white">${escHtml(b.name)}</div>
@@ -801,7 +819,9 @@
                   </div>
                   <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[10px] font-bold">${escHtml(b.status)}</span>
                 </div>
-              `).join('')}
+              `,
+                )
+                .join('')}
             </div>
           </div>
         </div>
@@ -811,7 +831,9 @@
 
   // --- AGENTS & SKILLS TAB ---
   async function renderLiveAgentsTab(main) {
-    const data = await fetch('/api/live/agents').then((r) => r.json()).catch(() => ({}));
+    const data = await fetch('/api/live/agents')
+      .then((r) => r.json())
+      .catch(() => ({}));
     const bridges = data.bridges || [];
     const skills = data.skills || [];
     const journals = data.journals || [];
@@ -827,7 +849,9 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-        ${bridges.map((b) => `
+        ${bridges
+          .map(
+            (b) => `
           <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
             <div class="flex items-center justify-between">
               <span class="font-bold text-sm text-white">${escHtml(b.name)}</span>
@@ -837,7 +861,9 @@
             <div class="text-[11px] text-slate-400">${escHtml(b.auth)}</div>
             <button data-test-brain="${escHtml(b.id)}" class="mt-2 px-3 py-1 rounded bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-500/40 text-cyan-300 text-xs font-semibold">⚡ Ping ${escHtml(b.id.toUpperCase())}</button>
           </div>
-        `).join('')}
+        `,
+          )
+          .join('')}
       </div>
 
       <div id="skill-reader-box" class="hidden bg-slate-950 border border-cyan-500/40 rounded-xl p-4 space-y-2">
@@ -857,14 +883,20 @@
     const grid = document.getElementById('skills-grid');
     const renderSkillsList = (q = '') => {
       const ql = q.trim().toLowerCase();
-      const filtered = skills.filter((s) => !ql || s.name.toLowerCase().includes(ql) || s.description.toLowerCase().includes(ql));
-      grid.innerHTML = filtered.map((s) => `
+      const filtered = skills.filter(
+        (s) => !ql || s.name.toLowerCase().includes(ql) || s.description.toLowerCase().includes(ql),
+      );
+      grid.innerHTML = filtered
+        .map(
+          (s) => `
         <div data-skill-id="${escHtml(s.id)}" class="skill-card p-3 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/50 cursor-pointer transition space-y-1">
           <div class="font-mono font-bold text-xs text-cyan-300">${escHtml(s.name)}</div>
           <div class="text-[11px] text-slate-400 line-clamp-2">${escHtml(s.description)}</div>
           <div class="text-[10px] font-mono text-slate-500">${escHtml(s.path)}</div>
         </div>
-      `).join('');
+      `,
+        )
+        .join('');
       grid.querySelectorAll('.skill-card').forEach((el) => {
         el.addEventListener('click', async () => {
           const id = el.getAttribute('data-skill-id');
@@ -891,8 +923,14 @@
 
   // --- BOARD & 50-TASK PERPETUAL WHEEL TAB ---
   async function renderLiveBoardTab(main) {
-    const data = await fetch('/api/live/board').then((r) => r.json()).catch(() => ({}));
-    const wheel = data.wheel || { tasks: [], counts: { total: 50, done: 0, in_progress: 0, todo: 0 }, goal: { allocation: [] } };
+    const data = await fetch('/api/live/board')
+      .then((r) => r.json())
+      .catch(() => ({}));
+    const wheel = data.wheel || {
+      tasks: [],
+      counts: { total: 50, done: 0, in_progress: 0, todo: 0 },
+      goal: { allocation: [] },
+    };
     const tasks = wheel.tasks || [];
     const git = data.git || {};
 
@@ -940,17 +978,21 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        ${['in_progress', 'todo', 'done'].map((col) => {
-          const colTasks = tasks.filter((t) => t.status === col);
-          const colTitle = col === 'in_progress' ? '⚡ IN PROGRESS' : col === 'todo' ? '📋 TODO QUEUE' : '✅ COMPLETED DELIVERABLES';
-          return `
+        ${['in_progress', 'todo', 'done']
+          .map((col) => {
+            const colTasks = tasks.filter((t) => t.status === col);
+            const colTitle =
+              col === 'in_progress' ? '⚡ IN PROGRESS' : col === 'todo' ? '📋 TODO QUEUE' : '✅ COMPLETED DELIVERABLES';
+            return `
             <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
               <div class="flex items-center justify-between border-b border-slate-800 pb-2">
                 <span class="font-mono font-bold text-xs text-cyan-300">${colTitle}</span>
                 <span class="px-2 py-0.5 rounded bg-slate-800 text-xs font-mono">${colTasks.length}</span>
               </div>
               <div class="space-y-2.5 max-h-[540px] overflow-y-auto pr-1">
-                ${colTasks.map((t) => `
+                ${colTasks
+                  .map(
+                    (t) => `
                   <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
                     <div class="flex items-center justify-between text-[10px] font-mono">
                       <span class="text-cyan-400 font-bold">${escHtml(t.id)} · ${escHtml(t.domain)}</span>
@@ -964,11 +1006,14 @@
                       ${t.deliverable ? `<button data-deliv="${escHtml(t.deliverable)}" class="wheel-deliv-btn px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-mono">📄 Deliverable</button>` : ''}
                     </div>
                   </div>
-                `).join('')}
+                `,
+                  )
+                  .join('')}
               </div>
             </div>
           `;
-        }).join('')}
+          })
+          .join('')}
       </div>
     `;
 
@@ -1009,7 +1054,9 @@
 
   // --- GATEWAY TAB ---
   async function renderLiveGatewayTab(main) {
-    const data = await fetch('/api/live/gateway').then((r) => r.json()).catch(() => ({}));
+    const data = await fetch('/api/live/gateway')
+      .then((r) => r.json())
+      .catch(() => ({}));
     const gateways = data.gateways || [];
 
     main.className = 'flex-1 overflow-y-auto pt-20 px-6 pb-16 space-y-6 bg-[#090d16] text-slate-100';
@@ -1023,7 +1070,9 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        ${gateways.map((g) => `
+        ${gateways
+          .map(
+            (g) => `
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <div class="flex items-center justify-between">
               <span class="font-bold text-sm text-white">${escHtml(g.name)}</span>
@@ -1034,7 +1083,9 @@
               ${(g.models || []).map((m) => `<span class="px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-200">${escHtml(m)}</span>`).join('')}
             </div>
           </div>
-        `).join('')}
+        `,
+          )
+          .join('')}
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-3">
@@ -1071,7 +1122,9 @@
 
   // --- MEMORY (OBSIDIAN VAULT + GRAPHIFY CODE SEARCH) TAB ---
   async function renderLiveMemoryTab(main) {
-    const data = await fetch('/api/live/memory').then((r) => r.json()).catch(() => ({}));
+    const data = await fetch('/api/live/memory')
+      .then((r) => r.json())
+      .catch(() => ({}));
     const files = data.obsidianFiles || [];
     const graphify = data.graphify || {};
 
@@ -1088,12 +1141,16 @@
         <div class="lg:col-span-4 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
           <h2 class="text-sm font-bold text-cyan-300 font-mono">OBSIDIAN VAULT NOTES (${files.length})</h2>
           <div class="space-y-2 max-h-[540px] overflow-y-auto pr-1">
-            ${files.map((f) => `
+            ${files
+              .map(
+                (f) => `
               <div data-note-path="${escHtml(f.relPath)}" class="obs-note-item p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-cyan-500/50 cursor-pointer transition">
                 <div class="font-mono font-bold text-xs text-cyan-300">${escHtml(f.relPath)}</div>
                 <div class="text-[10px] font-mono text-slate-400">${(f.sizeBytes / 1024).toFixed(1)} KB · ${escHtml(f.updatedAt.slice(0, 19))}</div>
               </div>
-            `).join('')}
+            `,
+              )
+              .join('')}
           </div>
         </div>
 
@@ -1155,12 +1212,16 @@
     const runGraphSearch = async (q) => {
       const res = await fetch('/api/live/memory/graph-search?q=' + encodeURIComponent(q)).then((r) => r.json());
       const box = document.getElementById('graphify-results');
-      box.innerHTML = (res.matches || []).map((m) => `
+      box.innerHTML = (res.matches || [])
+        .map(
+          (m) => `
         <div class="p-2 rounded bg-slate-950 border border-slate-800 text-xs font-mono">
           <div class="text-emerald-300 font-bold truncate">${escHtml(m.label)}</div>
           <div class="text-[10px] text-slate-400">Type: ${escHtml(m.type)} ${m.degree !== undefined ? `· Edges: ${m.degree}` : ''}</div>
         </div>
-      `).join('');
+      `,
+        )
+        .join('');
     };
     runGraphSearch('marketing');
     document.getElementById('graphify-search-btn')?.addEventListener('click', () => {
@@ -1170,7 +1231,9 @@
 
   // --- T5500 HARDWARE NODE TAB ---
   async function renderLiveNodeTab(main) {
-    const data = await fetch('/api/live/node').then((r) => r.json()).catch(() => ({}));
+    const data = await fetch('/api/live/node')
+      .then((r) => r.json())
+      .catch(() => ({}));
     const gpu = data.gpu || {};
     const mem = data.memory || {};
     const disk = data.disk || {};
@@ -1213,7 +1276,9 @@
         <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
           <h2 class="text-sm font-bold text-cyan-300 font-mono">CANONICAL NODE TOPOLOGY RULING</h2>
           <div class="space-y-2 text-xs">
-            ${(data.topology || []).map((n) => `
+            ${(data.topology || [])
+              .map(
+                (n) => `
               <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
                 <div>
                   <div class="font-bold text-white">${escHtml(n.node)} (${escHtml(n.ip)})</div>
@@ -1221,19 +1286,25 @@
                 </div>
                 <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${n.status === 'UP' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${escHtml(n.status)}</span>
               </div>
-            `).join('')}
+            `,
+              )
+              .join('')}
           </div>
         </div>
 
         <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
           <h2 class="text-sm font-bold text-emerald-300 font-mono">OPENCLAW / KEEP-ALIVE SELF-HEALING STAGES (${stages.length})</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-            ${stages.map((s) => `
+            ${stages
+              .map(
+                (s) => `
               <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
                 <span class="font-mono text-slate-200">${escHtml(s.stage)}</span>
                 <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${s.status === 'UP' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-rose-500/15 text-rose-300'}">${escHtml(s.status)} (fails: ${s.consecutive_failures || 0})</span>
               </div>
-            `).join('')}
+            `,
+              )
+              .join('')}
           </div>
         </div>
       </div>
@@ -1243,7 +1314,11 @@
 
   // --- LOGS & KEEP-ALIVE TIMELINE TAB ---
   async function renderLiveLogsTab(main, selectedFile = 't5500-keepalive.log', query = '') {
-    const data = await fetch(`/api/live/logs?file=${encodeURIComponent(selectedFile)}&lines=150&q=${encodeURIComponent(query)}`).then((r) => r.json()).catch(() => ({}));
+    const data = await fetch(
+      `/api/live/logs?file=${encodeURIComponent(selectedFile)}&lines=150&q=${encodeURIComponent(query)}`,
+    )
+      .then((r) => r.json())
+      .catch(() => ({}));
     const logs = data.availableLogs || [];
     const lines = data.lines || [];
 
@@ -1277,7 +1352,9 @@
 
   // --- HERMES SUPPORT DESK TAB ---
   async function renderLiveSupportTab(main) {
-    const data = await fetch('/api/live/support').then((r) => r.json()).catch(() => ({}));
+    const data = await fetch('/api/live/support')
+      .then((r) => r.json())
+      .catch(() => ({}));
     const tickets = data.tickets || [];
 
     main.className = 'flex-1 overflow-y-auto pt-20 px-6 pb-16 space-y-6 bg-[#090d16] text-slate-100';
@@ -1294,7 +1371,9 @@
       </div>
 
       <div class="space-y-4">
-        ${tickets.map((t) => `
+        ${tickets
+          .map(
+            (t) => `
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -1316,7 +1395,9 @@
               <button data-sup-resolve="${escHtml(t.id)}" class="sup-resolve-btn px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-semibold text-xs">✓ Mark Resolved</button>
             </div>
           </div>
-        `).join('')}
+        `,
+          )
+          .join('')}
       </div>
     `;
 
@@ -1357,7 +1438,9 @@
 
   // --- SETTINGS & OAUTH LOGINS TAB ---
   async function renderLiveSettingsTab(main) {
-    const data = await fetch('/api/live/settings').then((r) => r.json()).catch(() => ({}));
+    const data = await fetch('/api/live/settings')
+      .then((r) => r.json())
+      .catch(() => ({}));
     const bridges = data.bridges || [];
     const apis = data.apiAudit || [];
 
@@ -1373,7 +1456,9 @@
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
         <h2 class="text-sm font-bold text-cyan-300 font-mono">6 OFFICIAL OAUTH / LOCAL AI BRIDGES</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          ${bridges.map((b) => `
+          ${bridges
+            .map(
+              (b) => `
             <div class="p-3.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
               <div>
                 <div class="font-bold text-sm text-white">${escHtml(b.name)}</div>
@@ -1382,14 +1467,18 @@
               </div>
               <span class="px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 font-mono text-xs font-bold">${escHtml(b.status)}</span>
             </div>
-          `).join('')}
+          `,
+            )
+            .join('')}
         </div>
       </div>
 
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
         <h2 class="text-sm font-bold text-emerald-300 font-mono">24 SOCIAL COMMAND CENTER APIs (<code>.env</code> PRESENCE AUDIT — VALUES MASKED)</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          ${apis.map((a) => `
+          ${apis
+            .map(
+              (a) => `
             <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between gap-2">
               <div>
                 <div class="font-bold text-xs text-white">${escHtml(a.name)}</div>
@@ -1397,7 +1486,9 @@
               </div>
               <span class="px-2 py-0.5 rounded font-mono text-[10px] font-bold ${a.configured ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${a.configured ? 'CONFIGURED' : 'HANDOFF MODE'}</span>
             </div>
-          `).join('')}
+          `,
+            )
+            .join('')}
         </div>
       </div>
     `;

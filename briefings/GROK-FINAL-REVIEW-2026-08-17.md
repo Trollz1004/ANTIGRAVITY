@@ -117,6 +117,7 @@ Almost nothing enforceable while the gateway is absent. Old wrappers, OpenCode c
 No `UNIVERSAL_STATE.md` (or equivalent write-lease file) exists in the repository. Paperclip + Git + Mission Control journals + seat files already provide coordination primitives. Adding another state file creates exactly the competing lifecycle the packet warns against.
 
 **Recommendation:** Do not introduce `UNIVERSAL_STATE.md`. Use:
+
 - Mission Control task/run IDs (or successor IDs),
 - Git HEAD + commit SHAs,
 - journal / seat file writes at session end,
@@ -132,16 +133,16 @@ The shared working-tree problem is real (multiple agents, concurrent edits, “g
 
 **Recommended minimal lease model:**
 
-| Field | Purpose |
-|---|---|
-| `lease_id` | UUID |
-| `owner` | agent / harness identity |
-| `task_id` | Mission Control (or successor) task ID |
-| `run_id` | run / heartbeat identity if present |
-| `acquired_at` / `expires_at` | wall-clock + heartbeat |
-| `scope` | explicit path globs or file list (never whole-repo) |
-| `starting_sha` | Git HEAD at acquisition |
-| `heartbeat_interval` | e.g. 60 s |
+| Field                        | Purpose                                             |
+| ---------------------------- | --------------------------------------------------- |
+| `lease_id`                   | UUID                                                |
+| `owner`                      | agent / harness identity                            |
+| `task_id`                    | Mission Control (or successor) task ID              |
+| `run_id`                     | run / heartbeat identity if present                 |
+| `acquired_at` / `expires_at` | wall-clock + heartbeat                              |
+| `scope`                      | explicit path globs or file list (never whole-repo) |
+| `starting_sha`               | Git HEAD at acquisition                             |
+| `heartbeat_interval`         | e.g. 60 s                                           |
 
 **Storage:** single atomic file under a well-known path (e.g. `.agents/leases/active.json` or a small SQLite table owned by Mission Control). Acquisition must be atomic (rename or DB transaction). Stale recovery: any agent may claim a lease whose `expires_at` has passed, but must log the reclaim with the previous owner’s identity.
 
@@ -166,7 +167,8 @@ If this is judged too heavy for current headcount, the lighter alternative is st
   - multiple independent skill trees drifting.
 
 **Current skill reality (VERIFIED_FROM_REPO):**
-- Canonical tree is `.agents/skills/` (approx. 46 top-level entries after agency-* purge; CLAUDE.md claims 44).
+
+- Canonical tree is `.agents/skills/` (approx. 46 top-level entries after agency-\* purge; CLAUDE.md claims 44).
 - Hermes profile tree and OpenCode/Claude harness tree were wiped by the reinstall; restore is pending.
 - Multiple conflicting counts (282 / 229 / 53 / 44) appear across docs; counts are diagnostics only.
 
@@ -317,15 +319,15 @@ Prefer five truthful operational views over twenty beautiful fake ones.
 
 **Classification: STALE_OR_CONFLICTING + RECOMMENDATION**
 
-| File / area | Problem | Recommended action |
-|---|---|---|
-| Root `AGENTS.md` | Still describes live Paperclip CEO loop and F: as canonical | Supersede or rewrite to match CLAUDE.md / agent-contracts; add explicit “Paperclip retired” header |
-| `agent.md` | Old T5500 Paperclip paths, C:\antigravity lowercase, retired node roles | Mark SUPERSEDED or update to current C:\ANTIGRAVITY + Paperclip-retired doctrine |
-| Packet itself | Assumes live Paperclip + F: | Requires supersession note or rewrite after Joshua decision |
-| ROOT-MAP.md | Claims top-level `omniroute/`; implementation is inside MC-v5 | Correct the map |
-| Multiple ops scripts / start-*.bat / Deploy-Everything.ps1 | Still start or reference Paperclip | Archive or guard with “Paperclip retired — do not run” |
-| Old briefings under `briefings/` that reference E: / T5500 / 10% splits / Paperclip loops | Historical | Add SUPERSEDED / HISTORICAL front-matter; keep for provenance |
-| CLAUDE.md path statements vs AGENTS.md | Direct conflict on canonical drive letter | Resolve once; both cannot be CURRENT_CANONICAL |
+| File / area                                                                               | Problem                                                                 | Recommended action                                                                                 |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Root `AGENTS.md`                                                                          | Still describes live Paperclip CEO loop and F: as canonical             | Supersede or rewrite to match CLAUDE.md / agent-contracts; add explicit “Paperclip retired” header |
+| `agent.md`                                                                                | Old T5500 Paperclip paths, C:\antigravity lowercase, retired node roles | Mark SUPERSEDED or update to current C:\ANTIGRAVITY + Paperclip-retired doctrine                   |
+| Packet itself                                                                             | Assumes live Paperclip + F:                                             | Requires supersession note or rewrite after Joshua decision                                        |
+| ROOT-MAP.md                                                                               | Claims top-level `omniroute/`; implementation is inside MC-v5           | Correct the map                                                                                    |
+| Multiple ops scripts / start-\*.bat / Deploy-Everything.ps1                               | Still start or reference Paperclip                                      | Archive or guard with “Paperclip retired — do not run”                                             |
+| Old briefings under `briefings/` that reference E: / T5500 / 10% splits / Paperclip loops | Historical                                                              | Add SUPERSEDED / HISTORICAL front-matter; keep for provenance                                      |
+| CLAUDE.md path statements vs AGENTS.md                                                    | Direct conflict on canonical drive letter                               | Resolve once; both cannot be CURRENT_CANONICAL                                                     |
 
 Do not mass-delete historical material. Classify it.
 
@@ -334,12 +336,14 @@ Do not mass-delete historical material. Classify it.
 ## Answers to the packet’s additional required questions
 
 **What would you remove because it creates unnecessary complexity?**
+
 - Any requirement that treats Paperclip as live without a re-activation decision.
 - `UNIVERSAL_STATE.md` as a new competing lifecycle file.
 - Dual mandatory skill models (full preload + load-on-demand). Pick one: minimal bootstrap + on-demand.
 - Decorative dashboard features listed in §14.
 
 **What is missing that could cause silent data loss, secret leakage, provider bypass, duplicate execution, or incorrect governance?**
+
 - Explicit supersession of the Paperclip / path conflict.
 - Enforceable OmniRoute-only routing once the gateway is restored.
 - Server-side Broadcast Mode redaction covering the full channel list in §8.
@@ -348,6 +352,7 @@ Do not mass-delete historical material. Classify it.
 - Atomic write coordination for the shared tree.
 
 **Which current repo files conflict with this packet?**
+
 - `CLAUDE.md`, `agent-contracts/AGENTS.md` (Paperclip retired, C: canonical).
 - Root `AGENTS.md` and the packet itself conflict with each other and with CLAUDE.md.
 
@@ -367,6 +372,7 @@ Server-side fail-closed redaction of every channel listed in §8 before transpor
 All of the packet’s §18 tests remain valid once the control-plane identity is settled. Highest priority negative tests: OmniRoute-down (no silent bypass), synthetic-secret leak, Skill Brain path-escape (if adopted), interruption/restart without duplicate side-effects.
 
 **What should be done before Manus/Fable/next execution agent touches production?**
+
 1. Joshua (or explicit commit) resolves the Paperclip / canonical-path conflict.
 2. Packet and root AGENTS.md updated or clearly superseded.
 3. OmniRoute reinstall plan and fail-closed invariant recorded.
@@ -374,12 +380,14 @@ All of the packet’s §18 tests remain valid once the control-plane identity is
 5. No decorative features built against an unresolved control plane.
 
 **Any requirements you would veto?**
+
 - Treating Paperclip as live without re-activation evidence.
 - Adding UNIVERSAL_STATE.md merely because an earlier prompt asked for it.
 - Implementing the 10% Floor Compliance Monitor from historical material.
 - Any UI that fabricates voters, pulses, or $0.00 costs.
 
 **Exact recommendations for the final execution prompt:**
+
 - Resolve authority conflict first; all other work is subordinate.
 - Restore OmniRoute only with fail-closed and no silent bypass.
 - Keep judge lane as sole swarm push authority.
@@ -392,24 +400,24 @@ All of the packet’s §18 tests remain valid once the control-plane identity is
 
 ## FINAL STATUS SUMMARY
 
-| Item | Classification |
-|---|---|
-| Paperclip as live control plane | STALE_OR_CONFLICTING + **BLOCKER** |
-| Canonical path F: vs C: | STALE_OR_CONFLICTING + **BLOCKER** |
-| OmniRoute code (MC-v5) | VERIFIED_FROM_REPO |
-| OmniRoute installed/runtime | SUPPORTED_BUT_NOT_RUNTIME_VERIFIED (reinstall pending) |
-| Mission Control as board | SUPPORTED_BUT_NOT_RUNTIME_VERIFIED |
-| UNIVERSAL_STATE.md | OPTIONAL — do not add |
-| Repo write lease | RECOMMENDATION |
-| Skill Brain implementation | Not present; concept only |
-| Skill Brain hardening requirements | RECOMMENDATION (mandatory if adopted) |
-| Broadcast Mode server-side redaction | RECOMMENDATION |
-| Burn Ledger confidence classes | RECOMMENDATION |
-| 10% Floor Compliance Monitor | Correctly rejected |
-| Knowledge classification labels | RECOMMENDATION |
-| Idempotency / correlation model | RECOMMENDATION |
-| Decorative dashboard features | Defer |
-| Stale authority files | STALE_OR_CONFLICTING |
+| Item                                 | Classification                                         |
+| ------------------------------------ | ------------------------------------------------------ |
+| Paperclip as live control plane      | STALE_OR_CONFLICTING + **BLOCKER**                     |
+| Canonical path F: vs C:              | STALE_OR_CONFLICTING + **BLOCKER**                     |
+| OmniRoute code (MC-v5)               | VERIFIED_FROM_REPO                                     |
+| OmniRoute installed/runtime          | SUPPORTED_BUT_NOT_RUNTIME_VERIFIED (reinstall pending) |
+| Mission Control as board             | SUPPORTED_BUT_NOT_RUNTIME_VERIFIED                     |
+| UNIVERSAL_STATE.md                   | OPTIONAL — do not add                                  |
+| Repo write lease                     | RECOMMENDATION                                         |
+| Skill Brain implementation           | Not present; concept only                              |
+| Skill Brain hardening requirements   | RECOMMENDATION (mandatory if adopted)                  |
+| Broadcast Mode server-side redaction | RECOMMENDATION                                         |
+| Burn Ledger confidence classes       | RECOMMENDATION                                         |
+| 10% Floor Compliance Monitor         | Correctly rejected                                     |
+| Knowledge classification labels      | RECOMMENDATION                                         |
+| Idempotency / correlation model      | RECOMMENDATION                                         |
+| Decorative dashboard features        | Defer                                                  |
+| Stale authority files                | STALE_OR_CONFLICTING                                   |
 
 ---
 

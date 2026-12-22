@@ -1,14 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Layers,
-  Sparkles,
-  CreditCard,
-  Shield,
-  GraduationCap,
-  CheckCircle2,
-  ExternalLink,
-  Laptop,
-} from 'lucide-react';
+import { Layers, Sparkles, CreditCard, Shield, GraduationCap, CheckCircle2, ExternalLink, Laptop } from 'lucide-react';
 import { PRODUCTS_CATALOG } from '../data/products';
 import { ProductItem } from '../types';
 
@@ -17,16 +8,11 @@ interface ProductCatalogProps {
   onLaunchWorkstation: () => void;
 }
 
-export const ProductCatalog: React.FC<ProductCatalogProps> = ({
-  onOpenCheckout,
-  onLaunchWorkstation,
-}) => {
+export const ProductCatalog: React.FC<ProductCatalogProps> = ({ onOpenCheckout, onLaunchWorkstation }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   const filteredProducts =
-    selectedCategory === 'all'
-      ? PRODUCTS_CATALOG
-      : PRODUCTS_CATALOG.filter((p) => p.category === selectedCategory);
+    selectedCategory === 'all' ? PRODUCTS_CATALOG : PRODUCTS_CATALOG.filter((p) => p.category === selectedCategory);
 
   return (
     <section className="py-16 bg-[#0a0f1a] min-h-[calc(100vh-4rem)]">
@@ -37,12 +23,10 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
             <Layers className="h-3.5 w-3.5" />
             AI Solutions Store Catalog
           </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">
-            Flagship Tools & AI Engines
-          </h1>
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-white tracking-tight">Flagship Tools & AI Engines</h1>
           <p className="mt-3 text-base sm:text-lg text-[#94a3b8]">
-            Explore our line of desktop AI workstations, enterprise proxies, security
-            analyzers, and safe educational platforms.
+            Explore our line of desktop AI workstations, enterprise proxies, security analyzers, and safe educational
+            platforms.
           </p>
         </div>
 
@@ -87,8 +71,8 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       isFeatured
                         ? 'bg-[#00d4ff]/20 text-[#00d4ff] border border-[#00d4ff]/40'
                         : product.category === 'education'
-                        ? 'bg-[#00e676]/20 text-[#00e676] border border-[#00e676]/40'
-                        : 'bg-[#e040fb]/20 text-[#e040fb] border border-[#e040fb]/40'
+                          ? 'bg-[#00e676]/20 text-[#00e676] border border-[#00e676]/40'
+                          : 'bg-[#e040fb]/20 text-[#e040fb] border border-[#e040fb]/40'
                     }`}
                   >
                     {product.badge}
@@ -97,32 +81,18 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
                 <div>
                   <div className="flex items-baseline justify-between">
-                    <h2 className="text-2xl font-bold text-white tracking-tight">
-                      {product.name}
-                    </h2>
+                    <h2 className="text-2xl font-bold text-white tracking-tight">{product.name}</h2>
                     <div className="text-right">
-                      <span className="text-2xl font-extrabold text-white">
-                        {product.price}
-                      </span>
-                      {product.period && (
-                        <span className="text-xs text-[#64748b] ml-1">
-                          {product.period}
-                        </span>
-                      )}
+                      <span className="text-2xl font-extrabold text-white">{product.price}</span>
+                      {product.period && <span className="text-xs text-[#64748b] ml-1">{product.period}</span>}
                     </div>
                   </div>
 
-                  <p className="mt-1 text-xs font-mono text-[#38bdf8]">
-                    {product.tagline}
-                  </p>
+                  <p className="mt-1 text-xs font-mono text-[#38bdf8]">{product.tagline}</p>
 
-                  <div className="mt-3 text-xs text-[#ffb300] font-medium">
-                    Target: {product.audience}
-                  </div>
+                  <div className="mt-3 text-xs text-[#ffb300] font-medium">Target: {product.audience}</div>
 
-                  <p className="mt-4 text-sm text-[#cbd5e1] leading-relaxed">
-                    {product.description}
-                  </p>
+                  <p className="mt-4 text-sm text-[#cbd5e1] leading-relaxed">{product.description}</p>
 
                   {/* Features */}
                   <div className="mt-6 space-y-2.5">
@@ -132,9 +102,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                     {product.features.map((feat) => (
                       <div key={feat} className="flex items-start gap-2.5">
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-[#00d4ff] mt-0.5" />
-                        <span className="text-xs sm:text-sm text-[#e2e8f0]">
-                          {feat}
-                        </span>
+                        <span className="text-xs sm:text-sm text-[#e2e8f0]">{feat}</span>
                       </div>
                     ))}
                   </div>

@@ -5,6 +5,7 @@ Template for generating structured infographic content that informs the visual d
 ## Purpose
 
 This document bridges content analysis and visual design:
+
 - Transforms source material into designer-ready format
 - Organizes learning objectives into visual sections
 - Preserves all source data verbatim
@@ -30,18 +31,19 @@ For each learning objective:
 ### Phase 3: Data Integrity Check
 
 Verify all source data is:
+
 - Copied exactly (no paraphrasing)
 - Attributed correctly (for quotes)
 - Formatted consistently
 
 ## Critical Rules
 
-| Rule | Requirement | Example |
-|------|-------------|---------|
-| **Output format** | Markdown only | Use proper headers, lists, code blocks |
-| **Tone** | Expert trainer | Knowledgeable, clear, encouraging |
-| **No new information** | Only source content | Don't add examples not in source |
-| **Verbatim data** | Exact copies | "73% increase" not "significant increase" |
+| Rule                   | Requirement         | Example                                   |
+| ---------------------- | ------------------- | ----------------------------------------- |
+| **Output format**      | Markdown only       | Use proper headers, lists, code blocks    |
+| **Tone**               | Expert trainer      | Knowledgeable, clear, encouraging         |
+| **No new information** | Only source content | Don't add examples not in source          |
+| **Verbatim data**      | Exact copies        | "73% increase" not "significant increase" |
 
 ## Structured Content Format
 
@@ -49,10 +51,13 @@ Verify all source data is:
 # [Infographic Title]
 
 ## Overview
+
 [Brief description of what this infographic conveys - 1-2 sentences]
 
 ## Learning Objectives
+
 The viewer will understand:
+
 1. [Primary objective]
 2. [Secondary objective]
 3. [Tertiary objective if applicable]
@@ -64,16 +69,19 @@ The viewer will understand:
 **Key Concept**: [One-sentence summary of this section]
 
 **Content**:
+
 - [Point 1 - verbatim from source]
 - [Point 2 - verbatim from source]
 - [Point 3 - verbatim from source]
 
 **Visual Element**: [Description of what to show visually]
+
 - Type: [icon/chart/illustration/diagram/photo]
 - Subject: [what it depicts]
 - Treatment: [how it should be presented]
 
 **Text Labels**:
+
 - Headline: "[Exact text for headline]"
 - Subhead: "[Exact text for subhead]"
 - Labels: "[Label 1]", "[Label 2]", "[Label 3]"
@@ -85,12 +93,14 @@ The viewer will understand:
 **Key Concept**: [One-sentence summary]
 
 **Content**:
+
 - [Point 1]
 - [Point 2]
 
 **Visual Element**: [Description]
 
 **Text Labels**:
+
 - Headline: "[text]"
 - Labels: "[Label 1]", "[Label 2]"
 
@@ -105,14 +115,17 @@ The viewer will understand:
 All statistics, numbers, and quotes exactly as they appear in source:
 
 ### Statistics
+
 - "[Exact statistic 1]"
 - "[Exact statistic 2]"
 - "[Exact statistic 3]"
 
 ### Quotes
+
 - "[Exact quote]" — [Attribution]
 
 ### Key Terms
+
 - **[Term 1]**: [Definition from source]
 - **[Term 2]**: [Definition from source]
 
@@ -123,15 +136,18 @@ All statistics, numbers, and quotes exactly as they appear in source:
 Extracted from user's steering prompt:
 
 ### Style Preferences
+
 - [Any color preferences]
 - [Any mood/aesthetic preferences]
 - [Any artistic style preferences]
 
 ### Layout Preferences
+
 - [Any structure preferences]
 - [Any organization preferences]
 
 ### Other Requirements
+
 - [Any other visual requirements from user]
 - [Target platform if specified]
 - [Brand guidelines if any]
@@ -147,16 +163,19 @@ Extracted from user's steering prompt:
 **Key Concept**: [What this step accomplishes]
 
 **Content**:
+
 - Action: [What to do]
 - Details: [How to do it]
 - Note: [Important consideration]
 
 **Visual Element**:
+
 - Type: numbered step icon
 - Subject: [visual representing the action]
 - Arrow: leads to next step
 
 **Text Labels**:
+
 - Headline: "Step N: [Title]"
 - Action: "[Imperative verb + object]"
 ```
@@ -175,11 +194,13 @@ Extracted from user's steering prompt:
 | [Factor 2] | [Value] | [Value] |
 
 **Visual Element**:
+
 - Type: split comparison
 - Left: [Item A representation]
 - Right: [Item B representation]
 
 **Text Labels**:
+
 - Headline: "[Item A] vs [Item B]"
 - Left label: "[Item A name]"
 - Right label: "[Item B name]"
@@ -193,16 +214,19 @@ Extracted from user's steering prompt:
 **Key Concept**: [What this level represents]
 
 **Content**:
+
 - Position: [Top/Middle/Bottom]
 - Priority: [Importance level]
 - Contains: [Elements at this level]
 
 **Visual Element**:
+
 - Type: layer/tier
 - Size: [relative to other levels]
 - Position: [where in hierarchy]
 
 **Text Labels**:
+
 - Level title: "[Name]"
 - Description: "[Brief description]"
 ```
@@ -215,15 +239,18 @@ Extracted from user's steering prompt:
 **Key Concept**: [What this data shows]
 
 **Content**:
+
 - Value: [Exact number/percentage]
 - Context: [What it means]
 - Comparison: [Benchmark if any]
 
 **Visual Element**:
+
 - Type: [chart/number highlight/gauge]
 - Emphasis: [how to draw attention]
 
 **Text Labels**:
+
 - Main number: "[Exact value]"
 - Label: "[Metric name]"
 - Context: "[Brief context]"

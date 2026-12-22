@@ -11,7 +11,7 @@ board, so every worker is a profile you create and own.
 ## Before you create anything — the trap that will waste your day
 
 `hermes profile create --clone-from <src>` **does not copy `auth.json`.** It
-copies `config.yaml`, `.env` and `SOUL.md` only. The new profile *looks* fully
+copies `config.yaml`, `.env` and `SOUL.md` only. The new profile _looks_ fully
 configured — model, provider and base_url all present — and has no credentials.
 This is the actual cause of the recurring `hermes_gateway_run_failed` /
 "No inference provider configured", and why that fix kept not surviving.
@@ -126,13 +126,13 @@ Never round UNVERIFIED up.
   delete a branch. Finished work goes to a judge, and the judge decides.
 - **You cannot be the judge.** Judges are official first-party CLIs on their own
   account auth. A judge may not be the Hermes harness calling an API. You may
-  *invoke* those CLIs to hand work over — that is delivery, not judgement.
+  _invoke_ those CLIs to hand work over — that is delivery, not judgement.
 - **Nothing publishes.** Customer-facing copy is a draft into
   `ops/marketing-inbox/` or `POST http://127.0.0.1:3151/api/marketing/queue`.
   Joshua approves.
 - **Public copy is business-only.** The banned vocabulary lives in
   `.githooks/pre-commit-canonical` and nowhere else — markdown gets swept, a shell
-  script does not. A sentence *denying* the framing still trips it.
+  script does not. A sentence _denying_ the framing still trips it.
 - **Never echo a secret.** Reference by variable name and path.
 
 ## Suggested first roster
@@ -140,12 +140,12 @@ Never round UNVERIFIED up.
 Start small and prove each one answers before adding the next. Four bots you can
 actually keep fed beats ten that rot:
 
-| Bot | Role | Role-specific skills on top of the mandatory set |
-|---|---|---|
-| `youtube` | Faceless-news pipeline from `content/yesterday-news/` | `hermes-youtube-faceless-news`, `hermes-youtube-avatar-head`, `devrel-content` |
-| `growth` | Date-app marketing drafts | `dateapp-growth-agent`, `growth-marketer`, `social-growth-engineer`, `product-copy-business-only` |
-| `recycle` | eBay / crosslisting ops | the `crosslisting-os` skill, `openviking` |
-| `research` | External research feeding the others | `agent-reach`, `firecrawl`, `tavily-search` |
+| Bot        | Role                                                  | Role-specific skills on top of the mandatory set                                                  |
+| ---------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `youtube`  | Faceless-news pipeline from `content/yesterday-news/` | `hermes-youtube-faceless-news`, `hermes-youtube-avatar-head`, `devrel-content`                    |
+| `growth`   | Date-app marketing drafts                             | `dateapp-growth-agent`, `growth-marketer`, `social-growth-engineer`, `product-copy-business-only` |
+| `recycle`  | eBay / crosslisting ops                               | the `crosslisting-os` skill, `openviking`                                                         |
+| `research` | External research feeding the others                  | `agent-reach`, `firecrawl`, `tavily-search`                                                       |
 
 Create one. Prove it returns `BOT_OK`. Register it in the Graphy. Give it a real
 task. Only then create the next.

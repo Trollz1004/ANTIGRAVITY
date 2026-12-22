@@ -13,13 +13,14 @@ Panel composition (founder-specified — Joshua, 2026-08-10 — a deliberate,
 doctrine-sanctioned exception to "OmniRoute picks the model"; the overrides
 below use OmniRoute's own documented force-a-provider mechanism and all
 traffic still flows through OmniRoute, never a provider API directly):
+
 - **Claude (`Opus 5.5` / `Fable`)** — judged in-session at full reasoning depth. Always
   available.
 - **OpenAI (`GPT-6 Astra` / `GPT-6.1 Sol` / `Codex`)** — via official sign-in or OmniRoute (`POST http://192.168.0.15:20128/v1/chat/completions`).
 - **Gemini (`Gemini 4 Carbon`)** — via official `agy` / Google lane or OmniRoute model override.
-If a named panelist's provider is unavailable, ask OmniRoute for an
-additional independent high-reasoning judge (model "auto") rather than
-dropping to a single perspective.
+  If a named panelist's provider is unavailable, ask OmniRoute for an
+  additional independent high-reasoning judge (model "auto") rather than
+  dropping to a single perspective.
 
 OmniRoute is LAN-bound on T5500 (`http://192.168.0.15:20128` by default). When it is unreachable —
 cloud sessions, node down — degrade to Claude-only review and SAY SO explicitly

@@ -1,9 +1,9 @@
 ---
-title: "Dating in San Antonio without bots"
-description: "Dating in San Antonio without bots on YouAndINotAI. One timed question, a $1 account check, and the USA group chat for verified adults 18 and over."
+title: 'Dating in San Antonio without bots'
+description: 'Dating in San Antonio without bots on YouAndINotAI. One timed question, a $1 account check, and the USA group chat for verified adults 18 and over.'
 date: 2026-10-01
-city: "San Antonio"
-canonical: "https://youandinotai.com/cities/san-antonio/"
+city: 'San Antonio'
+canonical: 'https://youandinotai.com/cities/san-antonio/'
 ---
 
 # Dating in San Antonio without bots

@@ -58,15 +58,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
               }`}
             >
               {isActive && (
-                <div
-                  className="absolute left-0 h-6 w-1 rounded-r-full"
-                  style={{ backgroundColor: m.color }}
-                />
+                <div className="absolute left-0 h-6 w-1 rounded-r-full" style={{ backgroundColor: m.color }} />
               )}
-              <Icon
-                className="h-5 w-5"
-                style={{ color: isActive ? m.color : undefined }}
-              />
+              <Icon className="h-5 w-5" style={{ color: isActive ? m.color : undefined }} />
             </button>
           );
         })}
@@ -78,9 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={onToggleTerminal}
           title={terminalOpen ? 'Hide Terminal Panel' : 'Show Terminal Panel'}
           className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
-            terminalOpen
-              ? 'bg-[#10b981]/20 text-[#10b981]'
-              : 'text-[#64748b] hover:bg-[#131c2e] hover:text-white'
+            terminalOpen ? 'bg-[#10b981]/20 text-[#10b981]' : 'text-[#64748b] hover:bg-[#131c2e] hover:text-white'
           }`}
         >
           <Terminal className="h-4 w-4" />
@@ -91,9 +83,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           onClick={onToggleKidsMode}
           title={isKidsMode ? 'Switch to Opus 18+ Workstation' : 'Switch to PawClaw Kids Mode'}
           className={`flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
-            isKidsMode
-              ? 'bg-[#00e676]/20 text-[#00e676]'
-              : 'text-[#64748b] hover:bg-[#131c2e] hover:text-white'
+            isKidsMode ? 'bg-[#00e676]/20 text-[#00e676]' : 'text-[#64748b] hover:bg-[#131c2e] hover:text-white'
           }`}
         >
           <GraduationCap className="h-4 w-4" />

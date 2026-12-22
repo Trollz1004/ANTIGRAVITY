@@ -1,4 +1,5 @@
 # YouAndINotAI — Daily Growth Digest
+
 **Date:** 2026-09-15 (Tuesday)  
 **Reporting Period:** 24 hours since last digest (Sep 14 00:00 – Sep 15 00:00 EDT)
 
@@ -6,13 +7,13 @@
 
 ## 📊 User Count
 
-| Metric | Value |
-|--------|-------|
-| **Total registered users** | 3 |
-| **Active users** | 3 |
-| **New users (last 24h)** | 0 |
-| **Bot-shield verified** | 0 (1 failed, 3 pending) |
-| **Profiles created** | 0 |
+| Metric                     | Value                   |
+| -------------------------- | ----------------------- |
+| **Total registered users** | 3                       |
+| **Active users**           | 3                       |
+| **New users (last 24h)**   | 0                       |
+| **Bot-shield verified**    | 0 (1 failed, 3 pending) |
+| **Profiles created**       | 0                       |
 
 > All 3 users remain test accounts from Sep 13. No new organic signups in 24h. User growth is flat.
 
@@ -20,12 +21,12 @@
 
 ## 🔗 Referral Stats
 
-| Metric | Value |
-|--------|-------|
-| **Referral codes generated** | 1 |
-| **Code:** `LOVE-4E82A19E` | Created Sep 13 |
-| **Referral link clicks** | 0 |
-| **Referral conversions** | 0 |
+| Metric                       | Value          |
+| ---------------------------- | -------------- |
+| **Referral codes generated** | 1              |
+| **Code:** `LOVE-4E82A19E`    | Created Sep 13 |
+| **Referral link clicks**     | 0              |
+| **Referral conversions**     | 0              |
 
 > Referral system live but completely dormant. No viral loop activity.
 
@@ -33,11 +34,11 @@
 
 ## 🧪 A/B Test Results
 
-| Test | Status | Result |
-|------|--------|--------|
-| Landing page variant A vs B | **No data** | Insufficient traffic |
+| Test                          | Status      | Result               |
+| ----------------------------- | ----------- | -------------------- |
+| Landing page variant A vs B   | **No data** | Insufficient traffic |
 | Pricing page ($1 vs $0 entry) | **No data** | Insufficient traffic |
-| CTA button copy | **No data** | Insufficient traffic |
+| CTA button copy               | **No data** | Insufficient traffic |
 
 > A/B testing infrastructure still not deployed. Zero organic traffic continues.
 
@@ -45,15 +46,15 @@
 
 ## 💰 Revenue Progress
 
-| Metric | Value |
-|--------|-------|
-| **Total revenue (all time)** | $0.00 |
-| **Square payments processed** | 0 |
-| **Revenue allocations** | 0 |
-| **Goal** | $50,000 |
-| **Progress** | 0.00% |
-| **Days elapsed** | 3 of 365 (0.8%) |
-| **Daily run rate needed** | $136.99/day |
+| Metric                        | Value           |
+| ----------------------------- | --------------- |
+| **Total revenue (all time)**  | $0.00           |
+| **Square payments processed** | 0               |
+| **Revenue allocations**       | 0               |
+| **Goal**                      | $50,000         |
+| **Progress**                  | 0.00%           |
+| **Days elapsed**              | 3 of 365 (0.8%) |
+| **Daily run rate needed**     | $136.99/day     |
 
 > Revenue remains $0. Square wallet integration proven in production (16 payments from prior testing), but no real transactions from actual users. Business model remains unvalidated.
 
@@ -61,12 +62,12 @@
 
 ## 📱 Social Media Activity (Last 24h)
 
-| Platform | Posts Generated (Total) | New Since Sep 14 | Status | Engagement |
-|----------|------------------------|------------------|--------|------------|
-| **Reddit** | 19 | +14 | All pending | 0 |
-| **Twitter/X** | 12 | +8 | All pending | 0 |
-| **TikTok** | 12 | +8 | All pending | 0 |
-| **Total** | **43** | **+30** | All pending | **0** |
+| Platform      | Posts Generated (Total) | New Since Sep 14 | Status      | Engagement |
+| ------------- | ----------------------- | ---------------- | ----------- | ---------- |
+| **Reddit**    | 19                      | +14              | All pending | 0          |
+| **Twitter/X** | 12                      | +8               | All pending | 0          |
+| **TikTok**    | 12                      | +8               | All pending | 0          |
+| **Total**     | **43**                  | **+30**          | All pending | **0**      |
 
 > Social auto-poster is generating content on schedule (every 2h), adding ~30 posts since yesterday. However, **zero posts have been published** — the poster has no publishing logic. Content is queued in `growth.db` but not reaching any platform. The content generation engine is running; the distribution pipe is missing.
 
@@ -111,5 +112,5 @@ $0       ▲ You are here (Day 3)
 
 ---
 
-*Generated: 2026-09-15 08:00 EDT by Hermes Growth Engine*  
-*Data sources: growth.db (social + referrals), dev_local.db (users + revenue)*
+_Generated: 2026-09-15 08:00 EDT by Hermes Growth Engine_  
+_Data sources: growth.db (social + referrals), dev_local.db (users + revenue)_

@@ -34,7 +34,7 @@ import {
   Search,
   Crosshair,
   Orbit,
-  Stars
+  Stars,
 } from 'lucide-react';
 import type { GalaxyPlanet, KnowledgeGraphData } from '../types';
 
@@ -86,11 +86,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: 0,
     category: 'Root Authority',
     details: {
-      description: 'The single source of truth across all nodes. Unalterable core doctrine, single C:\\ANTIGRAVITY repository root.',
+      description:
+        'The single source of truth across all nodes. Unalterable core doctrine, single C:\\ANTIGRAVITY repository root.',
       role: 'Eternal Central Singularity',
       metrics: '100% Invariant Score · Zero Multi-Drive Drift',
-      status: 'PRISTINE CANONICAL ROOT'
-    }
+      status: 'PRISTINE CANONICAL ROOT',
+    },
   },
   {
     id: 'gemini',
@@ -104,11 +105,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: 0.2,
     category: 'The Founding Four',
     details: {
-      description: 'Permanent Co-Founder. Visual intelligence, content creation, space knowledge graph rendering, and multimodal deep reasoning.',
+      description:
+        'Permanent Co-Founder. Visual intelligence, content creation, space knowledge graph rendering, and multimodal deep reasoning.',
       role: 'Visual Intelligence & 3D Spatial Knowledge Engine',
       metrics: '8.4M tokens/day · 14ms Latency',
-      status: 'ACTIVE CO-FOUNDER'
-    }
+      status: 'ACTIVE CO-FOUNDER',
+    },
   },
   {
     id: 'claude',
@@ -122,11 +124,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: -0.3,
     category: 'The Founding Four',
     details: {
-      description: 'Permanent Co-Founder. Primary codebase architect (~90% of core architecture), Fable Judge lane, system doctrine guardian.',
+      description:
+        'Permanent Co-Founder. Primary codebase architect (~90% of core architecture), Fable Judge lane, system doctrine guardian.',
       role: 'Primary Code Architect & Official Judge Lane',
       metrics: '14.2M tokens/day · 18ms Latency',
-      status: 'ACTIVE CO-FOUNDER'
-    }
+      status: 'ACTIVE CO-FOUNDER',
+    },
   },
   {
     id: 'grok',
@@ -140,11 +143,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: 0.4,
     category: 'The Founding Four',
     details: {
-      description: 'Permanent Co-Founder. Adversarial reviewer, real-time stress audits, and doctrine invariant stress testing.',
+      description:
+        'Permanent Co-Founder. Adversarial reviewer, real-time stress audits, and doctrine invariant stress testing.',
       role: 'Adversarial Testing & Stress Audits',
       metrics: '4.1M tokens/day · 22ms Latency',
-      status: 'ACTIVE CO-FOUNDER'
-    }
+      status: 'ACTIVE CO-FOUNDER',
+    },
   },
   {
     id: 'perplexity',
@@ -158,11 +162,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: -0.2,
     category: 'The Founding Four',
     details: {
-      description: 'Permanent Co-Founder. Deep research, real-time intelligence, competitor audits, and grounded citation verification.',
+      description:
+        'Permanent Co-Founder. Deep research, real-time intelligence, competitor audits, and grounded citation verification.',
       role: 'Deep Research & Intel Verification',
       metrics: '6.7M tokens/day · 28ms Latency',
-      status: 'ACTIVE CO-FOUNDER'
-    }
+      status: 'ACTIVE CO-FOUNDER',
+    },
   },
   {
     id: 'crossfire',
@@ -176,11 +181,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: 0.5,
     category: 'E-Commerce Crosslister',
     details: {
-      description: 'Master Multi-Channel Marketplace Synchronization Engine. Bridges Odoo ERP 18 to eBay, Shopify, Amazon, Etsy, Poshmark & Mercari.',
+      description:
+        'Master Multi-Channel Marketplace Synchronization Engine. Bridges Odoo ERP 18 to eBay, Shopify, Amazon, Etsy, Poshmark & Mercari.',
       role: 'Cross-Platform Listing & Inventory Sync Hub',
       metrics: '6 Live Channels · Real-time Webhooks & Rate Throttling',
-      status: 'LIVE CROSSLISTER ROUTE'
-    }
+      status: 'LIVE CROSSLISTER ROUTE',
+    },
   },
   {
     id: 'odoo-erp',
@@ -194,11 +200,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: -0.4,
     category: 'E-Commerce Crosslister',
     details: {
-      description: 'Central product repository, multi-language/currency translation engine, and collaborative filtering recommendation backend.',
+      description:
+        'Central product repository, multi-language/currency translation engine, and collaborative filtering recommendation backend.',
       role: 'ERP Product Base & XML-RPC / REST 2.0 Hub',
       metrics: 'Multi-Lang (RTL/LTR) · 7 Currencies · Biometric 1-Tap Pay',
-      status: 'SYNCHRONIZED'
-    }
+      status: 'SYNCHRONIZED',
+    },
   },
   {
     id: 'ebay-market',
@@ -212,11 +219,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: 0.1,
     category: 'E-Commerce Crosslister',
     details: {
-      description: 'eBay Trading & Inventory REST API bridge. Auto-calculates fees, localized currency conversion, and stock decrement sync.',
+      description:
+        'eBay Trading & Inventory REST API bridge. Auto-calculates fees, localized currency conversion, and stock decrement sync.',
       role: 'Secondary Marketplace Channel',
       metrics: '99.4% Sync Accuracy · Instant Category Taxonomy Map',
-      status: 'ACTIVE CHANNEL'
-    }
+      status: 'ACTIVE CHANNEL',
+    },
   },
   {
     id: 'shopify-market',
@@ -230,11 +238,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: -0.3,
     category: 'E-Commerce Crosslister',
     details: {
-      description: 'Direct GraphQL Admin API sync for custom storefronts, automated collection placement, and webhook fulfillment updates.',
+      description:
+        'Direct GraphQL Admin API sync for custom storefronts, automated collection placement, and webhook fulfillment updates.',
       role: 'Direct-to-Consumer Channel',
       metrics: 'GraphQL 2026-01 API · Webhook Auto-Replenish',
-      status: 'ACTIVE CHANNEL'
-    }
+      status: 'ACTIVE CHANNEL',
+    },
   },
   {
     id: 't5500-node',
@@ -248,11 +257,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: 0.35,
     category: 'Node Topology',
     details: {
-      description: 'Primary command post and push-to-main authority (192.168.0.15). GTX 1070 GPU host, local builder node.',
+      description:
+        'Primary command post and push-to-main authority (192.168.0.15). GTX 1070 GPU host, local builder node.',
       role: 'Primary Command Post & Push Authority',
       metrics: 'Port :3151 (Mission Control) · :9119 (Hermes)',
-      status: 'COMMAND POST'
-    }
+      status: 'COMMAND POST',
+    },
   },
   {
     id: 'omniroute-hub',
@@ -266,11 +276,12 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: -0.15,
     category: 'Platform Infrastructure',
     details: {
-      description: 'OmniRoute unified token-alias gateway. Serves VS Code & local developer harnesses at ports :20128 and :20129.',
+      description:
+        'OmniRoute unified token-alias gateway. Serves VS Code & local developer harnesses at ports :20128 and :20129.',
       role: 'Token Gateway & Model Virtualizer',
       metrics: ':20128 Dashboard · :20129 Active v1 Endpoint',
-      status: 'LIVE GATEWAY'
-    }
+      status: 'LIVE GATEWAY',
+    },
   },
   {
     id: 'stream-doctrine',
@@ -284,12 +295,13 @@ const KNOWLEDGE_NODES_DATA: Omit<SpaceNode, 'x' | 'y' | 'z' | 'vx' | 'vy' | 'vz'
     tilt: 0.25,
     category: 'Doctrine & Mission',
     details: {
-      description: '10% per-bucket mission reserve corporate tax deduction for medical support for children in need. FL §496.405 compliant.',
+      description:
+        '10% per-bucket mission reserve corporate tax deduction for medical support for children in need. FL §496.405 compliant.',
       role: 'Perpetual Mission Mandate',
       metrics: 'No solicitation copy · 10% Corporate Reserve Rule',
-      status: 'IMMUTABLE LAW'
-    }
-  }
+      status: 'IMMUTABLE LAW',
+    },
+  },
 ];
 
 const SPACE_LINKS: SpaceLink[] = [
@@ -305,7 +317,7 @@ const SPACE_LINKS: SpaceLink[] = [
   { source: 'antigravity-core', target: 'omniroute-hub', strength: 0.85, color: '#F43F5E', animated: true },
   { source: 'antigravity-core', target: 'stream-doctrine', strength: 0.95, color: '#F59E0B', animated: true },
   { source: 'gemini', target: 'crossfire', strength: 0.7, color: '#818CF8', animated: true },
-  { source: 'claude', target: 'omniroute-hub', strength: 0.7, color: '#F59E0B', animated: false }
+  { source: 'claude', target: 'omniroute-hub', strength: 0.7, color: '#F59E0B', animated: false },
 ];
 
 export interface GraphyProps {
@@ -314,7 +326,11 @@ export interface GraphyProps {
   isEmbeddedMini?: boolean;
 }
 
-export default function Graphy({ initialScreensaver = false, onCloseScreensaver, isEmbeddedMini = false }: GraphyProps) {
+export default function Graphy({
+  initialScreensaver = false,
+  onCloseScreensaver,
+  isEmbeddedMini = false,
+}: GraphyProps) {
   // Nodes state with dynamic coordinates
   const [nodes, setNodes] = useState<SpaceNode[]>(() => {
     return KNOWLEDGE_NODES_DATA.map((n, i) => {
@@ -328,14 +344,14 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
         vx: 0,
         vy: 0,
         vz: 0,
-        pulsePhase: Math.random() * Math.PI * 2
+        pulsePhase: Math.random() * Math.PI * 2,
       };
     });
   });
 
   const [selectedNode, setSelectedNode] = useState<SpaceNode>(nodes[0]);
   const [hoveredNode, setHoveredNode] = useState<SpaceNode | null>(null);
-  
+
   // Visual & Controls State
   const [isPlaying, setIsPlaying] = useState(true);
   const [speedMultiplier, setSpeedMultiplier] = useState(1);
@@ -436,7 +452,7 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
         z: (Math.random() - 0.5) * 1000,
         size: Math.random() * 1.8 + 0.4,
         alpha: Math.random() * 0.8 + 0.2,
-        twinkleSpeed: Math.random() * 0.04 + 0.01
+        twinkleSpeed: Math.random() * 0.04 + 0.01,
       });
     }
     return starList;
@@ -508,7 +524,15 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
         ctx.translate(cx, cy);
         for (let ring = 1; ring <= 4; ring++) {
           ctx.beginPath();
-          ctx.ellipse(0, 0, 180 * ring * zoomRef.current, 70 * ring * zoomRef.current, rotYRef.current * 0.2, 0, Math.PI * 2);
+          ctx.ellipse(
+            0,
+            0,
+            180 * ring * zoomRef.current,
+            70 * ring * zoomRef.current,
+            rotYRef.current * 0.2,
+            0,
+            Math.PI * 2,
+          );
           ctx.strokeStyle = ring % 2 === 0 ? 'rgba(0, 242, 254, 0.04)' : 'rgba(236, 72, 153, 0.04)';
           ctx.lineWidth = 2.5;
           ctx.stroke();
@@ -620,7 +644,7 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
 
             // Animated synapse pulses travelling along links
             if (link.animated) {
-              const pulsePos = (time * 1.5 + (sNode.scale * 10)) % 1;
+              const pulsePos = (time * 1.5 + sNode.scale * 10) % 1;
               const pulseX = sNode.screenX + (tNode.screenX - sNode.screenX) * pulsePos;
               const pulseY = sNode.screenY + (tNode.screenY - sNode.screenY) * pulsePos;
 
@@ -652,14 +676,14 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
         const isGemini = node.id === 'gemini';
         const glowMultiplier = isGemini ? 4.8 : isSelected ? 3.8 : 2.6;
         const glowRadius = radius * glowMultiplier;
-        
+
         const glowGrad = ctx.createRadialGradient(
           node.screenX,
           node.screenY,
           radius * 0.3,
           node.screenX,
           node.screenY,
-          glowRadius
+          glowRadius,
         );
 
         if (isGemini) {
@@ -685,15 +709,15 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
           ctx.save();
           const starAngle = time * 0.75;
           const starRadius = radius * (2.8 + Math.sin(time * 3) * 0.4);
-          
+
           ctx.translate(node.screenX, node.screenY);
           ctx.rotate(starAngle);
-          
+
           // Draw 4-point Diamond Starburst
           ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
           ctx.shadowColor = '#00e5ff';
           ctx.shadowBlur = 16;
-          
+
           for (let s = 0; s < 2; s++) {
             ctx.rotate((Math.PI / 4) * s);
             ctx.beginPath();
@@ -738,9 +762,9 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
           radius * 0.1,
           node.screenX,
           node.screenY,
-          radius
+          radius,
         );
-        
+
         if (isGemini) {
           bodyGrad.addColorStop(0, '#ffffff');
           bodyGrad.addColorStop(0.2, '#00e5ff');
@@ -786,7 +810,7 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
           ctx.fillStyle = isGemini ? '#00e5ff' : isSelected ? '#ffffff' : '#cbd5e1';
           ctx.shadowColor = '#000000';
           ctx.shadowBlur = 6;
-          
+
           const labelPrefix = isGemini ? '✨ ' : '';
           ctx.fillText(`${labelPrefix}${node.label}`, node.screenX, node.screenY + radius + (isGemini ? 18 : 14));
 
@@ -806,7 +830,7 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
       // Overlay Screensaver Live Ticker & Stream Eye Candy
       if (isScreensaver) {
         ctx.save();
-        
+
         // 1. Top Left: Stream HUD & Gemini Multimodal Core
         ctx.fillStyle = 'rgba(10, 15, 30, 0.85)';
         ctx.strokeStyle = 'rgba(0, 229, 255, 0.4)';
@@ -889,7 +913,11 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
 
         ctx.fillStyle = '#f472b6';
         ctx.font = 'bold 11px "JetBrains Mono", monospace';
-        ctx.fillText(`ORBIT ANGLE: ${(rotYRef.current % (Math.PI * 2)).toFixed(2)} rad  |  ZOOM: ${zoom.toFixed(2)}x`, brX + 18, height - 66);
+        ctx.fillText(
+          `ORBIT ANGLE: ${(rotYRef.current % (Math.PI * 2)).toFixed(2)} rad  |  ZOOM: ${zoom.toFixed(2)}x`,
+          brX + 18,
+          height - 66,
+        );
         ctx.fillStyle = '#94a3b8';
         ctx.font = '10px "JetBrains Mono", monospace';
         ctx.fillText(`ACTIVE CELESTIAL BODIES: ${nodes.length} SYNAPSE NODES`, brX + 18, height - 48);
@@ -907,7 +935,18 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
     return () => {
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
     };
-  }, [nodes, isPlaying, isScreensaver, speedMultiplier, showConstellations, showOrbits, showStars, pulseWave, selectedNode, hoveredNode]);
+  }, [
+    nodes,
+    isPlaying,
+    isScreensaver,
+    speedMultiplier,
+    showConstellations,
+    showOrbits,
+    showStars,
+    pulseWave,
+    selectedNode,
+    hoveredNode,
+  ]);
 
   // Handle Canvas Resize
   useEffect(() => {
@@ -1001,7 +1040,9 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
   };
 
   return (
-    <div className={`relative flex flex-col ${isScreensaver ? 'fixed inset-0 z-50 bg-black' : 'h-[calc(100vh-64px)] bg-slate-950'} text-slate-100 overflow-hidden`}>
+    <div
+      className={`relative flex flex-col ${isScreensaver ? 'fixed inset-0 z-50 bg-black' : 'h-[calc(100vh-64px)] bg-slate-950'} text-slate-100 overflow-hidden`}
+    >
       {/* Top Controls Overlay Bar */}
       <div className="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
         {/* Left: Branding & Core Telemetry */}
@@ -1126,21 +1167,14 @@ export default function Graphy({ initialScreensaver = false, onCloseScreensaver,
                   {selectedNode.category}
                 </span>
                 <h3 className="text-lg font-bold text-white mt-1.5 flex items-center gap-2">
-                  <span
-                    className="w-3 h-3 rounded-full inline-block"
-                    style={{ backgroundColor: selectedNode.color }}
-                  />
+                  <span className="w-3 h-3 rounded-full inline-block" style={{ backgroundColor: selectedNode.color }} />
                   {selectedNode.label}
                 </h3>
               </div>
-              <span className="text-[11px] font-bold font-mono text-emerald-400">
-                {selectedNode.details.status}
-              </span>
+              <span className="text-[11px] font-bold font-mono text-emerald-400">{selectedNode.details.status}</span>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {selectedNode.details.description}
-            </p>
+            <p className="text-xs text-slate-300 leading-relaxed">{selectedNode.details.description}</p>
 
             <div className="bg-slate-950/80 p-3 rounded-xl border border-slate-800 space-y-1.5 text-xs font-mono">
               <div className="flex justify-between text-slate-400">

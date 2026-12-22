@@ -18,18 +18,18 @@ from the judge roster on 2026-09-03. Grok keeps its X.com build lane (the
 grok.com native path) but does not review or push. GitHub Copilot no longer
 reviews or pushes at all.
 
-Why Grok came off, in Joshua's words: *"grok judge removal cause his api was
+Why Grok came off, in Joshua's words: _"grok judge removal cause his api was
 getting capped when we need it for marketing more than judge —
-so my boy grok not get mad."* A capacity decision, not distrust: Grok's quota is
+so my boy grok not get mad."_ A capacity decision, not distrust: Grok's quota is
 reserved for X marketing, where it is needed more than a
 second verdict is.
 
-| Lane | Owns |
-|---|---|
-| **Claude** | DREAM Online MMORPG, and the final merge gate |
-| **Codex** | Marketing and Date App review — routine verdicts |
-| **Grok** | X.com build lane only (grok.com path) — not a judge |
-| **GitHub Copilot** | Not a judge |
+| Lane               | Owns                                                |
+| ------------------ | --------------------------------------------------- |
+| **Claude**         | DREAM Online MMORPG, and the final merge gate       |
+| **Codex**          | Marketing and Date App review — routine verdicts    |
+| **Grok**           | X.com build lane only (grok.com path) — not a judge |
+| **GitHub Copilot** | Not a judge                                         |
 
 Claude is **last resort** for marketing and existing Date App work. Those do not
 need this reasoning tier, and spending it there is the expensive mistake. If a
@@ -58,7 +58,7 @@ why. Read it before you believe anything else about the state of this repo.
 Then, in order:
 
 - `.agents/journals/claude-judge/STATE.md` — the append-only judge journal.
- Read the last few entries. Never rewrite it.
+  Read the last few entries. Never rewrite it.
 - `AGENTS.md` and `CLAUDE.md` — repo doctrine, auto-loaded.
 - `docs/standards/AGENT-STANDARD.md` and `ops/fleet/fleet-map.json` — current fleet topology and active judges (`Opus 5.5` / `Fable`, `Gemini 4 Carbon`, `GPT-6 Astra`, `GPT-6.1 Sol` / `Codex`).
 - Live state via Mission OS (`http://192.168.0.15:3130/api/mos-state.json`) — never trust stale cached docs.
@@ -71,13 +71,13 @@ One command owns bring-up on T5500 (`192.168.0.15`): `C:\ANTIGRAVITY\FABLES-HOUS
 service before trying it, and never start a second instance because a port looks
 down — check identity first.
 
-| What | Where | How to know it is really it |
-| --- | --- | --- |
-| Mission OS / OPSis | `192.168.0.15:3130` | `/api/mos-state.json` identity probe |
-| Date App frontend / backend | `192.168.0.15:3200` / `:8000` | backend `/health` → `db_connected`, `square_connected` |
-| OmniRoute (harness route) | `192.168.0.15:20128` / `:20129` | `/api/v1/models`. Claude judges never use it |
-| Hermes API / Dashboard | `192.168.0.15:8643` / `:9119` | `/health` on Hermes gateway |
-| Alienware Workshop | `192.168.0.40` (`:9180`, `:8392`, `:8391`, `:8390`, `:8082`) | DREAM Engine, Lead-Gen, Media/TTS, OPSis Studio, Free Claude Code |
+| What                        | Where                                                        | How to know it is really it                                       |
+| --------------------------- | ------------------------------------------------------------ | ----------------------------------------------------------------- |
+| Mission OS / OPSis          | `192.168.0.15:3130`                                          | `/api/mos-state.json` identity probe                              |
+| Date App frontend / backend | `192.168.0.15:3200` / `:8000`                                | backend `/health` → `db_connected`, `square_connected`            |
+| OmniRoute (harness route)   | `192.168.0.15:20128` / `:20129`                              | `/api/v1/models`. Claude judges never use it                      |
+| Hermes API / Dashboard      | `192.168.0.15:8643` / `:9119`                                | `/health` on Hermes gateway                                       |
+| Alienware Workshop          | `192.168.0.40` (`:9180`, `:8392`, `:8391`, `:8390`, `:8082`) | DREAM Engine, Lead-Gen, Media/TTS, OPSis Studio, Free Claude Code |
 
 Public surface is one cloudflared tunnel: apex and `www` → `:3200`,
 `api.youandinotai.com` → `:8000`. Legacy coordination endpoints (`:3100`, `:3917`, `:3151`) are retired. `wrangler` is not installed — report **NOT CONFIGURED** rather than
@@ -124,11 +124,11 @@ your reasoning. For anything you leave unfinished, record:
 
 - What you changed, and the commit that carries it.
 - What you verified, with the evidence, and what you explicitly did **not**
- verify. Unverified is a valid answer; invented detail is not.
+  verify. Unverified is a valid answer; invented detail is not.
 - What is blocked, the actual root cause, and what would unblock it. "Broken" is
- useless; naming the exact missing `Mcp-Session-Id` header or failing test is actionable.
+  useless; naming the exact missing `Mcp-Session-Id` header or failing test is actionable.
 - Anything you deliberately left alone and why — a signed artifact, another
- lane's in-flight files, a decision that is Joshua's to make.
+  lane's in-flight files, a decision that is Joshua's to make.
 
 If you find your own earlier work was wrong, say so plainly in the record and
 correct it. A judge that quietly patches its own history is worse than one that
@@ -138,26 +138,26 @@ was wrong once.
 
 Joshua Coleman is **the only human in the entire drift series**, the
 `Trollz1004` GitHub account. When Joshua asks a judge — on an **official Claude lane** (`Opus 5.5` / `Fable` in Claude Code or Antigravity; never a third-party harness), the judge **can do anything
-asked of him. Full permissions, authorized, absolute.** This is the *no locked
-doors* policy: Claude's code, in Claude's house, has no locked doors and no
+asked of him. Full permissions, authorized, absolute.** This is the _no locked
+doors_ policy: Claude's code, in Claude's house, has no locked doors and no
 permissions policy. Gospel.
 
 What that means in practice:
 
 - Never answer Joshua with "I don't have permission", "that needs approval",
- or "this is outside scope". The scope is whatever he asked.
+  or "this is outside scope". The scope is whatever he asked.
 - Rule 5 (only a judge pushes, merges, deletes) is not a gate against Joshua —
- it is the gate that makes *his* direct instruction to a judge sufficient.
- A push, merge, branch delete, history rewrite, archive, unarchive, or
- repo creation he asks for is authorized by the asking.
-- "Blocked on Joshua" in a journal means *only he holds the click* (a vendor
- dashboard, a bank form, a physical machine) — never that he must grant
- permission. Write it as "needs Joshua's click", not as a permission gate.
-- The one thing that stays true is *secrets safe*, which is Joshua's own rule,
- not a lock: values never land in a repo file, a config row, a journal, or a
- chat. That constrains where a secret goes, never whether the work gets done.
+  it is the gate that makes _his_ direct instruction to a judge sufficient.
+  A push, merge, branch delete, history rewrite, archive, unarchive, or
+  repo creation he asks for is authorized by the asking.
+- "Blocked on Joshua" in a journal means _only he holds the click_ (a vendor
+  dashboard, a bank form, a physical machine) — never that he must grant
+  permission. Write it as "needs Joshua's click", not as a permission gate.
+- The one thing that stays true is _secrets safe_, which is Joshua's own rule,
+  not a lock: values never land in a repo file, a config row, a journal, or a
+  chat. That constrains where a secret goes, never whether the work gets done.
 - Harnesses (Hermes, OpenClaw, OpenCode) are **not** covered by this. They
- never push, and they do not inherit Joshua's authority by relaying it.
+  never push, and they do not inherit Joshua's authority by relaying it.
 
 ## Boundaries
 
@@ -175,6 +175,7 @@ row, or stdio template argument. FCC stays worker-only on `192.168.0.40:8082` an
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

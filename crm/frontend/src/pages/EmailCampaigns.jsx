@@ -1,32 +1,14 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { 
-  Mail, 
-  Plus, 
-  Send, 
-  Eye,
-  MousePointer,
-  FileText,
-  Loader2,
-  Zap,
-  Clock,
-  CheckCircle,
-  XCircle
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { Mail, Plus, Send, Eye, MousePointer, FileText, Loader2, Zap, Clock, CheckCircle, XCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
@@ -35,18 +17,18 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { toast } from "sonner";
+} from '@/components/ui/dialog';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { toast } from 'sonner';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
 const STATUS_COLORS = {
-  draft: "bg-gray-100 text-gray-700",
-  scheduled: "bg-blue-100 text-blue-700",
-  running: "bg-yellow-100 text-yellow-700",
-  completed: "bg-green-100 text-green-700",
-  paused: "bg-orange-100 text-orange-700",
+  draft: 'bg-gray-100 text-gray-700',
+  scheduled: 'bg-blue-100 text-blue-700',
+  running: 'bg-yellow-100 text-yellow-700',
+  completed: 'bg-green-100 text-green-700',
+  paused: 'bg-orange-100 text-orange-700',
 };
 
 export default function EmailCampaigns() {
@@ -56,26 +38,26 @@ export default function EmailCampaigns() {
   const [categories, setCategories] = useState([]);
   const [cities, setCities] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
   // Template form
   const [templateDialogOpen, setTemplateDialogOpen] = useState(false);
   const [submittingTemplate, setSubmittingTemplate] = useState(false);
   const [newTemplate, setNewTemplate] = useState({
-    name: "",
-    subject: "",
-    html_content: "",
-    category: "general",
+    name: '',
+    subject: '',
+    html_content: '',
+    category: 'general',
   });
-  
+
   // Campaign form
   const [campaignDialogOpen, setCampaignDialogOpen] = useState(false);
   const [submittingCampaign, setSubmittingCampaign] = useState(false);
   const [newCampaign, setNewCampaign] = useState({
-    name: "",
-    template_id: "",
+    name: '',
+    template_id: '',
     target_segment: {},
   });
-  
+
   const [sendingCampaign, setSendingCampaign] = useState(null);
 
   const fetchData = async () => {
@@ -94,8 +76,8 @@ export default function EmailCampaigns() {
       setCategories(catRes.data.categories);
       setCities(cityRes.data);
     } catch (error) {
-      console.error("Error fetching data:", error);
-      toast.error("Failed to load data");
+      console.error('Error fetching data:', error);
+      toast.error('Failed to load data');
     } finally {
       setLoading(false);
     }
@@ -107,19 +89,19 @@ export default function EmailCampaigns() {
 
   const handleCreateTemplate = async () => {
     if (!newTemplate.name || !newTemplate.subject || !newTemplate.html_content) {
-      toast.error("Please fill in all required fields");
+      toast.error('Please fill in all required fields');
       return;
     }
 
     setSubmittingTemplate(true);
     try {
       await axios.post(`${API}/templates`, newTemplate);
-      toast.success("Template created successfully!");
+      toast.success('Template created successfully!');
       setTemplateDialogOpen(false);
-      setNewTemplate({ name: "", subject: "", html_content: "", category: "general" });
+      setNewTemplate({ name: '', subject: '', html_content: '', category: 'general' });
       fetchData();
     } catch (error) {
-      toast.error("Failed to create template");
+      toast.error('Failed to create template');
     } finally {
       setSubmittingTemplate(false);
     }
@@ -127,19 +109,19 @@ export default function EmailCampaigns() {
 
   const handleCreateCampaign = async () => {
     if (!newCampaign.name || !newCampaign.template_id) {
-      toast.error("Please fill in all required fields");
+      toast.error('Please fill in all required fields');
       return;
     }
 
     setSubmittingCampaign(true);
     try {
       await axios.post(`${API}/campaigns`, newCampaign);
-      toast.success("Campaign created successfully!");
+      toast.success('Campaign created successfully!');
       setCampaignDialogOpen(false);
-      setNewCampaign({ name: "", template_id: "", target_segment: {} });
+      setNewCampaign({ name: '', template_id: '', target_segment: {} });
       fetchData();
     } catch (error) {
-      toast.error("Failed to create campaign");
+      toast.error('Failed to create campaign');
     } finally {
       setSubmittingCampaign(false);
     }
@@ -152,7 +134,7 @@ export default function EmailCampaigns() {
       toast.success(`Campaign sent to ${res.data.sent_count} leads!`);
       fetchData();
     } catch (error) {
-      toast.error(error.response?.data?.detail || "Failed to send campaign");
+      toast.error(error.response?.data?.detail || 'Failed to send campaign');
     } finally {
       setSendingCampaign(null);
     }
@@ -161,10 +143,10 @@ export default function EmailCampaigns() {
   const toggleSequence = async (sequenceId) => {
     try {
       const res = await axios.patch(`${API}/sequences/${sequenceId}/toggle`);
-      toast.success(`Sequence ${res.data.active ? "activated" : "paused"}`);
+      toast.success(`Sequence ${res.data.active ? 'activated' : 'paused'}`);
       fetchData();
     } catch (error) {
-      toast.error("Failed to toggle sequence");
+      toast.error('Failed to toggle sequence');
     }
   };
 
@@ -176,9 +158,7 @@ export default function EmailCampaigns() {
           <h1 className="text-3xl md:text-4xl font-heading font-semibold tracking-tight text-foreground">
             Email Campaigns
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Create templates, campaigns, and automated sequences
-          </p>
+          <p className="text-muted-foreground mt-1">Create templates, campaigns, and automated sequences</p>
         </div>
       </div>
 
@@ -244,11 +224,11 @@ export default function EmailCampaigns() {
                   <div className="space-y-2">
                     <Label>Target City (Optional)</Label>
                     <Select
-                      value={newCampaign.target_segment?.city || ""}
-                      onValueChange={(value) => 
-                        setNewCampaign({ 
-                          ...newCampaign, 
-                          target_segment: { ...newCampaign.target_segment, city: value || undefined } 
+                      value={newCampaign.target_segment?.city || ''}
+                      onValueChange={(value) =>
+                        setNewCampaign({
+                          ...newCampaign,
+                          target_segment: { ...newCampaign.target_segment, city: value || undefined },
                         })
                       }
                     >
@@ -271,11 +251,14 @@ export default function EmailCampaigns() {
                       type="number"
                       min={0}
                       max={100}
-                      value={newCampaign.target_segment?.min_score || ""}
-                      onChange={(e) => 
-                        setNewCampaign({ 
-                          ...newCampaign, 
-                          target_segment: { ...newCampaign.target_segment, min_score: parseInt(e.target.value) || undefined } 
+                      value={newCampaign.target_segment?.min_score || ''}
+                      onChange={(e) =>
+                        setNewCampaign({
+                          ...newCampaign,
+                          target_segment: {
+                            ...newCampaign.target_segment,
+                            min_score: parseInt(e.target.value) || undefined,
+                          },
                         })
                       }
                       placeholder="0"
@@ -293,7 +276,7 @@ export default function EmailCampaigns() {
                     className="bg-primary hover:bg-primary/90"
                     data-testid="submit-campaign-btn"
                   >
-                    {submittingCampaign ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create"}
+                    {submittingCampaign ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Create'}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -302,7 +285,9 @@ export default function EmailCampaigns() {
 
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-48" />)}
+              {[...Array(4)].map((_, i) => (
+                <Skeleton key={i} className="h-48" />
+              ))}
             </div>
           ) : campaigns.length === 0 ? (
             <Card className="content-card">
@@ -320,12 +305,10 @@ export default function EmailCampaigns() {
                       <div>
                         <CardTitle className="font-heading text-lg">{campaign.name}</CardTitle>
                         <CardDescription>
-                          Template: {templates.find(t => t.id === campaign.template_id)?.name || "Unknown"}
+                          Template: {templates.find((t) => t.id === campaign.template_id)?.name || 'Unknown'}
                         </CardDescription>
                       </div>
-                      <Badge className={STATUS_COLORS[campaign.status]}>
-                        {campaign.status}
-                      </Badge>
+                      <Badge className={STATUS_COLORS[campaign.status]}>{campaign.status}</Badge>
                     </div>
                   </CardHeader>
                   <CardContent>
@@ -343,7 +326,7 @@ export default function EmailCampaigns() {
                         <p className="text-xs text-muted-foreground">Clicked</p>
                       </div>
                     </div>
-                    {campaign.status === "draft" && (
+                    {campaign.status === 'draft' && (
                       <Button
                         onClick={() => handleSendCampaign(campaign.id)}
                         disabled={sendingCampaign === campaign.id}
@@ -418,7 +401,7 @@ export default function EmailCampaigns() {
                       placeholder="Welcome to Youandinotai, {{name}}!"
                       data-testid="template-subject-input"
                     />
-                    <p className="text-xs text-muted-foreground">Use {"{{name}}"} for personalization</p>
+                    <p className="text-xs text-muted-foreground">Use {'{{name}}'} for personalization</p>
                   </div>
                   <div className="space-y-2">
                     <Label>HTML Content *</Label>
@@ -441,7 +424,7 @@ export default function EmailCampaigns() {
                     className="bg-primary hover:bg-primary/90"
                     data-testid="submit-template-btn"
                   >
-                    {submittingTemplate ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create"}
+                    {submittingTemplate ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Create'}
                   </Button>
                 </DialogFooter>
               </DialogContent>
@@ -450,7 +433,9 @@ export default function EmailCampaigns() {
 
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-32" />)}
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-32" />
+              ))}
             </div>
           ) : templates.length === 0 ? (
             <Card className="content-card">
@@ -462,7 +447,11 @@ export default function EmailCampaigns() {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {templates.map((template, index) => (
-                <Card key={template.id} className="content-card hover:-translate-y-0.5 transition-all" data-testid={`template-card-${index}`}>
+                <Card
+                  key={template.id}
+                  className="content-card hover:-translate-y-0.5 transition-all"
+                  data-testid={`template-card-${index}`}
+                >
                   <CardHeader className="pb-2">
                     <div className="flex items-start justify-between">
                       <CardTitle className="font-heading text-base">{template.name}</CardTitle>
@@ -472,9 +461,7 @@ export default function EmailCampaigns() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-sm text-muted-foreground line-clamp-1 mb-2">
-                      Subject: {template.subject}
-                    </p>
+                    <p className="text-sm text-muted-foreground line-clamp-1 mb-2">Subject: {template.subject}</p>
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <FileText className="w-3 h-3" />
                       {template.html_content.length} characters
@@ -490,7 +477,9 @@ export default function EmailCampaigns() {
         <TabsContent value="sequences" className="mt-6 space-y-6">
           {loading ? (
             <div className="space-y-4">
-              {[...Array(2)].map((_, i) => <Skeleton key={i} className="h-24" />)}
+              {[...Array(2)].map((_, i) => (
+                <Skeleton key={i} className="h-24" />
+              ))}
             </div>
           ) : sequences.length === 0 ? (
             <Card className="content-card">
@@ -506,22 +495,31 @@ export default function EmailCampaigns() {
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-4">
-                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${sequence.active ? 'bg-green-100' : 'bg-gray-100'}`}>
+                        <div
+                          className={`w-12 h-12 rounded-xl flex items-center justify-center ${sequence.active ? 'bg-green-100' : 'bg-gray-100'}`}
+                        >
                           <Zap className={`w-6 h-6 ${sequence.active ? 'text-green-600' : 'text-gray-400'}`} />
                         </div>
                         <div>
                           <h3 className="font-heading font-medium">{sequence.name}</h3>
                           <p className="text-sm text-muted-foreground">
-                            Trigger: {sequence.trigger.replace("_", " ")} • {sequence.steps.length} steps • {sequence.enrolled_count} enrolled
+                            Trigger: {sequence.trigger.replace('_', ' ')} • {sequence.steps.length} steps •{' '}
+                            {sequence.enrolled_count} enrolled
                           </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-3">
-                        <Badge className={sequence.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}>
+                        <Badge
+                          className={sequence.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}
+                        >
                           {sequence.active ? (
-                            <><CheckCircle className="w-3 h-3 mr-1" /> Active</>
+                            <>
+                              <CheckCircle className="w-3 h-3 mr-1" /> Active
+                            </>
                           ) : (
-                            <><XCircle className="w-3 h-3 mr-1" /> Paused</>
+                            <>
+                              <XCircle className="w-3 h-3 mr-1" /> Paused
+                            </>
                           )}
                         </Badge>
                         <Button
@@ -530,7 +528,7 @@ export default function EmailCampaigns() {
                           onClick={() => toggleSequence(sequence.id)}
                           data-testid={`toggle-sequence-${index}-btn`}
                         >
-                          {sequence.active ? "Pause" : "Activate"}
+                          {sequence.active ? 'Pause' : 'Activate'}
                         </Button>
                       </div>
                     </div>
@@ -543,9 +541,7 @@ export default function EmailCampaigns() {
                               Day {step.delay_days}
                             </div>
                           </div>
-                          {stepIndex < sequence.steps.length - 1 && (
-                            <div className="w-8 h-0.5 bg-border mx-1" />
-                          )}
+                          {stepIndex < sequence.steps.length - 1 && <div className="w-8 h-0.5 bg-border mx-1" />}
                         </div>
                       ))}
                     </div>

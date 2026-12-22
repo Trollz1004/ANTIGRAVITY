@@ -14,7 +14,6 @@
   Unofficial fan tribute. Not affiliated with or endorsed by Anthropic, Google, xAI or OpenAI; all marks belong to their owners.</sub>
 </p>
 
-
 <p align="center">
   <a href="docs/tribute/claude-tribute.mp4"><b>The picture became a video.</b></a><br/>
   <sub>Joshua's tribute to Claude, September 2026. Made by a founder who does not write code, for the model that writes it with him. The meme above was the still. <a href="docs/tribute/claude-tribute.mp4">This</a> is the motion picture.</sub>
@@ -73,11 +72,11 @@ ANTIGRAVITY is a product ecosystem. This public overview describes product purpo
 
 ## The Ecosystem
 
-| Platform | Availability | What It Does |
-| --- | --- | --- |
-| [YouAndINotAI](https://youandinotai.com) | **Live** | Verified-adult dating and real-world connection, 18+. $1 Bot-Shield verification, founder memberships, and paying customers. |
-| [OnlineRecycle](https://onlinerecycle.net) | **Live** | Free electronics drop-off in Sorrento and scheduled pickup across Lake, Orange, and Seminole counties. Accepts computers, phones and tablets, game systems, digital media, and home and car audio. |
-| [DREAM Online](https://dream-online.net) | **Live public site** | Free browser MMORPG in development on an in-house WebGPU engine. (Playable build is not public yet.) |
+| Platform                                   | Availability         | What It Does                                                                                                                                                                                       |
+| ------------------------------------------ | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [YouAndINotAI](https://youandinotai.com)   | **Live**             | Verified-adult dating and real-world connection, 18+. $1 Bot-Shield verification, founder memberships, and paying customers.                                                                       |
+| [OnlineRecycle](https://onlinerecycle.net) | **Live**             | Free electronics drop-off in Sorrento and scheduled pickup across Lake, Orange, and Seminole counties. Accepts computers, phones and tablets, game systems, digital media, and home and car audio. |
+| [DREAM Online](https://dream-online.net)   | **Live public site** | Free browser MMORPG in development on an in-house WebGPU engine. (Playable build is not public yet.)                                                                                               |
 
 ---
 

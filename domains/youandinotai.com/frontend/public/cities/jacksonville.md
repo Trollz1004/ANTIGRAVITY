@@ -1,9 +1,9 @@
 ---
-title: "Dating in Jacksonville without bots"
-description: "Dating in Jacksonville without bots. YouAndINotAI requires one timed question and a $1 check before messaging, swiping, or joining the USA group chat."
+title: 'Dating in Jacksonville without bots'
+description: 'Dating in Jacksonville without bots. YouAndINotAI requires one timed question and a $1 check before messaging, swiping, or joining the USA group chat.'
 date: 2026-10-01
-city: "Jacksonville"
-canonical: "https://youandinotai.com/cities/jacksonville/"
+city: 'Jacksonville'
+canonical: 'https://youandinotai.com/cities/jacksonville/'
 ---
 
 # Dating in Jacksonville without bots

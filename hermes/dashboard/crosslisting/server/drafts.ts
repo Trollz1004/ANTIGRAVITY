@@ -32,7 +32,14 @@ const draftSchema = {
       warnings: { type: "array", items: { type: "string" } },
       needsReview: { type: "boolean" },
     },
-    required: ["title", "description", "categoryHint", "attributes", "warnings", "needsReview"],
+    required: [
+      "title",
+      "description",
+      "categoryHint",
+      "attributes",
+      "warnings",
+      "needsReview",
+    ],
     additionalProperties: false,
   },
 } as const;
@@ -43,13 +50,17 @@ function parseDraft(content: string | unknown): ListingDraft {
   return { ...parsed, needsReview: true };
 }
 
-export async function createReviewOnlyDraft(input: { kind: DraftKind; factualRecord: string }) {
+export async function createReviewOnlyDraft(input: {
+  kind: DraftKind;
+  factualRecord: string;
+}) {
   const response = await invokeLLM({
     model: "gpt-5-mini",
     messages: [
       {
         role: "system",
-        content: "You are a controlled marketplace listing drafter. Use only the supplied factual record. Never invent product identity, condition, edition, compatibility, category, included items, claims, pricing, or any unavailable attribute. If facts are incomplete, leave the relevant output empty and add a precise warning. Keep the result concise. All output is a review-only draft and must set needsReview to true.",
+        content:
+          "You are a controlled marketplace listing drafter. Use only the supplied factual record. Never invent product identity, condition, edition, compatibility, category, included items, claims, pricing, or any unavailable attribute. If facts are incomplete, leave the relevant output empty and add a precise warning. Keep the result concise. All output is a review-only draft and must set needsReview to true.",
       },
       {
         role: "user",

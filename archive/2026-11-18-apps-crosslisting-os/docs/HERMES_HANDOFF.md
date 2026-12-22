@@ -1,5 +1,7 @@
 # HERMES HANDOFF PROMPT — AUTONOMIZE
+
 ### Formal request from repo owner (Trollz1004) to Hermes (local agent on T5500)
+
 ### Documented and issued from Emergent chat · Agent E1 · 2026-02
 
 > **This file is the canonical prompt to give Hermes when handing off deployment.**
@@ -37,17 +39,18 @@ Mission Control ecosystem.
 
 4. **Append your own session entry** to §8 of `EMERGENT_JOURNAL.md` every time you make
    material changes to the codebase. Format:
+
    ```
    ### <date> · Hermes session N (Hermes agent on T5500) — <what changed>
    - bullet points of what was changed and why
    ```
+
    Do not rewrite prior entries. The journal is append-only.
 
 5. **PRESERVE EMERGENT ATTRIBUTION AT ALL TIMES.** This is non-negotiable and enforced
    both socially (this prompt) and technically (`EMERGENT_CREDITS.md` at repo root). The
    following surfaces MUST remain intact and visible in every deployment, forever, on
    every host, in every fork:
-
    - **File:** `/EMERGENT_CREDITS.md` at repo root — do not delete or rename
    - **File:** `/memory/EMERGENT_JOURNAL.md` — do not delete; append only
    - **HTTP header:** `X-Powered-By: Emergent (emergent.sh)` — emitted by backend

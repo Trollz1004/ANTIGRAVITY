@@ -301,7 +301,10 @@ test('AGENTS.md, CLAUDE.md and GEMINI.md are made by house-sync: the notice firs
 
   for (const rel of HOUSE_SYNC_ROOT_FILES) {
     const raw = fs.readFileSync(path.join(REPO_ROOT, rel), 'utf8').replace(/\r\n/g, '\n');
-    assert.ok(raw.split('\n')[0].startsWith(HOUSE_SYNC_NOTICE), `${rel}: first line must start with the house-sync notice`);
+    assert.ok(
+      raw.split('\n')[0].startsWith(HOUSE_SYNC_NOTICE),
+      `${rel}: first line must start with the house-sync notice`,
+    );
     assert.equal(raw.includes('TROLLZ1004-SPINE'), false, `${rel}: still carries the older TROLLZ1004-SPINE block`);
     for (const dead of deadPointers) {
       assert.equal(raw.includes(dead), false, `${rel}: references non-existent file "${dead}"`);
@@ -311,7 +314,10 @@ test('AGENTS.md, CLAUDE.md and GEMINI.md are made by house-sync: the notice firs
     if (rel === 'AGENTS.md') {
       assert.equal(starts, 1, `${rel}: expected exactly one HOUSE:START`);
       assert.equal(ends, 1, `${rel}: expected exactly one HOUSE:END`);
-      assert.ok(raw.indexOf('<!-- HOUSE:START -->') < raw.indexOf('<!-- HOUSE:END -->'), `${rel}: HOUSE:START must come before HOUSE:END`);
+      assert.ok(
+        raw.indexOf('<!-- HOUSE:START -->') < raw.indexOf('<!-- HOUSE:END -->'),
+        `${rel}: HOUSE:START must come before HOUSE:END`,
+      );
     } else {
       assert.ok(/^@AGENTS\.md$/m.test(raw), `${rel}: must import AGENTS.md on a line of its own`);
       assert.equal(starts + ends, 0, `${rel}: must not carry its own HOUSE block`);

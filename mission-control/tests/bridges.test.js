@@ -1,9 +1,22 @@
 import { describe, it, expect, vi } from 'vitest';
 import {
-  BRIDGE_IDS, RUNNABLE_BRIDGE_IDS,
-  probeHermes, probeOpenclaw, probeClaude, probeCodex, probeOllama, probeOmniroute,
-  probeObsidian, probeBrowserCdp, probeBuzz, probeUnreal,
-  buildBridges, findBridge, createBridgeRunProposal, executeBridgeRun, askOmniRoute,
+  BRIDGE_IDS,
+  RUNNABLE_BRIDGE_IDS,
+  probeHermes,
+  probeOpenclaw,
+  probeClaude,
+  probeCodex,
+  probeOllama,
+  probeOmniroute,
+  probeObsidian,
+  probeBrowserCdp,
+  probeBuzz,
+  probeUnreal,
+  buildBridges,
+  findBridge,
+  createBridgeRunProposal,
+  executeBridgeRun,
+  askOmniRoute,
 } from '../lib/bridges.mjs';
 
 function fakeFetch(map) {
@@ -14,7 +27,9 @@ function fakeFetch(map) {
     throw new Error('unmocked url: ' + url);
   };
 }
-function textResp(status, text) { return { status, text: async () => text }; }
+function textResp(status, text) {
+  return { status, text: async () => text };
+}
 
 describe('bridges — identity probes', () => {
   it('hermes UP from the dashboard marker', async () => {
@@ -38,8 +53,15 @@ describe('bridges — identity probes', () => {
   });
 
   it('hermes DOWN when neither marker answers', async () => {
-    const fetchImpl = async () => { throw new Error('ECONNREFUSED'); };
-    const r = await probeHermes({ fetchImpl, exec: () => { throw new Error('not found'); } });
+    const fetchImpl = async () => {
+      throw new Error('ECONNREFUSED');
+    };
+    const r = await probeHermes({
+      fetchImpl,
+      exec: () => {
+        throw new Error('not found');
+      },
+    });
     expect(r.status).toBe('DOWN');
     expect(r.canRun).toBe(false);
   });
@@ -65,7 +87,11 @@ describe('bridges — identity probes', () => {
   });
 
   it('claude NOT CONFIGURED when the binary is missing', () => {
-    const r = probeClaude({ exec: () => { throw new Error('ENOENT'); } });
+    const r = probeClaude({
+      exec: () => {
+        throw new Error('ENOENT');
+      },
+    });
     expect(r.status).toBe('NOT CONFIGURED');
     expect(r.canRun).toBe(false);
   });
@@ -77,12 +103,18 @@ describe('bridges — identity probes', () => {
   });
 
   it('codex NOT CONFIGURED when the binary is missing', () => {
-    const r = probeCodex({ exec: () => { throw new Error('ENOENT'); } });
+    const r = probeCodex({
+      exec: () => {
+        throw new Error('ENOENT');
+      },
+    });
     expect(r.status).toBe('NOT CONFIGURED');
   });
 
   it('ollama reports models and labels itself fail-safe only', async () => {
-    const fetchImpl = fakeFetch([[/api\/tags/, { status: 200, text: async () => JSON.stringify({ models: [{ name: 'gemma4:e4b' }] }) }]]);
+    const fetchImpl = fakeFetch([
+      [/api\/tags/, { status: 200, text: async () => JSON.stringify({ models: [{ name: 'gemma4:e4b' }] }) }],
+    ]);
     const r = await probeOllama({ fetchImpl });
     expect(r.status).toBe('UP');
     expect(r.canRun).toBe(true);
@@ -90,7 +122,9 @@ describe('bridges — identity probes', () => {
   });
 
   it('ollama DOWN when unreachable', async () => {
-    const fetchImpl = async () => { throw new Error('ECONNREFUSED'); };
+    const fetchImpl = async () => {
+      throw new Error('ECONNREFUSED');
+    };
     const r = await probeOllama({ fetchImpl });
     expect(r.status).toBe('DOWN');
   });
@@ -98,7 +132,13 @@ describe('bridges — identity probes', () => {
   it('omniroute UP with a model count, key stays out of the identity string', async () => {
     const fetchImpl = fakeFetch([
       [/api\/health/, { status: 200, text: async () => JSON.stringify({ status: 'ok' }) }],
-      [/v1\/models/, { status: 200, text: async () => JSON.stringify({ data: [{ id: 'auto/best-coding' }, { id: 'auto/best-fast' }] }) }],
+      [
+        /v1\/models/,
+        {
+          status: 200,
+          text: async () => JSON.stringify({ data: [{ id: 'auto/best-coding' }, { id: 'auto/best-fast' }] }),
+        },
+      ],
     ]);
     const r = await probeOmniroute({ fetchImpl, key: 'testkey-secret-value-should-not-appear' });
     expect(r.status).toBe('UP');
@@ -107,7 +147,9 @@ describe('bridges — identity probes', () => {
   });
 
   it('omniroute DOWN when /api/health does not report ok', async () => {
-    const fetchImpl = async () => { throw new Error('ECONNREFUSED'); };
+    const fetchImpl = async () => {
+      throw new Error('ECONNREFUSED');
+    };
     const r = await probeOmniroute({ fetchImpl });
     expect(r.status).toBe('DOWN');
   });
@@ -119,13 +161,17 @@ describe('bridges — identity probes', () => {
   });
 
   it('browser-cdp NOT CONFIGURED when Chrome is not open with the debug port', async () => {
-    const fetchImpl = async () => { throw new Error('ECONNREFUSED'); };
+    const fetchImpl = async () => {
+      throw new Error('ECONNREFUSED');
+    };
     const r = await probeBrowserCdp({ fetchImpl });
     expect(r.status).toBe('NOT CONFIGURED');
   });
 
   it('browser-cdp UP with the browser identity string when reachable', async () => {
-    const fetchImpl = fakeFetch([[/json\/version/, { status: 200, text: async () => JSON.stringify({ Browser: 'Chrome/128.0' }) }]]);
+    const fetchImpl = fakeFetch([
+      [/json\/version/, { status: 200, text: async () => JSON.stringify({ Browser: 'Chrome/128.0' }) }],
+    ]);
     const r = await probeBrowserCdp({ fetchImpl });
     expect(r.status).toBe('UP');
     expect(r.identity).toBe('Chrome/128.0');
@@ -153,14 +199,45 @@ describe('bridges — identity probes', () => {
 describe('buildBridges', () => {
   it('returns every bridge (twelve since 2026-09-29), each with id/name/lastChecked, and never throws on a dead adapter', async () => {
     const deps = {
-      hermes: { fetchImpl: async () => { throw new Error('down'); }, exec: () => { throw new Error('down'); } },
-      openclaw: { fetchImpl: async () => { throw new Error('down'); } },
-      claude: { exec: () => { throw new Error('down'); } },
-      codex: { exec: () => { throw new Error('down'); } },
-      ollama: { fetchImpl: async () => { throw new Error('down'); } },
-      omniroute: { fetchImpl: async () => { throw new Error('down'); } },
+      hermes: {
+        fetchImpl: async () => {
+          throw new Error('down');
+        },
+        exec: () => {
+          throw new Error('down');
+        },
+      },
+      openclaw: {
+        fetchImpl: async () => {
+          throw new Error('down');
+        },
+      },
+      claude: {
+        exec: () => {
+          throw new Error('down');
+        },
+      },
+      codex: {
+        exec: () => {
+          throw new Error('down');
+        },
+      },
+      ollama: {
+        fetchImpl: async () => {
+          throw new Error('down');
+        },
+      },
+      omniroute: {
+        fetchImpl: async () => {
+          throw new Error('down');
+        },
+      },
       obsidian: { vaultPath: '' },
-      browserCdp: { fetchImpl: async () => { throw new Error('down'); } },
+      browserCdp: {
+        fetchImpl: async () => {
+          throw new Error('down');
+        },
+      },
       buzz: {},
     };
     const { bridges, at } = await buildBridges(deps);
@@ -178,12 +255,24 @@ describe('buildBridges', () => {
 describe('createBridgeRunProposal', () => {
   function fakeStore() {
     const created = [];
-    return { created, create: (rec) => { const r = { id: 'p1', state: 'PROPOSED', ...rec }; created.push(r); return r; } };
+    return {
+      created,
+      create: (rec) => {
+        const r = { id: 'p1', state: 'PROPOSED', ...rec };
+        created.push(r);
+        return r;
+      },
+    };
   }
 
   it('creates a bridge.run proposal for a runnable bridge with a prompt', () => {
     const store = fakeStore();
-    const r = createBridgeRunProposal({ store, id: 'claude', prompt: 'what is the House stage table?', bridgeRow: { canRun: true } });
+    const r = createBridgeRunProposal({
+      store,
+      id: 'claude',
+      prompt: 'what is the House stage table?',
+      bridgeRow: { canRun: true },
+    });
     expect(r.status).toBe(201);
     expect(r.body.proposal.kind).toBe('bridge.run');
     expect(r.body.proposal.bridge).toBe('claude');
@@ -210,7 +299,12 @@ describe('createBridgeRunProposal', () => {
 
   it('refuses when the bridge itself reports canRun:false', () => {
     const store = fakeStore();
-    const r = createBridgeRunProposal({ store, id: 'codex', prompt: 'hi', bridgeRow: { canRun: false, reason: 'codex CLI not found' } });
+    const r = createBridgeRunProposal({
+      store,
+      id: 'codex',
+      prompt: 'hi',
+      bridgeRow: { canRun: false, reason: 'codex CLI not found' },
+    });
     expect(r.status).toBe(409);
     expect(r.body.error).toMatch(/codex CLI not found/);
   });
@@ -226,7 +320,11 @@ describe('executeBridgeRun', () => {
 
   it('runs claude via the injected runClaude, collecting the result text', async () => {
     const proposal = { bridge: 'claude', prompt: 'status?' };
-    const runClaudeImpl = ({ onEvent }) => { onEvent({ type: 'result', text: 'all green' }); onEvent({ type: 'exit', code: 0 }); return { child: {} }; };
+    const runClaudeImpl = ({ onEvent }) => {
+      onEvent({ type: 'result', text: 'all green' });
+      onEvent({ type: 'exit', code: 0 });
+      return { child: {} };
+    };
     const r = await executeBridgeRun({ proposal, deps: { runClaudeImpl } });
     expect(r.ok).toBe(true);
     expect(r.output).toBe('all green');
@@ -244,7 +342,10 @@ describe('askOmniRoute', () => {
   it('answers with auto/best-fast, key never in the response body', async () => {
     const fetchImpl = async (url, opts) => {
       expect(opts.headers.authorization).toBe('Bearer testkey-should-not-leak');
-      return { ok: true, json: async () => ({ model: 'auto/best-fast', choices: [{ message: { content: 'hi there' } }] }) };
+      return {
+        ok: true,
+        json: async () => ({ model: 'auto/best-fast', choices: [{ message: { content: 'hi there' } }] }),
+      };
     };
     const r = await askOmniRoute({ key: 'testkey-should-not-leak', question: 'ping', fetchImpl });
     expect(r.status).toBe(200);
@@ -265,15 +366,18 @@ describe('askOmniRoute', () => {
 
 describe('bridges added 2026-09-29 — Emergent (link) and Gemini in Chrome (browser-side)', () => {
   it('emergent is NOT CONFIGURED without a wing link and LINKED (never UP, never runnable) with one', async () => {
-    const { probeEmergent } = await import('../lib/bridges.mjs')
-    expect(probeEmergent({})).toMatchObject({ status: 'NOT CONFIGURED', canRun: false })
-    const r = probeEmergent({ wingUrl: 'https://app.emergent.sh/wing?wm=x' })
-    expect(r.status).toBe('LINKED'); expect(r.canRun).toBe(false); expect(r.url).toBe('https://app.emergent.sh/wing?wm=x')
-  })
+    const { probeEmergent } = await import('../lib/bridges.mjs');
+    expect(probeEmergent({})).toMatchObject({ status: 'NOT CONFIGURED', canRun: false });
+    const r = probeEmergent({ wingUrl: 'https://app.emergent.sh/wing?wm=x' });
+    expect(r.status).toBe('LINKED');
+    expect(r.canRun).toBe(false);
+    expect(r.url).toBe('https://app.emergent.sh/wing?wm=x');
+  });
   it('gemini is browser-side only: NOT CONFIGURED, no key, not runnable', async () => {
-    const { probeGemini, BRIDGE_IDS } = await import('../lib/bridges.mjs')
-    expect(probeGemini()).toMatchObject({ status: 'NOT CONFIGURED', canRun: false })
-    expect(probeGemini().identity).toMatch(/no API key/)
-    expect(BRIDGE_IDS).toContain('emergent'); expect(BRIDGE_IDS).toContain('gemini')
-  })
-})
+    const { probeGemini, BRIDGE_IDS } = await import('../lib/bridges.mjs');
+    expect(probeGemini()).toMatchObject({ status: 'NOT CONFIGURED', canRun: false });
+    expect(probeGemini().identity).toMatch(/no API key/);
+    expect(BRIDGE_IDS).toContain('emergent');
+    expect(BRIDGE_IDS).toContain('gemini');
+  });
+});

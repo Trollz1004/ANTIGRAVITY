@@ -22,6 +22,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 2. Dated rulings in do docs/house. Index: https://github.com/Trollz1004/dream-online/blob/main/docs/house/INDEX.md . Spine: https://github.com/Trollz1004/dream-online/blob/main/docs/house/SPINE.md
 3. Repo main branches.
 4. Older docs, chat exports, 2025 notebooks. History only.
+
 - Detail from do docs/house/INDEX.md: newest rulings live in the claude.ai project Ai-Dream-Team (newest SESSION-STATE doc, then every RULING, CORRECTION, FINDING or RECORD doc dated after it). A dated ruling outranks any repo doc. Newest wins.
 - Detail from do AGENTS.md: "Current beats existing": fetch and pull main first; origin main wins over clone, cache, journal and definition file.
 - Detail from do AGENTS.md: Josh's newest dated ruling beats any file, AGENTS.md included.
@@ -40,12 +41,13 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Hardware, from do docs/house/NODES.md (checked 2026-12-14): Alienware i7-11700F, 40 GB RAM, RTX 3070 8 GB. Studio PC i9-11900K, 64 GB RAM, RTX 4070 Ti 12 GB, 2 TB M.2. T5500 two Xeons, 72 GB ECC, GTX 1050 Ti (not verified 2026-12-14).
 - Fleet ids (do ops/fleet/fleet-map.json, updated 2026-12-11): alienware, t5500, i9. The i9 id is the studio PC. Rename to studio-4070ti is planned, not done (AG ops/handoffs/FREEBUFF-MISSION-OS-MOVE-2026-12-09.md).
 - Address rule (do docs/house/ADDRESS-DOCTRINE.md): every reach URL uses the node's LAN address from the fleet map, never a loopback reach URL. This page holds no addresses on purpose. Ask the fleet map.
-- Tribute: the line "CLAUDE's N Joshua's" and #TeamClaudeForLife stay on READMEs and docs. Nobody removes them without Josh's word (do README.md, restored 2026-10-01; do docs/house/THE-HOUSE.md). Two sources disagree about product pages: older text says every front-facing surface, while a founder ruling recorded in ANTIGRAVITY keeps the tribute off customer-facing pages of the date app, and a test enforces it (AG domains/youandinotai.com/frontend/src/__tests__/tribute-off-customer-surfaces.test.ts). Josh has been told the two disagree. Until he rules, the test stands on product pages.
+- Tribute: the line "CLAUDE's N Joshua's" and #TeamClaudeForLife stay on READMEs and docs. Nobody removes them without Josh's word (do README.md, restored 2026-10-01; do docs/house/THE-HOUSE.md). Two sources disagree about product pages: older text says every front-facing surface, while a founder ruling recorded in ANTIGRAVITY keeps the tribute off customer-facing pages of the date app, and a test enforces it (AG domains/youandinotai.com/frontend/src/**tests**/tribute-off-customer-surfaces.test.ts). Josh has been told the two disagree. Until he rules, the test stands on product pages.
 - Co-brand line on Gemini-built work: plain text "Built with Google Gemini", no logo (do DECISIONS.md).
 
 ## 4. Repo map
 
 ### dream-online (public): the house's home repo
+
 - For: house docs, the wheel, the house MCP server, the source of every agent file, and the paused game (do AGENTS.md "This repo").
 - Top level: .agents, .claude, .github, .impeccable, .specify, Sabretooth (old folder), adapters, agent, apps, archive, assets, docs, dreamforge, game, memory, ops, public, scripts, sites, specs, src, tests, workers; root files AGENTS.md, CLAUDE.md, GEMINI.md, README.md, STATE.md, DECISIONS.md, TASKS.md, HANDBACK.md, DREAM-DISPATCH.md.
 - Rules and docs: docs/house (INDEX, SPINE, THE-HOUSE, NODES, PIPELINE, TRUSTED-MODELS, ADDRESS-DOCTRINE, DESIGN-SYSTEM, HOUSE-MOTION-RULE, MOTION-GRAMMAR, HEART-MARK, PAGE-METHOD, PAYMENT-ACCOUNTS-RULE, MEMORY, TOOLS, HARNESS-FILES, LESSONS, site briefs and inventories). Standards in docs/standards. Game design in docs/gdd.
@@ -58,6 +60,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Agent files are rendered, never hand-edited: ops/agents/house-sync.mjs renders AGENTS.md, CLAUDE.md, GEMINI.md and the house skill for all five repos and checks drift (do docs/house/INDEX.md).
 
 ### ANTIGRAVITY (public): the shipped product repo
+
 - For: the live sites. The date app (domains/youandinotai.com) and the recycling site (domains/onlinerecycle.net) deploy from main every hour. A merge here is a release (AG AGENTS.md "This repo").
 - Top level (main, 2026-12-20): .agents, .claude, .codex, .freebuff, .github, .opencode, agent-contracts, apps, archive, assets, backend, brain-mcp, briefings, config, content, crm, docs, domains, frontend, hardware, hermes, infra, logs, manifests, marketing, mission-control, mission-os, nodes, ops, reports, scripts, services, specs, tests, tools, youtube-shorts-podcast-engine; root files AGENTS.md, CLAUDE.md, GEMINI.md, README.md, ROOT-MAP.md, SECURITY.md, SECRETS.md.
 - Domains folder, site names only: ai-solutions.store, aidoesitall.website, dream-online.net, onlinerecycle.net, untilnokidinneed.com, untilnokidinneed.org, youandinotai.com.
@@ -71,6 +74,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - History: ROOT-MAP.md is dated 2026-08-16 and names older boards (mission-control-v5, mission-control-v6) and ClawX. Treat as history unless a newer file confirms. mission-control/ is the JARVIS dashboard (AG mission-control/README.md); the name JARVIS is retired in house speech.
 
 ### ANTIGRAVITY-sandbox (public): the Mission OS 3D workbench
+
 - For: the public workbench for the Mission OS 3D studio and the avatar stage. Public by Josh's ruling of 2026-12-09. Do not propose making it private (sbx AGENTS.md).
 - Top level: .agents, .claude, assets (studio), docs (handoffs, proof), scripts (asset and character gates), services (mission-control, hermes-router), specs (TLA+ models of a dispatch lock), stream-look (background-fcc-glm, hud-fcc-glm, reference), tools (blender).
 - Workbench: services/mission-control is Vite plus Vue plus three.js, ten tabs: Boardroom, Claudia, Handoff, HermesMotion, LightX2V, Memory, Overview, Roster, Studio, VerifyLab (sbx services/mission-control/src/tabs listing; sbx README.md).
@@ -80,17 +84,21 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - AI Studio builds land here by pull request, in slices, each with pictures beside the reference (do GEMINI.md).
 
 ### swarm-command (private): short description only
+
 - The control surface on the house network and the request box that writes tickets into the wheel's inbox on the Alienware. Guarded routes need the fleet token. Paid direct runs are switched off; requests become free wheel tickets (swarm-command CLAUDE.md, README.md). Josh gave Gemini its own copy.
 
 ### dream-intake (private): short description only
+
 - Private intake for game design drops from the AI council. Nothing there ships. The judge reads each drop; only what is ruled worthy is promoted into do docs/gdd by a later task, in our own words (dream-intake README.md). Lane reports also land there (do docs/house/INDEX.md).
 
 ### Which repos the wheel may work in
+
 - do ops/router/repos.json: dream-online, ANTIGRAVITY, ANTIGRAVITY-sandbox, dream-intake, swarm-command. Expected owner Trollz1004.
 
 ## 5. Dashboards and control surfaces
 
 ### Mission OS
+
 - Shows: the one monitoring place. Checks and pull requests of every repo, public links, notification paths in test mode, fleet services by identity, AI Studio stage state, the founder's voice (do docs/house/THE-HOUSE.md).
 - Lives: code in AG mission-os (server.mjs). The new 3D Mission OS screens in sbx services/mission-control.
 - Users: Josh, the head chef, the avatar operator on stream.
@@ -101,6 +109,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Move steps to the studio PC, in fixed order with checks: AG ops/handoffs/FREEBUFF-MISSION-OS-MOVE-2026-12-09.md. Starts only on Josh's word.
 
 ### House status board
+
 - Shows: every site, PC and service. A down service gets a Fix it button that files an issue in dream-online labelled fix-request; the wheel hands those to a free lane (AG ops/handoffs/HEAD-CHEF-UPDATE-2026-12-11.md).
 - Fed by: house-probe.ps1. The kitchen copy kept its own list; the job was to move it into do ops/fleet/house-probe.ps1 reading the fleet map only (AG ops/handoffs/STATUS-FCC-2026-12-11.md). The file now exists in do ops/fleet.
 - Users: Josh; refreshed at each head chef check (AG ops/handoffs/HEAD-CHEF-UPDATE-2026-12-11.md).
@@ -108,6 +117,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Caution: house-probe.ps1 pings nodes that block ping; a failed ping proves nothing (do docs/house/INDEX.md, Known stale).
 
 ### Fleet map
+
 - Shows: every node and service, with scope, bind, reach, start step, check and status (do ops/fleet/fleet-map.json, version 1.1.0, updated and checked 2026-12-11). 31 services across alienware and t5500 entries.
 - Lives: do ops/fleet/fleet-map.json is the one home. Copies in ANTIGRAVITY and swarm-command are made by ops/fleet/copy-fleet-map.mjs and never edited (fleet-map.json "home" field).
 - Users: every agent and service. Never copy an address out of it into another doc (do docs/house/INDEX.md).
@@ -115,20 +125,24 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - A visual Fleet map page also exists as a private claude.ai artifact on Josh's account. Its carbon-fibre look is the reference for the stream look (sbx stream-look/reference).
 
 ### Swarm Command
+
 - Shows: request box for wheel tickets, status buckets, A and B pair cards, a judge gate, lane and node health, consoles, leads counts, media readiness, a 3D view (do ops/handoffs/ONE-DASHBOARD-FOLD-IN-2026-12-16.md; do ops/handoffs/SCOUT-SWARM-COMMAND-INTO-MISSION-OS-2026-12-11.md).
 - Lives: private repo swarm-command, runs on the Alienware.
 - Users: the head chef and Josh on the house network. Other house devices may view, never change (swarm-command CLAUDE.md).
 - State: running on 2026-12-11 (fleet-map.json). Being folded into 3D Mission OS per the 2026-12-16 plan. Swarm Command was first generated with Emergent (swarm-command README.md).
 
 ### Mission Control (JARVIS dashboard)
+
 - Shows: Spec Kit, ops ribbon, task commander, git panel, social drafts, approval inbox, judge lanes, fleet rows, vault graph, avatar viewer (AG mission-control/README.md).
 - Lives: AG mission-control, served on the Alienware.
 - State: being folded into 3D Mission OS (do ops/handoffs/ONE-DASHBOARD-FOLD-IN-2026-12-16.md). Its ribbon reads ANTIGRAVITY CLAUDE.md headings, so one heading is kept there until the ribbon reads the laws (do docs/house/INDEX.md).
 
 ### The kitchen board
+
 - The kitchen board is a private claude.ai whiteboard artifact on Josh's account. It is not a repo file, and no repo doc uses the words "kitchen board". The nearest repo surfaces: the kitchen folder itself (inbox buckets queued, running, done, failed, for-judge), the kit tool wheel_status (counts and names per bucket), Swarm Command's status buckets, and a Board view in AG mission-os that reads a task list from wheel-state.json (do ops/router/INBOX.md; do ops/kit/METHOD.md; do ops/handoffs/SCOUT-SWARM-COMMAND-INTO-MISSION-OS-2026-12-11.md). If your sources name a kitchen board, give its source.
 
 ### Others the docs name
+
 - Fleet status servers, one per PC: not running on 2026-12-11 (fleet-map.json). Code: do ops/fleet/fleet-status-server.mjs.
 - AIRI Dashboard, Crosslisting OS, Hermes dashboards: on the fleet map; AIRI and Crosslisting not running on 2026-12-11 (fleet-map.json).
 - DREAM Engine page on the Alienware: runs an old copy of dream-online from a Nov 4 branch. Judge the engine by main, not that page (AG ops/handoffs/HEAD-CHEF-UPDATE-2026-12-11.md).
@@ -139,6 +153,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 ## 6. The 3D work
 
 ### Shared 3D plan (decided 2026-12-11)
+
 - Source: do ops/handoffs/SHARED-3D-PLAN-2026-12-11.md (merged as dream-online #184, per AG ops/handoffs/STATUS-GEMINI-2026-12-11.md). Based on the read-only scout do ops/handoffs/SCOUT-SHARED-3D-2026-12-11.md.
 - Josh ruled 2026-12-11: no project is walled off. DREAM Engine and the Mission OS studio share one renderer, one avatar and character pipeline, one character creator.
 - One home: an in-house package named dream-3d in dream-online. Plain TypeScript, thin adapters: React for DREAM Engine and DREAM Maker, Vue for the Mission OS studio.
@@ -150,12 +165,14 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Open: whether steps 1 to 4 have landed is not in the files read. Check the dream-online and sandbox pull request lists.
 
 ### The studio PC
+
 - STUDIO-4070TI, fleet id i9. Role: Mission OS, streaming, 3D (do docs/house/NODES.md). Ruling 2026-12-11: Mission OS belongs there.
 - Do not touch anything there without a head chef ticket; read only until then (do docs/house/NODES.md).
 - Known stale: the PC has two network adapters. Docs disagree on which address the house uses. Josh rules; until then trust the fleet map (do docs/house/INDEX.md).
 - Older page also placed the daily news video pipeline, a Freebuff lane and Ollama there (not verified 2026-12-14, do docs/house/NODES.md).
 
 ### Avatar work
+
 - The avatar operator of Mission OS is Claudia, once labelled OPSIS. Her soul file is AG .agents/subagents/claudia/SOUL.md; it wins over any copy (AG ops/handoffs/CLAUDIA-FREEBUFF-BRIEF-2026-12-08.md).
 - Look: original, all-audience, modestly dressed. No film, game or comic look, no real person's likeness, no vendor logo. Voice optional, free local voice whose licence allows a public stream, never a clone (same brief).
 - Built in sbx only. Today she is procedural three.js geometry with no outside mesh; rig not bound (sbx README.md).
@@ -165,6 +182,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Character sheets: one per character in services/mission-control/src/characters, schema character-sheet.v1.schema.json. Gate fails closed on unknown schema, audience other than all-audience, uncovered body, unknown bone or licence, missing or wrong hash (sbx README.md).
 
 ### Stream look
+
 - Plan (2026-12-11, 21:30): a moving background shader whose glow follows the wheel's real activity, an MMO-style HUD (avatar frame, hotbar, job tracker, small map of the PCs), and hand control by MediaPipe inside the Mission OS page, no camera picture leaving the page (do ops/handoffs/SHARED-3D-PLAN-2026-12-11.md, last section).
 - Josh ruled 2026-12-11 21:30: no waiting. Free lanes build the stream look now as competing offerings; the head chef picks by pictures. This replaces "later, plan only" for those jobs (sbx docs/handoffs/STREAM-LOOK-SWARM-BRIEF-2026-12-11.md).
 - Reference pictures: sbx stream-look/reference (fleet-map-desktop.png, fleet-map-phone.png). Woven carbon fibre, white text, green glow only on what matters. Where the plan says cyan, green wins (same brief).
@@ -174,6 +192,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Heart mark note for the stream: Mission OS wears the mark in yellow; the scene theme is named os; nothing in the mark ruling changes the stream-look or avatar briefs (sbx docs/handoffs/HEART-MARK-AND-PAGE-METHOD-2026-12-20.md).
 
 ### Game engine rule
+
 - The engine is in-house: src/engine in dream-online, own WebGPU and WebGL2 paths (do docs/house/TOOLS.md; do DECISIONS.md; decision doc do docs/tech/engine-decision-2026-09-30-own-engine.md, named in do README.md).
 - Godot: not used (do docs/house/TOOLS.md).
 - Motion blur is banned across the engine (do DECISIONS.md).
@@ -181,6 +200,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Gemini owns DREAM Engine (AG ops/handoffs/STATUS-GEMINI-2026-12-11.md).
 
 ### Heart mark and page method (ruled 2026-12-20)
+
 - Rules: do docs/house/HEART-MARK.md. Files: do assets/brand/heart-mark. Method: do docs/house/PAGE-METHOD.md.
 - The mark: a heart, an infinity loop wrapped round it (one strand in front, low on the face, one behind), a heartbeat drawn like a monitor that runs along the loop, the words you&i on the face.
 - Rules: you&i always lowercase, the i keeps its dot; nothing covers the words; one accent per product, never two on a page; carbon-fibre ground; accent is light on an object, never a wash; beat 0.9 seconds in the ruling, while the reference build runs 1.8 seconds per cycle (do ops/handoffs/REVIEW-HEART-MARK-2026-12-20.md, item 12), so one of the two gets corrected; reduced motion holds still with one beat drawn.
@@ -194,12 +214,14 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Code review of the mark's reference build, 2026-12-20: do ops/handoffs/REVIEW-HEART-MARK-2026-12-20.md. Its High items get fixed before the mark is ported into a live site: reduced motion not fully honoured in the scene and in the standalone SVG, outside fonts loaded on start, and a motion check that can miss a dead click.
 
 ### The Eyes gate
+
 - Tool: do ops/eyes (README.md). Screenshots a page, sets it beside a reference picture or a written spec (--spec), asks a vision model to score it, answers PASS or FAIL, writes a report Josh can read on his phone.
 - Only an Ollama vision model is called. Mock judge is labelled MOCK. A perfect 5.00 never prints alone: measured numbers go beside it and the judge must name one change.
 - House motion rule item 7: every build ends at the Eyes gate, a seven-second cold-load capture side by side (do docs/house/HOUSE-MOTION-RULE.md, ruled 2026-11-06).
 - Wheel: a design-visual ticket needs an Eyes report whose first line starts with PASS, or it is re-queued once, then failed (do ops/router/INBOX.md).
 
 ### Design system and motion, background for 3D and pages
+
 - DREAM Space design system, ruled 2026-10-01 (do docs/house/DESIGN-SYSTEM.md). Ink ground, Porcelain and Fog text, one accent per product, no purple, Space Grotesk and IBM Plex Sans, inline SVG icons only.
 - Motion rule ruled 2026-11-06, amended 2026-11-24 (do docs/house/HOUSE-MOTION-RULE.md): page is a journey; progress bar is the map; header moves; main object moving on load; reduced motion respected; 7 to 1 contrast; floating glass bars and an edge light wanted (item 10, newer than item 6); carbon-fibre ground that moves.
 - Motion grammar in numbers, studied 2026-11-24: do docs/house/MOTION-GRAMMAR.md.
@@ -207,6 +229,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 ## 7. How the house runs
 
 ### Lanes and what each is for
+
 - Trusted three (do docs/house/TRUSTED-MODELS.md): Claude (Opus 5.5 and Fable via signed-in Claude Code), Gemini (Gemini 4 Carbon via signed-in agy), OpenAI (GPT-6 Astra, GPT-6.1 Sol and Codex via signed-in Codex CLI). No raw provider API keys on any node.
 - Trusted test (do AGENTS.md): a lane is trusted only in the vendor's own signed-in program on the vendor's own model. Through a router, wrapper or local model server, it is an executor lane. Executors open pull requests and stop. Never merge, browse, scrape or post.
 - Locked tools, trusted three only: REA (reverse-engineer-anything), remake, Agent-Reach, last30days. YouTube scraping and downloads stay off (do docs/house/TRUSTED-MODELS.md).
@@ -218,6 +241,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Dated model rankings: do ops/router/rankings. A ranking older than a week is not trusted (do docs/house/INDEX.md).
 
 ### The wheel
+
 - Runner: do ops/router/inbox-runner.ts on the Alienware, scheduled task DreamRouterInbox, always on (do docs/house/NODES.md; do docs/house/INDEX.md).
 - Kitchen folder: .fable-kitchen under the user's antigravity folder on the Alienware. Not a git repo. Holds inbox, orders (lane rules in orders/RULES.md, routines in orders/routines), logs, memory, codemap, roster (do docs/house/NODES.md).
 - Inbox buckets (do ops/router/INBOX.md section 1): queued, running (one at a time, never two runs on one repo), done, failed, for-judge (judge-class tickets parked for a live signed-in Claude; parking is not a failure).
@@ -228,6 +252,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Daily agent-file check routine: do ops/agents/house/routine/house-sync-check.md.
 
 ### Merge rules
+
 - Ruled 2026-11-16 (do AGENTS.md law 2): nothing merges with a failing required check; platform and marketing changes need the checks plus one trusted review; game and engine work keeps two offerings and two judges; whoever merges looks at the files and leaves a one-line verdict.
 - Ruled 2026-12-11 (do AGENTS.md law 1): while it has usage, the Claude judge lane judges every pull request again before the merge, even one another trusted judge approved. When lanes disagree it decides, reason in one line. Josh can overrule any call.
 - Pull request title: [YYYY-MM-DD #NNNN] title, by NAME. Commit trailer: Authored-by: NAME (do docs/house/PIPELINE.md). Note PIPELINE.md model names are dated; AGENTS.md wins (do docs/house/INDEX.md).
@@ -235,6 +260,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Floors only rise; nothing merges below 90 percent of its suites (do docs/house/THE-HOUSE.md).
 
 ### Public text gate
+
 - do AGENTS.md law 7: the product does what the text says; stop-slop plus a humanizer pass; only what is true; every outside fact links the exact page.
 - No skill file named stop-slop or humanizer was found on 2026-12-14. Until one exists, lanes follow the least-words rule and the judge reads the text before merge (do docs/house/TOOLS.md).
 - Marketing posts say only what the site itself says; no invented numbers; outside facts name publisher and date and link the page (AG marketing/team/README.md).
@@ -243,9 +269,11 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Josh 2026-12-20: nothing goes public until it can legally be stated (section 9).
 
 ### Funding first
+
 - Ruled 2026-11-13 (do AGENTS.md): a task that does not bring money into a live product, or unblock that, waits. Say so in the report and stop. The house skill runs this test at session start (do ops/agents/house/house-skill.md).
 
 ### Other standing laws (do AGENTS.md)
+
 - Secrets are named, never shown. Never open, print or edit an env file.
 - Write %USERPROFILE% and %LOCALAPPDATA%, never a user folder name. Anything scheduled on a PC runs with no window.
 - Nothing is deleted: move or archive with a record. Nothing is bought until Josh says "finalize".
@@ -253,6 +281,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 - Never change system or security settings on a PC; scripts print by default and act only with -Apply.
 
 ### Where notes and logs live (names only)
+
 - claude.ai project Ai-Dream-Team: rulings and session states (do docs/house/MEMORY.md).
 - Drop box folder claude-to-claude on OneDrive: LOG.md (one line per session, append only), session-logs, STATUS files, images. The T5500's folder of the same name is a different account and not the drop box.
 - Each PC's Obsidian vault, notes under each agent's own folder.
@@ -267,6 +296,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 ## 8. Writing prompts the house accepts
 
 ### The ticket format (do ops/router/INBOX.md section 3)
+
 - A small .md file dropped in the kitchen inbox queued folder. Filename stem = ticket id.
 - Line 1: the title, as a Markdown heading or a plain sentence.
 - Optional header lines: lane: (a job class such as mechanical, code-bulk, code-hard, engine, design-visual, research; or a model name from lanes.json), model:, repo: (defaults to dream-online; unknown names are refused), web: official (official web-capable lanes only), base: (defaults to origin/main).
@@ -278,6 +308,7 @@ Every fact below names its source as repo plus path. Repos are on GitHub under T
 
 ```markdown
 # Fix HUD spacing and add unit test
+
 lane: claude-sonnet-5-5
 repo: dream-online
 
@@ -287,6 +318,7 @@ Adjust the spacing in src/ui/Hud.tsx and add a unit test verifying the layout pr
 - A ready template also exists for intake copies: do ops/router/templates/intake-sync.md (repo: dream-intake).
 
 ### Standing lines every prompt carries
+
 - Pull requests only. Never merge. Never push to main.
 - Name your real harness and model in the pull request title and report (do AGENTS.md).
 - Proof at the end, on the real thing. A passing status proves nothing. Anything with a screen: pictures beside the reference and an Eyes report.
@@ -301,10 +333,12 @@ Adjust the spacing in src/ui/Hud.tsx and add a unit test verifying the layout pr
 - One complete message per turn to a builder with a daily limit: the numbers, the order, the proof, where to stop (do docs/house/THE-HOUSE.md rule 9).
 
 ### Which prompts go where (unchanged from the short page)
+
 - Read-only and research jobs go straight to the lane.
 - Anything that changes a live site, a money path or a house rule goes past Claude first.
 
 ### Who gets what kind of ticket (2026-12-11 sources)
+
 - Codex: code, posts, read-only scouts, judging. No web search.
 - Gemini: engine, judging, web research only with web: official.
 - Freebuff: sandbox 3D and the avatar. Engine needs go as issues in dream-online addressed to Gemini.
@@ -353,6 +387,7 @@ Adjust the spacing in src/ui/Hud.tsx and add a unit test verifying the layout pr
 ## 11. Newest dated facts and planned work
 
 ### Newest dated facts
+
 - 2026-12-20: heart mark ruled the house brand. Infinity loop round a heart, a heartbeat travels the loop, "you&i" lowercase inside. One accent per product: date app pink and red, Mission OS yellow, recycling green. Rules: do docs/house/HEART-MARK.md. Method for a scroll-ride page: do docs/house/PAGE-METHOD.md. Files: do assets/brand/heart-mark. Merged as dream-online pull request 213. Pointer pages: ANTIGRAVITY 1360 and ANTIGRAVITY-sandbox 20.
 - 2026-12-20: a new date app front door exists as a preview only. Not live. The port waits on Josh.
 - 2026-12-20: the loop of the mark is being evened. Its shape may change once more today.
@@ -365,6 +400,7 @@ Adjust the spacing in src/ui/Hud.tsx and add a unit test verifying the layout pr
 - 2026-12-09: sandbox made public for good; avatar maker and studio are our own, game-ready (sbx AGENTS.md; AG ops/handoffs/STATUS-GEMINI-2026-12-11.md).
 
 ### Planned work, as of 2026-12-20 22:00 ET
+
 1. Heart mark loop. Josh: the two sides of the loop looked uneven in the 3D scene. The flat icon is approved and stays. Fix in progress: loop lies flat outside the heart, same outline as the icon. Round 6 is running: a clean trace beside the spike, and lobes that match at the angled stops, measured. Then both previews and do assets/brand/heart-mark get the update by pull request.
 2. Board plan page. Private, behind a password, built 2026-12-19. Josh shows it to a few people from Monday 2026-12-21. Tonight: the 3D heart mark is added. Page opens on the heart, the heart folds into the header, the existing story stays as it is.
 3. Board plan, public version. Josh said yes on 2026-12-20. No password. No name but Josh's. First line: it is a plan, the organisation does not exist yet, it asks for no money. One part on how to apply for the open seat: unpaid, volunteer, Josh decides. Held as a preview until Josh says go. Not linked from the product sites.
@@ -374,6 +410,7 @@ Adjust the spacing in src/ui/Hud.tsx and add a unit test verifying the layout pr
 7. This page. Done: this is the full handoff (every repo, every dashboard, the 3D work, lanes, wheel, rules, prompt format).
 
 ### Still open from earlier plans (status not in the files read; check pull requests)
+
 - Mission OS move to the studio PC (AG ops/handoffs/FREEBUFF-MISSION-OS-MOVE-2026-12-09.md).
 - The 32 fold-in slices (do ops/handoffs/ONE-DASHBOARD-FOLD-IN-2026-12-16.md).
 - Shared 3D package steps 1 to 4 (do ops/handoffs/SHARED-3D-PLAN-2026-12-11.md).
@@ -385,16 +422,20 @@ Adjust the spacing in src/ui/Hud.tsx and add a unit test verifying the layout pr
 Josh will paste your answers back. Dated facts, source named, short. "Not in the record" when absent. Answer in this fixed order.
 
 ### First: the AI Studio answer
+
 g. AI Studio work. Claude has not seen it. What was built there, for which product, its state today, the project and file names, and anything in it that changes the planned work above.
+
 - What the repos already say, so you can confirm or correct: Gemini in AI Studio builds DREAM Engine, DREAM Maker and the screen savers in Build mode, free preview only; a project keeps MEMORY.md, DECISIONS.md and BRIEF.md as long memory (do docs/house/THE-HOUSE.md). On 2026-10-01 the stage file listed DREAM Engine at Stage 1, combat parity, on screen and not accepted, and a YouAndINotAI Galaxy screen saver done in the preview, publishing left to Josh (do docs/house/ai-studio-stages.json). AI Studio builds now land in ANTIGRAVITY-sandbox by pull request in slices (do GEMINI.md).
 
 ### Second: the source inventory
+
 1. List every source you hold, each with its newest date.
 2. List each place two sources disagree, and which is newer.
 3. List any source that holds a secret or a customer detail. Name the source only.
 4. Say which repos you hold as a copy, and the date of each copy. Re-sync before you answer a question about "now".
 
 ### Third: the rest, in this order
+
 a. Brand history: every earlier logo, colour ruling and wordmark ruling, with dates. Anything said before 2026-12-20 about a heart, a loop or "you&i".
 b. Board plan history: earlier plans, decisions and dates. Document names only. No personal detail about anyone but Josh.
 c. Mission OS and 3D: earlier designs, what was tried and dropped, and why. Avatar, stream look, studio tools.

@@ -1,7 +1,7 @@
 ---
-title: "Crosslisting for Resellers: What a Crosslisting Operations Dashboard Actually Does"
+title: 'Crosslisting for Resellers: What a Crosslisting Operations Dashboard Actually Does'
 slug: crosslisting-operations-dashboard-for-resellers
-description: "A plain-language breakdown of what a crosslisting operations dashboard covers: catalog, inventory, listings, channels, and review controls."
+description: 'A plain-language breakdown of what a crosslisting operations dashboard covers: catalog, inventory, listings, channels, and review controls.'
 keywords:
   - crosslisting for resellers
   - crosslisting operations dashboard
@@ -28,7 +28,7 @@ Inventory sits behind that catalog as a single ledger, not a per-channel guess. 
 
 ### Why this order matters
 
-A lot of listing tools work backwards: they let you post first and reconcile stock later. That's how oversells happen. This dashboard requires the catalog record to be verified and the inventory to reflect real availability *before* a listing workflow is allowed to run. The sequence is the safety mechanism.
+A lot of listing tools work backwards: they let you post first and reconcile stock later. That's how oversells happen. This dashboard requires the catalog record to be verified and the inventory to reflect real availability _before_ a listing workflow is allowed to run. The sequence is the safety mechanism.
 
 ## What happens at the listing stage
 

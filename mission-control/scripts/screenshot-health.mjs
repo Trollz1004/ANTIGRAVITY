@@ -36,7 +36,10 @@ const jsonPath = arg('json', join(REPO, 'ops', 'heartbeat', 'screenshot-health.j
 const logPath = arg('log', join(REPO, 'ops', 'heartbeat', 'screenshot-health.log'));
 const day = new Date().toISOString().slice(0, 10);
 const outDir = arg('out', join(REPO, 'evidence', 'health-shots', day));
-const only = arg('only', '').split(',').map((s) => s.trim()).filter(Boolean);
+const only = arg('only', '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
 const timeoutMs = Number(arg('timeout', '30000'));
 
 function resolvePlaywright() {
@@ -46,7 +49,9 @@ function resolvePlaywright() {
     try {
       const spec = base ? join(base, 'playwright') : 'playwright';
       return req(spec);
-    } catch { /* next */ }
+    } catch {
+      /* next */
+    }
   }
   return null;
 }
@@ -55,8 +60,15 @@ function writeResult(result) {
   mkdirSync(dirname(jsonPath), { recursive: true });
   writeFileSync(jsonPath, JSON.stringify(result, null, 2) + '\n');
   const s = result.summary || summarize([]);
-  const line = `${result.at} ${result.state || s.overall} up=${s.up}/${s.total} pending=${s.pending}` +
-    (result.targets ? ' ' + result.targets.filter((t) => !t.up).map((t) => t.id + ':' + t.state).join(',') : '') +
+  const line =
+    `${result.at} ${result.state || s.overall} up=${s.up}/${s.total} pending=${s.pending}` +
+    (result.targets
+      ? ' ' +
+        result.targets
+          .filter((t) => !t.up)
+          .map((t) => t.id + ':' + t.state)
+          .join(',')
+      : '') +
     (result.detail ? ' ' + result.detail : '');
   appendFileSync(logPath, line + '\n');
   console.log(line);
@@ -68,7 +80,14 @@ async function main() {
   if (only.length) targets = targets.filter((t) => only.includes(t.id));
   const pw = resolvePlaywright();
   if (!pw || !pw.chromium) {
-    writeResult({ at, state: 'NOT CONFIGURED', detail: 'playwright is not installed for node on this node (npm i -g playwright; set NODE_PATH to the global root)', targets: [], summary: summarize([]) });
+    writeResult({
+      at,
+      state: 'NOT CONFIGURED',
+      detail:
+        'playwright is not installed for node on this node (npm i -g playwright; set NODE_PATH to the global root)',
+      targets: [],
+      summary: summarize([]),
+    });
     return;
   }
   mkdirSync(outDir, { recursive: true });
@@ -81,7 +100,16 @@ async function main() {
   try {
     plain = await pw.chromium.launch({ headless: true });
   } catch (e) {
-    writeResult({ at, state: 'NOT CONFIGURED', detail: 'chromium could not launch: ' + String((e && e.message) || e).split('\n')[0] + ' (npx playwright install chromium)', targets: [], summary: summarize([]) });
+    writeResult({
+      at,
+      state: 'NOT CONFIGURED',
+      detail:
+        'chromium could not launch: ' +
+        String((e && e.message) || e).split('\n')[0] +
+        ' (npx playwright install chromium)',
+      targets: [],
+      summary: summarize([]),
+    });
     return;
   }
   const results = [];
@@ -93,9 +121,27 @@ async function main() {
       if (t.host) {
         const u = new URL(t.url);
         try {
-          browser = await pw.chromium.launch({ headless: true, args: ['--host-resolver-rules=MAP ' + t.host + ' ' + u.hostname] });
+          browser = await pw.chromium.launch({
+            headless: true,
+            args: ['--host-resolver-rules=MAP ' + t.host + ' ' + u.hostname],
+          });
         } catch (e) {
-          results.push({ id: t.id, label: t.label, url: t.url, group: t.group || null, optional: Boolean(t.optional), access: Boolean(t.access), state: 'DOWN', up: false, detail: 'chromium could not launch for the vhost target: ' + String((e && e.message) || e).split('\n')[0], status: null, title: null, textChars: 0, latencyMs: 0, shot: null });
+          results.push({
+            id: t.id,
+            label: t.label,
+            url: t.url,
+            group: t.group || null,
+            optional: Boolean(t.optional),
+            access: Boolean(t.access),
+            state: 'DOWN',
+            up: false,
+            detail: 'chromium could not launch for the vhost target: ' + String((e && e.message) || e).split('\n')[0],
+            status: null,
+            title: null,
+            textChars: 0,
+            latencyMs: 0,
+            shot: null,
+          });
           continue;
         }
         extra.push(browser);
@@ -117,10 +163,28 @@ async function main() {
         observed.error = String((e && e.message) || e).split('\n')[0];
       }
       let shotOk = false;
-      try { await page.screenshot({ path: shot, fullPage: false }); shotOk = true; } catch { /* no frame */ }
+      try {
+        await page.screenshot({ path: shot, fullPage: false });
+        shotOk = true;
+      } catch {
+        /* no frame */
+      }
       observed.frame = shotOk;
       const v = verdictOf(t, observed);
-      results.push({ id: t.id, label: t.label, url: t.url, group: t.group || null, optional: Boolean(t.optional), access: Boolean(t.access), ...v, status: observed.status, title: observed.title, textChars: observed.text ? observed.text.length : 0, latencyMs: Date.now() - t0, shot: shotOk ? shot : null });
+      results.push({
+        id: t.id,
+        label: t.label,
+        url: t.url,
+        group: t.group || null,
+        optional: Boolean(t.optional),
+        access: Boolean(t.access),
+        ...v,
+        status: observed.status,
+        title: observed.title,
+        textChars: observed.text ? observed.text.length : 0,
+        latencyMs: Date.now() - t0,
+        shot: shotOk ? shot : null,
+      });
       await context.close();
     }
   } finally {
@@ -130,4 +194,7 @@ async function main() {
   writeResult({ at, targets: results, summary: summarize(results), shotsDir: outDir, targetsPath });
 }
 
-main().catch((e) => { console.error('screenshot-health failed:', e); process.exit(1); });
+main().catch((e) => {
+  console.error('screenshot-health failed:', e);
+  process.exit(1);
+});

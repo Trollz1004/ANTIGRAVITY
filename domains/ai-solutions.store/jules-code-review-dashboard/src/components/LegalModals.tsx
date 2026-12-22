@@ -32,27 +32,25 @@ export const LegalModals: React.FC<LegalModalsProps> = ({ modalType, onClose }) 
             </p>
             <div className="space-y-4 text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
               <p>
-                <strong>1. 100% Local-First Architecture:</strong> OpusPawClaw is engineered
-                so that user API keys (Anthropic, OpenAI, Google Gemini, xAI, Perplexity, Ollama)
-                are saved exclusively inside your encrypted local device storage. Your secret
-                keys are never transmitted to, logged by, or retained on our central servers.
+                <strong>1. 100% Local-First Architecture:</strong> OpusPawClaw is engineered so that user API keys
+                (Anthropic, OpenAI, Google Gemini, xAI, Perplexity, Ollama) are saved exclusively inside your encrypted
+                local device storage. Your secret keys are never transmitted to, logged by, or retained on our central
+                servers.
               </p>
               <p>
-                <strong>2. Data Transmission:</strong> Prompts sent via Bring Your Own Key (BYOK)
-                flow directly from your client machine to the designated model provider’s API.
-                When utilizing the pooled Enterprise proxy, prompts are forwarded securely
-                through isolated edge workers with zero persistent prompt logging.
+                <strong>2. Data Transmission:</strong> Prompts sent via Bring Your Own Key (BYOK) flow directly from
+                your client machine to the designated model provider’s API. When utilizing the pooled Enterprise proxy,
+                prompts are forwarded securely through isolated edge workers with zero persistent prompt logging.
               </p>
               <p>
-                <strong>3. Children’s Privacy (COPPA):</strong> OpusPawClaw is an 18+ desktop
-                workstation. We do not knowingly collect personal information from individuals
-                under the age of 18. Younger learners are directed to PawClaw, our dedicated
-                kid-safe educational platform with strict COPPA compliance and zero external data collection.
+                <strong>3. Children’s Privacy (COPPA):</strong> OpusPawClaw is an 18+ desktop workstation. We do not
+                knowingly collect personal information from individuals under the age of 18. Younger learners are
+                directed to PawClaw, our dedicated kid-safe educational platform with strict COPPA compliance and zero
+                external data collection.
               </p>
               <p>
-                <strong>4. Analytics & Payments:</strong> We utilize Stripe for secure subscription
-                processing. Credit card details are handled directly by Stripe Elements and
-                never touch our local application servers.
+                <strong>4. Analytics & Payments:</strong> We utilize Stripe for secure subscription processing. Credit
+                card details are handled directly by Stripe Elements and never touch our local application servers.
               </p>
             </div>
           </div>
@@ -69,23 +67,23 @@ export const LegalModals: React.FC<LegalModalsProps> = ({ modalType, onClose }) 
             </p>
             <div className="space-y-4 text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
               <p>
-                <strong>1. License Grant:</strong> Subscriptions grant a non-exclusive, revocable
-                license to use OpusPawClaw on desktop and web environments. Each seat is intended
-                for individual developer use according to the chosen tier.
+                <strong>1. License Grant:</strong> Subscriptions grant a non-exclusive, revocable license to use
+                OpusPawClaw on desktop and web environments. Each seat is intended for individual developer use
+                according to the chosen tier.
               </p>
               <p>
-                <strong>2. Acceptable Use:</strong> You agree not to utilize OpusPawClaw to generate
-                harmful, malicious, or non-consensual software exploits. Security scanning via
-                Jules Code Sentinel is intended for defensive verification and code hardening.
+                <strong>2. Acceptable Use:</strong> You agree not to utilize OpusPawClaw to generate harmful, malicious,
+                or non-consensual software exploits. Security scanning via Jules Code Sentinel is intended for defensive
+                verification and code hardening.
               </p>
               <p>
-                <strong>3. Age Verification:</strong> You represent and warrant that you are at
-                least 18 years of age. Users under 18 must use PawClaw.
+                <strong>3. Age Verification:</strong> You represent and warrant that you are at least 18 years of age.
+                Users under 18 must use PawClaw.
               </p>
               <p>
-                <strong>4. Disclaimer of Warranty:</strong> The software is provided "as is"
-                without warranty of any kind. AI models can produce hallucinations; developers
-                are solely responsible for testing and validating any code before production deployment.
+                <strong>4. Disclaimer of Warranty:</strong> The software is provided "as is" without warranty of any
+                kind. AI models can produce hallucinations; developers are solely responsible for testing and validating
+                any code before production deployment.
               </p>
             </div>
           </div>
@@ -97,24 +95,21 @@ export const LegalModals: React.FC<LegalModalsProps> = ({ modalType, onClose }) 
               <RefreshCw className="h-6 w-6" />
               <h2 className="text-xl font-bold text-white">Refund Policy</h2>
             </div>
-            <p className="text-xs text-[#64748b] font-mono mb-4">
-              Trash Or Treasure Online Recycler LLC
-            </p>
+            <p className="text-xs text-[#64748b] font-mono mb-4">Trash Or Treasure Online Recycler LLC</p>
             <div className="space-y-4 text-xs sm:text-sm text-[#cbd5e1] leading-relaxed">
               <p>
-                <strong>14-Day Money-Back Guarantee:</strong> If OpusPawClaw Pro does not fit
-                your engineering workflow, contact our support team within 14 days of your initial
-                subscription charge for a full, hassle-free refund processed via Stripe.
+                <strong>14-Day Money-Back Guarantee:</strong> If OpusPawClaw Pro does not fit your engineering workflow,
+                contact our support team within 14 days of your initial subscription charge for a full, hassle-free
+                refund processed via Stripe.
               </p>
               <p>
-                <strong>Cancellation:</strong> You may cancel your subscription at any time with
-                one click. Your license remains active until the end of your paid billing period,
-                with no automatic renewals after cancellation.
+                <strong>Cancellation:</strong> You may cancel your subscription at any time with one click. Your license
+                remains active until the end of your paid billing period, with no automatic renewals after cancellation.
               </p>
               <p>
                 <strong>Support Contact:</strong> Reach our team directly at{' '}
-                <span className="text-[#00d4ff] font-mono">support@aidoesitall.website</span> or via
-                Twitter <span className="text-[#00d4ff]">@youandinotai</span>.
+                <span className="text-[#00d4ff] font-mono">support@aidoesitall.website</span> or via Twitter{' '}
+                <span className="text-[#00d4ff]">@youandinotai</span>.
               </p>
             </div>
           </div>

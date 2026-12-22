@@ -13,12 +13,14 @@ import { readFileSync } from 'node:fs';
 export const STALE_MS = 26 * 60 * 60 * 1000;
 
 export function readBackupHealth({ file, now = () => Date.now() } = {}) {
-  if (!file) return { status: 'NOT CONFIGURED', detail: 'backup-node.json not written yet; run scripts/backup-node.mjs' };
+  if (!file)
+    return { status: 'NOT CONFIGURED', detail: 'backup-node.json not written yet; run scripts/backup-node.mjs' };
   let text;
   try {
     text = readFileSync(file, 'utf8');
   } catch (e) {
-    if (e && e.code === 'ENOENT') return { status: 'NOT CONFIGURED', detail: 'backup-node.json not written yet; run scripts/backup-node.mjs' };
+    if (e && e.code === 'ENOENT')
+      return { status: 'NOT CONFIGURED', detail: 'backup-node.json not written yet; run scripts/backup-node.mjs' };
     return { status: 'RED', detail: `backup-node.json unreadable: ${(e && e.code) || (e && e.message) || 'error'}` };
   }
   let data;
@@ -34,7 +36,15 @@ export function readBackupHealth({ file, now = () => Date.now() } = {}) {
   const age = Number(typeof now === 'function' ? now() : now) - t;
   const items = Array.isArray(data.items) ? data.items : [];
   if (!Number.isFinite(age) || age > STALE_MS) {
-    return { status: 'STALE', detail: 'last backup older than 26 hours', at: data.at || null, overall: data.overall || null, items, set: data.set || null, removed: data.removed || 0 };
+    return {
+      status: 'STALE',
+      detail: 'last backup older than 26 hours',
+      at: data.at || null,
+      overall: data.overall || null,
+      items,
+      set: data.set || null,
+      removed: data.removed || 0,
+    };
   }
   return { status: data.overall, at: data.at, items, set: data.set, removed: data.removed };
 }

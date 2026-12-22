@@ -18,7 +18,9 @@ export function parseHealthJson(text) {
 }
 
 export function tailLines(text, n = 10) {
-  const lines = stripBom(String(text || '')).split(/\r?\n/).filter((l) => l.length > 0);
+  const lines = stripBom(String(text || ''))
+    .split(/\r?\n/)
+    .filter((l) => l.length > 0);
   return lines.slice(-n);
 }
 
@@ -27,14 +29,20 @@ export function readHeartbeat({ jsonPath, logPath, readFile = readFileSync, exis
   let health = null;
   let logTail = [];
   if (exists(jsonPath)) {
-    try { health = parseHealthJson(readFile(jsonPath, 'utf8')); }
-    catch (e) { errors.push('t5500-health.json: ' + (e.message || e)); }
+    try {
+      health = parseHealthJson(readFile(jsonPath, 'utf8'));
+    } catch (e) {
+      errors.push('t5500-health.json: ' + (e.message || e));
+    }
   } else {
     errors.push('t5500-health.json: not found at ' + jsonPath);
   }
   if (exists(logPath)) {
-    try { logTail = tailLines(readFile(logPath, 'utf8'), 10); }
-    catch (e) { errors.push('health.log: ' + (e.message || e)); }
+    try {
+      logTail = tailLines(readFile(logPath, 'utf8'), 10);
+    } catch (e) {
+      errors.push('health.log: ' + (e.message || e));
+    }
   } else {
     errors.push('health.log: not found at ' + logPath);
   }

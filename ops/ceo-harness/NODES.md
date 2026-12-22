@@ -33,10 +33,10 @@ otherwise is stale evidence, not instruction.
 Two disks, and only two. There is still **no E: drive**, and `C:\ANTIGRAVITY` is
 still the only repo root.
 
-| Disk | Size | Letter | Label | Holds |
-| --- | --- | --- | --- | --- |
-| 0 (Fanxiang S101, MBR, boot) | 476 GB | `C:` | T5500NODE | OS, `C:\ANTIGRAVITY` — the live tree |
-| 1 (SSD 1TB, GPT) | 931 GB | `F:` → `D:` pending | DREAM ONLINE MMORPG | DREAM Online, `hermes-workspace`, an ANTIGRAVITY **archive clone** |
+| Disk                         | Size   | Letter              | Label               | Holds                                                              |
+| ---------------------------- | ------ | ------------------- | ------------------- | ------------------------------------------------------------------ |
+| 0 (Fanxiang S101, MBR, boot) | 476 GB | `C:`                | T5500NODE           | OS, `C:\ANTIGRAVITY` — the live tree                               |
+| 1 (SSD 1TB, GPT)             | 931 GB | `F:` → `D:` pending | DREAM ONLINE MMORPG | DREAM Online, `hermes-workspace`, an ANTIGRAVITY **archive clone** |
 
 Disk 1 is being returned to its original letter `D:`. That needs an elevated
 shell, so until someone confirms it, **read the letter off the machine** rather
@@ -56,18 +56,18 @@ denies writes to an ANTIGRAVITY path on any drive except `C:`.
 Measured 2026-08-25. A port answering is not proof of identity; check the
 identity column before reporting anything **UP**.
 
-| Service | Port | State | Identity check |
-| --- | --- | --- | --- |
-| Paperclip (Mission Control) | 3100 | LISTENING | `GET /api/openapi.json` → `.info.title` must be `"Paperclip API"`. `/api/health` returns `status` and a version but never names the product. |
-| Date App frontend | 3200 | LISTENING | page title `YouAndiNotAi` |
-| Date App backend | 8000 | LISTENING | `GET /health` → `status`, `db_connected`, `square_connected` |
-| Mission Control v5 | 3100 | LISTENING | `GET /api/health`. **No longer the hub** — Paperclip is. Still serves the static `/paperweight/` demo page. |
-| OmniRoute gateway | 20128 / 20129 | LISTENING | `GET /api/v1/models`. Harness route only; judges never use it. |
-| Hermes | 9119 | LISTENING | owns this port — see the collision note below |
-| Ollama | 11434 | LISTENING | `GET /api/tags` → 200 |
-| OpenClaw (ClawX) | 18789 | **DOWN** | nothing listening as of 2026-08-25 |
-| DreamOps Bridge | 9133 | not running | DREAM service, expected down unless you started it |
-| Live NPC Lab | 9127 | not running | DREAM service, expected down unless you started it |
+| Service                     | Port          | State       | Identity check                                                                                                                               |
+| --------------------------- | ------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Paperclip (Mission Control) | 3100          | LISTENING   | `GET /api/openapi.json` → `.info.title` must be `"Paperclip API"`. `/api/health` returns `status` and a version but never names the product. |
+| Date App frontend           | 3200          | LISTENING   | page title `YouAndiNotAi`                                                                                                                    |
+| Date App backend            | 8000          | LISTENING   | `GET /health` → `status`, `db_connected`, `square_connected`                                                                                 |
+| Mission Control v5          | 3100          | LISTENING   | `GET /api/health`. **No longer the hub** — Paperclip is. Still serves the static `/paperweight/` demo page.                                  |
+| OmniRoute gateway           | 20128 / 20129 | LISTENING   | `GET /api/v1/models`. Harness route only; judges never use it.                                                                               |
+| Hermes                      | 9119          | LISTENING   | owns this port — see the collision note below                                                                                                |
+| Ollama                      | 11434         | LISTENING   | `GET /api/tags` → 200                                                                                                                        |
+| OpenClaw (ClawX)            | 18789         | **DOWN**    | nothing listening as of 2026-08-25                                                                                                           |
+| DreamOps Bridge             | 9133          | not running | DREAM service, expected down unless you started it                                                                                           |
+| Live NPC Lab                | 9127          | not running | DREAM service, expected down unless you started it                                                                                           |
 
 **Port 9119 collision.** Hermes owns 9119 and is listening on it. DREAM's original
 port document also claimed 9119 for the DreamOps Bridge. Joshua moved the bridge
@@ -86,9 +86,9 @@ values; do not guess at hostnames.
   config at `C:\Users\joshi\.cloudflared\config.yml`.
 - Ingress, and this is the complete list:
 
-  | Hostname | Origin |
-  | --- | --- |
-  | `youandinotai.com` | `http://127.0.0.1:3200` |
+  | Hostname               | Origin                  |
+  | ---------------------- | ----------------------- |
+  | `youandinotai.com`     | `http://127.0.0.1:3200` |
   | `www.youandinotai.com` | `http://127.0.0.1:3200` |
   | `api.youandinotai.com` | `http://127.0.0.1:8000` |
 

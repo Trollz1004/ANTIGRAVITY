@@ -46,10 +46,10 @@ request for `/blog/<slug>` matches nothing, so `<div id="root">` mounts empty.
 
 Measured live, with JavaScript actually running:
 
-| Page | `document.body.innerText` length | `<h1>` count | `#root` children |
-|---|---|---|---|
-| `https://youandinotai.com/` | **3307** | 1 (`real people. zero bot noise.`) | 1 |
-| `https://youandinotai.com/blog/safe-online-dating` | **0** | 0 | **0** |
+| Page                                               | `document.body.innerText` length | `<h1>` count                       | `#root` children |
+| -------------------------------------------------- | -------------------------------- | ---------------------------------- | ---------------- |
+| `https://youandinotai.com/`                        | **3307**                         | 1 (`real people. zero bot noise.`) | 1                |
+| `https://youandinotai.com/blog/safe-online-dating` | **0**                            | 0                                  | **0**            |
 
 A full-page screenshot of the blog URL is a blank cream field. The homepage renders fine,
 so this is not a site outage and not a slow-render artifact — the blog URL specifically

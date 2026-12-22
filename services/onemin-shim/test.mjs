@@ -32,12 +32,14 @@ before(async () => {
         return res.end();
       }
       res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({
-        aiRecord: {
-          status: 'SUCCESS',
-          aiRecordDetail: { resultObject: ['Hello from mock 1min'] },
-        },
-      }));
+      res.end(
+        JSON.stringify({
+          aiRecord: {
+            status: 'SUCCESS',
+            aiRecordDetail: { resultObject: ['Hello from mock 1min'] },
+          },
+        }),
+      );
     });
   });
   await new Promise((r) => mock.listen(0, '127.0.0.1', r));
@@ -61,13 +63,21 @@ before(async () => {
     const t = setTimeout(() => reject(new Error(`shim did not start; logs=${shimLogs}`)), 5000);
     shim.stdout.on('data', (d) => {
       shimLogs += String(d);
-      if (shimLogs.includes('listening')) { clearTimeout(t); resolve(); }
+      if (shimLogs.includes('listening')) {
+        clearTimeout(t);
+        resolve();
+      }
     });
-    shim.stderr.on('data', (d) => { shimLogs += String(d); });
+    shim.stderr.on('data', (d) => {
+      shimLogs += String(d);
+    });
   });
 });
 
-after(() => { shim?.kill(); mock?.close(); });
+after(() => {
+  shim?.kill();
+  mock?.close();
+});
 
 const base = () => `http://127.0.0.1:${shimPort}`;
 
@@ -129,8 +139,15 @@ test('streaming: emits OpenAI chunks then [DONE]', async () => {
   assert.equal(r.status, 200);
   assert.ok((r.headers.get('content-type') || '').includes('text/event-stream'));
   const text = await r.text();
-  const datas = text.split('\n\n').filter(Boolean)
-    .map((b) => b.split('\n').find((l) => l.startsWith('data: '))?.slice(6))
+  const datas = text
+    .split('\n\n')
+    .filter(Boolean)
+    .map((b) =>
+      b
+        .split('\n')
+        .find((l) => l.startsWith('data: '))
+        ?.slice(6),
+    )
     .filter(Boolean);
   assert.equal(datas.at(-1), '[DONE]');
   const chunks = datas.slice(0, -1).map((d) => JSON.parse(d));
@@ -144,7 +161,8 @@ test('upstream empty payload fails closed as 502', async () => {
   const orig = mock.listeners('request')[0];
   mock.removeAllListeners('request');
   mock.on('request', (req, res) => {
-    let b = ''; req.on('data', (c) => (b += c));
+    let b = '';
+    req.on('data', (c) => (b += c));
     req.on('end', () => {
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ aiRecord: { aiRecordDetail: { resultObject: [] } } }));
@@ -200,10 +218,19 @@ test('token-set mode binds 0.0.0.0 and enforces x-shim-token, x-fleet-token, or 
     await new Promise((resolve, reject) => {
       const t = setTimeout(() => reject(new Error(`guarded shim did not start; logs=${guardedLogs}`)), 5000);
       const check = () => {
-        if (guardedLogs.includes('listening')) { clearTimeout(t); resolve(); }
+        if (guardedLogs.includes('listening')) {
+          clearTimeout(t);
+          resolve();
+        }
       };
-      guarded.stdout.on('data', (d) => { guardedLogs += String(d); check(); });
-      guarded.stderr.on('data', (d) => { guardedLogs += String(d); check(); });
+      guarded.stdout.on('data', (d) => {
+        guardedLogs += String(d);
+        check();
+      });
+      guarded.stderr.on('data', (d) => {
+        guardedLogs += String(d);
+        check();
+      });
     });
 
     assert.ok(guardedLogs.includes(`listening on http://0.0.0.0:${tokenPort}`));

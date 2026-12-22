@@ -1,7 +1,21 @@
 export type Mode = 'speed' | 'reasoning';
 export type Column = 'NOW' | 'NEXT' | 'BLOCKED' | 'DONE';
 export type TaskStatus = 'queued' | 'running' | 'done' | 'error';
-export type Tab = 'control' | 'graphy' | 'gemini95' | 'ultracode' | 'pipeline' | 'odoo' | 'papermates' | 'library' | 'swarm' | 'board' | 'services' | 'brain' | 'bridge' | 'council';
+export type Tab =
+  | 'control'
+  | 'graphy'
+  | 'gemini95'
+  | 'ultracode'
+  | 'pipeline'
+  | 'odoo'
+  | 'papermates'
+  | 'library'
+  | 'swarm'
+  | 'board'
+  | 'services'
+  | 'brain'
+  | 'bridge'
+  | 'council';
 
 export interface GalaxyPlanet {
   id: string;

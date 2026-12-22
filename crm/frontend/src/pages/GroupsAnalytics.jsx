@@ -1,37 +1,14 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { 
-  UsersRound, 
-  Search, 
-  Filter, 
-  Plus,
-  TrendingUp,
-  MessageSquare,
-  Activity,
-  Loader2,
-  Flame
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { UsersRound, Search, Filter, Plus, TrendingUp, MessageSquare, Activity, Loader2, Flame } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
@@ -40,23 +17,14 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { toast } from "sonner";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  LineChart,
-  Line,
-} from "recharts";
+} from '@/components/ui/dialog';
+import { toast } from 'sonner';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line } from 'recharts';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-const VOLUNTEER_IMAGE = "https://images.unsplash.com/photo-1758599668547-2b1192c10abb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwxfHx2b2x1bnRlZXIlMjBncm91cCUyMGRpdmVyc2V8ZW58MHx8fHwxNzc3NTk2MzUxfDA&ixlib=rb-4.1.0&q=85";
+const VOLUNTEER_IMAGE =
+  'https://images.unsplash.com/photo-1758599668547-2b1192c10abb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMjh8MHwxfHNlYXJjaHwxfHx2b2x1bnRlZXIlMjBncm91cCUyMGRpdmVyc2V8ZW58MHx8fHwxNzc3NTk2MzUxfDA&ixlib=rb-4.1.0&q=85';
 
 export default function GroupsAnalytics() {
   const [groups, setGroups] = useState([]);
@@ -64,18 +32,18 @@ export default function GroupsAnalytics() {
   const [categories, setCategories] = useState([]);
   const [cities, setCities] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState("all");
-  const [cityFilter, setCityFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("members");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [categoryFilter, setCategoryFilter] = useState('all');
+  const [cityFilter, setCityFilter] = useState('all');
+  const [sortBy, setSortBy] = useState('members');
 
   // New group form
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [newGroup, setNewGroup] = useState({
-    name: "",
-    city: "",
-    category: "",
+    name: '',
+    city: '',
+    category: '',
     members: 0,
   });
 
@@ -93,8 +61,8 @@ export default function GroupsAnalytics() {
       setCategories(catRes.data.categories);
       setCities(cityRes.data);
     } catch (error) {
-      console.error("Error fetching groups:", error);
-      toast.error("Failed to load groups data");
+      console.error('Error fetching groups:', error);
+      toast.error('Failed to load groups data');
     } finally {
       setLoading(false);
     }
@@ -106,32 +74,32 @@ export default function GroupsAnalytics() {
 
   const filteredGroups = groups.filter((group) => {
     const matchesSearch = group.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = categoryFilter === "all" || group.category === categoryFilter;
-    const matchesCity = cityFilter === "all" || group.city === cityFilter;
+    const matchesCategory = categoryFilter === 'all' || group.category === categoryFilter;
+    const matchesCity = cityFilter === 'all' || group.city === cityFilter;
     return matchesSearch && matchesCategory && matchesCity;
   });
 
   const handleCreateGroup = async () => {
     if (!newGroup.name || !newGroup.city || !newGroup.category) {
-      toast.error("Please fill in all required fields");
+      toast.error('Please fill in all required fields');
       return;
     }
 
     setSubmitting(true);
     try {
       await axios.post(`${API}/groups`, newGroup);
-      toast.success("Group created successfully!");
+      toast.success('Group created successfully!');
       setDialogOpen(false);
       setNewGroup({
-        name: "",
-        city: "",
-        category: "",
+        name: '',
+        city: '',
+        category: '',
         members: 0,
       });
       fetchData();
     } catch (error) {
-      console.error("Error creating group:", error);
-      toast.error("Failed to create group");
+      console.error('Error creating group:', error);
+      toast.error('Failed to create group');
     } finally {
       setSubmitting(false);
     }
@@ -140,7 +108,7 @@ export default function GroupsAnalytics() {
   // Prepare chart data
   const categoryData = categories
     .map((cat) => ({
-      name: cat.length > 12 ? cat.substring(0, 12) + "..." : cat,
+      name: cat.length > 12 ? cat.substring(0, 12) + '...' : cat,
       groups: groups.filter((g) => g.category === cat).length,
     }))
     .filter((d) => d.groups > 0)
@@ -153,28 +121,18 @@ export default function GroupsAnalytics() {
   const totalMembers = groups.reduce((sum, g) => sum + g.members, 0);
   const totalPosts = groups.reduce((sum, g) => sum + g.posts, 0);
   const avgEngagement =
-    groups.length > 0
-      ? (groups.reduce((sum, g) => sum + g.engagement_rate, 0) / groups.length).toFixed(1)
-      : 0;
+    groups.length > 0 ? (groups.reduce((sum, g) => sum + g.engagement_rate, 0) / groups.length).toFixed(1) : 0;
 
   return (
     <div className="space-y-8" data-testid="groups-analytics-page">
       {/* Header with Hero */}
       <div className="relative rounded-2xl overflow-hidden" data-testid="groups-hero">
-        <img
-          src={VOLUNTEER_IMAGE}
-          alt="Volunteer group"
-          className="w-full h-48 object-cover"
-        />
+        <img src={VOLUNTEER_IMAGE} alt="Volunteer group" className="w-full h-48 object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
         <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
           <div>
-            <h1 className="text-3xl md:text-4xl font-heading font-semibold text-foreground">
-              Groups Analytics
-            </h1>
-            <p className="text-muted-foreground mt-1">
-              Track performance of volunteer groups and threads
-            </p>
+            <h1 className="text-3xl md:text-4xl font-heading font-semibold text-foreground">Groups Analytics</h1>
+            <p className="text-muted-foreground mt-1">Track performance of volunteer groups and threads</p>
           </div>
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
@@ -186,9 +144,7 @@ export default function GroupsAnalytics() {
             <DialogContent data-testid="add-group-dialog">
               <DialogHeader>
                 <DialogTitle className="font-heading">Create New Group</DialogTitle>
-                <DialogDescription>
-                  Add a new volunteer group to track
-                </DialogDescription>
+                <DialogDescription>Add a new volunteer group to track</DialogDescription>
               </DialogHeader>
               <div className="space-y-4 py-4">
                 <div className="space-y-2">
@@ -203,10 +159,7 @@ export default function GroupsAnalytics() {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="group-city">City *</Label>
-                  <Select
-                    value={newGroup.city}
-                    onValueChange={(value) => setNewGroup({ ...newGroup, city: value })}
-                  >
+                  <Select value={newGroup.city} onValueChange={(value) => setNewGroup({ ...newGroup, city: value })}>
                     <SelectTrigger id="group-city" data-testid="group-city-select">
                       <SelectValue placeholder="Select city" />
                     </SelectTrigger>
@@ -244,9 +197,7 @@ export default function GroupsAnalytics() {
                     type="number"
                     min={0}
                     value={newGroup.members}
-                    onChange={(e) =>
-                      setNewGroup({ ...newGroup, members: parseInt(e.target.value) || 0 })
-                    }
+                    onChange={(e) => setNewGroup({ ...newGroup, members: parseInt(e.target.value) || 0 })}
                     data-testid="group-members-input"
                   />
                 </div>
@@ -267,7 +218,7 @@ export default function GroupsAnalytics() {
                       Creating...
                     </>
                   ) : (
-                    "Create Group"
+                    'Create Group'
                   )}
                 </Button>
               </DialogFooter>
@@ -336,9 +287,7 @@ export default function GroupsAnalytics() {
                   data-testid={`trending-group-${index}`}
                 >
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-lg font-heading font-semibold text-primary">
-                      #{index + 1}
-                    </span>
+                    <span className="text-lg font-heading font-semibold text-primary">#{index + 1}</span>
                     <Badge variant="outline" className="badge-muted text-xs">
                       {group.category}
                     </Badge>
@@ -367,9 +316,7 @@ export default function GroupsAnalytics() {
           {loading ? (
             <Skeleton className="w-full h-64" />
           ) : categoryData.length === 0 ? (
-            <p className="text-muted-foreground text-center py-12">
-              No groups data available
-            </p>
+            <p className="text-muted-foreground text-center py-12">No groups data available</p>
           ) : (
             <div className="chart-container">
               <ResponsiveContainer width="100%" height="100%">
@@ -377,17 +324,17 @@ export default function GroupsAnalytics() {
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis
                     dataKey="name"
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 11 }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 11 }}
                     angle={-45}
                     textAnchor="end"
                     height={80}
                   />
-                  <YAxis tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }} />
+                  <YAxis tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px",
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
                     }}
                   />
                   <Bar dataKey="groups" fill="hsl(145, 26%, 39%)" radius={[4, 4, 0, 0]} />
@@ -487,27 +434,23 @@ export default function GroupsAnalytics() {
                 <TableBody>
                   {filteredGroups.map((group, index) => (
                     <TableRow key={group.id} data-testid={`group-row-${index}`}>
-                      <TableCell className="font-medium max-w-xs truncate">
-                        {group.name}
-                      </TableCell>
+                      <TableCell className="font-medium max-w-xs truncate">{group.name}</TableCell>
                       <TableCell>{group.city}</TableCell>
                       <TableCell>
                         <Badge variant="outline" className="badge-muted">
                           {group.category}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right">
-                        {group.members.toLocaleString()}
-                      </TableCell>
+                      <TableCell className="text-right">{group.members.toLocaleString()}</TableCell>
                       <TableCell className="text-right">{group.posts}</TableCell>
                       <TableCell className="text-right">
                         <span
                           className={`font-medium ${
                             group.engagement_rate > 5
-                              ? "text-green-600"
+                              ? 'text-green-600'
                               : group.engagement_rate > 2
-                              ? "text-yellow-600"
-                              : "text-red-600"
+                                ? 'text-yellow-600'
+                                : 'text-red-600'
                           }`}
                         >
                           {group.engagement_rate.toFixed(1)}%

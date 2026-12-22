@@ -1,4 +1,5 @@
 # DREAM Online — Crowdfund Copy Pack
+
 Product: DREAM Online, free-to-play browser MMORPG. Founder: Joshua Coleman. Ships from Florida. 13+ free to play. Pay for convenience, never power. Page: opencollective.com/dream-online
 
 ---
@@ -6,20 +7,24 @@ Product: DREAM Online, free-to-play browser MMORPG. Founder: Joshua Coleman. Shi
 ## (a) Open Collective Page Copy
 
 ### Headline
+
 DREAM Online — one world, no load screens, and every NPC remembers you.
 
 ### About (120 words)
+
 DREAM Online is a browser MMORPG built on one idea: every NPC remembers. There are no instanced zones and no load screens — one persistent world where blacksmiths, guards, and strangers you passed once carry what they saw. Word travels between NPCs as gossip, and gossip bends: a fact told twice becomes a rumor, then a fable, then a dream. Once a month the world itself changes shape under a villain named Dream, and every memory from the old world survives, one step less true. A world boss appears only when NPCs start talking about it — never on a map, never on a visible timer. DREAM Online is free to play. Backing this page funds development and keeps the servers running; it buys convenience and recognition, never an advantage in the game.
 
 ### Tiers
 
 **Backer — $5+/mo**
+
 - Name listed on the project's public backer roll
 - A cosmetic-only in-world name tag color, no gameplay effect
 - Early look at build notes before they go public
 - Priority invite to the next open test window
 
 **Founder — $25**
+
 - Everything in Backer
 - Permanent "Founder" mark on your Open Collective profile
 - Your name inscribed on a cosmetic in-world monument, visible to all players, no gameplay effect
@@ -27,6 +32,7 @@ DREAM Online is a browser MMORPG built on one idea: every NPC remembers. There a
 - Credited by name in the launch devlog
 
 **Sponsor — $100+/mo**
+
 - Everything in Founder
 - A custom cosmetic title, name-only, no stat or power attached
 - Named credit in the monthly devlog, every month you're active
@@ -34,6 +40,7 @@ DREAM Online is a browser MMORPG built on one idea: every NPC remembers. There a
 - Priority placement in the support queue
 
 **Guild — $2,000 (50 seats)**
+
 - Covers cosmetic Backer-tier access for up to 50 members of one guild or group
 - A guild name and banner design credited in-world, cosmetic only
 - A dedicated update channel for the guild's organizers
@@ -41,6 +48,7 @@ DREAM Online is a browser MMORPG built on one idea: every NPC remembers. There a
 - Full roster credited in the launch devlog
 
 ### Honesty Card — Recorded Numbers Only (60 words)
+
 Everything on this page is the actual record, not a projection. Backer counts and funds raised are logged on Open Collective's public ledger and update as they happen — we don't post estimates or targets. We don't publish player counts or revenue forecasts because none exist yet. What you see here is what has actually come in and where it has actually gone, nothing more.
 
 ---
@@ -68,6 +76,7 @@ Everything on this page is the actual record, not a projection. Backer counts an
 ## (c) Reddit Posts (dev-log, value-first, 200-300 words each)
 
 ### r/MMORPG
+
 I've been building an MMORPG where the NPCs are the actual game system, not scenery, for a while now. Wanted to share the strangest and most fun part to build.
 
 Every NPC in DREAM Online remembers what happens near them, and they talk to each other about it. Not through a quest log — through an actual gossip network. Do something in front of one NPC and the ones nearby will know about it later, while ones further away might hear a distorted version, or not hear it at all. Every piece of information NPCs pass around carries a hidden tag: fact, rumor, fable, or dream. Some NPCs are honest, some can't help exaggerating, some make things up outright. You never see the tag. You just notice, over time, which NPCs to trust.
@@ -81,6 +90,7 @@ There's also a world boss that spawns roughly every 22 hours in a location that'
 Free to play, no pay-for-power. Development notes and the project page are at opencollective.com/dream-online if you want to follow along.
 
 ### r/gamedev
+
 Sharing an architecture problem I've been chewing on: how do you make hundreds of NPCs feel alive without burning compute on NPCs nobody's near?
 
 The approach I landed on for DREAM Online: NPC conversation is event-driven, never tick-driven. A proximity trigger fires exactly one inference when a player enters an NPC's radius — that single call reads the NPC's current state and the player's history with them and returns a greeting plus any memory update. Outside of that, an NPC in an empty region costs nothing. Every fifteen minutes, NPCs in active regions get a small batched state tick — mood decay, goal rollover, and a chance to pick up one piece of gossip from a shared message bus.
@@ -94,6 +104,7 @@ Every model call is tiered by NPC importance and logged with token counts, becau
 Still building. Notes and the project page: opencollective.com/dream-online.
 
 ### r/IndieGaming
+
 Quick update from a solo-founder project I've been heads-down on: DREAM Online, a free-to-play browser MMORPG where every NPC has memory and the world itself has a plot.
 
 The idea that got me building this: what if NPCs didn't just stand in place waiting for a quest trigger, but actually gossiped about what they'd seen — and the gossip could be wrong? So that's what it does. Tell a secret to one NPC and it can reach a town days later, warped a little each time it's repeated, tagged invisibly as fact, rumor, fable, or dream depending on who's telling it and how honest they are.
@@ -112,16 +123,16 @@ Free to play, pay for convenience only, never power. If you want to watch it com
 
 **Concept:** the bard added a dragon to your caravan robbery.
 
-| Time | Shot | Voiceover |
-|---|---|---|
-| 0:00–0:03 | Hook: player crouched behind a caravan at night, torchlight, tense sting | "You robbed a caravan two nights ago. Nobody saw you. Or so you thought." |
-| 0:03–0:08 | Cut to a tavern, a bard tuning a lute, NPCs gathered around | "There's a bard in this world who turns whatever he hears into a song." |
-| 0:08–0:15 | Bard singing, lyric text overlay: "the rider fought off a dragon that night" | "Someone told him about your caravan job. He didn't have all the details. So he added a dragon." |
-| 0:15–0:22 | Stylized gossip-map visual: lines connecting NPC icons, tag icons flipping fact to rumor to fable | "That's the truth tag system. What starts as a fact can end up a fable three towns over, and every NPC repeats it a little differently." |
-| 0:22–0:30 | Side-by-side: one NPC says "he fought a dragon," another says "he just walked off with the wine" | "Same event. Different NPC. Different story. Nobody's lying — they just heard it differently." |
-| 0:30–0:38 | Player walks into a new town, a guard nods and references the dragon story, player looks confused, then amused | "Now you're famous for something that never happened." |
-| 0:38–0:42 | Quick cut to a wide world map, text overlay: "One world. No instances." | "One world. No instances. Every NPC remembers." |
-| 0:42–0:45 | Logo card: DREAM Online, "Free to play" | "DREAM Online. Free to play. Link in bio." |
+| Time      | Shot                                                                                                           | Voiceover                                                                                                                                |
+| --------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 0:00–0:03 | Hook: player crouched behind a caravan at night, torchlight, tense sting                                       | "You robbed a caravan two nights ago. Nobody saw you. Or so you thought."                                                                |
+| 0:03–0:08 | Cut to a tavern, a bard tuning a lute, NPCs gathered around                                                    | "There's a bard in this world who turns whatever he hears into a song."                                                                  |
+| 0:08–0:15 | Bard singing, lyric text overlay: "the rider fought off a dragon that night"                                   | "Someone told him about your caravan job. He didn't have all the details. So he added a dragon."                                         |
+| 0:15–0:22 | Stylized gossip-map visual: lines connecting NPC icons, tag icons flipping fact to rumor to fable              | "That's the truth tag system. What starts as a fact can end up a fable three towns over, and every NPC repeats it a little differently." |
+| 0:22–0:30 | Side-by-side: one NPC says "he fought a dragon," another says "he just walked off with the wine"               | "Same event. Different NPC. Different story. Nobody's lying — they just heard it differently."                                           |
+| 0:30–0:38 | Player walks into a new town, a guard nods and references the dragon story, player looks confused, then amused | "Now you're famous for something that never happened."                                                                                   |
+| 0:38–0:42 | Quick cut to a wide world map, text overlay: "One world. No instances."                                        | "One world. No instances. Every NPC remembers."                                                                                          |
+| 0:42–0:45 | Logo card: DREAM Online, "Free to play"                                                                        | "DREAM Online. Free to play. Link in bio."                                                                                               |
 
 ---
 
@@ -141,9 +152,11 @@ Free to play, pay for convenience only, never power. If you want to watch it com
 ## (f) Backer Email
 
 ### Subject Lines
+
 1. The gossip system is live: NPCs are already telling each other different versions of you
 2. What your backing built this month, in DREAM Online
 3. A rumor just traveled three towns without you
 
 ### Body (120 words)
+
 Since you backed DREAM Online, the gossip network went live in test builds: NPCs now pass along what they see to each other, and every message carries a hidden truth tag — fact, rumor, fable, or dream. Tell one NPC something and watch it warp as it spreads through the world. We also locked in the cadence for the monthly genre swap, when the villain Dream reshapes the whole world and every old memory drops one tier instead of disappearing. None of this would be running without backers keeping the servers up and the build moving. The Open Collective page still shows the real numbers, nothing projected. Thank you for staying with this one. More notes and the next build window are posted on the project page.

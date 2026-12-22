@@ -26,7 +26,9 @@ const { chromium } = require('E:/ANTIGRAVITY\\apps\\mission-control\\node_module
 
   const base = String(process.env.AUDIT_LAN_BASE || '').replace(/\/+$/, '');
   if (!base) {
-    console.error('AUDIT_LAN_BASE is not set. No node in ops/fleet/fleet-map.json serves this page today, so there is no default target.');
+    console.error(
+      'AUDIT_LAN_BASE is not set. No node in ops/fleet/fleet-map.json serves this page today, so there is no default target.',
+    );
     await browser.close();
     process.exitCode = 2;
     return;

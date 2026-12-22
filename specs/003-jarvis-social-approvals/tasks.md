@@ -15,7 +15,7 @@
 
 - [x] T003 `lib/compliance.mjs` — parse `BANNED_WORDS`/`BANNED_SPLITS` from
       `.githooks/pre-commit-canonical` at call time; `{pass, ruleIndex,
-      matched}`, list never echoed + `tests/compliance.test.js`.
+    matched}`, list never echoed + `tests/compliance.test.js`.
 - [x] T004 `lib/copy-score.mjs` — MIT-attributed reimplementation of
       SlopMonster (ItsssssJack/SlopMonster) scoring rules + `tests/copy-score.test.js`.
 
@@ -30,8 +30,7 @@
 
 ## Phase 4: Approval inbox
 
-- [x] T007 `lib/inbox.mjs` — merge proposals + `ops/heartbeat/TRIGGERS.jsonl`
-      + a synthetic RED item from `ops/heartbeat/sabretooth-health.json` +
+- [x] T007 `lib/inbox.mjs` — merge proposals + `ops/heartbeat/TRIGGERS.jsonl` + a synthetic RED item from `ops/heartbeat/sabretooth-health.json` +
       `tests/inbox.test.js`.
 - [x] T008 `GET /api/inbox`, `POST /api/inbox/:id/{approve|reject|snooze}` —
       founder-token gate (503 when unset, 401 when wrong), audit JSONL under

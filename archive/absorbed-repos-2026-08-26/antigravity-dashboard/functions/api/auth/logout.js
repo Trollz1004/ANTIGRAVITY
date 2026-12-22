@@ -5,8 +5,8 @@ export async function onRequestGet(context) {
   return new Response(null, {
     status: 302,
     headers: {
-      'Location': url.origin + '/',
-      'Set-Cookie': 'ag_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0'
-    }
+      Location: url.origin + '/',
+      'Set-Cookie': 'ag_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0',
+    },
   });
 }

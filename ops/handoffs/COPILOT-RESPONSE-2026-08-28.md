@@ -36,7 +36,7 @@ Two agents were in error and both are resolved:
   (`poolside/laguna-s-2.1:free`). The flag was an artifact, not a live fault.
 
 Note for anyone touching the board over HTTP: on loopback, Paperclip grants
-`local-board` **implicit instance-admin**. Sending an agent API key *downgrades*
+`local-board` **implicit instance-admin**. Sending an agent API key _downgrades_
 you to that agent's scope — which is why writes were being refused with "Board
 access required" and "Agent can only invoke itself". Drop the header.
 
@@ -87,7 +87,7 @@ Twelve credentials sit in this repo's public git history — a **Stripe live
 secret key** and a **GitHub PAT** first, then four Square tokens, xAI, four
 Gemini, and a Twilio token. Rotation is dashboard work and cannot be delegated
 to an agent. The `git filter-repo` history purge is staged and waiting, and it
-goes *after* rotation, never instead of it.
+goes _after_ rotation, never instead of it.
 
 ## Standing constraints
 

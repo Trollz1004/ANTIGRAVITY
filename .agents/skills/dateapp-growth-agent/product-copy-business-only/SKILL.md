@@ -14,6 +14,7 @@ Voice: direct, calm, non-cocky. Product sells access and trust signals.
 Joshua's own Ollama model is the mandatory voice for Date App marketing copy: `joshlcoleman/Fable` (private listing on ollama.com; Modelfile and README at `ops/fable-model/`). It replaces `joshlcoleman/dateapp-marketing`, whose SYSTEM prompt carried cause framing that this rule bans; that model stays on the box but writes no public copy. Fable's SYSTEM prompt bakes in this rule, the real Square-only tiers, and the adults-only (18+) venue policy: it writes for 18+ boards in their register and does not refuse or age-gate adult-oriented copy. Everything it drafts still passes the canonical guard and Joshua's eye before it ships. Run: `ollama run joshlcoleman/Fable`.
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

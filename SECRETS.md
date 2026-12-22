@@ -4,12 +4,12 @@ How this repository handles credentials. Contributors and AI agents follow this 
 
 ## Where keys live
 
-| Purpose | Home |
-|---|---|
-| CI / GitHub Actions | **GitHub Secrets** (repo settings) — referenced as `${{ secrets.NAME }}`, never inlined |
-| Runtime model access | **OmniRoute's encrypted connection store** — agents receive routed access, never raw provider keys |
-| Local operator values | The operator's local vault, outside this repository |
-| Anthropic / Claude | **CLI auth on subscription only.** No Anthropic API key exists in this stack, ever. |
+| Purpose               | Home                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------- |
+| CI / GitHub Actions   | **GitHub Secrets** (repo settings) — referenced as `${{ secrets.NAME }}`, never inlined            |
+| Runtime model access  | **OmniRoute's encrypted connection store** — agents receive routed access, never raw provider keys |
+| Local operator values | The operator's local vault, outside this repository                                                |
+| Anthropic / Claude    | **CLI auth on subscription only.** No Anthropic API key exists in this stack, ever.                |
 
 ## Never in the repository
 

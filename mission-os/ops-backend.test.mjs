@@ -18,8 +18,11 @@ test('origin, Host, and MISSION_OS_TOKEN guard enforces same-origin on loopback/
 
   // Foreign Host or cross-origin POST rejected with 403
   assert.equal(
-    ops.guardRequest(req({ host: '127.0.0.1:3130', origin: 'https://evil.example', 'content-type': 'application/json' }), 3130),
-    403
+    ops.guardRequest(
+      req({ host: '127.0.0.1:3130', origin: 'https://evil.example', 'content-type': 'application/json' }),
+      3130,
+    ),
+    403,
   );
   assert.equal(ops.guardRequest(req({ host: 'evil.example:3130' }, 'GET'), 3130), 403);
   assert.equal(ops.guardRequest(req({ host: '127.0.0.1:3130', 'content-type': 'application/json' }), 3130), 403);
@@ -28,16 +31,16 @@ test('origin, Host, and MISSION_OS_TOKEN guard enforces same-origin on loopback/
   assert.equal(
     ops.guardRequest(
       req({ host: '127.0.0.1:3130', origin: 'http://127.0.0.1:3130', 'content-type': 'application/json' }),
-      3130
+      3130,
     ),
-    0
+    0,
   );
   assert.equal(
     ops.guardRequest(
       req({ host: '192.168.0.15:3130', origin: 'http://192.168.0.15:3130', 'content-type': 'application/json' }),
-      3130
+      3130,
     ),
-    0
+    0,
   );
 
   // Non-loopback client when MISSION_OS_TOKEN is unconfigured -> 503 (never opens .env files)
@@ -49,68 +52,75 @@ test('origin, Host, and MISSION_OS_TOKEN guard enforces same-origin on loopback/
       ops.guardRequest(
         req({ host: '192.168.0.15:3130', 'x-mission-os-token': 'from-disk-must-be-ignored' }, 'GET', '192.168.0.40'),
         3130,
-        { env: {}, repoRoot: tmpEnvDir }
+        { env: {}, repoRoot: tmpEnvDir },
       ),
-      503
+      503,
     );
   } finally {
     fs.rmSync(tmpEnvDir, { recursive: true, force: true });
   }
 
   assert.equal(
-    ops.guardRequest(
-      req({ host: '192.168.0.15:3130' }, 'GET', '192.168.0.40'),
-      3130,
-      { env: { MISSION_OS_TOKEN: '' } }
-    ),
-    503
+    ops.guardRequest(req({ host: '192.168.0.15:3130' }, 'GET', '192.168.0.40'), 3130, {
+      env: { MISSION_OS_TOKEN: '' },
+    }),
+    503,
   );
 
   // Non-loopback client without token or with wrong token -> 401
   const tokenEnv = { MISSION_OS_TOKEN: 'super-secret-mission-os-token-2026' };
   assert.equal(
     ops.guardRequest(req({ host: '192.168.0.15:3130' }, 'GET', '192.168.0.40'), 3130, { env: tokenEnv }),
-    401
+    401,
   );
   assert.equal(
     ops.guardRequest(
       req({ host: '192.168.0.15:3130', 'x-mission-os-token': 'wrong-token' }, 'GET', '192.168.0.40'),
       3130,
-      { env: tokenEnv }
+      { env: tokenEnv },
     ),
-    401
+    401,
   );
 
   // Non-loopback client with valid X-Mission-OS-Token or Authorization: Bearer -> 0
   assert.equal(
     ops.guardRequest(
-      req({ host: '192.168.0.15:3130', 'x-mission-os-token': 'super-secret-mission-os-token-2026' }, 'GET', '192.168.0.40'),
+      req(
+        { host: '192.168.0.15:3130', 'x-mission-os-token': 'super-secret-mission-os-token-2026' },
+        'GET',
+        '192.168.0.40',
+      ),
       3130,
-      { env: tokenEnv }
+      { env: tokenEnv },
     ),
-    0
+    0,
   );
   assert.equal(
     ops.guardRequest(
       req({ host: '192.168.0.15:3130', 'x-mission-os-token': 'fleet-shared-tok' }, 'GET', '192.168.0.40'),
       3130,
-      { env: { FLEET_SHARED_TOKEN: 'fleet-shared-tok' } }
+      { env: { FLEET_SHARED_TOKEN: 'fleet-shared-tok' } },
     ),
-    0
+    0,
   );
 
   // Loopback callers on /api/v1/* and other routes succeed without 503/401 when no token is configured
   assert.equal(
     ops.guardRequest(req({ host: '127.0.0.1:3130' }, 'GET', '127.0.0.1', '/api/v1/status'), 3130, { env: {} }),
-    0
+    0,
   );
   assert.equal(
     ops.guardRequest(
-      req({ host: '127.0.0.1:3130', origin: 'http://127.0.0.1:3130', 'content-type': 'application/json' }, 'POST', '127.0.0.1', '/api/v1/status'),
+      req(
+        { host: '127.0.0.1:3130', origin: 'http://127.0.0.1:3130', 'content-type': 'application/json' },
+        'POST',
+        '127.0.0.1',
+        '/api/v1/status',
+      ),
       3130,
-      { env: {} }
+      { env: {} },
     ),
-    0
+    0,
   );
   assert.equal(
     ops.guardRequest(
@@ -121,12 +131,12 @@ test('origin, Host, and MISSION_OS_TOKEN guard enforces same-origin on loopback/
           'content-type': 'application/json',
         },
         'POST',
-        '192.168.0.40'
+        '192.168.0.40',
       ),
       3130,
-      { env: tokenEnv }
+      { env: tokenEnv },
     ),
-    0
+    0,
   );
 
   // Even with valid token, foreign browser Origin is still refused with 403
@@ -140,12 +150,12 @@ test('origin, Host, and MISSION_OS_TOKEN guard enforces same-origin on loopback/
           'content-type': 'application/json',
         },
         'POST',
-        '192.168.0.40'
+        '192.168.0.40',
       ),
       3130,
-      { env: tokenEnv }
+      { env: tokenEnv },
     ),
-    403
+    403,
   );
 });
 

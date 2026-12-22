@@ -57,9 +57,14 @@ export function toolReadFile({ repo, path: relPath }) {
   if (!existsSync(full)) return { ok: false, error: 'not found: ' + rel };
   const st = statSync(full);
   if (!st.isFile()) return { ok: false, error: 'not a file: ' + rel };
-  if (st.size > MAX_READ_BYTES) return { ok: false, error: `refused: ${st.size} bytes exceeds the ${MAX_READ_BYTES}-byte cap` };
+  if (st.size > MAX_READ_BYTES)
+    return { ok: false, error: `refused: ${st.size} bytes exceeds the ${MAX_READ_BYTES}-byte cap` };
   let text;
-  try { text = readFileSync(full, 'utf8'); } catch (e) { return { ok: false, error: 'could not read as text: ' + String(e.message || e) }; }
+  try {
+    text = readFileSync(full, 'utf8');
+  } catch (e) {
+    return { ok: false, error: 'could not read as text: ' + String(e.message || e) };
+  }
   return { ok: true, path: rel, bytes: st.size, text: redact(text) };
 }
 
@@ -106,7 +111,11 @@ function parseRipgrepOutput(text) {
 /** JS-walk fallback when ripgrep is not on PATH — same cap, same skip list. */
 function walkSearch({ repo, pattern, glob }) {
   let re;
-  try { re = new RegExp(pattern); } catch { re = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); }
+  try {
+    re = new RegExp(pattern);
+  } catch {
+    re = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  }
   const globRe = glob ? new RegExp('^' + glob.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$') : null;
   const hits = [];
   let filesScanned = 0;
@@ -114,18 +123,29 @@ function walkSearch({ repo, pattern, glob }) {
   function walk(dir) {
     if (hits.length >= MAX_SEARCH_HITS || filesScanned >= MAX_FILES) return;
     let entries;
-    try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      return;
+    }
     for (const e of entries) {
       if (hits.length >= MAX_SEARCH_HITS || filesScanned >= MAX_FILES) return;
       if (SKIP_DIR_RE.test(e.name) || e.name.startsWith('.')) continue;
       const full = join(dir, e.name);
-      if (e.isDirectory()) { walk(full); continue; }
+      if (e.isDirectory()) {
+        walk(full);
+        continue;
+      }
       if (BINARY_EXT_RE.test(e.name) || looksLikeSecretPath(full)) continue;
       const rel = relative(repo, full).split(sep).join('/');
       if (globRe && !globRe.test(rel) && !globRe.test(e.name)) continue;
       filesScanned++;
       let text;
-      try { text = readFileSync(full, 'utf8'); } catch { continue; }
+      try {
+        text = readFileSync(full, 'utf8');
+      } catch {
+        continue;
+      }
       const lines = text.split(/\r?\n/);
       for (let i = 0; i < lines.length; i++) {
         if (re.test(lines[i])) {
@@ -145,7 +165,14 @@ export async function toolSearchRepo({ repo, pattern, glob, exec = nodeExecFile 
   if (!p) return { ok: false, error: 'pattern is required' };
   const rg = await runRipgrep({ repo, pattern: p, glob, exec });
   const hits = rg !== null ? parseRipgrepOutput(rg) : walkSearch({ repo, pattern: p, glob });
-  return { ok: true, engine: rg !== null ? 'ripgrep' : 'js-walk', pattern: p, glob: glob || null, hits, truncated: hits.length >= MAX_SEARCH_HITS };
+  return {
+    ok: true,
+    engine: rg !== null ? 'ripgrep' : 'js-walk',
+    pattern: p,
+    glob: glob || null,
+    hits,
+    truncated: hits.length >= MAX_SEARCH_HITS,
+  };
 }
 
 /**
@@ -169,17 +196,38 @@ export function createAgentTools(deps = {}) {
   } = deps;
 
   const handlers = {
-    async read_file(args) { return toolReadFile({ repo, path: args && args.path }); },
-    async list_dir(args) { return toolListDir({ repo, path: args && args.path }); },
-    async search_repo(args) { return toolSearchRepo({ repo, pattern: args && args.pattern, glob: args && args.glob, exec }); },
-    async node_health() { return redact(await getNodeHealth()); },
+    async read_file(args) {
+      return toolReadFile({ repo, path: args && args.path });
+    },
+    async list_dir(args) {
+      return toolListDir({ repo, path: args && args.path });
+    },
+    async search_repo(args) {
+      return toolSearchRepo({ repo, pattern: args && args.pattern, glob: args && args.glob, exec });
+    },
+    async node_health() {
+      return redact(await getNodeHealth());
+    },
     async gods_eye() {
       const snap = await getGodsEye();
-      const down = (snap && snap.targets ? snap.targets : []).filter((t) => !t.up).map((t) => ({ id: t.id, group: t.group, status: t.status, detail: t.detail }));
-      return redact({ at: snap && snap.at, up: snap && snap.up, down: snap && snap.down, total: snap && snap.total, byGroup: snap && snap.byGroup, downTargets: down });
+      const down = (snap && snap.targets ? snap.targets : [])
+        .filter((t) => !t.up)
+        .map((t) => ({ id: t.id, group: t.group, status: t.status, detail: t.detail }));
+      return redact({
+        at: snap && snap.at,
+        up: snap && snap.up,
+        down: snap && snap.down,
+        total: snap && snap.total,
+        byGroup: snap && snap.byGroup,
+        downTargets: down,
+      });
     },
-    async inbox_list() { return redact(await getInbox()); },
-    async specs_list() { return redact(await getSpecs()); },
+    async inbox_list() {
+      return redact(await getInbox());
+    },
+    async specs_list() {
+      return redact(await getSpecs());
+    },
     async runbook(args) {
       const name = args && args.name;
       if (!name) return redact({ ok: true, runbooks: listRunbooksFn() });
@@ -189,13 +237,21 @@ export function createAgentTools(deps = {}) {
       const { kind, title, body, platform, brand } = args || {};
       if (!proposalStore) return { ok: false, error: 'proposal store not configured' };
       if (!kind || !title || !body) return { ok: false, error: 'kind, title, and body are required' };
-      const rec = proposalStore.create({ source: 'judge', kind, title: String(title), body: String(body), platform: platform || null, brand: brand || null });
+      const rec = proposalStore.create({
+        source: 'judge',
+        kind,
+        title: String(title),
+        body: String(body),
+        platform: platform || null,
+        brand: brand || null,
+      });
       return { ok: true, filed: true, proposalId: rec.id, state: rec.state };
     },
     async request_bridge_run(args) {
       const { bridge, prompt } = args || {};
       if (!bridge || !prompt) return { ok: false, error: 'bridge and prompt are required' };
-      if (!createBridgeRunProposalFn || !proposalStore) return { ok: false, error: 'bridge run proposals not configured' };
+      if (!createBridgeRunProposalFn || !proposalStore)
+        return { ok: false, error: 'bridge run proposals not configured' };
       const bridgeRow = await getBridgeRow(bridge);
       const r = createBridgeRunProposalFn({ store: proposalStore, id: bridge, prompt: String(prompt), bridgeRow });
       if (r.status !== 201) return { ok: false, error: (r.body && r.body.error) || `bridge run refused (${r.status})` };
@@ -210,20 +266,139 @@ export function createAgentTools(deps = {}) {
 export async function callTool(handlers, name, args) {
   const fn = handlers && handlers[name];
   if (!fn) return { ok: false, error: 'unknown tool: ' + name };
-  try { return await fn(args || {}); }
-  catch (e) { return { ok: false, error: String((e && e.message) || e) }; }
+  try {
+    return await fn(args || {});
+  } catch (e) {
+    return { ok: false, error: String((e && e.message) || e) };
+  }
 }
 
 // OpenAI-compatible tool schemas (Chat Completions `tools` array shape).
 export const TOOL_SCHEMAS = [
-  { type: 'function', function: { name: 'read_file', description: 'Read one text file inside the C:\\ANTIGRAVITY repo (path relative to the repo root). Refuses .., anything outside the repo, .env* files, and anything named/shaped like a secret or credential (*secret*, *credential*, *.pem, *.key). Capped at 200 KB.', parameters: { type: 'object', properties: { path: { type: 'string', description: 'repo-relative path, e.g. "mission-control/README.md"' } }, required: ['path'] } } },
-  { type: 'function', function: { name: 'list_dir', description: 'List the immediate entries (name + type) of one directory inside the repo, repo-relative path. No recursion.', parameters: { type: 'object', properties: { path: { type: 'string', description: 'repo-relative directory path; omit or "." for the repo root' } } } } },
-  { type: 'function', function: { name: 'search_repo', description: 'Search the repo for a regular-expression pattern (ripgrep when available, a bounded JS scan otherwise). Returns at most 200 hits as {file, line, text}.', parameters: { type: 'object', properties: { pattern: { type: 'string', description: 'a regular expression' }, glob: { type: 'string', description: 'optional file glob to narrow the search, e.g. "*.mjs"' } }, required: ['pattern'] } } },
-  { type: 'function', function: { name: 'node_health', description: 'The T5500 heartbeat JSON (ops/heartbeat/t5500-health.json, the 30-minute health probe) and the last lines of its log.', parameters: { type: 'object', properties: {} } } },
-  { type: 'function', function: { name: 'gods_eye', description: 'FABLE\u2019S SENTRY / God\u2019s Eye snapshot: how many targets are up/down across every probed group, and the list of targets currently reporting down.', parameters: { type: 'object', properties: {} } } },
-  { type: 'function', function: { name: 'inbox_list', description: 'The live approval inbox: every open and past proposal/trigger JARVIS has queued for Joshua\u2019s approval.', parameters: { type: 'object', properties: {} } } },
-  { type: 'function', function: { name: 'specs_list', description: 'Every feature under specs/, with spec/plan/tasks presence and live task-completion counts.', parameters: { type: 'object', properties: {} } } },
-  { type: 'function', function: { name: 'runbook', description: 'List ops/runbook/*.md, or read one by name.', parameters: { type: 'object', properties: { name: { type: 'string', description: 'a runbook filename, e.g. "T5500-NODE-RUNBOOK.md"; omit to list all' } } } } },
-  { type: 'function', function: { name: 'create_proposal', description: 'File a PROPOSED item in the approval inbox for Joshua to review. This NEVER executes anything by itself \u2014 it only queues the proposed change for a founder approve.', parameters: { type: 'object', properties: { kind: { type: 'string', description: 'e.g. "post", "code.review", "bridge.run"' }, title: { type: 'string' }, body: { type: 'string' }, platform: { type: 'string', description: 'optional, for a social proposal' }, brand: { type: 'string', description: 'optional' } }, required: ['kind', 'title', 'body'] } } },
-  { type: 'function', function: { name: 'request_bridge_run', description: 'File a bridge.run Proposal asking to hand `prompt` to another agent bridge (hermes, claude, codex, or ollama). This NEVER runs the bridge itself \u2014 it only queues the request for a founder approve.', parameters: { type: 'object', properties: { bridge: { type: 'string', enum: ['hermes', 'claude', 'codex', 'ollama'] }, prompt: { type: 'string' } }, required: ['bridge', 'prompt'] } } },
+  {
+    type: 'function',
+    function: {
+      name: 'read_file',
+      description:
+        'Read one text file inside the C:\\ANTIGRAVITY repo (path relative to the repo root). Refuses .., anything outside the repo, .env* files, and anything named/shaped like a secret or credential (*secret*, *credential*, *.pem, *.key). Capped at 200 KB.',
+      parameters: {
+        type: 'object',
+        properties: { path: { type: 'string', description: 'repo-relative path, e.g. "mission-control/README.md"' } },
+        required: ['path'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'list_dir',
+      description:
+        'List the immediate entries (name + type) of one directory inside the repo, repo-relative path. No recursion.',
+      parameters: {
+        type: 'object',
+        properties: {
+          path: { type: 'string', description: 'repo-relative directory path; omit or "." for the repo root' },
+        },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'search_repo',
+      description:
+        'Search the repo for a regular-expression pattern (ripgrep when available, a bounded JS scan otherwise). Returns at most 200 hits as {file, line, text}.',
+      parameters: {
+        type: 'object',
+        properties: {
+          pattern: { type: 'string', description: 'a regular expression' },
+          glob: { type: 'string', description: 'optional file glob to narrow the search, e.g. "*.mjs"' },
+        },
+        required: ['pattern'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'node_health',
+      description:
+        'The T5500 heartbeat JSON (ops/heartbeat/t5500-health.json, the 30-minute health probe) and the last lines of its log.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'gods_eye',
+      description:
+        'FABLE\u2019S SENTRY / God\u2019s Eye snapshot: how many targets are up/down across every probed group, and the list of targets currently reporting down.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'inbox_list',
+      description:
+        'The live approval inbox: every open and past proposal/trigger JARVIS has queued for Joshua\u2019s approval.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'specs_list',
+      description: 'Every feature under specs/, with spec/plan/tasks presence and live task-completion counts.',
+      parameters: { type: 'object', properties: {} },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'runbook',
+      description: 'List ops/runbook/*.md, or read one by name.',
+      parameters: {
+        type: 'object',
+        properties: {
+          name: { type: 'string', description: 'a runbook filename, e.g. "T5500-NODE-RUNBOOK.md"; omit to list all' },
+        },
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'create_proposal',
+      description:
+        'File a PROPOSED item in the approval inbox for Joshua to review. This NEVER executes anything by itself \u2014 it only queues the proposed change for a founder approve.',
+      parameters: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', description: 'e.g. "post", "code.review", "bridge.run"' },
+          title: { type: 'string' },
+          body: { type: 'string' },
+          platform: { type: 'string', description: 'optional, for a social proposal' },
+          brand: { type: 'string', description: 'optional' },
+        },
+        required: ['kind', 'title', 'body'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'request_bridge_run',
+      description:
+        'File a bridge.run Proposal asking to hand `prompt` to another agent bridge (hermes, claude, codex, or ollama). This NEVER runs the bridge itself \u2014 it only queues the request for a founder approve.',
+      parameters: {
+        type: 'object',
+        properties: {
+          bridge: { type: 'string', enum: ['hermes', 'claude', 'codex', 'ollama'] },
+          prompt: { type: 'string' },
+        },
+        required: ['bridge', 'prompt'],
+      },
+    },
+  },
 ];

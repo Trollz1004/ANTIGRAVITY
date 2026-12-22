@@ -1,4 +1,3 @@
-
 ---
 
 ## Follow-up edit 6 — Memory & Cloud panel (paste into Stitch after the first prompt)

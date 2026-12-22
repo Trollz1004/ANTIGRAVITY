@@ -18,6 +18,7 @@
 ## 🎯 When to Use Which
 
 ### **Pre-loaded at Session Start (Mandatory)**
+
 Loaded via `essential-skills` manifest before any task:
 
 1. `essential-skills` — Session manifest (this file)
@@ -27,6 +28,7 @@ Loaded via `essential-skills` manifest before any task:
 5. `computer-use` — Local desktop control (cua-driver)
 
 ### **Task-Specific (Load On-Demand)**
+
 - **Finding skills**: Use `find-skills` when user asks "how do I do X"
 - **Writing skills**: Use `create-skill` or `create-skills` for custom skill authoring
 - **Code work**: `software-development/*` skills (code-review, simplify-code, test-driven-development)
@@ -64,6 +66,7 @@ hermes skills info <name>
 ## 📝 Creating Custom Skills
 
 ### In-Repo SKILL.md Format
+
 ```markdown
 ---
 name: my-skill
@@ -78,39 +81,45 @@ metadata:
     tags: [tag1, tag2, tag3]
     related_skills: [other-skill1, other-skill2]
 ---
+
 # Title
 
 ## When to Use
+
 - User says "X" or "Y"
 
 ## Steps
+
 1. Step one
 2. Step two
 
 ## Pitfalls
+
 - Common mistake to avoid
 
 ## Verification
+
 - How to verify the skill worked
 ```
 
 ### Official Guide
+
 See: https://hermes-agent.nousresearch.com/docs/user-guide/skills/bundled/software-development/software-development-hermes-agent-skill-authoring
 
 ## 📊 Bundled Skill Categories
 
-| Category | Key Skills |
-|----------|------------|
-| **software-development** | code-review, simplify-code, test-driven-development, systematic-debugging, spike, plan |
-| **agency-workflow** | agency-workflow-architect, agency-customer-service |
-| **marketing** | copywriting, cold-email, content-strategy, seo-audit, ad-creative |
-| **social** | social-content-creation, dating-app-social-marketing |
-| **revenue** | revenue-10k-swarm, revenue-10k-swarm, lead-magnets |
-| **data** | data-science, jupyter-live-kernel |
-| **research** | arxiv, blogwatcher, competitor-news-monitor |
-| **mlops** | huggingface-hub, weights-and-biases, llama-cpp |
-| **productivity** | airtable, notion, obsidian, xlsx, powerpoint, docx |
-| **house-map** | `ultracode-house` (`.agents/skills/ultracode-house/SKILL.md`): ALWAYS LOAD, the one map of nodes, tools, MCP servers, dashboards, brains, memory, journals, lanes and rulings |
+| Category                 | Key Skills                                                                                                                                                                    |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **software-development** | code-review, simplify-code, test-driven-development, systematic-debugging, spike, plan                                                                                        |
+| **agency-workflow**      | agency-workflow-architect, agency-customer-service                                                                                                                            |
+| **marketing**            | copywriting, cold-email, content-strategy, seo-audit, ad-creative                                                                                                             |
+| **social**               | social-content-creation, dating-app-social-marketing                                                                                                                          |
+| **revenue**              | revenue-10k-swarm, revenue-10k-swarm, lead-magnets                                                                                                                            |
+| **data**                 | data-science, jupyter-live-kernel                                                                                                                                             |
+| **research**             | arxiv, blogwatcher, competitor-news-monitor                                                                                                                                   |
+| **mlops**                | huggingface-hub, weights-and-biases, llama-cpp                                                                                                                                |
+| **productivity**         | airtable, notion, obsidian, xlsx, powerpoint, docx                                                                                                                            |
+| **house-map**            | `ultracode-house` (`.agents/skills/ultracode-house/SKILL.md`): ALWAYS LOAD, the one map of nodes, tools, MCP servers, dashboards, brains, memory, journals, lanes and rulings |
 
 ## 🔧 Debugging Skill Issues
 
@@ -149,6 +158,7 @@ npx skills run <skill-name>
 ## 📚 Quick Reference
 
 ### Top 10 Most Installed Skills
+
 1. `vercel-labs/agent-skills` (React, Next.js, web design)
 2. `anthropics/skills` (Frontend, document processing)
 3. `ComposioHQ/awesome-claude-skills`
@@ -161,6 +171,8 @@ npx skills run <skill-name>
 10. [`software-development/hermes-agent-skill-authoring`](https://hermes-agent.nousresearch.com/docs/)
 
 ---
+
 Trash Or Treasure Online Recycler LLC © 2026
+
 - House rules: `docs/house/HOUSE-MOTION-RULE.md` and `docs/standards/AGENT-STANDARD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).

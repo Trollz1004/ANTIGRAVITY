@@ -89,23 +89,17 @@
       "indexes": {
         "activity_logs_category_index": {
           "name": "activity_logs_category_index",
-          "columns": [
-            "category"
-          ],
+          "columns": ["category"],
           "isUnique": false
         },
         "activity_logs_correlation_index": {
           "name": "activity_logs_correlation_index",
-          "columns": [
-            "correlationId"
-          ],
+          "columns": ["correlationId"],
           "isUnique": false
         },
         "activity_logs_created_index": {
           "name": "activity_logs_created_index",
-          "columns": [
-            "createdAt"
-          ],
+          "columns": ["createdAt"],
           "isUnique": false
         }
       },
@@ -113,9 +107,7 @@
       "compositePrimaryKeys": {
         "activity_logs_id": {
           "name": "activity_logs_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -200,17 +192,12 @@
       "indexes": {
         "approval_requests_status_index": {
           "name": "approval_requests_status_index",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": false
         },
         "approval_requests_subject_index": {
           "name": "approval_requests_subject_index",
-          "columns": [
-            "subjectType",
-            "subjectId"
-          ],
+          "columns": ["subjectType", "subjectId"],
           "isUnique": false
         }
       },
@@ -218,9 +205,7 @@
       "compositePrimaryKeys": {
         "approval_requests_id": {
           "name": "approval_requests_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -315,9 +300,7 @@
       "indexes": {
         "automation_profiles_name_unique": {
           "name": "automation_profiles_name_unique",
-          "columns": [
-            "name"
-          ],
+          "columns": ["name"],
           "isUnique": true
         }
       },
@@ -325,9 +308,7 @@
       "compositePrimaryKeys": {
         "automation_profiles_id": {
           "name": "automation_profiles_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -421,17 +402,12 @@
       "indexes": {
         "channel_listings_product_channel_unique": {
           "name": "channel_listings_product_channel_unique",
-          "columns": [
-            "productId",
-            "channelId"
-          ],
+          "columns": ["productId", "channelId"],
           "isUnique": true
         },
         "channel_listings_state_index": {
           "name": "channel_listings_state_index",
-          "columns": [
-            "state"
-          ],
+          "columns": ["state"],
           "isUnique": false
         }
       },
@@ -439,9 +415,7 @@
       "compositePrimaryKeys": {
         "channel_listings_id": {
           "name": "channel_listings_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -533,17 +507,12 @@
       "indexes": {
         "channel_sale_events_channel_external_unique": {
           "name": "channel_sale_events_channel_external_unique",
-          "columns": [
-            "channelId",
-            "externalEventId"
-          ],
+          "columns": ["channelId", "externalEventId"],
           "isUnique": true
         },
         "channel_sale_events_product_index": {
           "name": "channel_sale_events_product_index",
-          "columns": [
-            "productId"
-          ],
+          "columns": ["productId"],
           "isUnique": false
         }
       },
@@ -551,9 +520,7 @@
       "compositePrimaryKeys": {
         "channel_sale_events_id": {
           "name": "channel_sale_events_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -627,10 +594,7 @@
       "indexes": {
         "credential_connections_channel_key_unique": {
           "name": "credential_connections_channel_key_unique",
-          "columns": [
-            "channelId",
-            "secretKeyName"
-          ],
+          "columns": ["channelId", "secretKeyName"],
           "isUnique": true
         }
       },
@@ -638,9 +602,7 @@
       "compositePrimaryKeys": {
         "credential_connections_id": {
           "name": "credential_connections_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -733,16 +695,12 @@
       "indexes": {
         "exception_queue_status_index": {
           "name": "exception_queue_status_index",
-          "columns": [
-            "status"
-          ],
+          "columns": ["status"],
           "isUnique": false
         },
         "exception_queue_severity_index": {
           "name": "exception_queue_severity_index",
-          "columns": [
-            "severity"
-          ],
+          "columns": ["severity"],
           "isUnique": false
         }
       },
@@ -750,9 +708,7 @@
       "compositePrimaryKeys": {
         "exception_queue_id": {
           "name": "exception_queue_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -839,9 +795,7 @@
       "indexes": {
         "external_components_source_unique": {
           "name": "external_components_source_unique",
-          "columns": [
-            "sourceUrl"
-          ],
+          "columns": ["sourceUrl"],
           "isUnique": true
         }
       },
@@ -849,9 +803,7 @@
       "compositePrimaryKeys": {
         "external_components_id": {
           "name": "external_components_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -930,16 +882,12 @@
       "indexes": {
         "inventory_movements_product_index": {
           "name": "inventory_movements_product_index",
-          "columns": [
-            "productId"
-          ],
+          "columns": ["productId"],
           "isUnique": false
         },
         "inventory_movements_correlation_index": {
           "name": "inventory_movements_correlation_index",
-          "columns": [
-            "correlationId"
-          ],
+          "columns": ["correlationId"],
           "isUnique": false
         }
       },
@@ -947,9 +895,7 @@
       "compositePrimaryKeys": {
         "inventory_movements_id": {
           "name": "inventory_movements_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -1009,9 +955,7 @@
       "indexes": {
         "inventory_records_product_unique": {
           "name": "inventory_records_product_unique",
-          "columns": [
-            "productId"
-          ],
+          "columns": ["productId"],
           "isUnique": true
         }
       },
@@ -1019,9 +963,7 @@
       "compositePrimaryKeys": {
         "inventory_records_id": {
           "name": "inventory_records_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -1103,9 +1045,7 @@
       "indexes": {
         "marketplace_channels_code_unique": {
           "name": "marketplace_channels_code_unique",
-          "columns": [
-            "code"
-          ],
+          "columns": ["code"],
           "isUnique": true
         }
       },
@@ -1113,9 +1053,7 @@
       "compositePrimaryKeys": {
         "marketplace_channels_id": {
           "name": "marketplace_channels_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -1188,9 +1126,7 @@
       "indexes": {
         "policy_mappings_channel_index": {
           "name": "policy_mappings_channel_index",
-          "columns": [
-            "channelId"
-          ],
+          "columns": ["channelId"],
           "isUnique": false
         }
       },
@@ -1198,9 +1134,7 @@
       "compositePrimaryKeys": {
         "policy_mappings_id": {
           "name": "policy_mappings_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -1273,9 +1207,7 @@
       "indexes": {
         "product_media_product_index": {
           "name": "product_media_product_index",
-          "columns": [
-            "productId"
-          ],
+          "columns": ["productId"],
           "isUnique": false
         }
       },
@@ -1283,9 +1215,7 @@
       "compositePrimaryKeys": {
         "product_media_id": {
           "name": "product_media_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -1407,16 +1337,12 @@
       "indexes": {
         "products_sku_unique": {
           "name": "products_sku_unique",
-          "columns": [
-            "sku"
-          ],
+          "columns": ["sku"],
           "isUnique": true
         },
         "products_upc_index": {
           "name": "products_upc_index",
-          "columns": [
-            "upc"
-          ],
+          "columns": ["upc"],
           "isUnique": false
         }
       },
@@ -1424,9 +1350,7 @@
       "compositePrimaryKeys": {
         "products_id": {
           "name": "products_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {},
@@ -1509,17 +1433,13 @@
       "compositePrimaryKeys": {
         "users_id": {
           "name": "users_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {
         "users_openId_unique": {
           "name": "users_openId_unique",
-          "columns": [
-            "openId"
-          ]
+          "columns": ["openId"]
         }
       },
       "checkConstraint": {}

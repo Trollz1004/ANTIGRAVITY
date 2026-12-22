@@ -14,9 +14,9 @@ Verified profiles offer several benefits, including increased credibility and tr
 
 Here's what happens during verification:
 
-*   The user receives an email invitation to verify their account
-*   They click on the link in the email to complete the verification process
-*   Once verified, they can choose to display their verified status in their profile
+- The user receives an email invitation to verify their account
+- They click on the link in the email to complete the verification process
+- Once verified, they can choose to display their verified status in their profile
 
 **Verified Profiles and Scams**
 

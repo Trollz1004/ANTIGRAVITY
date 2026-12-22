@@ -15,19 +15,60 @@
 
 // Matched by root so inflections fire too (elevate/elevates/elevated/…).
 const VOCAB = [
-  'delve', 'leverage', 'seamless', 'elevate', 'robust', 'unlock', 'unleash',
-  'empower', 'streamline', 'game-changer', 'game-changing', 'revolutionize',
-  'revolutionise', 'transformative', 'transformation', 'innovate', 'holistic',
-  'synergy', 'synergies', 'paradigm', 'bespoke', 'meticulous', 'tapestry',
-  'testament', 'beacon', 'unparalleled', 'supercharge', 'turbocharge',
-  'effortless', 'pivotal', 'foster', 'showcase', 'compelling', 'intuitive',
+  'delve',
+  'leverage',
+  'seamless',
+  'elevate',
+  'robust',
+  'unlock',
+  'unleash',
+  'empower',
+  'streamline',
+  'game-changer',
+  'game-changing',
+  'revolutionize',
+  'revolutionise',
+  'transformative',
+  'transformation',
+  'innovate',
+  'holistic',
+  'synergy',
+  'synergies',
+  'paradigm',
+  'bespoke',
+  'meticulous',
+  'tapestry',
+  'testament',
+  'beacon',
+  'unparalleled',
+  'supercharge',
+  'turbocharge',
+  'effortless',
+  'pivotal',
+  'foster',
+  'showcase',
+  'compelling',
+  'intuitive',
 ];
 
 // Matched exactly (never by root) — these have an ordinary literal sense too.
 const VOCAB_EXACT = [
-  'crafted', 'curated', 'journey', 'realm', 'landscape', "in today's",
-  'ever-evolving', 'fast-paced', 'look no further', 'dive in', "let's dive",
-  'deep dive', 'embark', 'unlock the power', 'buckle up', 'level up',
+  'crafted',
+  'curated',
+  'journey',
+  'realm',
+  'landscape',
+  "in today's",
+  'ever-evolving',
+  'fast-paced',
+  'look no further',
+  'dive in',
+  "let's dive",
+  'deep dive',
+  'embark',
+  'unlock the power',
+  'buckle up',
+  'level up',
 ];
 
 function rootPattern(word) {
@@ -35,7 +76,9 @@ function rootPattern(word) {
   if (root.length < 4) return new RegExp('(?<!\\w)' + escapeRe(word) + '(?!\\w)', 'gi');
   return new RegExp('(?<!\\w)' + escapeRe(root) + '(?:e|es|ed|ing|ion|ions|ional|ive|al|ally|s|ly|ness)?(?!\\w)', 'gi');
 }
-function escapeRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function escapeRe(s) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
 
 const PHRASES = [
   [/\bmore than just\b/i, "'more than just'"],
@@ -57,14 +100,18 @@ function emDashHits(text) {
   for (const s of text.split(/(?<=[.!?])\s+/)) {
     for (let i = 0; i < Math.max(1, s.length); i += 220) {
       const window = s.slice(i, i + 220);
-      if ((window.match(/—/g) || []).length >= 2) { hits.push(window.slice(0, 70).trim()); break; }
+      if ((window.match(/—/g) || []).length >= 2) {
+        hits.push(window.slice(0, 70).trim());
+        break;
+      }
     }
   }
   return hits;
 }
 
 // Invented social proof: a number beside a "users/customers/…" noun.
-const PROOF = /([\d][\d,]*(?:\.\d+)?)\s*\+?\s*(?:(?:happy|early|active|satisfied|verified|trusted|delighted)\s+)?(?:\w+\s+){0,1}(users?|customers?|learners?|students?|teams?|members?|companies|businesses|homeowners?|subscribers?|clients?|patients?|readers?|sites?|projects?)(?!\w)/gi;
+const PROOF =
+  /([\d][\d,]*(?:\.\d+)?)\s*\+?\s*(?:(?:happy|early|active|satisfied|verified|trusted|delighted)\s+)?(?:\w+\s+){0,1}(users?|customers?|learners?|students?|teams?|members?|companies|businesses|homeowners?|subscribers?|clients?|patients?|readers?|sites?|projects?)(?!\w)/gi;
 
 // Rule-of-three: "faster, smarter, and better" / "reliable, trusted and built to last".
 const TRICOLON = [

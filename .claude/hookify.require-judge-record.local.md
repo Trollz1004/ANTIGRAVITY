@@ -13,7 +13,7 @@ pattern: .*
 - [ ] Every claim in the entry is **VERIFIED** (command + output / sha / tool result) or
       explicitly **UNVERIFIED** / **BLOCKED** — "configured" and "looks right" are not evidence
 - [ ] Everything landed is **committed with an explicit pathspec and pushed** — Joshua:
-      *"any thing you do needs to be pushed incase i dont see this"*
+      _"any thing you do needs to be pushed incase i dont see this"_
 - [ ] The node ledger got a line: `ops/buzz/ledger.sh "<what> · <where> · <sha>"`
 - [ ] No secret, token, or masked fragment went into a repo file, journal, or agent config row
 

@@ -26,13 +26,17 @@ export function normalizeItem(it) {
 async function getJson(url, { fetch: f, timeoutMs, signal }) {
   const c = new AbortController();
   const t = setTimeout(() => c.abort(), timeoutMs);
-  const relay = () => { if (signal) signal.addEventListener('abort', () => c.abort(), { once: true }); };
+  const relay = () => {
+    if (signal) signal.addEventListener('abort', () => c.abort(), { once: true });
+  };
   try {
     relay();
     const r = await f(url, { signal: c.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return await r.json();
-  } finally { clearTimeout(t); }
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 /**
@@ -43,7 +47,13 @@ async function getJson(url, { fetch: f, timeoutMs, signal }) {
  * @param {number}   [opts.timeoutMs] per-request deadline (default 8000)
  * @param {function} [opts.now]      clock (tests)
  */
-export function createNewsService({ fetch: f = globalThis.fetch, limit = 12, ttlMs = 120000, timeoutMs = 8000, now = Date.now } = {}) {
+export function createNewsService({
+  fetch: f = globalThis.fetch,
+  limit = 12,
+  ttlMs = 120000,
+  timeoutMs = 8000,
+  now = Date.now,
+} = {}) {
   let cache = { at: 0, result: null };
   const base = (opts) => ({ fetch: f, timeoutMs, ...opts });
 
@@ -51,8 +61,11 @@ export function createNewsService({ fetch: f = globalThis.fetch, limit = 12, ttl
     try {
       const ids = await getJson(`${HN_BASE}/topstories.json`, base({}));
       const top = (Array.isArray(ids) ? ids : []).slice(0, limit);
-      const items = (await Promise.all(top.map((id) => getJson(`${HN_BASE}/item/${id}.json`, base({})).catch(() => null))))
-        .map(normalizeItem).filter(Boolean)
+      const items = (
+        await Promise.all(top.map((id) => getJson(`${HN_BASE}/item/${id}.json`, base({})).catch(() => null)))
+      )
+        .map(normalizeItem)
+        .filter(Boolean)
         .sort((a, b) => b.score - a.score); // hottest first, the way the front page means it
       return { ok: true, source: 'Hacker News', items, at: now() };
     } catch (e) {

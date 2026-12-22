@@ -9,7 +9,7 @@ export async function onRequestGet(context) {
   if (!clientId) {
     return new Response(JSON.stringify({ error: 'GITHUB_CLIENT_ID not configured' }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json' },
     });
   }
 
@@ -26,8 +26,8 @@ export async function onRequestGet(context) {
   return new Response(null, {
     status: 302,
     headers: {
-      'Location': githubAuthUrl.toString(),
-      'Set-Cookie': `gh_oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`
-    }
+      Location: githubAuthUrl.toString(),
+      'Set-Cookie': `gh_oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
+    },
   });
 }

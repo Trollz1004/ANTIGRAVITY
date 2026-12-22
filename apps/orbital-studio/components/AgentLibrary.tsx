@@ -9,12 +9,54 @@ interface Props {
 }
 
 const DEFAULT_AGENTS: AgentDef[] = [
-  { id: 'gemini-architect', name: 'Google Gemini 2.5 Pro', category: 'orchestration', description: 'Visual intelligence, code scaffolding, multimodal analysis.', harness: 'Direct Google GenAI SDK', platformId: 'gemini' },
-  { id: 'claude-architect', name: 'Claude Sonnet 3.5', category: 'architecture', description: 'Primary code architecture, high-precision refactoring.', harness: 'Direct Claude Client', platformId: 'claude' },
-  { id: 'grok-adversary', name: 'Grok 3', category: 'verification', description: 'Adversarial verification, stress testing, edge-case analysis.', harness: 'Grok xAI Engine', platformId: 'grok' },
-  { id: 'perplexity-intel', name: 'Perplexity Sonar Pro', category: 'research', description: 'Deep real-time research, competitive analysis, live facts.', harness: 'Sonar Pro Client', platformId: 'perplexity' },
-  { id: 'codex-executor', name: 'CodeX Executor', category: 'execution', description: 'Repo build gatekeeper, quality gates, and automated test enforcement.', harness: 'Codex MCP Suite', platformId: 'codex' },
-  { id: 'manus-orchestrator', name: 'Manus Continuity', category: 'orchestration', description: 'Context preservation, multi-node sync, memory coordinator.', harness: 'Manus Flow', platformId: 'manus' }
+  {
+    id: 'gemini-architect',
+    name: 'Google Gemini 2.5 Pro',
+    category: 'orchestration',
+    description: 'Visual intelligence, code scaffolding, multimodal analysis.',
+    harness: 'Direct Google GenAI SDK',
+    platformId: 'gemini',
+  },
+  {
+    id: 'claude-architect',
+    name: 'Claude Sonnet 3.5',
+    category: 'architecture',
+    description: 'Primary code architecture, high-precision refactoring.',
+    harness: 'Direct Claude Client',
+    platformId: 'claude',
+  },
+  {
+    id: 'grok-adversary',
+    name: 'Grok 3',
+    category: 'verification',
+    description: 'Adversarial verification, stress testing, edge-case analysis.',
+    harness: 'Grok xAI Engine',
+    platformId: 'grok',
+  },
+  {
+    id: 'perplexity-intel',
+    name: 'Perplexity Sonar Pro',
+    category: 'research',
+    description: 'Deep real-time research, competitive analysis, live facts.',
+    harness: 'Sonar Pro Client',
+    platformId: 'perplexity',
+  },
+  {
+    id: 'codex-executor',
+    name: 'CodeX Executor',
+    category: 'execution',
+    description: 'Repo build gatekeeper, quality gates, and automated test enforcement.',
+    harness: 'Codex MCP Suite',
+    platformId: 'codex',
+  },
+  {
+    id: 'manus-orchestrator',
+    name: 'Manus Continuity',
+    category: 'orchestration',
+    description: 'Context preservation, multi-node sync, memory coordinator.',
+    harness: 'Manus Flow',
+    platformId: 'manus',
+  },
 ];
 
 const DEFAULT_CATEGORIES: CategoryDef[] = [
@@ -23,7 +65,7 @@ const DEFAULT_CATEGORIES: CategoryDef[] = [
   { id: 'architecture', label: 'ARCHITECTURE' },
   { id: 'verification', label: 'VERIFICATION' },
   { id: 'research', label: 'RESEARCH' },
-  { id: 'execution', label: 'EXECUTION' }
+  { id: 'execution', label: 'EXECUTION' },
 ];
 
 export default function AgentLibrary({ agents = [], categories = [], selected, onDeploy }: Props) {
@@ -35,7 +77,8 @@ export default function AgentLibrary({ agents = [], categories = [], selected, o
 
   const filtered = displayAgents.filter((a) => {
     const matchCat = selectedCat === 'all' || a.category === selectedCat;
-    const matchSearch = a.name.toLowerCase().includes(search.toLowerCase()) || a.description.toLowerCase().includes(search.toLowerCase());
+    const matchSearch =
+      a.name.toLowerCase().includes(search.toLowerCase()) || a.description.toLowerCase().includes(search.toLowerCase());
     return matchCat && matchSearch;
   });
 
@@ -61,7 +104,9 @@ export default function AgentLibrary({ agents = [], categories = [], selected, o
             key={cat.id}
             onClick={() => setSelectedCat(cat.id)}
             className={`px-3 py-1.5 text-xs font-mono uppercase tracking-wider border transition-colors ${
-              selectedCat === cat.id ? 'bg-cyan-500 text-black border-cyan-400 font-bold' : 'border-neutral-800 text-neutral-400 hover:border-neutral-600'
+              selectedCat === cat.id
+                ? 'bg-cyan-500 text-black border-cyan-400 font-bold'
+                : 'border-neutral-800 text-neutral-400 hover:border-neutral-600'
             }`}
           >
             {cat.label}
@@ -76,7 +121,9 @@ export default function AgentLibrary({ agents = [], categories = [], selected, o
             <div
               key={agent.id}
               className={`p-4 border transition-all ${
-                isSelected ? 'border-cyan-400 bg-cyan-950/20' : 'border-neutral-800 bg-neutral-900/60 hover:border-neutral-700'
+                isSelected
+                  ? 'border-cyan-400 bg-cyan-950/20'
+                  : 'border-neutral-800 bg-neutral-900/60 hover:border-neutral-700'
               }`}
             >
               <div className="flex justify-between items-start mb-2">
@@ -87,7 +134,9 @@ export default function AgentLibrary({ agents = [], categories = [], selected, o
                 <button
                   onClick={() => onDeploy(agent.id)}
                   className={`px-2.5 py-1 text-xs font-mono uppercase tracking-wider border ${
-                    isSelected ? 'bg-cyan-500 text-black border-cyan-400' : 'border-neutral-700 text-neutral-300 hover:border-cyan-400'
+                    isSelected
+                      ? 'bg-cyan-500 text-black border-cyan-400'
+                      : 'border-neutral-700 text-neutral-300 hover:border-cyan-400'
                   }`}
                 >
                   {isSelected ? 'SELECTED' : 'SELECT'}

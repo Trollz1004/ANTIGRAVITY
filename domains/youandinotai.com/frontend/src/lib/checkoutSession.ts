@@ -7,7 +7,11 @@
  */
 
 export type CheckoutFlow =
-  'bot_shield' | 'founding_member' | '3_month' | '12_month' | 'royalty';
+  | 'bot_shield'
+  | 'founding_member'
+  | '3_month'
+  | '12_month'
+  | 'royalty';
 
 export interface CheckoutReturnHints {
   order_id?: string;

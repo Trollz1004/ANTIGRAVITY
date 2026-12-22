@@ -10,17 +10,17 @@ caught up. Treat this as the lane's first job.
 
 ## 1. The offer (founder-approved terms)
 
-| Term | Value |
-|---|---|
-| Product | youandinotai.com, "You and I, not AI", an 18+ dating app |
-| Plans (live in the app's billing router) | Founding Member $14.99 / month · 3 months $39.99 · 12 months $99.99 |
-| Commission | **up to 50% of net subscription revenue** from every user the affiliate refers, for the **lifetime of that user's paid subscription** (renewals included) |
-| "Net" | what Square settles after its fee and after any refund or chargeback; a refunded charge earns nothing and is clawed back from the next payout |
-| Tiers inside "up to 50%" | 50% on the affiliate's first 20 paying referrals and on every referral after that as long as the affiliate stays active (one referral in the trailing 90 days); 30% on renewals for an inactive affiliate. Joshua can flatten this to 50% for everyone with one line; do not invent other tiers |
-| Attribution | last-touch, by the affiliate's referral code, for the lifetime of the account it was entered on |
-| Payout | monthly, by Joshua by hand, from the recorded Square settlement; minimum payout $25, balances roll over |
-| Banned | self-referral, referring existing accounts, paid ads in the app's name, spam, any earnings claim ("make $X"), any claim about user counts or revenue that is not in the app's own records |
-| Term of the program | open-ended. The app is **not for sale** (Joshua, 2026-09-28, withdrawing the September listing). If the program ever ends, it ends with 30 days notice and every earned balance paid. Say this in the agreement, first page |
+| Term                                     | Value                                                                                                                                                                                                                                                                                           |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product                                  | youandinotai.com, "You and I, not AI", an 18+ dating app                                                                                                                                                                                                                                        |
+| Plans (live in the app's billing router) | Founding Member $14.99 / month · 3 months $39.99 · 12 months $99.99                                                                                                                                                                                                                             |
+| Commission                               | **up to 50% of net subscription revenue** from every user the affiliate refers, for the **lifetime of that user's paid subscription** (renewals included)                                                                                                                                       |
+| "Net"                                    | what Square settles after its fee and after any refund or chargeback; a refunded charge earns nothing and is clawed back from the next payout                                                                                                                                                   |
+| Tiers inside "up to 50%"                 | 50% on the affiliate's first 20 paying referrals and on every referral after that as long as the affiliate stays active (one referral in the trailing 90 days); 30% on renewals for an inactive affiliate. Joshua can flatten this to 50% for everyone with one line; do not invent other tiers |
+| Attribution                              | last-touch, by the affiliate's referral code, for the lifetime of the account it was entered on                                                                                                                                                                                                 |
+| Payout                                   | monthly, by Joshua by hand, from the recorded Square settlement; minimum payout $25, balances roll over                                                                                                                                                                                         |
+| Banned                                   | self-referral, referring existing accounts, paid ads in the app's name, spam, any earnings claim ("make $X"), any claim about user counts or revenue that is not in the app's own records                                                                                                       |
+| Term of the program                      | open-ended. The app is **not for sale** (Joshua, 2026-09-28, withdrawing the September listing). If the program ever ends, it ends with 30 days notice and every earned balance paid. Say this in the agreement, first page                                                                     |
 
 ## 2. What exists and what does not (real or zero)
 

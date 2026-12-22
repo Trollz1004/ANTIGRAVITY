@@ -1,9 +1,9 @@
 ---
-title: "Dating in Philadelphia without bots"
-description: "Dating in Philadelphia without bots. YouAndINotAI uses one timed question, a $1 human check, and a verified USA group chat for adults 18 and over."
+title: 'Dating in Philadelphia without bots'
+description: 'Dating in Philadelphia without bots. YouAndINotAI uses one timed question, a $1 human check, and a verified USA group chat for adults 18 and over.'
 date: 2026-10-01
-city: "Philadelphia"
-canonical: "https://youandinotai.com/cities/philadelphia/"
+city: 'Philadelphia'
+canonical: 'https://youandinotai.com/cities/philadelphia/'
 ---
 
 # Dating in Philadelphia without bots

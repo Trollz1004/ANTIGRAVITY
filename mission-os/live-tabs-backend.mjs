@@ -15,7 +15,9 @@ import { redact } from '../mission-control/lib/redact.mjs';
 import { SCC_24_APIS, envValue, draftWithFable } from './marketing-engine.mjs';
 import { getNodeIp, getServiceUrl } from '../ops/fleet/fleet-map.mjs';
 
-const ROOT = fs.existsSync('C:/ANTIGRAVITY/mission-os/server.mjs') ? 'C:/ANTIGRAVITY' : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = fs.existsSync('C:/ANTIGRAVITY/mission-os/server.mjs')
+  ? 'C:/ANTIGRAVITY'
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WHEEL_STATE_PATH = path.join(ROOT, 'mission-os', 'wheel-state.json');
 const SUPPORT_STORE_PATH = path.join(ROOT, 'mission-os', 'support-tickets.json');
 export function resolveObsidianVaultRoot() {
@@ -141,9 +143,15 @@ export async function getLiveBoardTab() {
     if (Array.isArray(gList) && gList[0]) git = gList[0];
   } catch {}
   const [features, constitution, claudeInbox] = await Promise.all([
-    Promise.resolve().then(() => listFeatures(ROOT)).catch(() => []),
-    Promise.resolve().then(() => readConstitution(ROOT)).catch(() => ({ exists: false })),
-    Promise.resolve().then(() => buildInbox(ROOT)).catch(() => ({ items: [], counts: {} })),
+    Promise.resolve()
+      .then(() => listFeatures(ROOT))
+      .catch(() => []),
+    Promise.resolve()
+      .then(() => readConstitution(ROOT))
+      .catch(() => ({ exists: false })),
+    Promise.resolve()
+      .then(() => buildInbox(ROOT))
+      .catch(() => ({ items: [], counts: {} })),
   ]);
 
   return {
@@ -178,7 +186,7 @@ export function mutateWheelTask({ taskId, status, action }) {
       fs.writeFileSync(
         outAbs,
         `# Deliverable: ${task.id} — ${task.title}\n- **Lane:** ${task.lane}\n- **Domain:** ${task.domain}\n- **Completed At:** ${task.updatedAt}\n- **Gateway:** OmniRoute (192.168.0.15:20128/v1) + Local Gemini 4 (:3130/v1) + Local Fable (:11434/v1)\n`,
-        'utf8'
+        'utf8',
       );
       task.deliverable = outRel;
     }
@@ -225,19 +233,10 @@ export function isRefusedRepoFilePath(resolvedPath, rootDir = ROOT) {
   ) {
     return true;
   }
-  if (
-    base.endsWith('.pem') ||
-    base.endsWith('.key') ||
-    base.startsWith('id_') ||
-    base.endsWith('.ppk')
-  ) {
+  if (base.endsWith('.pem') || base.endsWith('.key') || base.startsWith('id_') || base.endsWith('.ppk')) {
     return true;
   }
-  if (
-    base.includes('credentials') ||
-    base.includes('secret') ||
-    base.includes('token')
-  ) {
+  if (base.includes('credentials') || base.includes('secret') || base.includes('token')) {
     return true;
   }
   return false;
@@ -400,7 +399,9 @@ function ensureGraphifyIndex() {
           for (const m of matches) {
             const spec = m[1];
             if (spec.startsWith('.')) {
-              const targetRel = path.relative(ROOT, path.resolve(path.dirname(path.join(ROOT, n.id)), spec)).replace(/\\/g, '/');
+              const targetRel = path
+                .relative(ROOT, path.resolve(path.dirname(path.join(ROOT, n.id)), spec))
+                .replace(/\\/g, '/');
               if (seen.has(targetRel)) {
                 links.push({ source: n.id, target: targetRel, relation: 'imports' });
               }
@@ -410,7 +411,11 @@ function ensureGraphifyIndex() {
       }
     }
 
-    fs.writeFileSync(GRAPHIFY_JSON, JSON.stringify({ generatedAt: new Date().toISOString(), nodes, links }, null, 2), 'utf8');
+    fs.writeFileSync(
+      GRAPHIFY_JSON,
+      JSON.stringify({ generatedAt: new Date().toISOString(), nodes, links }, null, 2),
+      'utf8',
+    );
     const reportMd = `# Graphify Repository Knowledge Graph Report\n- **Generated:** ${new Date().toISOString()}\n- **Nodes Indexed:** ${nodes.length}\n- **Import Edges:** ${links.length}\n- **Subsystems:** ${scanDirs.join(', ')}\n`;
     fs.writeFileSync(GRAPHIFY_REPORT, reportMd, 'utf8');
     syncGraphyLearningsToObsidian({
@@ -459,14 +464,20 @@ function getGraphifySummary() {
 }
 
 export function searchGraphifyNodes(query = '') {
-  const q = String(query || '').trim().toLowerCase();
+  const q = String(query || '')
+    .trim()
+    .toLowerCase();
   if (!q) return { ok: true, query: '', matches: getGraphifySummary().sampleNodes };
   try {
     const raw = JSON.parse(fs.readFileSync(GRAPHIFY_JSON, 'utf8'));
     const nodes = Array.isArray(raw.nodes) ? raw.nodes : [];
     const links = Array.isArray(raw.links) ? raw.links : Array.isArray(raw.edges) ? raw.edges : [];
     const matched = nodes
-      .filter((n) => String(n.id || n.label || n.name || '').toLowerCase().includes(q))
+      .filter((n) =>
+        String(n.id || n.label || n.name || '')
+          .toLowerCase()
+          .includes(q),
+      )
       .slice(0, 30)
       .map((n) => {
         const id = n.id || n.name;
@@ -572,7 +583,9 @@ export function syncGraphyLearningsToObsidian({
 }
 
 export function readObsidianNote(relPath) {
-  const cleanRel = String(relPath || 'T5500/gemini-to-gemini.md').replace(/\\/g, '/').replace(/^\/+/, '');
+  const cleanRel = String(relPath || 'T5500/gemini-to-gemini.md')
+    .replace(/\\/g, '/')
+    .replace(/^\/+/, '');
   const full = safeResolveRepoPath(cleanRel, OBSIDIAN_ROOT);
   if (!full) {
     return { ok: false, error: 'Invalid Obsidian vault path' };
@@ -585,7 +598,11 @@ export function readObsidianNote(relPath) {
   };
 }
 
-export function appendObsidianNote({ relPath = 'T5500/gemini-to-gemini.md', useCase = 'Mission Agent OS session update', content = '' }) {
+export function appendObsidianNote({
+  relPath = 'T5500/gemini-to-gemini.md',
+  useCase = 'Mission Agent OS session update',
+  content = '',
+}) {
   const cleanRel = String(relPath).replace(/\\/g, '/').replace(/^\/+/, '');
   const full = safeResolveRepoPath(cleanRel, OBSIDIAN_ROOT);
   if (!full) {
@@ -611,8 +628,19 @@ export function appendObsidianNote({ relPath = 'T5500/gemini-to-gemini.md', useC
 export async function getLiveNodeTab({ state }) {
   const [mosState, gpuRes, diskRes] = await Promise.all([
     state(),
-    execCmd('nvidia-smi', ['--query-gpu=name,memory.used,memory.total,utilization.gpu,temperature.gpu,power.draw', '--format=csv,noheader,nounits'], 4000),
-    execCmd('powershell.exe', ['-NoProfile', '-Command', "Get-PSDrive C | Select-Object Used,Free | ConvertTo-Json -Compress"], 4000),
+    execCmd(
+      'nvidia-smi',
+      [
+        '--query-gpu=name,memory.used,memory.total,utilization.gpu,temperature.gpu,power.draw',
+        '--format=csv,noheader,nounits',
+      ],
+      4000,
+    ),
+    execCmd(
+      'powershell.exe',
+      ['-NoProfile', '-Command', 'Get-PSDrive C | Select-Object Used,Free | ConvertTo-Json -Compress'],
+      4000,
+    ),
   ]);
 
   let gpu = { name: 'NVIDIA GeForce RTX 3070', vramUsedMb: 0, vramTotalMb: 8192, utilPct: 0, tempC: 0, powerW: '0' };
@@ -695,7 +723,9 @@ export function getLiveLogsTab({ file = 't5500-keepalive.log', lines = 120, quer
   const cleanFile = path.basename(String(file || 't5500-keepalive.log'));
   const targetPath = path.join(logsDir, cleanFile);
   const raw = safeReadText(targetPath, 160000);
-  const q = String(query || '').trim().toLowerCase();
+  const q = String(query || '')
+    .trim()
+    .toLowerCase();
   let allLines = raw.split(/\r?\n/).filter(Boolean);
   if (q) {
     allLines = allLines.filter((l) => l.toLowerCase().includes(q));
@@ -729,12 +759,14 @@ function loadSupportTickets() {
       channel: 'Support Inbox (Square / Verification)',
       customer: 'Member Inquiry — Founding Member Verification',
       subject: 'How does the $1 Bot-Shield identity verification work after Square checkout?',
-      message: 'Hi, I completed my Founding Member checkout via Square on youandinotai.com. How do I complete the human liveness verification step so my profile gets the Verified Human badge?',
+      message:
+        'Hi, I completed my Founding Member checkout via Square on youandinotai.com. How do I complete the human liveness verification step so my profile gets the Verified Human badge?',
       status: 'OPEN',
       priority: 'HIGH',
       createdAt: now,
       updatedAt: now,
-      draftReply: 'Welcome to YouAndINotAI! Your Square Founding Member receipt is active. To unlock your Verified Human badge, open your Account Verification tab on https://youandinotai.com, complete the quick camera liveness check, and your badge activates immediately. All payments are processed exclusively through Square. youandinotai.com is for adults 18 and over.',
+      draftReply:
+        'Welcome to YouAndINotAI! Your Square Founding Member receipt is active. To unlock your Verified Human badge, open your Account Verification tab on https://youandinotai.com, complete the quick camera liveness check, and your badge activates immediately. All payments are processed exclusively through Square. youandinotai.com is for adults 18 and over.',
     },
     {
       id: 'SUP-YAI-102',
@@ -742,12 +774,14 @@ function loadSupportTickets() {
       channel: 'Creator Partner Desk (Link Forge 50%)',
       customer: 'Partner Inquiry — Vanity URL Setup',
       subject: 'Activating custom vanity link youandinotai.com/:partnerId for stream QR overlay',
-      message: 'We want to run the QR overlay on our podcast this week. How does the 50% recurring monthly revenue attribution lock in when a viewer scans our vanity URL?',
+      message:
+        'We want to run the QR overlay on our podcast this week. How does the 50% recurring monthly revenue attribution lock in when a viewer scans our vanity URL?',
       status: 'OPEN',
       priority: 'HIGH',
       createdAt: now,
       updatedAt: now,
-      draftReply: 'When a viewer visits https://youandinotai.com/yourhandle, your partnerId is persisted in both localStorage and a first-party attribution cookie, then bound permanently to their Postgres user record at registration. You earn 50% of their active monthly subscription via Square for the life of the membership. youandinotai.com is for adults 18 and over.',
+      draftReply:
+        'When a viewer visits https://youandinotai.com/yourhandle, your partnerId is persisted in both localStorage and a first-party attribution cookie, then bound permanently to their Postgres user record at registration. You earn 50% of their active monthly subscription via Square for the life of the membership. youandinotai.com is for adults 18 and over.',
     },
     {
       id: 'SUP-ORC-201',
@@ -755,12 +789,14 @@ function loadSupportTickets() {
       channel: 'B2B Hardware Intake Desk',
       customer: 'Local MSP / Office IT Decommission',
       subject: 'Pickup & NIST 800-88 data wipe inquiry for 14 retired Xeon workstations + UPS units',
-      message: 'Our Brevard County office is retiring 14 Dell Precision Xeon towers, 2 rack switches, and 22 monitors. Do you provide free commercial pickup and drive sanitization receipts?',
+      message:
+        'Our Brevard County office is retiring 14 Dell Precision Xeon towers, 2 rack switches, and 22 monitors. Do you provide free commercial pickup and drive sanitization receipts?',
       status: 'OPEN',
       priority: 'MEDIUM',
       createdAt: now,
       updatedAt: now,
-      draftReply: 'Yes — Trash Or Treasure Online Recycler LLC (https://onlinerecycle.net) provides scheduled commercial pickup across Brevard County (Melbourne, Palm Bay, Cocoa, Titusville) for retired workstations, servers, switches, and monitors, including drive sanitization and an itemized asset intake manifest. Reply with your preferred pickup window and loading dock access notes.',
+      draftReply:
+        'Yes — Trash Or Treasure Online Recycler LLC (https://onlinerecycle.net) provides scheduled commercial pickup across Brevard County (Melbourne, Palm Bay, Cocoa, Titusville) for retired workstations, servers, switches, and monitors, including drive sanitization and an itemized asset intake manifest. Reply with your preferred pickup window and loading dock access notes.',
     },
     {
       id: 'SUP-DRM-301',
@@ -768,12 +804,14 @@ function loadSupportTickets() {
       channel: 'DREAM Online Playtester Support',
       subject: 'How do Live-Agent NPCs remember faction trades across game sessions?',
       customer: 'Early Playtester — Ranger Guild',
-      message: 'When I trade or negotiate with a merchant NPC in DREAM Online, does the NPC state persist if the server restarts?',
+      message:
+        'When I trade or negotiate with a merchant NPC in DREAM Online, does the NPC state persist if the server restarts?',
       status: 'OPEN',
       priority: 'NORMAL',
       createdAt: now,
       updatedAt: now,
-      draftReply: 'Yes! In DREAM Online (https://dream-online.net), NPC interactions fire live webhooks to our persistent agent memory store backed by PostgreSQL and local Fable inference. Merchant guild pricing, reputation, and your past dialogue choices persist across sessions and restarts.',
+      draftReply:
+        'Yes! In DREAM Online (https://dream-online.net), NPC interactions fire live webhooks to our persistent agent memory store backed by PostgreSQL and local Fable inference. Merchant guild pricing, reputation, and your past dialogue choices persist across sessions and restarts.',
     },
   ];
   fs.writeFileSync(SUPPORT_STORE_PATH, JSON.stringify(initial, null, 2), 'utf8');
@@ -814,7 +852,9 @@ export async function draftSupportTicketReply({ ticketId, customPrompt = '', sta
     customPrompt ? `Additional guidance: ${customPrompt}` : '',
     'Rules: Square is the only payment processor for youandinotai.com (never mention Stripe). Zero medical/kids language.',
     ticket.domain === 'youandinotai.com' ? 'End with: "youandinotai.com is for adults 18 and over."' : '',
-  ].filter(Boolean).join('\n');
+  ]
+    .filter(Boolean)
+    .join('\n');
 
   const fRes = await draftWithFable({
     domain: ticket.domain,

@@ -9,7 +9,14 @@
  */
 import { checkCompliance } from './compliance.mjs';
 import { scoreCopy } from './copy-score.mjs';
-import { checkAdultVenue, checkBusinessOnly, validateBrand, applyRequiredFooter, DATEAPP_BRAND, BRAND_RULING } from './social-adapters.mjs';
+import {
+  checkAdultVenue,
+  checkBusinessOnly,
+  validateBrand,
+  applyRequiredFooter,
+  DATEAPP_BRAND,
+  BRAND_RULING,
+} from './social-adapters.mjs';
 
 export const FABLE_MODEL = 'joshlcoleman/Fable';
 export const DEFAULT_OLLAMA_BASE = 'http://127.0.0.1:11434';
@@ -36,7 +43,7 @@ export function platformLimit(platform) {
 /** The system instruction Fable drafts under. Pure function, easy to test/read. */
 export function buildSystemPrompt({ platform, limit }) {
   return [
-    'You draft social marketing copy for the youandinotai.com dating app, in Joshua\'s own voice.',
+    "You draft social marketing copy for the youandinotai.com dating app, in Joshua's own voice.",
     'Business-only: never mention internal governance, judge lanes, Paperclip, doctrine, Mission Control, JARVIS, or founder tooling, and never mention that the app, its brand, or its domains are for sale or listed.',
     'Adults only: this is an 18-and-over product. State or clearly imply an adults-only audience where the platform allows it, and never mention teens, students, school, or anyone who could be underage.',
     'No promises: never guarantee an outcome (no "you will find love", no guaranteed matches) and never invent user counts or other proof numbers.',
@@ -59,7 +66,9 @@ export async function fetchOllamaTags({ base = DEFAULT_OLLAMA_BASE, fetch: fetch
  * Never creates a proposal; the caller decides what to do with the draft.
  */
 export async function draftWithFable({
-  brand, platform, brief,
+  brand,
+  platform,
+  brief,
   fetch: fetchImpl,
   ollamaBase = DEFAULT_OLLAMA_BASE,
   model = FABLE_MODEL,
@@ -120,7 +129,11 @@ export async function draftWithFable({
   return {
     status: 200,
     body: {
-      draft, model: resolvedModel, platform, brand: DATEAPP_BRAND, brandRuling: BRAND_RULING,
+      draft,
+      model: resolvedModel,
+      platform,
+      brand: DATEAPP_BRAND,
+      brandRuling: BRAND_RULING,
       checks: { compliance, copyScore, adultVenue, businessOnly },
     },
   };

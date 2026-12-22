@@ -5,12 +5,12 @@
 ### Continuous State
 
 ```javascript
-mouseX, mouseY          // current position (relative to canvas)
-pmouseX, pmouseY        // previous frame position
-mouseIsPressed          // boolean
-mouseButton             // LEFT, RIGHT, CENTER (during press)
-movedX, movedY          // delta since last frame
-winMouseX, winMouseY    // relative to window (not canvas)
+(mouseX, mouseY); // current position (relative to canvas)
+(pmouseX, pmouseY); // previous frame position
+mouseIsPressed; // boolean
+mouseButton; // LEFT, RIGHT, CENTER (during press)
+(movedX, movedY); // delta since last frame
+(winMouseX, winMouseY); // relative to window (not canvas)
 ```
 
 ### Event Callbacks
@@ -44,13 +44,14 @@ function mouseDragged() {
 function mouseWheel(event) {
   // event.delta: positive = scroll down, negative = scroll up
   zoom += event.delta * -0.01;
-  return false;  // prevent page scroll
+  return false; // prevent page scroll
 }
 ```
 
 ### Mouse Interaction Patterns
 
 **Spawn on click:**
+
 ```javascript
 function mousePressed() {
   particles.push(new Particle(mouseX, mouseY));
@@ -58,11 +59,12 @@ function mousePressed() {
 ```
 
 **Mouse follow with spring:**
+
 ```javascript
 let springX, springY;
 function setup() {
-  springX = new Spring(width/2, width/2);
-  springY = new Spring(height/2, height/2);
+  springX = new Spring(width / 2, width / 2);
+  springY = new Spring(height / 2, height / 2);
 }
 function draw() {
   springX.setTarget(mouseX);
@@ -74,6 +76,7 @@ function draw() {
 ```
 
 **Drag interaction:**
+
 ```javascript
 let dragging = false;
 let dragObj = null;
@@ -105,6 +108,7 @@ function mouseReleased() {
 ```
 
 **Mouse repulsion (particles flee cursor):**
+
 ```javascript
 function draw() {
   let mousePos = createVector(mouseX, mouseY);
@@ -125,9 +129,9 @@ function draw() {
 ### State
 
 ```javascript
-keyIsPressed         // boolean
-key                  // last key as string ('a', 'A', ' ')
-keyCode              // numeric code (LEFT_ARROW, UP_ARROW, etc.)
+keyIsPressed; // boolean
+key; // last key as string ('a', 'A', ' ')
+keyCode; // numeric code (LEFT_ARROW, UP_ARROW, etc.)
 ```
 
 ### Event Callbacks
@@ -135,10 +139,12 @@ keyCode              // numeric code (LEFT_ARROW, UP_ARROW, etc.)
 ```javascript
 function keyPressed() {
   // fires once on press
-  if (keyCode === LEFT_ARROW) { /* ... */ }
+  if (keyCode === LEFT_ARROW) {
+    /* ... */
+  }
   if (key === 's') saveCanvas('output', 'png');
   if (key === ' ') CONFIG.paused = !CONFIG.paused;
-  return false;  // prevent default browser behavior
+  return false; // prevent default browser behavior
 }
 
 function keyReleased() {
@@ -155,8 +161,12 @@ function keyTyped() {
 ```javascript
 let keys = {};
 
-function keyPressed() { keys[keyCode] = true; }
-function keyReleased() { keys[keyCode] = false; }
+function keyPressed() {
+  keys[keyCode] = true;
+}
+function keyReleased() {
+  keys[keyCode] = false;
+}
 
 function draw() {
   if (keys[LEFT_ARROW]) player.x -= 5;
@@ -177,11 +187,11 @@ SHIFT, CONTROL, OPTION, ALT
 ## Touch Events
 
 ```javascript
-touches   // array of { x, y, id } — all current touches
+touches; // array of { x, y, id } — all current touches
 
 function touchStarted() {
   // fires on first touch
-  return false;  // prevent default (stops scroll on mobile)
+  return false; // prevent default (stops scroll on mobile)
 }
 
 function touchMoved() {
@@ -225,36 +235,48 @@ function setup() {
   createCanvas(800, 800);
 
   // Slider
-  let slider = createSlider(0, 255, 100, 1);  // min, max, default, step
+  let slider = createSlider(0, 255, 100, 1); // min, max, default, step
   slider.position(10, height + 10);
-  slider.input(() => { CONFIG.value = slider.value(); });
+  slider.input(() => {
+    CONFIG.value = slider.value();
+  });
 
   // Button
   let btn = createButton('Reset');
   btn.position(10, height + 40);
-  btn.mousePressed(() => { resetSketch(); });
+  btn.mousePressed(() => {
+    resetSketch();
+  });
 
   // Checkbox
   let check = createCheckbox('Show grid', false);
   check.position(10, height + 70);
-  check.changed(() => { CONFIG.showGrid = check.checked(); });
+  check.changed(() => {
+    CONFIG.showGrid = check.checked();
+  });
 
   // Select / dropdown
   let sel = createSelect();
   sel.position(10, height + 100);
   sel.option('Mode A');
   sel.option('Mode B');
-  sel.changed(() => { CONFIG.mode = sel.value(); });
+  sel.changed(() => {
+    CONFIG.mode = sel.value();
+  });
 
   // Color picker
   let picker = createColorPicker('#ff0000');
   picker.position(10, height + 130);
-  picker.input(() => { CONFIG.color = picker.value(); });
+  picker.input(() => {
+    CONFIG.color = picker.value();
+  });
 
   // Text input
   let inp = createInput('Hello');
   inp.position(10, height + 160);
-  inp.input(() => { CONFIG.text = inp.value(); });
+  inp.input(() => {
+    CONFIG.text = inp.value();
+  });
 }
 ```
 
@@ -265,7 +287,7 @@ let slider = createSlider(0, 100, 50);
 slider.position(10, 10);
 slider.style('width', '200px');
 slider.class('my-slider');
-slider.parent('controls-div');  // attach to specific DOM element
+slider.parent('controls-div'); // attach to specific DOM element
 ```
 
 ## Audio Input (p5.sound)
@@ -283,12 +305,12 @@ let mic, fft, amplitude;
 
 function setup() {
   createCanvas(800, 800);
-  userStartAudio();  // required — user gesture to enable audio
+  userStartAudio(); // required — user gesture to enable audio
 
   mic = new p5.AudioIn();
   mic.start();
 
-  fft = new p5.FFT(0.8, 256);  // smoothing, bins
+  fft = new p5.FFT(0.8, 256); // smoothing, bins
   fft.setInput(mic);
 
   amplitude = new p5.Amplitude();
@@ -296,16 +318,16 @@ function setup() {
 }
 
 function draw() {
-  let level = amplitude.getLevel();    // 0.0 to 1.0 (overall volume)
-  let spectrum = fft.analyze();         // array of 256 frequency values (0-255)
-  let waveform = fft.waveform();        // array of 256 time-domain samples (-1 to 1)
+  let level = amplitude.getLevel(); // 0.0 to 1.0 (overall volume)
+  let spectrum = fft.analyze(); // array of 256 frequency values (0-255)
+  let waveform = fft.waveform(); // array of 256 time-domain samples (-1 to 1)
 
   // Get energy in frequency bands
-  let bass = fft.getEnergy('bass');          // 20-140 Hz
-  let lowMid = fft.getEnergy('lowMid');      // 140-400 Hz
-  let mid = fft.getEnergy('mid');            // 400-2600 Hz
-  let highMid = fft.getEnergy('highMid');    // 2600-5200 Hz
-  let treble = fft.getEnergy('treble');      // 5200-14000 Hz
+  let bass = fft.getEnergy('bass'); // 20-140 Hz
+  let lowMid = fft.getEnergy('lowMid'); // 140-400 Hz
+  let mid = fft.getEnergy('mid'); // 400-2600 Hz
+  let highMid = fft.getEnergy('highMid'); // 2600-5200 Hz
+  let treble = fft.getEnergy('treble'); // 5200-14000 Hz
   // Each returns 0-255
 }
 ```
@@ -345,7 +367,7 @@ function detectBeat() {
   let bass = fft.getEnergy('bass');
   let isBeat = bass - prevBass > beatThreshold && beatCooldown <= 0;
   prevBass = bass;
-  if (isBeat) beatCooldown = 10;  // frames
+  if (isBeat) beatCooldown = 10; // frames
   beatCooldown--;
   return isBeat;
 }
@@ -372,7 +394,7 @@ function draw() {
   background(0);
   // Use scrollProgress (0 to 1) to drive animation
   let x = lerp(0, width, scrollProgress);
-  ellipse(x, height/2, 50);
+  ellipse(x, height / 2, 50);
 }
 ```
 
@@ -390,7 +412,7 @@ function windowResized() {
 // Visibility change (tab switching)
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
-    noLoop();  // pause when tab not visible
+    noLoop(); // pause when tab not visible
   } else {
     loop();
   }

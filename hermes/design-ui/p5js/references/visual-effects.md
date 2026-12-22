@@ -6,10 +6,10 @@
 
 ```javascript
 noiseSeed(42);
-noiseDetail(4, 0.5);  // octaves, falloff
+noiseDetail(4, 0.5); // octaves, falloff
 
 // 1D noise — smooth undulation
-let y = noise(x * 0.01);  // returns 0.0 to 1.0
+let y = noise(x * 0.01); // returns 0.0 to 1.0
 
 // 2D noise — terrain/texture
 let v = noise(x * 0.005, y * 0.005);
@@ -19,6 +19,7 @@ let v = noise(x * 0.005, y * 0.005, frameCount * 0.005);
 ```
 
 The scale factor (0.005 etc.) is critical:
+
 - `0.001` — very smooth, large features
 - `0.005` — smooth, medium features
 - `0.01` — standard generative art scale
@@ -71,10 +72,8 @@ Divergence-free noise field. Particles following curl noise never converge or di
 function curlNoise(x, y, scale, time) {
   let eps = 0.001;
   // Partial derivatives via finite differences
-  let dndx = (noise(x * scale + eps, y * scale, time) -
-              noise(x * scale - eps, y * scale, time)) / (2 * eps);
-  let dndy = (noise(x * scale, y * scale + eps, time) -
-              noise(x * scale, y * scale - eps, time)) / (2 * eps);
+  let dndx = (noise(x * scale + eps, y * scale, time) - noise(x * scale - eps, y * scale, time)) / (2 * eps);
+  let dndy = (noise(x * scale, y * scale + eps, time) - noise(x * scale, y * scale - eps, time)) / (2 * eps);
   // Curl = perpendicular to gradient
   return createVector(dndy, -dndx);
 }
@@ -126,7 +125,7 @@ class FlowParticle {
 
   follow(field) {
     let force = field.lookup(this.pos.x, this.pos.y);
-    force.mult(0.5);  // force magnitude
+    force.mult(0.5); // force magnitude
     this.acc.add(force);
   }
 
@@ -144,7 +143,7 @@ class FlowParticle {
     if (this.pos.x < 0) this.pos.x = width;
     if (this.pos.y > height) this.pos.y = 0;
     if (this.pos.y < 0) this.pos.y = height;
-    this.prev = this.pos.copy();  // prevent wrap line
+    this.prev = this.pos.copy(); // prevent wrap line
   }
 
   display(buffer) {
@@ -170,7 +169,9 @@ class Particle {
     this.size = random(3, 8);
   }
 
-  applyForce(f) { this.acc.add(f); }
+  applyForce(f) {
+    this.acc.add(f);
+  }
 
   update() {
     this.vel.add(this.acc);
@@ -185,7 +186,9 @@ class Particle {
     ellipse(this.pos.x, this.pos.y, this.size);
   }
 
-  isDead() { return this.life <= 0; }
+  isDead() {
+    return this.life <= 0;
+  }
 }
 ```
 
@@ -273,9 +276,9 @@ for (let y = 0; y < height; y++) {
     let a = pixels[idx + 3];
 
     // Modify
-    pixels[idx] = 255 - r;       // invert red
-    pixels[idx + 1] = 255 - g;   // invert green
-    pixels[idx + 2] = 255 - b;   // invert blue
+    pixels[idx] = 255 - r; // invert red
+    pixels[idx + 1] = 255 - g; // invert green
+    pixels[idx + 2] = 255 - b; // invert blue
   }
 }
 updatePixels();
@@ -287,7 +290,7 @@ updatePixels();
 loadPixels();
 for (let i = 0; i < pixels.length; i += 4) {
   let x = (i / 4) % width;
-  let y = floor((i / 4) / width);
+  let y = floor(i / 4 / width);
   let n = noise(x * 0.01, y * 0.01, frameCount * 0.02);
   let c = n * 255;
   pixels[i] = c;
@@ -301,14 +304,14 @@ updatePixels();
 ### Built-in Filters
 
 ```javascript
-filter(BLUR, 3);        // Gaussian blur (radius)
+filter(BLUR, 3); // Gaussian blur (radius)
 filter(THRESHOLD, 0.5); // Black/white threshold
-filter(INVERT);          // Color inversion
-filter(POSTERIZE, 4);    // Reduce color levels
-filter(GRAY);            // Desaturate
-filter(ERODE);           // Thin bright areas
-filter(DILATE);          // Expand bright areas
-filter(OPAQUE);          // Remove transparency
+filter(INVERT); // Color inversion
+filter(POSTERIZE, 4); // Reduce color levels
+filter(GRAY); // Desaturate
+filter(ERODE); // Thin bright areas
+filter(DILATE); // Expand bright areas
+filter(OPAQUE); // Remove transparency
 ```
 
 ## Texture Generation
@@ -322,11 +325,11 @@ function stipple(buffer, density, minSize, maxSize) {
     let x = floor(random(width));
     let y = floor(random(height));
     let idx = 4 * (y * width + x);
-    let brightness = (buffer.pixels[idx] + buffer.pixels[idx+1] + buffer.pixels[idx+2]) / 3;
+    let brightness = (buffer.pixels[idx] + buffer.pixels[idx + 1] + buffer.pixels[idx + 2]) / 3;
     let size = map(brightness, 0, 255, maxSize, minSize);
     if (random() < map(brightness, 0, 255, 0.8, 0.1)) {
       noStroke();
-      fill(buffer.pixels[idx], buffer.pixels[idx+1], buffer.pixels[idx+2]);
+      fill(buffer.pixels[idx], buffer.pixels[idx + 1], buffer.pixels[idx + 2]);
       ellipse(x, y, size);
     }
   }
@@ -344,9 +347,9 @@ function halftone(sourceBuffer, dotSpacing, maxDotSize) {
   for (let y = 0; y < height; y += dotSpacing) {
     for (let x = 0; x < width; x += dotSpacing) {
       let idx = 4 * (y * width + x);
-      let brightness = (sourceBuffer.pixels[idx] + sourceBuffer.pixels[idx+1] + sourceBuffer.pixels[idx+2]) / 3;
+      let brightness = (sourceBuffer.pixels[idx] + sourceBuffer.pixels[idx + 1] + sourceBuffer.pixels[idx + 2]) / 3;
       let dotSize = map(brightness, 0, 255, maxDotSize, 0);
-      ellipse(x + dotSpacing/2, y + dotSpacing/2, dotSize);
+      ellipse(x + dotSpacing / 2, y + dotSpacing / 2, dotSize);
     }
   }
 }
@@ -358,11 +361,11 @@ function halftone(sourceBuffer, dotSpacing, maxDotSize) {
 function crossHatch(x, y, w, h, value, spacing) {
   // value: 0 (dark) to 1 (light)
   let numLayers = floor(map(value, 0, 1, 4, 0));
-  let angles = [PI/4, -PI/4, 0, PI/2];
+  let angles = [PI / 4, -PI / 4, 0, PI / 2];
 
   for (let layer = 0; layer < numLayers; layer++) {
     push();
-    translate(x + w/2, y + h/2);
+    translate(x + w / 2, y + h / 2);
     rotate(angles[layer]);
     let s = spacing + layer * 2;
     for (let i = -max(w, h); i < max(w, h); i += s) {
@@ -390,11 +393,11 @@ function draw() {
   let temp = feedback.get();
 
   feedback.push();
-  feedback.translate(width/2, height/2);
-  feedback.scale(1.005);  // slow zoom
+  feedback.translate(width / 2, height / 2);
+  feedback.scale(1.005); // slow zoom
   feedback.rotate(0.002); // slow rotation
-  feedback.translate(-width/2, -height/2);
-  feedback.tint(255, 245);  // slight fade
+  feedback.translate(-width / 2, -height / 2);
+  feedback.tint(255, 245); // slight fade
   feedback.image(temp, 0, 0);
   feedback.pop();
 
@@ -430,21 +433,22 @@ function draw() {
 
   // 2. Build bloom: downsample → blur → upscale
   bloomBuf.clear();
-  bloomBuf.image(scene, 0, 0, width / 4, height / 4);  // 4x downsample
-  bloomBuf.filter(BLUR, 6);  // blur the small version
+  bloomBuf.image(scene, 0, 0, width / 4, height / 4); // 4x downsample
+  bloomBuf.filter(BLUR, 6); // blur the small version
 
   // 3. Composite: scene + additive bloom
   background(0);
-  image(scene, 0, 0);           // base layer
-  blendMode(ADD);               // additive = glow
-  tint(255, 80);                // control bloom intensity (0-255)
-  image(bloomBuf, 0, 0, width, height);  // upscale back to full size
+  image(scene, 0, 0); // base layer
+  blendMode(ADD); // additive = glow
+  tint(255, 80); // control bloom intensity (0-255)
+  image(bloomBuf, 0, 0, width, height); // upscale back to full size
   noTint();
-  blendMode(BLEND);             // ALWAYS reset blend mode
+  blendMode(BLEND); // ALWAYS reset blend mode
 }
 ```
 
 **Tuning:**
+
 - Downsample ratio (1/4 is standard, 1/8 for softer, 1/2 for tighter)
 - Blur radius (4-8 typical, higher = wider glow)
 - Tint alpha (40-120, controls glow intensity)
@@ -469,21 +473,22 @@ trailBuf.rect(0, 0, width, height);
 ```
 
 **The trap:** You set alpha=5 for long trails, but particle strokes at alpha=30 are invisible because they fade before accumulating enough density. Either:
+
 - **Boost stroke alpha** to 80-150 (not the intuitive 20-40)
 - **Reduce fade alpha** but accept shorter trails
 - **Use additive blending** for the strokes: bright particles accumulate, dim ones stay dark
 
 ```javascript
 // WRONG: low fade + low stroke = invisible
-trailBuf.fill(0, 0, 0, 5);     // long trails
+trailBuf.fill(0, 0, 0, 5); // long trails
 trailBuf.rect(0, 0, W, H);
-trailBuf.stroke(255, 30);       // too dim to ever accumulate
+trailBuf.stroke(255, 30); // too dim to ever accumulate
 trailBuf.line(px, py, x, y);
 
 // RIGHT: low fade + high stroke = visible long trails
 trailBuf.fill(0, 0, 0, 5);
 trailBuf.rect(0, 0, W, H);
-trailBuf.stroke(255, 100);      // bright enough to persist through fade
+trailBuf.stroke(255, 100); // bright enough to persist through fade
 trailBuf.line(px, py, x, y);
 ```
 
@@ -519,7 +524,8 @@ class ReactionDiffusion {
     for (let y = 1; y < this.h - 1; y++) {
       for (let x = 1; x < this.w - 1; x++) {
         let idx = y * this.w + x;
-        let a = this.a[idx], b = this.b[idx];
+        let a = this.a[idx],
+          b = this.b[idx];
         let lapA = this.laplacian(this.a, x, y);
         let lapB = this.laplacian(this.b, x, y);
         let abb = a * b * b;
@@ -533,8 +539,9 @@ class ReactionDiffusion {
 
   laplacian(arr, x, y) {
     let w = this.w;
-    return arr[(y-1)*w+x] + arr[(y+1)*w+x] + arr[y*w+(x-1)] + arr[y*w+(x+1)]
-           - 4 * arr[y*w+x];
+    return (
+      arr[(y - 1) * w + x] + arr[(y + 1) * w + x] + arr[y * w + (x - 1)] + arr[y * w + (x + 1)] - 4 * arr[y * w + x]
+    );
   }
 }
 ```
@@ -562,7 +569,7 @@ function findSpans(px, row, w, threshold, horizontal) {
   let start = -1;
   for (let i = 0; i < w; i++) {
     let idx = horizontal ? 4 * (row * w + i) : 4 * (i * w + row);
-    let brightness = (px[idx] + px[idx+1] + px[idx+2]) / 3;
+    let brightness = (px[idx] + px[idx + 1] + px[idx + 2]) / 3;
     if (brightness > threshold && start === -1) {
       start = i;
     } else if (brightness <= threshold && start !== -1) {
@@ -585,7 +592,7 @@ Grammar-based recursive growth for trees, plants, fractals.
 class LSystem {
   constructor(axiom, rules) {
     this.axiom = axiom;
-    this.rules = rules;  // { 'F': 'F[+F]F[-F]F' }
+    this.rules = rules; // { 'F': 'F[+F]F[-F]F' }
     this.sentence = axiom;
   }
 
@@ -602,11 +609,22 @@ class LSystem {
   draw(len, angle) {
     for (let ch of this.sentence) {
       switch (ch) {
-        case 'F': line(0, 0, 0, -len); translate(0, -len); break;
-        case '+': rotate(angle); break;
-        case '-': rotate(-angle); break;
-        case '[': push(); break;
-        case ']': pop(); break;
+        case 'F':
+          line(0, 0, 0, -len);
+          translate(0, -len);
+          break;
+        case '+':
+          rotate(angle);
+          break;
+        case '-':
+          rotate(-angle);
+          break;
+        case '[':
+          push();
+          break;
+        case ']':
+          pop();
+          break;
       }
     }
   }
@@ -614,11 +632,11 @@ class LSystem {
 
 // Usage: fractal plant
 let lsys = new LSystem('X', {
-  'X': 'F+[[X]-X]-F[-FX]+X',
-  'F': 'FF'
+  X: 'F+[[X]-X]-F[-FX]+X',
+  F: 'FF',
 });
 lsys.generate(5);
-translate(width/2, height);
+translate(width / 2, height);
 lsys.draw(4, radians(25));
 ```
 
@@ -629,20 +647,23 @@ Fill a space with non-overlapping circles of varying size.
 ```javascript
 class PackedCircle {
   constructor(x, y, r) {
-    this.x = x; this.y = y; this.r = r;
+    this.x = x;
+    this.y = y;
+    this.r = r;
     this.growing = true;
   }
 
-  grow() { if (this.growing) this.r += 0.5; }
+  grow() {
+    if (this.growing) this.r += 0.5;
+  }
 
   overlaps(other) {
     let d = dist(this.x, this.y, other.x, other.y);
-    return d < this.r + other.r + 2;  // +2 gap
+    return d < this.r + other.r + 2; // +2 gap
   }
 
   atEdge() {
-    return this.x - this.r < 0 || this.x + this.r > width ||
-           this.y - this.r < 0 || this.y + this.r > height;
+    return this.x - this.r < 0 || this.x + this.r > width || this.y - this.r < 0 || this.y + this.r > height;
   }
 }
 
@@ -651,21 +672,34 @@ let circles = [];
 function packStep() {
   // Try to place new circle
   for (let attempts = 0; attempts < 100; attempts++) {
-    let x = random(width), y = random(height);
+    let x = random(width),
+      y = random(height);
     let valid = true;
     for (let c of circles) {
-      if (dist(x, y, c.x, c.y) < c.r + 2) { valid = false; break; }
+      if (dist(x, y, c.x, c.y) < c.r + 2) {
+        valid = false;
+        break;
+      }
     }
-    if (valid) { circles.push(new PackedCircle(x, y, 1)); break; }
+    if (valid) {
+      circles.push(new PackedCircle(x, y, 1));
+      break;
+    }
   }
 
   // Grow existing circles
   for (let c of circles) {
     if (!c.growing) continue;
     c.grow();
-    if (c.atEdge()) { c.growing = false; continue; }
+    if (c.atEdge()) {
+      c.growing = false;
+      continue;
+    }
     for (let other of circles) {
-      if (c !== other && c.overlaps(other)) { c.growing = false; break; }
+      if (c !== other && c.overlaps(other)) {
+        c.growing = false;
+        break;
+      }
     }
   }
 }
@@ -682,15 +716,18 @@ function drawVoronoi(points, colors) {
       let minDist = Infinity;
       let closest = 0;
       for (let i = 0; i < points.length; i++) {
-        let d = (x - points[i].x) ** 2 + (y - points[i].y) ** 2;  // magSq
-        if (d < minDist) { minDist = d; closest = i; }
+        let d = (x - points[i].x) ** 2 + (y - points[i].y) ** 2; // magSq
+        if (d < minDist) {
+          minDist = d;
+          closest = i;
+        }
       }
       let idx = 4 * (y * width + x);
       let c = colors[closest % colors.length];
       pixels[idx] = red(c);
-      pixels[idx+1] = green(c);
-      pixels[idx+2] = blue(c);
-      pixels[idx+3] = 255;
+      pixels[idx + 1] = green(c);
+      pixels[idx + 2] = blue(c);
+      pixels[idx + 3] = 255;
     }
   }
   updatePixels();
@@ -715,7 +752,7 @@ function fractalTree(x, y, len, angle, depth, branchAngle) {
 }
 
 // Usage
-fractalTree(width/2, height, 120, -HALF_PI, 10, PI/6);
+fractalTree(width / 2, height, 120, -HALF_PI, 10, PI / 6);
 ```
 
 ### Strange Attractors
@@ -723,12 +760,14 @@ fractalTree(width/2, height, 120, -HALF_PI, 10, PI/6);
 ```javascript
 // Clifford Attractor
 function cliffordAttractor(a, b, c, d, iterations) {
-  let x = 0, y = 0;
+  let x = 0,
+    y = 0;
   beginShape(POINTS);
   for (let i = 0; i < iterations; i++) {
     let nx = Math.sin(a * y) + c * Math.cos(a * x);
     let ny = Math.sin(b * x) + d * Math.cos(b * y);
-    x = nx; y = ny;
+    x = nx;
+    y = ny;
     let px = map(x, -3, 3, 0, width);
     let py = map(y, -3, 3, 0, height);
     vertex(px, py);
@@ -738,12 +777,14 @@ function cliffordAttractor(a, b, c, d, iterations) {
 
 // De Jong Attractor
 function deJongAttractor(a, b, c, d, iterations) {
-  let x = 0, y = 0;
+  let x = 0,
+    y = 0;
   beginShape(POINTS);
   for (let i = 0; i < iterations; i++) {
     let nx = Math.sin(a * y) - Math.cos(b * x);
     let ny = Math.sin(c * x) - Math.cos(d * y);
-    x = nx; y = ny;
+    x = nx;
+    y = ny;
     let px = map(x, -2.5, 2.5, 0, width);
     let py = map(y, -2.5, 2.5, 0, height);
     vertex(px, py);
@@ -793,10 +834,13 @@ function poissonDiskSampling(r, k = 30) {
 
       for (let dy = -2; dy <= 2; dy++) {
         for (let dx = -2; dx <= 2; dx++) {
-          let nc = col + dx, nr = row + dy;
+          let nc = col + dx,
+            nr = row + dy;
           if (nc >= 0 && nc < cols && nr >= 0 && nr < rows) {
             let gi = nc + nr * cols;
-            if (grid[gi] !== -1 && points[grid[gi]].dist(sample) < r) { ok = false; }
+            if (grid[gi] !== -1 && points[grid[gi]].dist(sample) < r) {
+              ok = false;
+            }
           }
         }
       }
@@ -828,9 +872,9 @@ Hand-drawn, organic aesthetics. Watercolor, charcoal, pen, marker. Requires **p5
 ```javascript
 function setup() {
   createCanvas(1200, 1200, WEBGL);
-  brush.scaleBrushes(3);  // essential for proper sizing
-  translate(-width/2, -height/2);  // WEBGL origin is center
-  brush.pick('2B');  // pencil brush
+  brush.scaleBrushes(3); // essential for proper sizing
+  translate(-width / 2, -height / 2); // WEBGL origin is center
+  brush.pick('2B'); // pencil brush
   brush.stroke(50, 50, 50);
   brush.strokeWeight(2);
   brush.line(100, 100, 500, 500);
@@ -852,7 +896,7 @@ Built-in vector fields: `hand`, `curved`, `zigzag`, `waves`, `seabed`, `spiral`,
 ```javascript
 function draw() {
   // ... render scene ...
-  applyMonochromaticGrain(42);   // uniform grain
+  applyMonochromaticGrain(42); // uniform grain
   // or: applyChromaticGrain(42); // per-channel randomization
 }
 ```
@@ -890,6 +934,6 @@ function draw() {
 
 function stopRecording() {
   capturer.stop();
-  capturer.save();  // triggers download
+  capturer.save(); // triggers download
 }
 ```

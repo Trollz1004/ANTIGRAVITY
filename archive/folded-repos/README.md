@@ -10,10 +10,10 @@ Archiving on GitHub is **read-only, not deletion** — the source repos remain
 readable. These copies exist so the content is reachable from the monorepo without
 going back to a frozen repo, and so archiving costs nothing.
 
-| Folded from | What was worth keeping | Left behind |
-|---|---|---|
-| `Ai-Solutions-Store/revenue-first-products` | `CEO-API-QUICKREF.md`, `hermes-clean-revenue.yaml`, its README | nothing — that was the whole repo |
-| `Trollz1004/ai-marketplace-grok-production` | `README.md` (16 KB — the only real content) | `deploy.sh` (12 bytes), `docker-compose.grok.yml` (20 bytes), `services/main-app/src/index.js` (12 bytes) — all empty stubs |
+| Folded from                                 | What was worth keeping                                         | Left behind                                                                                                                 |
+| ------------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `Ai-Solutions-Store/revenue-first-products` | `CEO-API-QUICKREF.md`, `hermes-clean-revenue.yaml`, its README | nothing — that was the whole repo                                                                                           |
+| `Trollz1004/ai-marketplace-grok-production` | `README.md` (16 KB — the only real content)                    | `deploy.sh` (12 bytes), `docker-compose.grok.yml` (20 bytes), `services/main-app/src/index.js` (12 bytes) — all empty stubs |
 
 READMEs are stored as `README.source.md` so they do not shadow this index.
 

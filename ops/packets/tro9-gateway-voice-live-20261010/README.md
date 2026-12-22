@@ -4,8 +4,8 @@
 > The recommendation in section 5 was accepted after listening to the A/B files. No
 > pipeline change is needed — edge is already what `--backend auto` resolves to, so this
 > decision is the status quo, not a migration. The gateway stays a documented upgrade for
-> the source rebuild; the three `tts.py` defects are filed on *"Commit the pipeline to git
-> and rebuild the lost source"*.
+> the source rebuild; the three `tts.py` defects are filed on _"Commit the pipeline to git
+> and rebuild the lost source"_.
 
 Two separate findings in this packet. They point opposite directions, so read both.
 
@@ -14,7 +14,7 @@ Two separate findings in this packet. They point opposite directions, so read bo
 2. Re-probing the live router today found `/v1/audio/speech` **returning `200` and real
    audio** on the `google/*` route. The original TRO-9 blocker is gone — but the
    pipeline's auto-probe still rejects it for an unrelated reason (see
-   *The one-character bug*).
+   _The one-character bug_).
 
 ---
 
@@ -23,13 +23,13 @@ Two separate findings in this packet. They point opposite directions, so read bo
 `omniroute-legacy-backup-2026-08-21T17-24-49-808Z.json`, 53,456 bytes, exported
 2026-08-21T17:24:49Z, `omniroute-v3-legacy-export`.
 
-| Section | Count |
-|---|---|
-| `providerConnections` | 19 |
-| `providerNodes` | 0 |
-| `combos` | 1 (`coder-cascade`) |
-| `apiKeys` | 2 (`PRODUCTION`, `FABLE`) |
-| `settings` | 99 keys |
+| Section               | Count                     |
+| --------------------- | ------------------------- |
+| `providerConnections` | 19                        |
+| `providerNodes`       | 0                         |
+| `combos`              | 1 (`coder-cascade`)       |
+| `apiKeys`             | 2 (`PRODUCTION`, `FABLE`) |
+| `settings`            | 99 keys                   |
 
 A full-text scan of the file for every speech vendor and keyword returns **zero hits**:
 
@@ -61,15 +61,15 @@ lastTested     = 2026-08-21T06:35:29.969Z
 I tested it live anyway today, four ways, against
 `https://generativelanguage.googleapis.com` — see `probe_gemini.py`:
 
-| Call | Result |
-|---|---|
-| `GET /v1beta/models?key=…` | **401** UNAUTHENTICATED |
-| `GET /v1beta/models` + `x-goog-api-key` | **401** UNAUTHENTICATED |
-| `GET /v1beta/models` + `Authorization: Bearer` | **401** UNAUTHENTICATED |
+| Call                                                  | Result                  |
+| ----------------------------------------------------- | ----------------------- |
+| `GET /v1beta/models?key=…`                            | **401** UNAUTHENTICATED |
+| `GET /v1beta/models` + `x-goog-api-key`               | **401** UNAUTHENTICATED |
+| `GET /v1beta/models` + `Authorization: Bearer`        | **401** UNAUTHENTICATED |
 | `POST …/gemini-2.5-flash-preview-tts:generateContent` | **401** UNAUTHENTICATED |
 
-All four return the identical message: *"Request had invalid authentication credentials.
-Expected OAuth 2 access token, login cookie or other valid authentication credential."*
+All four return the identical message: _"Request had invalid authentication credentials.
+Expected OAuth 2 access token, login cookie or other valid authentication credential."_
 That is **word for word the 401 the OmniRoute `google/` speech route used to return**, which
 closes that loop: the old failure was never a router bug, it was this key.
 
@@ -103,26 +103,26 @@ The router now requires a key on `/v1/models` where it did not in September
 
 ## 2. The live router moved. The speech route works now.
 
-| Endpoint | 2026-10-10 |
-|---|---|
-| `http://127.0.0.1:20128/v1` | **up** (`/v1/models` → 401, needs a key; `/v1/audio/speech` → works) |
-| LAN `:20128/v1` (see node env file) | **unreachable** (`WinError 10060`, timeout) |
-| `http://localhost:20129/v1` | **unreachable** (connection refused) |
-| LAN `:9140` (Fable's Sentry) | **unreachable** |
+| Endpoint                            | 2026-10-10                                                           |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| `http://127.0.0.1:20128/v1`         | **up** (`/v1/models` → 401, needs a key; `/v1/audio/speech` → works) |
+| LAN `:20128/v1` (see node env file) | **unreachable** (`WinError 10060`, timeout)                          |
+| `http://localhost:20129/v1`         | **unreachable** (connection refused)                                 |
+| LAN `:9140` (Fable's Sentry)        | **unreachable**                                                      |
 
 So the LAN address and the old `20129` port are both gone; `127.0.0.1:20128` is the
 live door. The pipeline already tries `127.0.0.1:20128` first, so it is pointed correctly.
 
 ### Speech probe, `POST http://127.0.0.1:20128/v1/audio/speech`
 
-| Model | Result |
-|---|---|
-| `google/gemini-2.5-flash-preview-tts` | **200, `audio/wav`, 534,330 bytes** ✅ |
-| `openai/tts-1` | 400 — No credentials for provider: openai |
-| `openai/gpt-4o-mini-tts` | 400 — No credentials for provider: openai |
-| `elevenlabs/eleven_turbo_v2_5` | 400 — No credentials for provider: elevenlabs |
-| `deepgram/aura-asteria-en` | 400 — No credentials for provider: deepgram |
-| `gemini/gemini-2.5-flash-preview-tts` | 400 — not a registered speech provider |
+| Model                                 | Result                                        |
+| ------------------------------------- | --------------------------------------------- |
+| `google/gemini-2.5-flash-preview-tts` | **200, `audio/wav`, 534,330 bytes** ✅        |
+| `openai/tts-1`                        | 400 — No credentials for provider: openai     |
+| `openai/gpt-4o-mini-tts`              | 400 — No credentials for provider: openai     |
+| `elevenlabs/eleven_turbo_v2_5`        | 400 — No credentials for provider: elevenlabs |
+| `deepgram/aura-asteria-en`            | 400 — No credentials for provider: deepgram   |
+| `gemini/gemini-2.5-flash-preview-tts` | 400 — not a registered speech provider        |
 
 One route works, and it is the sanctioned one the original plan assumed. The Google
 credential behind it is evidently fresh — a different, working credential from the dead
@@ -174,13 +174,13 @@ edge voice first, 0.8s of silence, then the gateway voice:
 
 Single-voice files are in `raw/`. Measurements in `measurements.json`.
 
-| Backend | Voice | Sample rate | ffprobe duration | Bytes |
-|---|---|---|---|---|
-| edge | en-US-ChristopherNeural +12% | 22050 | **16.776s** | 739,900 |
-| omniroute | google/…-tts / charon | 24000 | **16.531s** | 793,530 |
-| omniroute | google/…-tts / orus | 24000 | **16.971s** | 814,650 |
-| omniroute | google/…-tts / kore | 24000 | **17.571s** | 843,450 |
-| omniroute | google/…-tts / sulafat | 24000 | **17.371s** | 833,850 |
+| Backend   | Voice                        | Sample rate | ffprobe duration | Bytes   |
+| --------- | ---------------------------- | ----------- | ---------------- | ------- |
+| edge      | en-US-ChristopherNeural +12% | 22050       | **16.776s**      | 739,900 |
+| omniroute | google/…-tts / charon        | 24000       | **16.531s**      | 793,530 |
+| omniroute | google/…-tts / orus          | 24000       | **16.971s**      | 814,650 |
+| omniroute | google/…-tts / kore          | 24000       | **17.571s**      | 843,450 |
+| omniroute | google/…-tts / sulafat       | 24000       | **17.371s**      | 833,850 |
 
 Pacing is a non-issue: `charon` runs **1.5% shorter** than the current edge read and `orus`
 **1.2% longer**. That is a far better match than the raw edge `+0%` read ever was, so no
@@ -212,14 +212,14 @@ again in the missing `tts.py`.
 The gateway working is good news, and it should become the primary once the source is back.
 It should not become the primary today:
 
-| | edge-tts Christopher | OmniRoute google/…-tts |
-|---|---|---|
-| Works right now via `auto` | **yes**, shipping since 2026-09-09 | no — `alloy` probe bug |
-| Survived today's outage | **yes** | the router's LAN door and `:20129` were both down |
-| Rate control | **yes** (`--edge-rate`) | none exposed |
-| Sample rate vs pipeline | **22050, matches** | 24000, needs resample |
-| Credential risk | none — no key, no account | depends on a Google credential that has died once |
-| Code change needed | **none** | two defaults in a file that does not exist |
+|                            | edge-tts Christopher               | OmniRoute google/…-tts                            |
+| -------------------------- | ---------------------------------- | ------------------------------------------------- |
+| Works right now via `auto` | **yes**, shipping since 2026-09-09 | no — `alloy` probe bug                            |
+| Survived today's outage    | **yes**                            | the router's LAN door and `:20129` were both down |
+| Rate control               | **yes** (`--edge-rate`)            | none exposed                                      |
+| Sample rate vs pipeline    | **22050, matches**                 | 24000, needs resample                             |
+| Credential risk            | none — no key, no account          | depends on a Google credential that has died once |
+| Code change needed         | **none**                           | two defaults in a file that does not exist        |
 
 The LAN address on port `:20128`, `:20129` and Sentry were all unreachable during this very probe while
 edge-tts synthesised fine. That is the argument: the gateway is the better voice when it is

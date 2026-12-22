@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { InformationCircleIcon } from '../../constants';
 
@@ -11,7 +10,11 @@ const Disclaimer: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
         </div>
         <div className="ml-3">
           <p className="text-sm">
-            <strong>Disclaimer:</strong> This guide provides general information for setting up a PC as a NAS and web server. Specific commands and configurations may vary based on your chosen operating system, software versions, and hardware. Proceed with caution, especially when dealing with system configurations and security settings. Always back up important data before making significant changes. For production environments, consult with IT professionals.
+            <strong>Disclaimer:</strong> This guide provides general information for setting up a PC as a NAS and web
+            server. Specific commands and configurations may vary based on your chosen operating system, software
+            versions, and hardware. Proceed with caution, especially when dealing with system configurations and
+            security settings. Always back up important data before making significant changes. For production
+            environments, consult with IT professionals.
             {children}
           </p>
         </div>

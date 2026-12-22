@@ -8,12 +8,7 @@ interface TerminalPanelProps {
   onRunCommand: (cmd: string) => void;
 }
 
-export const TerminalPanel: React.FC<TerminalPanelProps> = ({
-  logs,
-  onClear,
-  onClose,
-  onRunCommand,
-}) => {
+export const TerminalPanel: React.FC<TerminalPanelProps> = ({ logs, onClear, onClose, onRunCommand }) => {
   const [cmdInput, setCmdInput] = useState('');
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -29,9 +24,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
       <div className="flex h-8 items-center justify-between border-b border-[#1e293b] bg-[#0c1424] px-3">
         <div className="flex items-center gap-2 text-[#00e676]">
           <Terminal className="h-3.5 w-3.5" />
-          <span className="font-semibold text-white text-[11px]">
-            Integrated PTY Terminal (xterm.js) — bash / zsh
-          </span>
+          <span className="font-semibold text-white text-[11px]">Integrated PTY Terminal (xterm.js) — bash / zsh</span>
         </div>
 
         <div className="flex items-center gap-2">
@@ -84,10 +77,7 @@ export const TerminalPanel: React.FC<TerminalPanelProps> = ({
           placeholder="Try: npm test, git status, ollama list, or jules-scan"
           className="flex-1 bg-transparent text-xs text-white focus:outline-none placeholder-[#475569]"
         />
-        <button
-          type="submit"
-          className="text-xs text-[#00d4ff] hover:underline font-semibold"
-        >
+        <button type="submit" className="text-xs text-[#00d4ff] hover:underline font-semibold">
           Execute
         </button>
       </form>

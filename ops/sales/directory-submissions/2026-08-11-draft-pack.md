@@ -41,18 +41,18 @@
 
 ## Tracker
 
-| Platform | Status | Submission URL | Account needed | Submitted date | Live URL | Result |
-|---|---|---|---|---|---|---|
-| Product Hunt | DRAFT | https://www.producthunt.com/posts/new | Product Hunt maker account | — | — | — |
-| BetaList | DRAFT | https://betalist.com/submit | BetaList account (email) | — | — | — |
-| Show HN | DRAFT | https://news.ycombinator.com/submit | HN account (aged accounts perform better) | — | — | — |
-| Indie Hackers | DRAFT | https://www.indiehackers.com/new-post | Indie Hackers account + product page | — | — | — |
-| AlternativeTo | DRAFT | https://alternativeto.net/manage-item/ | AlternativeTo account | — | — | — |
-| SaaSHub | DRAFT | https://www.saashub.com/services/new | SaaSHub account | — | — | — |
-| StartupBase | NOT DRAFTED (next batch) | https://startupbase.io | — | — | — | — |
-| Launching Next | NOT DRAFTED (next batch) | https://www.launchingnext.com/submit/ | — | — | — | — |
-| SideProjectors | NOT DRAFTED (next batch) | https://www.sideprojectors.com | — | — | — | — |
-| Uneed | NOT DRAFTED (next batch) | https://www.uneed.best/submit-a-tool | — | — | — | — |
+| Platform       | Status                   | Submission URL                         | Account needed                            | Submitted date | Live URL | Result |
+| -------------- | ------------------------ | -------------------------------------- | ----------------------------------------- | -------------- | -------- | ------ |
+| Product Hunt   | DRAFT                    | https://www.producthunt.com/posts/new  | Product Hunt maker account                | —              | —        | —      |
+| BetaList       | DRAFT                    | https://betalist.com/submit            | BetaList account (email)                  | —              | —        | —      |
+| Show HN        | DRAFT                    | https://news.ycombinator.com/submit    | HN account (aged accounts perform better) | —              | —        | —      |
+| Indie Hackers  | DRAFT                    | https://www.indiehackers.com/new-post  | Indie Hackers account + product page      | —              | —        | —      |
+| AlternativeTo  | DRAFT                    | https://alternativeto.net/manage-item/ | AlternativeTo account                     | —              | —        | —      |
+| SaaSHub        | DRAFT                    | https://www.saashub.com/services/new   | SaaSHub account                           | —              | —        | —      |
+| StartupBase    | NOT DRAFTED (next batch) | https://startupbase.io                 | —                                         | —              | —        | —      |
+| Launching Next | NOT DRAFTED (next batch) | https://www.launchingnext.com/submit/  | —                                         | —              | —        | —      |
+| SideProjectors | NOT DRAFTED (next batch) | https://www.sideprojectors.com         | —                                         | —              | —        | —      |
+| Uneed          | NOT DRAFTED (next batch) | https://www.uneed.best/submit-a-tool   | —                                         | —              | —        | —      |
 
 ---
 
@@ -66,14 +66,17 @@
 **Name:** YouAndINotAI
 
 **Tagline (<=60 chars, this one is 45):**
+
 > Dating where every member is a verified human
 
 **Topics:** Dating, Social Networking, Safety
 
 **Short description:**
+
 > YouAndINotAI is a dating platform built around one promise: everyone you match with is a real, verified human. Our V8 Cloud Verification checks every member before they can interact, so every profile you see belongs to a real, verified person. Membership includes verified access, human support, and a platform we run and operate ourselves.
 
 **Maker's first comment:**
+
 > Hey Product Hunt — maker here.
 >
 > We built YouAndINotAI because the biggest problem in online dating isn't matching algorithms — it's not knowing whether the profile you're talking to is a real person. Bots and fake profiles waste your time and your trust.
@@ -81,6 +84,7 @@
 > So we made verification the product. Every member goes through V8 Cloud Verification before they can interact with anyone. No verification, no access. That's the whole idea in one sentence: you, and I, not AI.
 >
 > What you get as a member:
+>
 > - Every profile you see belongs to a verified human
 > - A safety-first platform — verification is required, not optional
 > - Human support when you need it
@@ -89,6 +93,7 @@
 > Checkout runs on Square. Happy to answer anything about how verification works, what we check, and what we deliberately don't collect.
 
 **Gallery checklist (prepare before scheduling):**
+
 - [ ] Logo / thumbnail, 240x240 (animated GIF thumbnails allowed)
 - [ ] 3–6 gallery images, 1270x760 — first image is the hook: "Every member is a verified human"
 - [ ] Screenshot: verification flow (blur any real member data — use a test account)
@@ -98,6 +103,7 @@
 - [ ] Verify all screenshots come from the PRODUCTION build (assets/index-<hash>.js, not /@vite/client)
 
 **Reply templates:**
+
 - "How does verification work?" → Describe the member-facing flow only (what a member does, what gets checked). Do not disclose internal detection logic. If pressed on specifics, escalate to Joshua.
 - "How much does it cost?" → State exactly what the Square catalog says, nothing more. If unsure, escalate before replying.
 - "Is my verification data safe?" → Verification exists to confirm you're human; describe retention/handling only per what's published on the site. Legal-adjacent → escalate to Joshua before answering.
@@ -114,9 +120,11 @@
 **Startup name:** YouAndINotAI
 
 **Pitch (one-liner):**
+
 > A dating platform where every member is a verified human — built to keep bots out.
 
 **Description:**
+
 > Online dating has a trust problem: you never know if the profile on the other side is a real person. YouAndINotAI fixes that at the door. Every member passes V8 Cloud Verification before they can interact with anyone on the platform. The result is a dating experience where every match, every message, and every profile is a verified human being.
 >
 > Membership includes verified platform access, human support, and an independently operated platform we run and monitor ourselves. Signup and checkout are live today at youandinotai.com.
@@ -133,14 +141,17 @@
 **Format:** Title + URL, with the text below posted as a first comment — or a text post if a comment-first approach is preferred. Plain voice, no marketing language, honest about limitations.
 
 **Title (<=80 chars):**
+
 > Show HN: YouAndINotAI – a dating site where every member is a verified human
 
 **Post text / first comment:**
+
 > Hi HN. I built a dating site with one core constraint: nobody can interact with anyone until they've passed human verification. The name is the pitch — you, and I, not AI.
 >
 > Why: bots and fake profiles are the dominant failure mode of dating apps. Most platforms treat detection as a moderation problem after the fact. I made it a gate instead — verification (we call the system V8 Cloud Verification) happens before a member can message or match at all. Unverified accounts simply can't touch other users.
 >
 > Some honest notes on the stack and setup:
+>
 > - It's self-hosted on my own hardware, published through Cloudflare tunnels. That's a deliberate cost decision, and yes, it means I'm the ops team.
 > - Payments are Square checkout for membership and verification.
 > - It's a small, new platform. I'm not going to pretend there's a huge user base yet — the bet is that people will trade network size for the guarantee that everyone they see is real.
@@ -150,6 +161,7 @@
 > Happy to answer questions about how it works and what I'd do differently.
 
 **Show HN reply guidance:**
+
 - Answer technical questions with candor; admit unknowns plainly.
 - Do not reveal fraud/bot-detection internals in detail (gaming risk) — say so directly: "I'd rather not publish the exact checks since that's a cheat sheet for bot operators."
 - Pricing/legal/privacy-policy questions → hold reply, escalate to Joshua.
@@ -164,14 +176,17 @@
 **Account needed:** Indie Hackers account; product pages may require linking a revenue source — link nothing without Joshua's approval.
 
 **Title:**
+
 > I launched a dating platform where verification is the product, not a feature
 
 **Post:**
+
 > Every dating app says it fights bots. I decided to build one where verification comes first: nobody gets access to other members until they've passed human verification.
 >
 > The product is YouAndINotAI (youandinotai.com — the name is the positioning). The differentiator is V8 Cloud Verification: every member is checked before they can match or message. What members buy is simple — verified access, a verified-human member pool, human support, and a platform we operate ourselves.
 >
 > Builder notes:
+>
 > - I self-host on my own hardware behind Cloudflare tunnels. Higher ops burden, near-zero hosting bill, full control.
 > - Checkout is Square — membership and verification are ordinary product purchases, live today.
 > - Distribution is the current battle. This post is part of a directory/launch blitz (Product Hunt, BetaList, Show HN, and the long tail) — happy to compare notes with anyone who's run one.
@@ -195,9 +210,11 @@
 **URL:** https://youandinotai.com
 
 **Short description (~140 chars):**
+
 > Dating platform where every member is a verified human. V8 Cloud Verification blocks bots before they can ever interact.
 
 **Full description:**
+
 > YouAndINotAI is an online dating platform built on mandatory human verification. Every member must pass V8 Cloud Verification before they can browse, match, or message — which means every profile on the platform belongs to a real, verified person — verification is designed to stop bots at the door.
 >
 > Membership includes verified platform access, a safety-first environment, human customer support, and an independently operated platform. Web-based; membership and verification checkout handled through Square.
@@ -209,6 +226,7 @@
 **Tags:** dating, online-dating, verification, safety, anti-bot
 
 **List as alternative to:** Tinder, Bumble, Hinge, OkCupid, Match.com, Plenty of Fish, Coffee Meets Bagel
+
 > Differentiation note for each pairing: "Unlike [X], every YouAndINotAI member is human-verified before they can interact — bots are blocked at signup, not moderated after the fact."
 
 ---
@@ -224,9 +242,11 @@
 **Website:** https://youandinotai.com
 
 **Tagline:**
+
 > Dating where every member is a verified human
 
 **Description:**
+
 > YouAndINotAI is a dating platform with mandatory human verification. Its V8 Cloud Verification system checks every member before they can match or message, keeping bots out at the door instead of moderating them after the fact. Membership includes verified access, human support, and an independently operated platform. Payments run on Square.
 
 **Category:** Dating / Online Communities

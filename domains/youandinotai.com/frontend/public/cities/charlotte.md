@@ -1,9 +1,9 @@
 ---
-title: "Dating in Charlotte without bots"
-description: "Dating in Charlotte without bots on YouAndINotAI. Pass one timed question and a $1 Bot-Shield check to access discovery, topic boards, and the USA group chat."
+title: 'Dating in Charlotte without bots'
+description: 'Dating in Charlotte without bots on YouAndINotAI. Pass one timed question and a $1 Bot-Shield check to access discovery, topic boards, and the USA group chat.'
 date: 2026-10-01
-city: "Charlotte"
-canonical: "https://youandinotai.com/cities/charlotte/"
+city: 'Charlotte'
+canonical: 'https://youandinotai.com/cities/charlotte/'
 ---
 
 # Dating in Charlotte without bots

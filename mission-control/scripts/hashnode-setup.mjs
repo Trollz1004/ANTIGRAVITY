@@ -44,8 +44,8 @@ export const SETUP_STEPS = [
   '  Then run:',
   '    drift hashnode-setup --token <your-token>',
   '',
-  '  That validates the token against Hashnode\'s GraphQL API, picks',
-  '  your first publication\'s ID, and writes SEO_ANT_HASHNODE_TOKEN +',
+  "  That validates the token against Hashnode's GraphQL API, picks",
+  "  your first publication's ID, and writes SEO_ANT_HASHNODE_TOKEN +",
   '  SEO_ANT_HASHNODE_PUBLICATION_ID into .env (the values are NEVER',
   '  printed). Future runs of scripts/seo/post.mjs --platform hashnode',
   '  will publish approved drafts automatically.',
@@ -87,7 +87,13 @@ export function buildEnvUpdate(existingText, values) {
 }
 
 /** Write the Hashnode keys into .env without ever printing `values`. */
-export function writeHashnodeEnv({ envPath = ENV_PATH, values, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function writeHashnodeEnv({
+  envPath = ENV_PATH,
+  values,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   const existing = exists(envPath) ? readFile(envPath, 'utf8') : '';
   const updated = buildEnvUpdate(existing, values);
   writeFile(envPath, updated, 'utf8');
@@ -95,17 +101,28 @@ export function writeHashnodeEnv({ envPath = ENV_PATH, values, readFile = readFi
 
 /** Filter every trigger line matching `kind` out of a TRIGGERS.jsonl text. Pure. */
 export function removeTriggerLines(text, kind) {
-  return String(text || '')
-    .split(/\r?\n/)
-    .filter((line) => {
-      if (!line.trim()) return false;
-      try { return JSON.parse(line).kind !== kind; } catch { return true; }
-    })
-    .join('\n') + (String(text || '').trim() ? '\n' : '');
+  return (
+    String(text || '')
+      .split(/\r?\n/)
+      .filter((line) => {
+        if (!line.trim()) return false;
+        try {
+          return JSON.parse(line).kind !== kind;
+        } catch {
+          return true;
+        }
+      })
+      .join('\n') + (String(text || '').trim() ? '\n' : '')
+  );
 }
 
 /** Clear the hashnode setup trigger if present. */
-export function clearHashnodeSetupTrigger({ triggersPath = TRIGGERS_PATH, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function clearHashnodeSetupTrigger({
+  triggersPath = TRIGGERS_PATH,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   if (!exists(triggersPath)) return { cleared: false };
   const text = readFile(triggersPath, 'utf8');
   const updated = removeTriggerLines(text, 'hashnode_api_setup_needed');
@@ -128,7 +145,7 @@ export async function fetchFirstPublication({ token, fetchFn = fetch, url = HASH
       method: 'POST',
       headers: {
         'content-type': 'application/json',
-        'Authorization': token,
+        Authorization: token,
       },
       body: JSON.stringify({ query }),
     });
@@ -137,11 +154,17 @@ export async function fetchFirstPublication({ token, fetchFn = fetch, url = HASH
     }
     const body = await res.json();
     if (body && body.errors && Array.isArray(body.errors) && body.errors.length) {
-      return { ok: false, error: 'hashnode graphql error: ' + (body.errors[0] && body.errors[0].message || 'unknown') };
+      return {
+        ok: false,
+        error: 'hashnode graphql error: ' + ((body.errors[0] && body.errors[0].message) || 'unknown'),
+      };
     }
     const edges = body && body.data && body.data.me && body.data.me.publications && body.data.me.publications.edges;
     if (!Array.isArray(edges) || edges.length === 0) {
-      return { ok: false, error: 'no publications found for this token — create one at https://hashnode.com/create-blog first' };
+      return {
+        ok: false,
+        error: 'no publications found for this token — create one at https://hashnode.com/create-blog first',
+      };
     }
     const first = edges[0].node;
     return { ok: true, id: first.id, title: first.title || null, count: edges.length };
@@ -162,12 +185,16 @@ async function main() {
     const pub = await fetchFirstPublication({ token: args.token });
     if (!pub.ok) {
       console.error('[hashnode-setup] validation failed: ' + pub.error);
-      console.error('[hashnode-setup] the token was NOT written to .env. Re-run drift hashnode-setup with a working token, or pass --publication-id <id> if your token cannot list publications.');
+      console.error(
+        '[hashnode-setup] the token was NOT written to .env. Re-run drift hashnode-setup with a working token, or pass --publication-id <id> if your token cannot list publications.',
+      );
       process.exitCode = 1;
       return;
     }
     publicationId = pub.id;
-    console.log(`[hashnode-setup] token validated. picked first publication: "${pub.title || pub.id}" (${pub.count} total).`);
+    console.log(
+      `[hashnode-setup] token validated. picked first publication: "${pub.title || pub.id}" (${pub.count} total).`,
+    );
   }
   writeHashnodeEnv({
     values: {
@@ -177,10 +204,15 @@ async function main() {
   });
   const cleared = clearHashnodeSetupTrigger();
   console.log(`[hashnode-setup] ${TOKEN_ENV_KEY} + ${PUB_ID_ENV_KEY} written to .env (values not shown).`);
-  console.log('[hashnode-setup] setup trigger ' + (cleared.cleared ? 'cleared.' : 'was not present (nothing to clear).'));
+  console.log(
+    '[hashnode-setup] setup trigger ' + (cleared.cleared ? 'cleared.' : 'was not present (nothing to clear).'),
+  );
 }
 
 const isMain = process.argv[1] && /hashnode-setup\.mjs$/.test(process.argv[1].replace(/\\/g, '/'));
 if (isMain) {
-  main().catch((e) => { console.error('[hashnode-setup] ' + String((e && e.message) || e)); process.exitCode = 1; });
+  main().catch((e) => {
+    console.error('[hashnode-setup] ' + String((e && e.message) || e));
+    process.exitCode = 1;
+  });
 }

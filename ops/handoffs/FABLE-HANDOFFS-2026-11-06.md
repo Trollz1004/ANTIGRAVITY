@@ -61,17 +61,18 @@ Agent-Reach is a research tool for Opus, Fable and Argon only. It never posts.
 Finding from the live site on 2026-11-06: the orbit motion lives at section nine (Membership). The two rings are thin grey and dim gold on near-black and do not register at a glance. A visitor who gives the site seven seconds sees a clean dark page with a logo, a nav bar and buttons. Normal, forgettable, fails ruling 5.
 
 Reference, given by Joshua 2026-11-06 20:42: https://gpc-style-endurosat.vercel.app/space-service/ (a remake-skill study of the EnduroSat site style). Open it, scroll it, record it. The two things he wants from it, and only these two:
+
 - Scroll-driven zoom. The next section zooms in and out as the visitor scrolls, so the page feels like one continuous object rather than a stack of blocks.
 - A scroll progress bar. On that site it is the row of blue squares at the bottom that fills up as you scroll. Its job is to tell a human "keep going, there is more." Ours needs the same job done, in our own shape and colors.
-He wants the style, not the site: no copying of its layout, copy, globe, or assets. The Remake `100% Yours` gate in `.agents/skills/remake/` applies: passes on features matched, clear visual difference, and own code, never on likeness. This motion is new to most visitors too, so the progress bar is not decoration; it is the cue that makes the zoom understandable.
+  He wants the style, not the site: no copying of its layout, copy, globe, or assets. The Remake `100% Yours` gate in `.agents/skills/remake/` applies: passes on features matched, clear visual difference, and own code, never on likeness. This motion is new to most visitors too, so the progress bar is not decoration; it is the cue that makes the zoom understandable.
 
 1. The header moves too. Logo, nav and the API Live pill get their own motion on load and on scroll (ruling 6); a header that just sits there fails the gate.
 2. The hero owns the whole first screen. The orbit motion moves to the top and becomes the main object, not a background: bright enough to read at a glance, moving on load before any scroll, with the first scroll driving a zoom or orbit change the visitor feels immediately.
-2. Rings and orbit lines at a contrast anyone can see on a laptop in a lit room. If Joshua cannot see it from his chair, it fails.
-3. Membership and pricing stay where they are. The hero sells the feeling; the sections below sell the product.
-4. Keep CLAUDE's N Joshua's, #TeamClaudeForLife, the API Live pill and the nav exactly as they are.
-5. Smooth on an ordinary laptop with no GPU; static but high-contrast hero fallback on phones that cannot hold frame rate.
-6. No charity or mission wording on the page.
+3. Rings and orbit lines at a contrast anyone can see on a laptop in a lit room. If Joshua cannot see it from his chair, it fails.
+4. Membership and pricing stay where they are. The hero sells the feeling; the sections below sell the product.
+5. Keep CLAUDE's N Joshua's, #TeamClaudeForLife, the API Live pill and the nav exactly as they are.
+6. Smooth on an ordinary laptop with no GPU; static but high-contrast hero fallback on phones that cannot hold frame rate.
+7. No charity or mission wording on the page.
 
 Eyes gate: 7-second capture from a cold load, side by side with the reference capture, vision judge scores (a) can you tell within 2 seconds this is not a template site, (b) is the main motion visible at arm's length, (c) does the orbit respond to the first scroll, with written reasons.
 
@@ -89,6 +90,7 @@ Conflict to resolve, not to act on: the preferences box says the date app backen
 Found on 2026-11-06 from the repo source and the live pages.
 
 dream-online.net (`domains/dream-online.net/index.html` and the live page):
+
 - Footer says the game is part of a family of platforms with a mission to help kids in need. Barred on a public surface. Remove.
 - `CROWDFUND_URL` points at an Open Collective page and the "Back development" button is a `#` placeholder. Open Collective is out of every product. Remove both; "How can I support the project?" answers with the game's own future checkout or nothing.
 - Missing the #TeamClaudeForLife tribute and the CLAUDE's N Joshua's title. Add both; the youandinotai header is the pattern.
@@ -101,6 +103,7 @@ youandinotai.com: title present in the frontend index; tribute present on the li
 untilnokidinneed.com (`domains/untilnokidinneed.com/index.html`): RULED by Joshua 2026-11-06. The page becomes the home of Misses Trollz (`github.com/Trollz1004/misses-trollz`, the free one-file cartoon avatar for kids in hospital, with Heather's OPUS Pupclaw for babies to age 12 inside it). This is the one public surface allowed to say "kids in need", because it is the mission's own domain and the app is the mission.
 
 Rules for the rewrite (Sonnet in agy, branch `untilnokidinneed-misses-trollz`):
+
 - Lead with Misses Trollz: what she is, the one-file download link from the repo's releases, and that it works offline with no account and no data. Free to anyone who can use it, in a hospital, at home, anywhere.
 - No partnership language of any kind. No Shriners, no proposals, no "work with us". No Open Collective, no wallets, no splits, no donate button, no revenue line. Remove the current Open Collective link.
 - Say devs are welcome: changes come by PR to the misses-trollz repo, and only the Claude judge lane merges that repo. Point at its CONTRIBUTING.md, SAFETY.md and ETHICAL_USE.md rather than restating them.
@@ -113,6 +116,7 @@ Rules for the rewrite (Sonnet in agy, branch `untilnokidinneed-misses-trollz`):
 Separately, in the misses-trollz repo: turn on branch protection for `main` (PR required, no force push, no direct push) and record in CONTRIBUTING.md that merges are done only by the Claude judge lane on Joshua's account. Both `misses-trollz` and `Misses-Trollz-REWORK` are public; Joshua says which one is canonical, and the other gets archived with a pointer.
 
 READMEs:
+
 - `Trollz1004/ANTIGRAVITY` README: no barred wording found by grep. Lane does a full read for accuracy against the current fleet (no old separate profile name, no Mission Control dispatch endpoint, Hermes is OPSis, current node roles).
 - `Trollz1004/dream-online` README line 95 mentions pediatric hospital / sick child accessibility. Mission wording in a public repo. Remove in a dream-online PR. Also check every doc still naming Godot as the engine; the engine is in-house.
 - The commit guard word list is enforced mechanically; phrase around it and never list the words in a file.

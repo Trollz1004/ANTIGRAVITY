@@ -178,9 +178,7 @@ export async function validateAndPrepareShort(payload = {}) {
   const channelKey = payload.channel || payload.channelId || '@DreamOnlineMMO';
   const channelId = HANDLE_TO_CHANNEL_ID.get(channelKey);
   if (!channelId) {
-    throw new Error(
-      `UNKNOWN_CHANNEL: "${channelKey}". Allowed channels: ${STUDIO_WORKER_CONFIG.channels.join(', ')}`,
-    );
+    throw new Error(`UNKNOWN_CHANNEL: "${channelKey}". Allowed channels: ${STUDIO_WORKER_CONFIG.channels.join(', ')}`);
   }
 
   const method = String(payload.method ?? 'youtube-data-api-v3').trim();

@@ -1,9 +1,9 @@
 ---
-title: "Dating in Dallas without bots"
-description: "Dating in Dallas without bots on YouAndINotAI. One timed question, a $1 Bot-Shield check, and the nationwide USA group chat for adults 18 and over."
+title: 'Dating in Dallas without bots'
+description: 'Dating in Dallas without bots on YouAndINotAI. One timed question, a $1 Bot-Shield check, and the nationwide USA group chat for adults 18 and over.'
 date: 2026-10-01
-city: "Dallas"
-canonical: "https://youandinotai.com/cities/dallas/"
+city: 'Dallas'
+canonical: 'https://youandinotai.com/cities/dallas/'
 ---
 
 # Dating in Dallas without bots

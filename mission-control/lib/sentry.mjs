@@ -39,7 +39,12 @@ export function loadTargets(targetsPath = DEFAULT_TARGETS_PATH) {
 const portOpen = (port, ms = 1500, host = '127.0.0.1') =>
   new Promise((res) => {
     const s = connect({ host, port });
-    const done = (v) => { try { s.destroy(); } catch {} res(v); };
+    const done = (v) => {
+      try {
+        s.destroy();
+      } catch {}
+      res(v);
+    };
     s.setTimeout(ms);
     s.on('connect', () => done(true));
     s.on('timeout', () => done(false));
@@ -51,7 +56,12 @@ const redisPing = (ms = 2500) =>
   new Promise((res) => {
     const s = connect({ host: '127.0.0.1', port: 6379 });
     let buf = '';
-    const done = (v) => { try { s.destroy(); } catch {} res(v); };
+    const done = (v) => {
+      try {
+        s.destroy();
+      } catch {}
+      res(v);
+    };
     s.setTimeout(ms);
     s.on('connect', () => s.write('PING\r\n'));
     s.on('data', (d) => {
@@ -94,7 +104,8 @@ async function httpCheck(url, identity, ms, authEnv, repo) {
       headers.authorization = 'Bearer ' + v;
     }
     const r = await fetch(url, { signal: c.signal, headers });
-    if (authEnv && (r.status === 401 || r.status === 403)) return { up: false, detail: 'AUTH REJECTED — HTTP ' + r.status + ' with ' + authEnv };
+    if (authEnv && (r.status === 401 || r.status === 403))
+      return { up: false, detail: 'AUTH REJECTED — HTTP ' + r.status + ' with ' + authEnv };
     const body = (await r.text()).slice(0, 4000);
     if (r.status >= 400) return { up: false, detail: 'HTTP ' + r.status };
     if (identity && !body.includes(identity)) {
@@ -103,7 +114,9 @@ async function httpCheck(url, identity, ms, authEnv, repo) {
     return { up: true, detail: 'HTTP ' + r.status + (identity ? ' · identity ok' : '') };
   } catch (e) {
     return { up: false, detail: String(e.name === 'AbortError' ? 'timeout' : e.message).slice(0, 90) };
-  } finally { clearTimeout(t); }
+  } finally {
+    clearTimeout(t);
+  }
 }
 
 /**
@@ -133,7 +146,8 @@ async function probeOne(t, { repo }) {
     const rr = await redisPing();
     r = { ...rr, detail: rr.detail || 'PONG' };
   } else if (t.kind === 'http') {
-    if (t.port && !(await portOpen(t.port, 1500, t.host || '127.0.0.1'))) r = { up: false, detail: 'port ' + t.port + ' closed' };
+    if (t.port && !(await portOpen(t.port, 1500, t.host || '127.0.0.1')))
+      r = { up: false, detail: 'port ' + t.port + ' closed' };
     else r = await httpCheck(t.url, t.identity, timeout, t.authEnv, repo);
   } else {
     const open = await portOpen(t.port, 1500, t.host || '127.0.0.1');
@@ -165,14 +179,33 @@ function mcpStatus(repo, mcpPaths) {
             detail = present ? 'stdio · script present' : 'stdio · MISSING ' + script;
           } else {
             up = true;
-            detail = 'stdio · ' + cfg.command + (cfg.args && cfg.args.length ? ' ' + cfg.args.filter((a) => !String(a).startsWith('-')).slice(0, 2).join(' ') : '');
+            detail =
+              'stdio · ' +
+              cfg.command +
+              (cfg.args && cfg.args.length
+                ? ' ' +
+                  cfg.args
+                    .filter((a) => !String(a).startsWith('-'))
+                    .slice(0, 2)
+                    .join(' ')
+                : '');
           }
         } else {
           up = true;
           detail = 'remote · ' + String(cfg.url).replace(/\?.*$/, '').slice(0, 60);
         }
         if (!out.some((x) => x.label === name)) {
-          out.push({ id: 'mcp-' + name, label: name, up, detail, status: up ? 'UP' : 'DOWN', kind: 'mcp', fix: null, latencyMs: 0, lastChecked: new Date().toISOString() });
+          out.push({
+            id: 'mcp-' + name,
+            label: name,
+            up,
+            detail,
+            status: up ? 'UP' : 'DOWN',
+            kind: 'mcp',
+            fix: null,
+            latencyMs: 0,
+            lastChecked: new Date().toISOString(),
+          });
         }
       }
     } catch {}
@@ -220,4 +253,6 @@ export async function getSentrySummary(opts = {}) {
 }
 
 /** Drop the cache — used only by tests and the audit action's callers, if ever needed. */
-export function clearSentryCache() { cache = null; }
+export function clearSentryCache() {
+  cache = null;
+}

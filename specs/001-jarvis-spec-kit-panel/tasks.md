@@ -1,5 +1,5 @@
 ---
-description: "Task list for the JARVIS Spec Kit panel (Phase A)"
+description: 'Task list for the JARVIS Spec Kit panel (Phase A)'
 ---
 
 # Tasks: JARVIS Spec Kit Panel

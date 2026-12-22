@@ -1,7 +1,7 @@
 # The "3 dashboards" — measured, and the premise was wrong
 
 **Judge lane, 2026-08-26.** Closes the consolidation directive
-*"no need 3 dashboards mission controls crms, paperclip handles it."*
+_"no need 3 dashboards mission controls crms, paperclip handles it."_
 
 That is a reasonable thing to assume from the outside. It was checked against the
 running software, and it does not hold. **They are not three dashboards. They are
@@ -9,11 +9,11 @@ three different live systems doing three different jobs.**
 
 ## All three are serving traffic right now
 
-| Service | Port | Probe | Job |
-|---|---|---|---|
+| Service            | Port    | Probe                                    | Job                          |
+| ------------------ | ------- | ---------------------------------------- | ---------------------------- |
 | mission-control-v5 | `:3100` | `GET /api/official-votes/view` → **200** | council ballots (governance) |
-| mission-control-v6 | `:8787` | `GET /` → **200** | uptime probing + alerting |
-| crm | `:3001` | `GET /` → **200** | lead generation |
+| mission-control-v6 | `:8787` | `GET /` → **200**                        | uptime probing + alerting    |
+| crm                | `:3001` | `GET /` → **200**                        | lead generation              |
 
 Deleting any one of them takes down a running service. None is a stale copy of
 another — verified by feature, not by name.
@@ -27,8 +27,8 @@ From **526 routes** enumerated off `/api/openapi.json`
   `/api/issues/{id}/feedback-votes`: thumbs-up/down on an issue. MC5 implements
   council ballots. Rule 4 also holds that official-platform governance ballots
   never route through OmniRoute, so this is load-bearing governance.
-- **Role wall — category error.** MC5's checker is a *static source check* that
-  fails the build. Paperclip's role routes are *runtime RBAC* for board members.
+- **Role wall — category error.** MC5's checker is a _static source check_ that
+  fails the build. Paperclip's role routes are _runtime RBAC_ for board members.
   A runtime permission model cannot enforce a compile-time rule about what source
   is allowed to contain.
 - **Uptime — partial.** Paperclip can probe on a schedule. It has no anti-flap
@@ -55,7 +55,7 @@ removing MC5 no longer fails every push to `main`.
 
 ## Why MC5 still stands
 
-Porting the *code* is not the same as moving the *service*. `apps/orbital-studio/api.ts:98`
+Porting the _code_ is not the same as moving the _service_. `apps/orbital-studio/api.ts:98`
 calls `/api/official-votes/view` over HTTP against `:3100`. Nothing serves the
 ported engine yet. Deleting MC5 today breaks the live council-vote API.
 
@@ -72,7 +72,6 @@ Do not retire a control plane on the strength of "Paperclip handles it." It
 handles approvals and decisions. It does not handle ballots or the role wall, and
 it only partly handles uptime. The route list is one `curl` away — check it.
 
-
 ---
 
 ## Addendum — the MC5 decision, reduced to one question
@@ -84,11 +83,11 @@ word rather than re-derived.
 **The API blocker is gone.** The council-vote engine runs standalone on `:9134`
 (`services/governance/`), and parity against MC5 was proven byte-identical:
 
-| Route | `:3100` | `:9134` |
-|---|---|---|
-| `GET /api/official-votes/view` | 1525 B | 1525 B — identical |
-| `GET /api/official-votes/status` | 1500 B | 1500 B — identical |
-| `POST /api/official-votes` (invalid) | 409 | 409 |
+| Route                                | `:3100` | `:9134`            |
+| ------------------------------------ | ------- | ------------------ |
+| `GET /api/official-votes/view`       | 1525 B  | 1525 B — identical |
+| `GET /api/official-votes/status`     | 1500 B  | 1500 B — identical |
+| `POST /api/official-votes` (invalid) | 409     | 409                |
 
 No ballot has ever been cast — no `official-judge-events.ndjson` exists on this
 machine — so no history is at risk.

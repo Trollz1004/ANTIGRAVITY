@@ -1,9 +1,9 @@
 ---
-title: "Why a dating app without bots is worth paying a dollar for"
-description: "Why free dating platforms fill up with automated spam and how a dating app without bots uses a one-time $1 human check to keep feeds real."
+title: 'Why a dating app without bots is worth paying a dollar for'
+description: 'Why free dating platforms fill up with automated spam and how a dating app without bots uses a one-time $1 human check to keep feeds real.'
 date: 2026-09-24
-keyword: "dating app without bots"
-canonical: "https://youandinotai.com/blog/dating-app-without-bots/"
+keyword: 'dating app without bots'
+canonical: 'https://youandinotai.com/blog/dating-app-without-bots/'
 ---
 
 # Why a dating app without bots is worth paying a dollar for

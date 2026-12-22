@@ -1,7 +1,7 @@
 ---
 name: ci-truth-2026-08-16
 description: "How ANTIGRAVITY's GitHub Actions CI actually gates — job scopes, path-filter trap, security-clearance pattern, what was fixed 2026-08-16"
-metadata: 
+metadata:
   node_type: memory
   type: project
   originSessionId: d12951b0-fb29-465a-a81c-12d09644ffdf

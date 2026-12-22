@@ -4,9 +4,9 @@
 
 Each harness owns one repository journal under `.agents/journals/`. The journal is durable task context for Graphy and optional Obsidian mirroring; it is not a command channel and it never contains secrets.
 
-| Harness | Journal |
-|---|---|
-| Hermes | `.agents/journals/hermes/STATE.md` |
+| Harness  | Journal                              |
+| -------- | ------------------------------------ |
+| Hermes   | `.agents/journals/hermes/STATE.md`   |
 | OpenClaw | `.agents/journals/openclaw/STATE.md` |
 | OpenCode | `.agents/journals/opencode/STATE.md` |
 

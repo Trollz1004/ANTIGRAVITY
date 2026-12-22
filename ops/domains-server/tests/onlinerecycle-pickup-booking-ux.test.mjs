@@ -181,7 +181,11 @@ test('Step 2: home hero has both Sorrento Drop-Off and Central FL Pickup buttons
   const pickupBtn = heroHtml.match(/<a\b[^>]*data-select-service="pickup"[^>]*>([\s\S]*?)<\/a>/i);
   assert.ok(dropoffBtn, 'hero must keep a drop-off button with data-select-service="dropoff"');
   assert.ok(pickupBtn, 'hero must add a pickup button with data-select-service="pickup"');
-  assert.match(dropoffBtn[1], /Sorrento Drop-Off/, 'drop-off button must use the page service name "Sorrento Drop-Off"');
+  assert.match(
+    dropoffBtn[1],
+    /Sorrento Drop-Off/,
+    'drop-off button must use the page service name "Sorrento Drop-Off"',
+  );
   assert.match(pickupBtn[1], /Central FL Pickup/, 'pickup button must use the page service name "Central FL Pickup"');
 
   const { getEl, selectButtons } = mountBooking(html);
@@ -218,14 +222,20 @@ test('Step 3: live booking summary sits just above Confirm Appointment and updat
   const initialSummary = summaryEl.textContent;
   assert.match(initialSummary, /Sorrento Drop-Off/);
   assert.ok(initialSummary.includes(getEl('selected-date-display').textContent), 'summary must include chosen day');
-  assert.ok(initialSummary.includes(getEl('selected-slot-display').textContent), 'summary must include chosen time window');
+  assert.ok(
+    initialSummary.includes(getEl('selected-slot-display').textContent),
+    'summary must include chosen time window',
+  );
 
   // Switching to pickup updates service and time window in summary
   getEl('tab-pickup').click();
   const pickupSummary = summaryEl.textContent;
   assert.match(pickupSummary, /Central FL Pickup/);
   assert.doesNotMatch(pickupSummary, /Drop-Off/i);
-  assert.ok(pickupSummary.includes(getEl('selected-slot-display').textContent), 'pickup summary must include 2-hour window');
+  assert.ok(
+    pickupSummary.includes(getEl('selected-slot-display').textContent),
+    'pickup summary must include 2-hour window',
+  );
 
   // Picking another day updates day in summary
   const otherDayBtn = getEl('date-strip').children[3];
@@ -237,7 +247,9 @@ test('Step 3: live booking summary sits just above Confirm Appointment and updat
   );
 
   // Picking another slot updates time window in summary
-  const otherSlotBtn = getEl('slot-strip').children.find((b) => !b.disabled && b.textContent !== getEl('selected-slot-display').textContent);
+  const otherSlotBtn = getEl('slot-strip').children.find(
+    (b) => !b.disabled && b.textContent !== getEl('selected-slot-display').textContent,
+  );
   assert.ok(otherSlotBtn, 'alternate open slot button must exist');
   otherSlotBtn.click();
   assert.ok(
@@ -292,9 +304,17 @@ test('Step 4: select option labels are short, full explanations sit beneath each
   assert.match(getEl('bf-wipe-help').textContent, /Standard intake/i);
 
   getEl('tab-pickup').click();
-  assert.doesNotMatch(getEl('bf-count-help').textContent, /drop[\s-]?off/i, 'pickup count explanation must not mention drop-off');
+  assert.doesNotMatch(
+    getEl('bf-count-help').textContent,
+    /drop[\s-]?off/i,
+    'pickup count explanation must not mention drop-off',
+  );
   assert.match(getEl('bf-count-help').textContent, /pickup/i);
-  assert.doesNotMatch(getEl('bf-devices-label').textContent, /drop[\s-]?off|dropping off/i, 'pickup devices label must not mention drop-off');
+  assert.doesNotMatch(
+    getEl('bf-devices-label').textContent,
+    /drop[\s-]?off|dropping off/i,
+    'pickup devices label must not mention drop-off',
+  );
 
   getEl('bf-wipe').value = 'Includes laptops/PCs/drives needing priority data wipe';
   getEl('bf-wipe').dispatchEvent('change');
@@ -304,15 +324,31 @@ test('Step 4: select option labels are short, full explanations sit beneath each
 test('Step 5: mobile header puts Call / Text on its own line, body is 20px, no sub-16px key labels, and sticky header clearance is set', () => {
   const css = readCss();
   assert.match(css, /body\s*\{[^}]*font-size:\s*20px\b/s, 'body font-size must be 20px');
-  assert.doesNotMatch(css, /\.date-pill\s+\.dow\s*\{[^}]*font-size:\s*0\.[0-9]+rem/s, 'day labels must not be under 16px');
+  assert.doesNotMatch(
+    css,
+    /\.date-pill\s+\.dow\s*\{[^}]*font-size:\s*0\.[0-9]+rem/s,
+    'day labels must not be under 16px',
+  );
   assert.doesNotMatch(css, /\.contact-info\s*\{[^}]*font-size:\s*0\.[0-9]+rem/s, 'contact-info must not be under 16px');
-  assert.doesNotMatch(css, /\.contact-info\s+a\s*\{[^}]*font-size:\s*0\.[0-9]+rem/s, 'contact-info link must not be under 16px');
+  assert.doesNotMatch(
+    css,
+    /\.contact-info\s+a\s*\{[^}]*font-size:\s*0\.[0-9]+rem/s,
+    'contact-info link must not be under 16px',
+  );
 
   const media1120Start = css.indexOf('@media (max-width: 1120px)');
   assert.ok(media1120Start !== -1, '@media (max-width: 1120px) must exist');
   const mediaTail = css.slice(media1120Start);
-  assert.match(mediaTail, /\.header-inner\s*\{[^}]*flex-wrap:\s*wrap\b/s, 'mobile header-inner must wrap onto a second line');
-  assert.match(mediaTail, /\.header-right\s*\{[^}]*(?:flex:\s*0\s+0\s+100%|width:\s*100%)/s, 'mobile header-right must take its own full line');
+  assert.match(
+    mediaTail,
+    /\.header-inner\s*\{[^}]*flex-wrap:\s*wrap\b/s,
+    'mobile header-inner must wrap onto a second line',
+  );
+  assert.match(
+    mediaTail,
+    /\.header-right\s*\{[^}]*(?:flex:\s*0\s+0\s+100%|width:\s*100%)/s,
+    'mobile header-right must take its own full line',
+  );
 });
 
 test('Eyes gate honesty: every data:image/svg+xml <img> in index.html decodes to valid XML with explicit width and height', () => {

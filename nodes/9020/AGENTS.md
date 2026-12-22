@@ -3,6 +3,7 @@
 **STATUS: RETIRED HARDWARE NODE RECORD (DO NOT RUN OR SCHEDULE WORKLOADS HERE).**
 
 This legacy node has been permanently decommissioned. The active `Trollz1004` fleet runs on **two nodes only** as defined in `ops/fleet/fleet-map.json` and `docs/house/NODES.md`:
+
 - **Alienware** (`192.168.0.40`): Workshop, DREAM Engine (`:9180`), Lead-Gen Studio (`:8392`), Media/TTS Worker (`:8391`), OPSis Studio (`:8390`), Free Claude Code (`:8082`).
 - **T5500** (`192.168.0.15`): Front-of-House, Mission OS (`:3130`), OmniRoute (`:20128`), Hermes (`:8643` / `:9119`), Shared `ai-memory` MCP (`:49374`), Production Domains.
 

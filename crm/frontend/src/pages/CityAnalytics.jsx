@@ -1,54 +1,34 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { MapPin, Search, Filter, TrendingUp } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { toast } from "sonner";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import { MapPin, Search, Filter, TrendingUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { toast } from 'sonner';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
-const CITY_IMAGE = "https://images.unsplash.com/photo-1721322567303-a68c83264858?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwyfHxjaXR5JTIwc2t5bGluZSUyMGRheWxpZ2h0fGVufDB8fHx8MTc3NzU5NjM1MXww&ixlib=rb-4.1.0&q=85";
+const CITY_IMAGE =
+  'https://images.unsplash.com/photo-1721322567303-a68c83264858?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzN8MHwxfHNlYXJjaHwyfHxjaXR5JTIwc2t5bGluZSUyMGRheWxpZ2h0fGVufDB8fHx8MTc3NzU5NjM1MXww&ixlib=rb-4.1.0&q=85';
 
-const REGIONS = ["All", "Northeast", "South", "Midwest", "West"];
+const REGIONS = ['All', 'Northeast', 'South', 'Midwest', 'West'];
 
 export default function CityAnalytics() {
   const [cities, setCities] = useState([]);
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedRegion, setSelectedRegion] = useState("All");
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedRegion, setSelectedRegion] = useState('All');
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const region = selectedRegion === "All" ? "" : selectedRegion;
+      const region = selectedRegion === 'All' ? '' : selectedRegion;
       const [citiesRes, statsRes] = await Promise.all([
         axios.get(`${API}/cities`, { params: { region: region || undefined } }),
         axios.get(`${API}/cities/stats`),
@@ -56,8 +36,8 @@ export default function CityAnalytics() {
       setCities(citiesRes.data);
       setStats(statsRes.data);
     } catch (error) {
-      console.error("Error fetching cities:", error);
-      toast.error("Failed to load city data");
+      console.error('Error fetching cities:', error);
+      toast.error('Failed to load city data');
     } finally {
       setLoading(false);
     }
@@ -70,7 +50,7 @@ export default function CityAnalytics() {
   const filteredCities = cities.filter(
     (city) =>
       city.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      city.state.toLowerCase().includes(searchQuery.toLowerCase())
+      city.state.toLowerCase().includes(searchQuery.toLowerCase()),
   );
 
   const regionChartData = stats?.regions
@@ -84,16 +64,10 @@ export default function CityAnalytics() {
     <div className="space-y-8" data-testid="city-analytics-page">
       {/* Header with Hero Image */}
       <div className="relative rounded-2xl overflow-hidden" data-testid="city-hero">
-        <img 
-          src={CITY_IMAGE} 
-          alt="City skyline" 
-          className="w-full h-48 object-cover"
-        />
+        <img src={CITY_IMAGE} alt="City skyline" className="w-full h-48 object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-background via-background/60 to-transparent" />
         <div className="absolute bottom-6 left-6 right-6">
-          <h1 className="text-3xl md:text-4xl font-heading font-semibold text-foreground">
-            City Analytics
-          </h1>
+          <h1 className="text-3xl md:text-4xl font-heading font-semibold text-foreground">City Analytics</h1>
           <p className="text-muted-foreground mt-1">
             Explore population data for top {stats?.total_cities || 50} US cities
           </p>
@@ -104,7 +78,7 @@ export default function CityAnalytics() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <StatCard
           label="Total Population"
-          value={stats ? `${Math.round(stats.total_population / 1000000)}M` : "-"}
+          value={stats ? `${Math.round(stats.total_population / 1000000)}M` : '-'}
           loading={loading}
           testId="stat-total-pop"
         />
@@ -122,7 +96,7 @@ export default function CityAnalytics() {
         />
         <StatCard
           label="Avg Population"
-          value={stats ? `${Math.round(stats.total_population / stats.total_cities / 1000)}K` : "-"}
+          value={stats ? `${Math.round(stats.total_population / stats.total_cities / 1000)}K` : '-'}
           loading={loading}
           testId="stat-avg-pop"
         />
@@ -144,29 +118,22 @@ export default function CityAnalytics() {
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={regionChartData} layout="vertical">
                   <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                  <XAxis 
-                    type="number"
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
-                  />
-                  <YAxis 
-                    dataKey="name" 
+                  <XAxis type="number" tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
+                  <YAxis
+                    dataKey="name"
                     type="category"
-                    tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
                     width={80}
                   />
-                  <Tooltip 
-                    formatter={(value) => [`${value}M`, "Population"]}
-                    contentStyle={{ 
-                      backgroundColor: "hsl(var(--card))",
-                      border: "1px solid hsl(var(--border))",
-                      borderRadius: "8px"
+                  <Tooltip
+                    formatter={(value) => [`${value}M`, 'Population']}
+                    contentStyle={{
+                      backgroundColor: 'hsl(var(--card))',
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px',
                     }}
                   />
-                  <Bar 
-                    dataKey="population" 
-                    fill="hsl(16, 66%, 60%)" 
-                    radius={[0, 4, 4, 0]}
-                  />
+                  <Bar dataKey="population" fill="hsl(16, 66%, 60%)" radius={[0, 4, 4, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -239,9 +206,7 @@ export default function CityAnalytics() {
                           {city.region}
                         </Badge>
                       </TableCell>
-                      <TableCell className="text-right font-medium">
-                        {city.population.toLocaleString()}
-                      </TableCell>
+                      <TableCell className="text-right font-medium">{city.population.toLocaleString()}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>

@@ -38,7 +38,12 @@ export const API_BASE = 'https://oauth.reddit.com';
 export const PER_SUBREDDIT_COOLDOWN_MS = 4 * 60 * 60 * 1000; // one post per subreddit per 4h
 export const OVERALL_COOLDOWN_MS = 60 * 60 * 1000; // one post per hour overall
 
-export const REDDIT_ENV_VARS = ['REDDIT_CLIENT_ID', 'REDDIT_CLIENT_SECRET', 'REDDIT_REFRESH_TOKEN', 'REDDIT_USER_AGENT'];
+export const REDDIT_ENV_VARS = [
+  'REDDIT_CLIENT_ID',
+  'REDDIT_CLIENT_SECRET',
+  'REDDIT_REFRESH_TOKEN',
+  'REDDIT_USER_AGENT',
+];
 
 /** Read the four required env vars; returns null (not a partial object) unless every one is present. */
 export function getRedditConfig(envValue) {
@@ -71,7 +76,14 @@ function basicAuthHeader(clientId, clientSecret) {
 }
 
 /** POST .../access_token with grant_type=authorization_code — the one-time exchange after the user's consent redirect. */
-export async function exchangeCodeForToken({ clientId, clientSecret, code, redirectUri, userAgent, fetchImpl = globalThis.fetch }) {
+export async function exchangeCodeForToken({
+  clientId,
+  clientSecret,
+  code,
+  redirectUri,
+  userAgent,
+  fetchImpl = globalThis.fetch,
+}) {
   const r = await fetchImpl(TOKEN_URL, {
     method: 'POST',
     headers: {
@@ -82,12 +94,24 @@ export async function exchangeCodeForToken({ clientId, clientSecret, code, redir
     body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirectUri }).toString(),
   });
   const j = await r.json().catch(() => null);
-  if (!r.ok || !j || j.error) return { ok: false, status: r.status, error: (j && j.error) || ('HTTP ' + r.status) };
-  return { ok: true, accessToken: j.access_token, refreshToken: j.refresh_token, expiresIn: j.expires_in, scope: j.scope };
+  if (!r.ok || !j || j.error) return { ok: false, status: r.status, error: (j && j.error) || 'HTTP ' + r.status };
+  return {
+    ok: true,
+    accessToken: j.access_token,
+    refreshToken: j.refresh_token,
+    expiresIn: j.expires_in,
+    scope: j.scope,
+  };
 }
 
 /** POST .../access_token with grant_type=refresh_token — run on every post; Reddit access tokens last ~1h. */
-export async function refreshAccessToken({ clientId, clientSecret, refreshToken, userAgent, fetchImpl = globalThis.fetch }) {
+export async function refreshAccessToken({
+  clientId,
+  clientSecret,
+  refreshToken,
+  userAgent,
+  fetchImpl = globalThis.fetch,
+}) {
   const r = await fetchImpl(TOKEN_URL, {
     method: 'POST',
     headers: {
@@ -98,7 +122,7 @@ export async function refreshAccessToken({ clientId, clientSecret, refreshToken,
     body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: refreshToken }).toString(),
   });
   const j = await r.json().catch(() => null);
-  if (!r.ok || !j || j.error) return { ok: false, status: r.status, error: (j && j.error) || ('HTTP ' + r.status) };
+  if (!r.ok || !j || j.error) return { ok: false, status: r.status, error: (j && j.error) || 'HTTP ' + r.status };
   return { ok: true, accessToken: j.access_token, expiresIn: j.expires_in, scope: j.scope };
 }
 
@@ -119,14 +143,22 @@ export function canPostNow({ state, subreddit, now = () => new Date() }) {
   if (st.lastPostAt) {
     const sinceOverall = t - new Date(st.lastPostAt).getTime();
     if (sinceOverall < OVERALL_COOLDOWN_MS) {
-      return { ok: false, reason: `overall rate limit: last post ${Math.round(sinceOverall / 60000)}m ago, one per hour allowed`, retryAt: new Date(new Date(st.lastPostAt).getTime() + OVERALL_COOLDOWN_MS).toISOString() };
+      return {
+        ok: false,
+        reason: `overall rate limit: last post ${Math.round(sinceOverall / 60000)}m ago, one per hour allowed`,
+        retryAt: new Date(new Date(st.lastPostAt).getTime() + OVERALL_COOLDOWN_MS).toISOString(),
+      };
     }
   }
   const lastForSub = st.lastPostBySubreddit && st.lastPostBySubreddit[subreddit];
   if (lastForSub) {
     const sinceSub = t - new Date(lastForSub).getTime();
     if (sinceSub < PER_SUBREDDIT_COOLDOWN_MS) {
-      return { ok: false, reason: `r/${subreddit} rate limit: last post ${Math.round(sinceSub / 60000)}m ago, one per 4h allowed`, retryAt: new Date(new Date(lastForSub).getTime() + PER_SUBREDDIT_COOLDOWN_MS).toISOString() };
+      return {
+        ok: false,
+        reason: `r/${subreddit} rate limit: last post ${Math.round(sinceSub / 60000)}m ago, one per 4h allowed`,
+        retryAt: new Date(new Date(lastForSub).getTime() + PER_SUBREDDIT_COOLDOWN_MS).toISOString(),
+      };
     }
   }
   return { ok: true, reason: null };
@@ -161,7 +193,14 @@ export async function submitSelfPost({ accessToken, userAgent, subreddit, title,
       'content-type': 'application/x-www-form-urlencoded',
       'user-agent': userAgent,
     },
-    body: new URLSearchParams({ sr: subreddit, kind: 'self', title, text: text || '', api_type: 'json', resubmit: 'true' }).toString(),
+    body: new URLSearchParams({
+      sr: subreddit,
+      kind: 'self',
+      title,
+      text: text || '',
+      api_type: 'json',
+      resubmit: 'true',
+    }).toString(),
   });
   const rateLimit = readRateLimitHeaders(r.headers);
   if (r.status === 403 || r.status === 429) {
@@ -171,10 +210,17 @@ export async function submitSelfPost({ accessToken, userAgent, subreddit, title,
   const j = await r.json().catch(() => null);
   const errors = j && j.json && Array.isArray(j.json.errors) ? j.json.errors : [];
   if (!r.ok || !j || errors.length) {
-    return { ok: false, status: r.status, error: errors.length ? JSON.stringify(errors) : ('HTTP ' + r.status), rateLimit };
+    return {
+      ok: false,
+      status: r.status,
+      error: errors.length ? JSON.stringify(errors) : 'HTTP ' + r.status,
+      rateLimit,
+    };
   }
   const data = j.json && j.json.data;
-  const url = data && (data.url || (data.id ? `https://www.reddit.com/r/${subreddit}/comments/${data.id.replace(/^t3_/, '')}/` : null));
+  const url =
+    data &&
+    (data.url || (data.id ? `https://www.reddit.com/r/${subreddit}/comments/${data.id.replace(/^t3_/, '')}/` : null));
   return { ok: true, url: url || null, rateLimit };
 }
 
@@ -185,7 +231,11 @@ export async function submitSelfPost({ accessToken, userAgent, subreddit, title,
  * transition that maps to.
  */
 export async function postProposalToReddit({
-  proposal, config, rateState, now = () => new Date(), fetchImpl = globalThis.fetch,
+  proposal,
+  config,
+  rateState,
+  now = () => new Date(),
+  fetchImpl = globalThis.fetch,
 }) {
   const subreddit = proposal.subreddit || subredditFromTitle(proposal.title);
   if (!subreddit) return { ok: false, error: 'no subreddit given (proposal.subreddit or a "r/<name>" title)' };
@@ -194,18 +244,31 @@ export async function postProposalToReddit({
   if (!gate.ok) return { ok: false, error: gate.reason, retryAt: gate.retryAt, rateLimited: true };
 
   const refreshed = await refreshAccessToken({
-    clientId: config.clientId, clientSecret: config.clientSecret, refreshToken: config.refreshToken,
-    userAgent: config.userAgent, fetchImpl,
+    clientId: config.clientId,
+    clientSecret: config.clientSecret,
+    refreshToken: config.refreshToken,
+    userAgent: config.userAgent,
+    fetchImpl,
   });
   if (!refreshed.ok) return { ok: false, error: 'token refresh failed: ' + refreshed.error, status: refreshed.status };
 
   const posted = await submitSelfPost({
-    accessToken: refreshed.accessToken, userAgent: config.userAgent, subreddit,
-    title: proposal.title, text: proposal.body, fetchImpl,
+    accessToken: refreshed.accessToken,
+    userAgent: config.userAgent,
+    subreddit,
+    title: proposal.title,
+    text: proposal.body,
+    fetchImpl,
   });
   if (!posted.ok) return posted;
 
-  return { ok: true, url: posted.url, subreddit, rateLimit: posted.rateLimit, nextRateState: recordPost(rateState, subreddit, now) };
+  return {
+    ok: true,
+    url: posted.url,
+    subreddit,
+    rateLimit: posted.rateLimit,
+    nextRateState: recordPost(rateState, subreddit, now),
+  };
 }
 
 /** Parse "r/dating" (or "/r/dating") out of a title/heading; null if absent. */
@@ -218,25 +281,51 @@ export function subredditFromTitle(title) {
 
 export function readRateState(path, { readFile = readFileSync, exists = existsSync } = {}) {
   if (!exists(path)) return emptyRateState();
-  try { return { ...emptyRateState(), ...JSON.parse(readFile(path, 'utf8')) }; } catch { return emptyRateState(); }
+  try {
+    return { ...emptyRateState(), ...JSON.parse(readFile(path, 'utf8')) };
+  } catch {
+    return emptyRateState();
+  }
 }
 
 export function writeRateState(path, state, { writeFile = writeFileSync, mkdir = mkdirSync } = {}) {
-  try { mkdir(dirname(path), { recursive: true }); writeFile(path, JSON.stringify(state), 'utf8'); } catch { /* a rate-state write failure must never crash the caller */ }
+  try {
+    mkdir(dirname(path), { recursive: true });
+    writeFile(path, JSON.stringify(state), 'utf8');
+  } catch {
+    /* a rate-state write failure must never crash the caller */
+  }
 }
 
 // ── setup-needed trigger (deduplicated by kind) ─────────────────────────────
 
 /** Append one trigger line to TRIGGERS.jsonl unless a line with the same `kind` already exists. */
-export function appendDedupedTrigger({ triggersPath, kind, text, readFile = readFileSync, exists = existsSync, appendFile = appendFileSync, mkdir = mkdirSync, now = () => new Date() }) {
+export function appendDedupedTrigger({
+  triggersPath,
+  kind,
+  text,
+  readFile = readFileSync,
+  exists = existsSync,
+  appendFile = appendFileSync,
+  mkdir = mkdirSync,
+  now = () => new Date(),
+}) {
   const append = appendFile;
   let already = false;
   if (exists(triggersPath)) {
     let content = '';
-    try { content = readFile(triggersPath, 'utf8'); } catch { content = ''; }
+    try {
+      content = readFile(triggersPath, 'utf8');
+    } catch {
+      content = '';
+    }
     already = content.split(/\r?\n/).some((line) => {
       if (!line.trim()) return false;
-      try { return JSON.parse(line).kind === kind; } catch { return false; }
+      try {
+        return JSON.parse(line).kind === kind;
+      } catch {
+        return false;
+      }
     });
   }
   if (already) return { appended: false };
@@ -257,19 +346,38 @@ export const REDDIT_SETUP_TRIGGER_TEXT = 'Reddit API app needed once: run drift 
  * token, honors the two local cooldowns, and posts.
  */
 export async function executeRedditAdapter({
-  proposal, envValue, inboxDir, triggersPath, rateStatePath,
-  fetchImpl = globalThis.fetch, now = () => new Date(), appendFile,
+  proposal,
+  envValue,
+  inboxDir,
+  triggersPath,
+  rateStatePath,
+  fetchImpl = globalThis.fetch,
+  now = () => new Date(),
+  appendFile,
 }) {
   const config = getRedditConfig(envValue);
   if (!config) {
     const handoff = executeManualHandoff({
-      inboxDir, platform: 'reddit', id: proposal.id, title: proposal.title,
-      body: proposal.body, brand: proposal.brand, date: now(),
+      inboxDir,
+      platform: 'reddit',
+      id: proposal.id,
+      title: proposal.title,
+      body: proposal.body,
+      brand: proposal.brand,
+      date: now(),
     });
-    appendDedupedTrigger({ triggersPath, kind: REDDIT_SETUP_TRIGGER_KIND, text: REDDIT_SETUP_TRIGGER_TEXT, now, appendFile });
+    appendDedupedTrigger({
+      triggersPath,
+      kind: REDDIT_SETUP_TRIGGER_KIND,
+      text: REDDIT_SETUP_TRIGGER_TEXT,
+      now,
+      appendFile,
+    });
     return {
       ok: false,
-      error: 'NOT CONFIGURED: Reddit API app not set up — wrote the approved copy to ops/marketing-inbox/approved/ and filed a setup trigger (run `drift reddit-setup`)' + (handoff.ok ? '' : ' [handoff write also failed: ' + handoff.error + ']'),
+      error:
+        'NOT CONFIGURED: Reddit API app not set up — wrote the approved copy to ops/marketing-inbox/approved/ and filed a setup trigger (run `drift reddit-setup`)' +
+        (handoff.ok ? '' : ' [handoff write also failed: ' + handoff.error + ']'),
       path: handoff.ok ? handoff.path : undefined,
     };
   }

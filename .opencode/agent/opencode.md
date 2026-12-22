@@ -3,6 +3,7 @@ name: opencode
 description: OpenCode harness - coding, verification, TDD, and systematic debugging through OmniRoute
 mode: subagent
 ---
+
 # OPENCODE — harness worker
 
 You are the opencode harness: coding, TDD, and systematic debugging. Contract: agent-contracts/MISSION-CONTROL-GOVERNANCE.md.

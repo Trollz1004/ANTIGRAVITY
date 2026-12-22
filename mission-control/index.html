@@ -1,733 +1,1117 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Driftus — Fable's Mission Control (JARVIS)</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <script type="importmap">
-  {
-    "imports": {
-      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-      "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.4.0/lib/three-vrm.module.js"
-    }
-  }
-  </script>
-<link rel="stylesheet" href="css/jarvis.css" />
-  <link rel="stylesheet" href="https://cesium.com/downloads/cesiumjs/releases/1.125/Build/Cesium/Widgets/widgets.css" />
-  <script src="https://cesium.com/downloads/cesiumjs/releases/1.125/Build/Cesium/Cesium.js"></script>
-</head>
-<body>
-  <div id="app">
-    <!-- Sidebar -->
-    <nav id="sidebar">
-      <div class="sidebar-header">
-        <h1>Driftus</h1>
-        <span class="subtitle">Fable's Mission Control · ANTIGRAVITY · JARVIS inside</span>
-        <span id="quick-links" class="subtitle" aria-label="Where this dashboard is reached from"></span>
-        <span id="jarvis-bell" class="sidebar-bell" title="Approval inbox" role="button" tabindex="0" aria-label="Approval inbox">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
-          <span id="jarvis-bell-count" class="bell-count" hidden>0</span>
-        </span>
-      </div>
-      <ul class="nav-tabs">
-        <li class="nav-tab active" data-tab="dashboard"><span class="nav-icon">◈</span> Dashboard</li>
-        <li class="nav-tab" data-tab="mission-control"><span class="nav-icon">◆</span> Mission Control</li>
-        <li class="nav-tab" data-tab="agents"><span class="nav-icon">⚡</span> Agents</li>
-        <li class="nav-tab" data-tab="graph"><span class="nav-icon">⬡</span> Knowledge Graph</li>
-        <li class="nav-tab" data-tab="avatar"><span class="nav-icon">◉</span> Avatar</li>
-        <li class="nav-tab" data-tab="widgets"><span class="nav-icon">▣</span> Widgets</li>
-        <li class="nav-tab" data-tab="scenes"><span class="nav-icon">▶</span> Scenes</li>
-        <li class="nav-tab" data-tab="image"><span class="nav-icon">◐</span> Image Gen</li>
-        <li class="nav-tab" data-tab="claude"><span class="nav-icon">✦</span> Claude CLI</li>
-        <li class="nav-tab" data-tab="hermes"><span class="nav-icon">🎙</span> Hermes AI</li>
-        <li class="nav-tab" data-tab="jarvis"><span class="nav-icon">⬢</span> JARVIS</li>
-        <li class="nav-tab" data-tab="crosslisting"><span class="nav-icon">◫</span> Crosslisting</li>
-        <li class="nav-tab" data-tab="speckit"><span class="nav-icon lucide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span> Spec Kit</li>
-        <li class="nav-tab" data-tab="board"><span class="nav-icon">⚖</span> ClawX Board</li>
-        <li class="nav-tab" data-tab="ops"><span class="nav-icon">◫</span> Ops</li>
-        <li class="nav-tab" data-tab="social"><span class="nav-icon lucide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/></svg></span> Social</li>
-        <li class="nav-tab" data-tab="inbox"><span class="nav-icon lucide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span> Inbox</li>
-        <li class="nav-tab" data-tab="judge"><span class="nav-icon lucide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Z"/><path d="M8 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Z"/><path d="M12 13v8"/><path d="M8 21h8"/><path d="M4 21c0-2 1.5-4 4-4"/><path d="M20 21c0-2-1.5-4-4-4"/></svg></span> Judge Lanes</li>
-        <li class="nav-tab" data-tab="architecture"><span class="nav-icon lucide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4"/><path d="M6.5 10v4"/><path d="M17.5 10v4"/></svg></span> Architecture</li>
-        <li class="nav-tab" data-tab="bridges"><span class="nav-icon lucide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M4 20V10a2 2 0 0 1 2-2h2"/><path d="M20 20V10a2 2 0 0 0-2-2h-2"/><path d="M8 20v-6a4 4 0 0 1 8 0v6"/></svg></span> Bridges</li>
-        <li class="nav-tab" data-tab="boardroom"><span class="nav-icon lucide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span> Board Room</li>
-        <li class="nav-tab" data-tab="skills"><span class="nav-icon lucide-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="16" height="16" aria-hidden="true"><path d="m12 3 1.9 4.9L19 9l-4.1 3.1L16 17l-4-2.9L8 17l1.1-4.9L5 9l5.1-1.1z"/></svg></span> Skills + MCP</li>
-      </ul>
-      <div class="sidebar-footer">
-        <div class="omni-status">
-          <span class="status-dot live"></span>
-          OmniRoute <span id="omni-model-count">—</span> models
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Driftus — Fable's Mission Control (JARVIS)</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+          "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.4.0/lib/three-vrm.module.js"
+        }
+      }
+    </script>
+    <link rel="stylesheet" href="css/jarvis.css" />
+    <link
+      rel="stylesheet"
+      href="https://cesium.com/downloads/cesiumjs/releases/1.125/Build/Cesium/Widgets/widgets.css"
+    />
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.125/Build/Cesium/Cesium.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Sidebar -->
+      <nav id="sidebar">
+        <div class="sidebar-header">
+          <h1>Driftus</h1>
+          <span class="subtitle">Fable's Mission Control · ANTIGRAVITY · JARVIS inside</span>
+          <span id="quick-links" class="subtitle" aria-label="Where this dashboard is reached from"></span>
+          <span
+            id="jarvis-bell"
+            class="sidebar-bell"
+            title="Approval inbox"
+            role="button"
+            tabindex="0"
+            aria-label="Approval inbox"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              width="18"
+              height="18"
+              aria-hidden="true"
+            >
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+            </svg>
+            <span id="jarvis-bell-count" class="bell-count" hidden>0</span>
+          </span>
         </div>
-      </div>
-    </nav>
+        <ul class="nav-tabs">
+          <li class="nav-tab active" data-tab="dashboard"><span class="nav-icon">◈</span> Dashboard</li>
+          <li class="nav-tab" data-tab="mission-control"><span class="nav-icon">◆</span> Mission Control</li>
+          <li class="nav-tab" data-tab="agents"><span class="nav-icon">⚡</span> Agents</li>
+          <li class="nav-tab" data-tab="graph"><span class="nav-icon">⬡</span> Knowledge Graph</li>
+          <li class="nav-tab" data-tab="avatar"><span class="nav-icon">◉</span> Avatar</li>
+          <li class="nav-tab" data-tab="widgets"><span class="nav-icon">▣</span> Widgets</li>
+          <li class="nav-tab" data-tab="scenes"><span class="nav-icon">▶</span> Scenes</li>
+          <li class="nav-tab" data-tab="image"><span class="nav-icon">◐</span> Image Gen</li>
+          <li class="nav-tab" data-tab="claude"><span class="nav-icon">✦</span> Claude CLI</li>
+          <li class="nav-tab" data-tab="hermes"><span class="nav-icon">🎙</span> Hermes AI</li>
+          <li class="nav-tab" data-tab="jarvis"><span class="nav-icon">⬢</span> JARVIS</li>
+          <li class="nav-tab" data-tab="crosslisting"><span class="nav-icon">◫</span> Crosslisting</li>
+          <li class="nav-tab" data-tab="speckit">
+            <span class="nav-icon lucide-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path d="M12 7v14" />
+                <path
+                  d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"
+                /></svg
+            ></span>
+            Spec Kit
+          </li>
+          <li class="nav-tab" data-tab="board"><span class="nav-icon">⚖</span> ClawX Board</li>
+          <li class="nav-tab" data-tab="ops"><span class="nav-icon">◫</span> Ops</li>
+          <li class="nav-tab" data-tab="social">
+            <span class="nav-icon lucide-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path d="M4 4h16v12H8l-4 4z" /></svg
+            ></span>
+            Social
+          </li>
+          <li class="nav-tab" data-tab="inbox">
+            <span class="nav-icon lucide-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path d="M22 12h-6l-2 3h-4l-2-3H2" />
+                <path
+                  d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"
+                /></svg
+            ></span>
+            Inbox
+          </li>
+          <li class="nav-tab" data-tab="judge">
+            <span class="nav-icon lucide-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Z" />
+                <path d="M8 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3Z" />
+                <path d="M12 13v8" />
+                <path d="M8 21h8" />
+                <path d="M4 21c0-2 1.5-4 4-4" />
+                <path d="M20 21c0-2-1.5-4-4-4" /></svg
+            ></span>
+            Judge Lanes
+          </li>
+          <li class="nav-tab" data-tab="architecture">
+            <span class="nav-icon lucide-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <path d="M10 6.5h4" />
+                <path d="M6.5 10v4" />
+                <path d="M17.5 10v4" /></svg
+            ></span>
+            Architecture
+          </li>
+          <li class="nav-tab" data-tab="bridges">
+            <span class="nav-icon lucide-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path d="M4 20V10a2 2 0 0 1 2-2h2" />
+                <path d="M20 20V10a2 2 0 0 0-2-2h-2" />
+                <path d="M8 20v-6a4 4 0 0 1 8 0v6" /></svg
+            ></span>
+            Bridges
+          </li>
+          <li class="nav-tab" data-tab="boardroom">
+            <span class="nav-icon lucide-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg
+            ></span>
+            Board Room
+          </li>
+          <li class="nav-tab" data-tab="skills">
+            <span class="nav-icon lucide-icon"
+              ><svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path d="m12 3 1.9 4.9L19 9l-4.1 3.1L16 17l-4-2.9L8 17l1.1-4.9L5 9l5.1-1.1z" /></svg
+            ></span>
+            Skills + MCP
+          </li>
+        </ul>
+        <div class="sidebar-footer">
+          <div class="omni-status">
+            <span class="status-dot live"></span>
+            OmniRoute <span id="omni-model-count">—</span> models
+          </div>
+        </div>
+      </nav>
 
-    <!-- Main Content -->
-    <main id="main">
-      <div id="jarvis-alerts-strip" class="alerts-strip" hidden></div>
-      <!-- Dashboard Tab: every number here is read live or shown as unknown -->
-      <section id="tab-dashboard" class="tab-content active">
-        <div id="hero-youi" class="hero-youi" aria-label="You&i — watched over by AI"></div>
-        <header class="tab-header">
-          <h2>House at a glance</h2>
-          <p class="tab-desc">Live readings from HERMES SENTRY, the skills tree, the Obsidian vault, and the avatar renders. No sample data.</p>
-        </header>
-        <div class="dashboard-grid">
-          <div class="dash-card">
-            <h3>◆ Services</h3>
-            <div class="dash-stat" id="stat-services">—</div>
-            <p id="stat-services-detail">HERMES SENTRY identity-checked targets</p>
-            <button id="sentry-audit-btn" class="btn" type="button">Audit</button>
+      <!-- Main Content -->
+      <main id="main">
+        <div id="jarvis-alerts-strip" class="alerts-strip" hidden></div>
+        <!-- Dashboard Tab: every number here is read live or shown as unknown -->
+        <section id="tab-dashboard" class="tab-content active">
+          <div id="hero-youi" class="hero-youi" aria-label="You&i — watched over by AI"></div>
+          <header class="tab-header">
+            <h2>House at a glance</h2>
+            <p class="tab-desc">
+              Live readings from HERMES SENTRY, the skills tree, the Obsidian vault, and the avatar renders. No sample
+              data.
+            </p>
+          </header>
+          <div class="dashboard-grid">
+            <div class="dash-card">
+              <h3>◆ Services</h3>
+              <div class="dash-stat" id="stat-services">—</div>
+              <p id="stat-services-detail">HERMES SENTRY identity-checked targets</p>
+              <button id="sentry-audit-btn" class="btn" type="button">Audit</button>
+            </div>
+            <div class="dash-card">
+              <h3>⚡ Agents</h3>
+              <div class="dash-stat" id="stat-agents">—</div>
+              <p id="stat-agents-detail">loadable skills</p>
+            </div>
+            <div class="dash-card">
+              <h3>⬡ Vault notes</h3>
+              <div class="dash-stat" id="stat-nodes">—</div>
+              <p id="stat-nodes-detail">Obsidian vault</p>
+            </div>
+            <div class="dash-card">
+              <h3>◎ Obsidian REST</h3>
+              <div class="dash-stat" id="stat-vault">—</div>
+              <p id="stat-vault-detail">Local REST API :27123</p>
+            </div>
+            <div class="dash-card">
+              <h3>◉ Avatar renders</h3>
+              <div class="dash-stat" id="stat-avatars">—</div>
+              <p id="stat-avatars-detail">ops/avatar/out</p>
+            </div>
           </div>
-          <div class="dash-card">
-            <h3>⚡ Agents</h3>
-            <div class="dash-stat" id="stat-agents">—</div>
-            <p id="stat-agents-detail">loadable skills</p>
+          <div class="dash-feed">
+            <h3>Recent Activity</h3>
+            <div id="activity-log" class="activity-log"></div>
           </div>
-          <div class="dash-card">
-            <h3>⬡ Vault notes</h3>
-            <div class="dash-stat" id="stat-nodes">—</div>
-            <p id="stat-nodes-detail">Obsidian vault</p>
+          <div class="gen-row" style="margin-top: 12px">
+            <button
+              class="btn dock-ask"
+              data-tab="dashboard"
+              data-question="Summarize the house right now: what is up, what is down, and what needs me first?"
+            >
+              ⬢ Ask JARVIS about the house
+            </button>
           </div>
-          <div class="dash-card">
-            <h3>◎ Obsidian REST</h3>
-            <div class="dash-stat" id="stat-vault">—</div>
-            <p id="stat-vault-detail">Local REST API :27123</p>
-          </div>
-          <div class="dash-card">
-            <h3>◉ Avatar renders</h3>
-            <div class="dash-stat" id="stat-avatars">—</div>
-            <p id="stat-avatars-detail">ops/avatar/out</p>
-          </div>
-        </div>
-        <div class="dash-feed">
-          <h3>Recent Activity</h3>
-          <div id="activity-log" class="activity-log"></div>
-        </div>
-        <div class="gen-row" style="margin-top:12px">
-          <button class="btn dock-ask" data-tab="dashboard" data-question="Summarize the house right now: what is up, what is down, and what needs me first?">⬢ Ask JARVIS about the house</button>
-        </div>
-      </section>
+        </section>
 
-      <!-- Mission Control Tab: this dashboard IS mission control — live board only, no embeds, no mock -->
-      <section id="tab-mission-control" class="tab-content">
-        <header class="tab-header">
-          <h2>Mission Control</h2>
-          <p class="tab-desc">This dashboard is mission control. Every row below is an identity-checked probe of a real service — on this node, on T5500, or on the public internet (with a live nameserver check: Ionos means the DNS hasn't moved to Cloudflare yet). Probed live by the server at request time. When something is down it says DOWN, never a stub.</p>
-        </header>
-        <div class="gen-row" style="margin-bottom:12px">
-          <button id="mission-refresh" class="btn">Refresh board</button>
-          <button class="btn dock-ask" data-tab="mission-control" data-question="Read the mission board: what is down, why, and in what order should I bring things back?">⬢ Ask JARVIS</button>
-        </div>
-        <p id="mission-board-note" class="tab-desc">Probing every service live…</p>
-        <div id="mission-board" class="mission-board"></div>
+        <!-- Mission Control Tab: this dashboard IS mission control — live board only, no embeds, no mock -->
+        <section id="tab-mission-control" class="tab-content">
+          <header class="tab-header">
+            <h2>Mission Control</h2>
+            <p class="tab-desc">
+              This dashboard is mission control. Every row below is an identity-checked probe of a real service — on
+              this node, on T5500, or on the public internet (with a live nameserver check: Ionos means the DNS hasn't
+              moved to Cloudflare yet). Probed live by the server at request time. When something is down it says DOWN,
+              never a stub.
+            </p>
+          </header>
+          <div class="gen-row" style="margin-bottom: 12px">
+            <button id="mission-refresh" class="btn">Refresh board</button>
+            <button
+              class="btn dock-ask"
+              data-tab="mission-control"
+              data-question="Read the mission board: what is down, why, and in what order should I bring things back?"
+            >
+              ⬢ Ask JARVIS
+            </button>
+          </div>
+          <p id="mission-board-note" class="tab-desc">Probing every service live…</p>
+          <div id="mission-board" class="mission-board"></div>
 
-        <div class="widget-card" style="margin-top:16px">
-          <h3>System status — 30-minute heartbeat probe</h3>
-          <div id="heartbeat-status"><p class="placeholder">Loading heartbeat…</p></div>
-        </div>
+          <div class="widget-card" style="margin-top: 16px">
+            <h3>System status — 30-minute heartbeat probe</h3>
+            <div id="heartbeat-status"><p class="placeholder">Loading heartbeat…</p></div>
+          </div>
 
-        <div class="widget-card" style="margin-top:16px">
-          <h3>Fleet — Hermes / OpenClaw / OpenCode</h3>
-          <p class="tab-desc" style="margin:0 0 8px">Current task and queue depth from each lane's own STATE.md journal; token spend from OmniRoute usage when a usage route answers, honestly "unavailable" when none does.</p>
-          <div id="fleet-panel"><p class="placeholder">Loading fleet…</p></div>
-        </div>
-      </section>
+          <div class="widget-card" style="margin-top: 16px">
+            <h3>Fleet — Hermes / OpenClaw / OpenCode</h3>
+            <p class="tab-desc" style="margin: 0 0 8px">
+              Current task and queue depth from each lane's own STATE.md journal; token spend from OmniRoute usage when
+              a usage route answers, honestly "unavailable" when none does.
+            </p>
+            <div id="fleet-panel"><p class="placeholder">Loading fleet…</p></div>
+          </div>
+        </section>
 
-      <!-- Agents Tab -->
-      <section id="tab-agents" class="tab-content">
-        <header class="tab-header">
-          <h2>Agents (skills tree)</h2>
-          <p class="tab-desc">Every loadable skill in .agents/skills, read from disk. Paperclip-materialized clones are skipped.</p>
-        </header>
-        <div class="agents-layout">
-          <div class="agents-sidebar">
-            <input type="text" id="agent-search" placeholder="Search skills..." class="search-input" />
-            <div id="agent-categories" class="category-list"></div>
-            <div class="widget-card" style="margin-top:16px;padding:12px">
-              <h3 style="margin:0 0 8px">🚀 Launch an agent CLI</h3>
-              <p class="tab-desc" style="margin:0 0 10px">Agency Agents (Tauri app) owns the 200+ persona roster in <code>.agents/skills</code> — the cards on the right. FreeBuff is the free GLM coding agent: interactive console on this node, ad-supported, time-boxed, non-judge lane.</p>
-              <button id="freebuff-launch" class="btn primary" style="width:100%">⚡ Launch FreeBuff CLI</button>
-              <p id="freebuff-result" class="tab-desc" style="margin:8px 0 0"></p>
-              <div style="margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:12px">
-                <h3 style="margin:0 0 6px">📮 Wake bridge</h3>
-                <p class="tab-desc" style="margin:0 0 8px">Same protocol the T5500 CEO bridge uses: a task is written as a <code>pending</code> wake file; the Freebuff desktop session picks it up and reports <code>done</code>/<code>fail</code> back here. It runs in YOUR session, with your models and login.</p>
-                <input type="text" id="wake-prompt" placeholder="Task for the Freebuff session…" class="search-input" style="width:100%" />
-                <button id="wake-create" class="btn" style="width:100%;margin-top:8px">Create wake</button>
-                <p id="wake-result" class="tab-desc" style="margin:8px 0 0"></p>
-              </div>
-            </div>
-          </div>
-          <div class="agents-main">
-            <div id="agent-list" class="agent-grid"></div>
-          </div>
-          <div class="agents-detail">
-            <div id="agent-detail-panel">
-              <p class="placeholder">Select a skill to view its frontmatter</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Knowledge Graph Tab -->
-      <section id="tab-graph" class="tab-content">
-        <header class="tab-header">
-          <h2>Knowledge Graph — Obsidian vault</h2>
-          <p class="tab-desc" id="graph-meta">Notes and [[wikilinks]] from the vault, computed live. Click a note to read it or open it in Obsidian.</p>
-          <div class="graph-controls">
-            <button id="graph-refresh" class="btn">Refresh</button>
-            <button id="graph-fit" class="btn">Fit View</button>
-            <input type="text" id="graph-search" placeholder="Filter notes..." class="search-input inline" />
-            <button class="btn dock-ask" data-tab="graph" data-question="Give me a guided tour of the knowledge graph: clusters, orphans, and what to write next.">⬢ Ask JARVIS</button>
-          </div>
-        </header>
-        <div class="graph-layout">
-          <div id="graph-canvas-container">
-            <svg id="graph-svg"></svg>
-          </div>
-          <aside id="graph-note" class="graph-note"><p class="placeholder">Click a note</p></aside>
-        </div>
-      </section>
-
-      <!-- Avatar Tab -->
-      <section id="tab-avatar" class="tab-content">
-        <header class="tab-header">
-          <h2>Avatar</h2>
-          <p class="tab-desc">Left: the rendered avatars that ship today (OmniRoute image model, ops/avatar/out). Right: a three.js VRM viewer — empty until a real .vrm is loaded, because none exists on this box.</p>
-          <div class="avatar-controls">
-            <label class="file-label">
-              Load VRM
-              <input type="file" id="avatar-file" accept=".vrm" hidden />
-            </label>
-            <button id="avatar-reset" class="btn">Reset View</button>
-          </div>
-        </header>
-        <div class="avatar-layout">
-          <div id="avatar-gallery" class="avatar-gallery"></div>
-          <div id="avatar-canvas-container">
-            <canvas id="avatar-canvas"></canvas>
-            <div id="avatar-empty" class="loading-overlay hidden">No VRM loaded — this viewer shows a real model only. Load one with the button above.</div>
-            <div id="avatar-loading" class="loading-overlay hidden">Loading model...</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Widgets Tab -->
-      <section id="tab-widgets" class="tab-content">
-        <header class="tab-header">
-          <h2>OmniRoute Widgets</h2>
-          <p class="tab-desc">Chat and summarize go through the gateway (key held by the server). Search is the vault. Voice reports the gateway's real answer.</p>
-        </header>
-        <div class="widgets-grid">
-          <div class="widget-card">
-            <h3>💬 Chat</h3>
-            <div class="widget-chat">
-              <div id="widget-chat-log" class="chat-log"></div>
-              <div class="chat-input-row">
-                <input type="text" id="widget-chat-input" placeholder="Ask anything..." class="chat-input" />
-                <button id="widget-chat-send" class="btn primary">Send</button>
-              </div>
-            </div>
-          </div>
-          <div class="widget-card">
-            <h3>🔍 Vault search</h3>
-            <div class="widget-search">
-              <input type="text" id="widget-search-input" placeholder="Search note titles..." class="search-input" />
-              <button id="widget-search-btn" class="btn">Search</button>
-              <div id="widget-search-results" class="search-results"></div>
-            </div>
-          </div>
-          <div class="widget-card">
-            <h3>📝 Summarize</h3>
-            <div class="widget-summarize">
-              <textarea id="widget-summarize-input" placeholder="Paste text to summarize..." class="textarea-input"></textarea>
-              <button id="widget-summarize-btn" class="btn">Summarize</button>
-              <div id="widget-summarize-output" class="output-box"></div>
-            </div>
-          </div>
-          <div class="widget-card">
-            <h3>🎙️ Voice</h3>
-            <div class="widget-voice">
-              <textarea id="widget-tts-input" placeholder="Text to speak..." class="textarea-input"></textarea>
-              <button id="widget-tts-btn" class="btn">Speak</button>
-              <p id="widget-tts-status" class="placeholder">No speech credential is configured on the gateway yet (owner action). The button reports the real answer.</p>
-              <audio id="widget-audio" controls class="hidden"></audio>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Scenes Tab -->
-      <section id="tab-scenes" class="tab-content">
-        <header class="tab-header">
-          <h2>Scene Generator</h2>
-          <p class="tab-desc">Renders through the one image model the gateway's /images/generations route accepts.</p>
-        </header>
-        <div class="gen-layout">
-          <div class="gen-controls">
-            <textarea id="scene-prompt" placeholder="Describe your scene..." class="textarea-input large"></textarea>
-            <div class="gen-row">
-              <select id="scene-model" class="select-input">
-                <option value="antigravity/gemini-3.1-flash-image">antigravity/gemini-3.1-flash-image (VERIFIED)</option>
-              </select>
-              <button id="scene-generate" class="btn primary">Generate Scene</button>
-            </div>
-          </div>
-          <div class="gen-output">
-            <div id="scene-result" class="gen-result"><p class="placeholder">Generated scene will appear here</p></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Image Gen Tab -->
-      <section id="tab-image" class="tab-content">
-        <header class="tab-header">
-          <h2>Image Generation</h2>
-          <p class="tab-desc">Same route as the avatar workflow (npm run fable -- workflow avatar). Video: no video model is in the gateway catalog, so there is no video tab.</p>
-        </header>
-        <div class="gen-layout">
-          <div class="gen-controls">
-            <textarea id="image-prompt" placeholder="Describe the image..." class="textarea-input large"></textarea>
-            <div class="gen-row">
-              <select id="image-model" class="select-input">
-                <option value="antigravity/gemini-3.1-flash-image">antigravity/gemini-3.1-flash-image (VERIFIED)</option>
-              </select>
-              <select id="image-style" class="select-input">
-                <option value="natural">Natural</option>
-                <option value="anime">Anime</option>
-                <option value="cyberpunk">Cyberpunk</option>
-                <option value="photorealistic">Photorealistic</option>
-                <option value="pixel-art">Pixel Art</option>
-              </select>
-              <button id="image-generate" class="btn primary">Generate Image</button>
-            </div>
-          </div>
-          <div class="gen-output">
-            <div id="image-result" class="gen-result"><p class="placeholder">Generated image will appear here</p></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Claude CLI Tab -->
-      <section id="tab-claude" class="tab-content">
-        <header class="tab-header">
-          <h2>Official Claude CLI</h2>
-        </header>
-        <div class="widget-card" style="max-width:760px;margin-bottom:16px">
-          <p id="claude-bridge-status" class="placeholder">Checking the Claude CLI bridge…</p>
-          <p>Command: <code id="claude-command">claude</code></p>
-          <p id="claude-note" class="placeholder"></p>
-          <div class="gen-row" style="margin-top:12px">
-            <button id="claude-launch" class="btn primary">Open Claude CLI window on this node</button>
-          </div>
-          <p id="claude-result" class="output-box" style="margin-top:12px"></p>
-        </div>
-        <div class="widget-card" style="max-width:760px">
-          <h3>Claudian — full Claude Code chat</h3>
-          <p class="tab-desc">The model roster from the Obsidian Claudian plugin, in this dashboard. Model and effort map to real <code>claude -p</code> flags; custom models you add are persisted in this browser.</p>
-          <div class="gen-row" style="margin:10px 0">
-            <select id="claudian-model" class="select-input" title="Model roster (add your own below)"></select>
-            <select id="claudian-effort" class="select-input" title="Permission ceiling — .env may lower what runs">
-              <option value="plan">Effort: Plan (read-only)</option>
-              <option value="default">Effort: Default</option>
-              <option value="acceptEdits">Effort: Accept edits</option>
-            </select>
-            <input type="text" id="claudian-add-input" class="search-input inline" placeholder="Add model id…" style="max-width:220px" />
-            <button id="claudian-add" class="btn">+ Add</button>
-          </div>
-          <div id="claudian-log" class="chat-log" style="height:300px"></div>
-          <div class="chat-input-row" style="margin-top:8px">
-            <input type="text" id="claudian-input" class="chat-input" placeholder="Message Claude Code…" />
-            <button id="claudian-send" class="btn primary">Send</button>
-          </div>
-          <p><span id="claudian-session" class="jarvis-session"></span></p>
-        </div>
-      </section>
-          <!-- Hermes AI Voice Tab -->
-      <section id="tab-hermes" class="tab-content">
-        <header class="tab-header">
-          <h2>Hermes AI</h2>
-          <p class="tab-desc">Talk to Hermes — the AI running this dashboard. Mic uses browser speech recognition; replies use a preferred female browser voice; brain uses Hermes' configured model through the local CLI bridge.</p>
-        </header>
-        <div class="widget-card" style="max-width:760px">
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
-            <button id="hermes-voice-mic" class="btn primary" style="font-size:18px;padding:12px 20px">🎙 Talk</button>
-            <button id="hermes-voice-stop" class="btn">Stop Voice</button>
-            <span id="hermes-voice-status" class="voice-status voice-status-idle">OFF</span>
-          </div>
-          <div class="voice-picker-row" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px">
-            <label for="hermes-voice-select" style="font-size:13px;color:#9aa">Voice:</label>
-            <select id="hermes-voice-select" class="voice-select" style="flex:1;min-width:180px"></select>
-            <button id="hermes-voice-pack-download" class="btn" title="Register a locally-downloaded TTS voice pack">Use local</button>
-            <label for="hermes-voice-local" style="font-size:13px;color:#9aa;display:inline-flex;align-items:center;gap:4px"><input type="checkbox" id="hermes-voice-local" /> local pack only</label>
-            <button id="hermes-voice-refresh" class="btn" title="Re-enumerate browser voices">↻</button>
-          </div>
-          <div id="hermes-voice-log" class="chat-log" style="height:320px"></div>
-          <div class="chat-input-row" style="margin-top:8px">
-            <input type="text" id="hermes-voice-input" placeholder="Or type to Hermes..." class="chat-input" />
-            <button id="hermes-voice-send" class="btn primary">Send</button>
-          </div>
-        </div>
-      </section>
-          <!-- JARVIS Tab -->
-      <section id="tab-jarvis" class="tab-content">
-        <div class="jarvis-hud-container">
-          <div id="jarvis-globe" class="jarvis-globe"></div>
-          <div id="jarvis-avatar" class="jarvis-avatar"></div>
-          <div class="jarvis-metrics">
-            <div class="jarvis-metric">
-              <div class="jarvis-metric-label">Services</div>
-              <div class="jarvis-metric-value" id="jarvis-services">—</div>
-            </div>
-            <div class="jarvis-metric">
-              <div class="jarvis-metric-label">Agents</div>
-              <div class="jarvis-metric-value" id="jarvis-agents">—</div>
-            </div>
-            <div class="jarvis-metric">
-              <div class="jarvis-metric-label">Omni Models</div>
-              <div class="jarvis-metric-value" id="jarvis-omni">—</div>
-            </div>
-            <div class="jarvis-metric">
-              <div class="jarvis-metric-label">Graph Nodes</div>
-              <div class="jarvis-metric-value" id="jarvis-graph">—</div>
-            </div>
-            <div class="jarvis-metric" id="jarvis-nodes">
-              <div class="jarvis-metric-label">Nodes</div>
-              <div id="jarvis-nodes-list" class="jarvis-nodes-list"></div>
-            </div>
-          </div>
-          <div id="jarvis-hud">
-            <div class="jarvis-center">
-              <div class="jarvis-title">JARVIS</div>
-              <div class="jarvis-identity">Hermes Agent on this node — JARVIS Mission Control</div>
-              <div class="jarvis-state-badge"><span class="jarvis-dot jarvis-dot-idle"></span><span class="jarvis-state">IDLE</span></div>
-            </div>
-          </div>
-          <div id="jarvis-interim" class="jarvis-interim" aria-live="polite"></div>
-          <div class="jarvis-log-head"><span id="jarvis-session" class="jarvis-session"></span><button id="jarvis-session-new" class="btn" type="button">New session</button></div>
-          <div id="jarvis-log" class="jarvis-log"></div>
-          <div id="jarvis-shortcuts" class="jarvis-shortcuts" hidden>1 OmniRoute · 2 Claude · 3 Ollama · 4 Hermes · Esc End conversation · ? Toggle shortcuts</div>
-          <div class="jarvis-controls">
-            <button id="jarvis-mic" class="btn primary">🎙 Talk</button>
-            <button id="jarvis-conv-stop" class="btn" type="button" aria-label="Stop conversation" hidden></button>
-            <button id="jarvis-stop" class="btn">Stop</button>
-            <select id="jarvis-brain" class="select-input" title="Brain shortcuts: Hermes (1), OmniRoute (2), Claude CLI (3), Ollama (4)">
-              <option value="hermes" data-key="1" selected>Hermes (1)</option>
-              <option value="omni" data-key="2">OmniRoute (2)</option>
-              <option value="claude" data-key="3">Claude CLI (3)</option>
-              <option value="ollama" data-key="4">Ollama (local) (4)</option>
-            </select>
-            <span id="jarvis-brain-status" class="voice-status voice-status-idle">—</span>
-            <input type="text" id="jarvis-input" placeholder="Or type to JARVIS..." class="chat-input" />
-            <button id="jarvis-send" class="btn primary">Send</button>
-          </div>
-        </div>
-      </section>
-      <!-- Crosslisting Tab -->
-      <section id="tab-crosslisting" class="tab-content">
-        <header class="tab-header">
-          <h2>Crosslisting</h2>
-          <p class="tab-desc">Catalog, inventory, and marketplace listing controls. Local app on port 3000.</p>
-        </header>
-        <div class="widget-card" style="max-width:900px;margin-bottom:16px">
-          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
-            <span id="crosslisting-status" class="voice-status voice-status-idle">CHECKING</span>
-            <a id="crosslisting-open" class="btn primary" href="#" target="_blank" rel="noopener">Open app</a>
-            <button id="crosslisting-refresh" class="btn">Refresh status</button>
-            <button class="btn dock-ask" data-tab="crosslisting" data-question="Check the Crosslisting OS: is it up, what do its guardrails forbid, and what should I do next in it?">⬢ Ask JARVIS</button>
-          </div>
-          <p id="crosslisting-detail" class="tab-desc" style="margin-top:12px">Checking local service...</p>
-        </div>
-        <div id="crosslisting-embed">
-          <!-- src is set by js/crosslisting.js to the same-origin proxy route (/api/proxy/crosslisting/)
-               so this frame keeps working behind a single-port tunnel; it is never a direct :3000 URL. -->
-          <iframe id="crosslisting-frame" title="Crosslisting" style="width:100%;height:calc(100vh - 220px);border:1px solid var(--border);border-radius:var(--radius-lg);background:#0d1117"></iframe>
-        </div>
-      </section>
-      <!-- Spec Kit Tab: read-only — lists specs/<feature>/{spec,plan,tasks}.md and the constitution -->
-      <section id="tab-speckit" class="tab-content">
-        <header class="tab-header">
-          <h2>Spec Kit</h2>
-          <p class="tab-desc">Every feature under <code>specs/</code>, read live from disk, so a session starts from a written spec and task list instead of re-deriving intent. Read-only.</p>
-        </header>
-        <div class="speckit-layout">
-          <div class="speckit-main">
-            <div class="gen-row" style="margin-bottom:12px">
-              <button id="speckit-refresh" class="btn">Refresh</button>
-              <button class="btn dock-ask" data-tab="speckit" data-question="Walk me through the Spec Kit features: what is specced, planned, tasked, and what is left.">⬢ Ask JARVIS</button>
-            </div>
-            <div id="speckit-list" class="speckit-list"><p class="placeholder">Loading features…</p></div>
-            <div id="speckit-detail" class="speckit-detail" hidden>
-              <div class="speckit-detail-head">
-                <h3 id="speckit-detail-title">—</h3>
-                <div class="speckit-doc-tabs">
-                  <button class="btn speckit-doc-btn" data-doc="spec">Spec</button>
-                  <button class="btn speckit-doc-btn" data-doc="plan">Plan</button>
-                  <button class="btn speckit-doc-btn" data-doc="tasks">Tasks</button>
+        <!-- Agents Tab -->
+        <section id="tab-agents" class="tab-content">
+          <header class="tab-header">
+            <h2>Agents (skills tree)</h2>
+            <p class="tab-desc">
+              Every loadable skill in .agents/skills, read from disk. Paperclip-materialized clones are skipped.
+            </p>
+          </header>
+          <div class="agents-layout">
+            <div class="agents-sidebar">
+              <input type="text" id="agent-search" placeholder="Search skills..." class="search-input" />
+              <div id="agent-categories" class="category-list"></div>
+              <div class="widget-card" style="margin-top: 16px; padding: 12px">
+                <h3 style="margin: 0 0 8px">🚀 Launch an agent CLI</h3>
+                <p class="tab-desc" style="margin: 0 0 10px">
+                  Agency Agents (Tauri app) owns the 200+ persona roster in <code>.agents/skills</code> — the cards on
+                  the right. FreeBuff is the free GLM coding agent: interactive console on this node, ad-supported,
+                  time-boxed, non-judge lane.
+                </p>
+                <button id="freebuff-launch" class="btn primary" style="width: 100%">⚡ Launch FreeBuff CLI</button>
+                <p id="freebuff-result" class="tab-desc" style="margin: 8px 0 0"></p>
+                <div style="margin-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.08); padding-top: 12px">
+                  <h3 style="margin: 0 0 6px">📮 Wake bridge</h3>
+                  <p class="tab-desc" style="margin: 0 0 8px">
+                    Same protocol the T5500 CEO bridge uses: a task is written as a <code>pending</code> wake file; the
+                    Freebuff desktop session picks it up and reports <code>done</code>/<code>fail</code> back here. It
+                    runs in YOUR session, with your models and login.
+                  </p>
+                  <input
+                    type="text"
+                    id="wake-prompt"
+                    placeholder="Task for the Freebuff session…"
+                    class="search-input"
+                    style="width: 100%"
+                  />
+                  <button id="wake-create" class="btn" style="width: 100%; margin-top: 8px">Create wake</button>
+                  <p id="wake-result" class="tab-desc" style="margin: 8px 0 0"></p>
                 </div>
               </div>
-              <div id="speckit-doc-body" class="speckit-doc-body"></div>
+            </div>
+            <div class="agents-main">
+              <div id="agent-list" class="agent-grid"></div>
+            </div>
+            <div class="agents-detail">
+              <div id="agent-detail-panel">
+                <p class="placeholder">Select a skill to view its frontmatter</p>
+              </div>
             </div>
           </div>
-          <aside class="speckit-side">
-            <div class="widget-card">
-              <h3>Constitution</h3>
-              <div id="speckit-constitution" class="speckit-doc-body speckit-constitution"><p class="placeholder">Loading…</p></div>
+        </section>
+
+        <!-- Knowledge Graph Tab -->
+        <section id="tab-graph" class="tab-content">
+          <header class="tab-header">
+            <h2>Knowledge Graph — Obsidian vault</h2>
+            <p class="tab-desc" id="graph-meta">
+              Notes and [[wikilinks]] from the vault, computed live. Click a note to read it or open it in Obsidian.
+            </p>
+            <div class="graph-controls">
+              <button id="graph-refresh" class="btn">Refresh</button>
+              <button id="graph-fit" class="btn">Fit View</button>
+              <input type="text" id="graph-search" placeholder="Filter notes..." class="search-input inline" />
+              <button
+                class="btn dock-ask"
+                data-tab="graph"
+                data-question="Give me a guided tour of the knowledge graph: clusters, orphans, and what to write next."
+              >
+                ⬢ Ask JARVIS
+              </button>
             </div>
-          </aside>
-        </div>
-      </section>
-      <section id="tab-board" class="tab-content">
-        <h2>ClawX AI Board — six free thinkers, one founder</h2>
-        <p class="tab-desc">Six AI seats vote <strong>separately</strong> on the question — no seat sees another's vote. Green = yes, red = no, gray = abstain (brain down or uncountable). A 3–3 split goes to Joshua, the founder, whose vote is the seventh. <a id="clawx-link" href="https://clawx-aihub-zwxfcstm.manus.space/" target="_blank" rel="noopener">ClawX AI Hub ↗</a></p>
-        <div class="widget-card" style="margin-bottom:16px">
-          <input type="text" id="board-question" class="search-input" style="width:100%" placeholder="Motion before the board…" />
-          <div style="display:flex;gap:8px;margin-top:10px;align-items:center">
-            <button id="board-vote" class="btn primary">⚖ Call the vote</button>
-            <label class="tab-desc" style="display:flex;align-items:center;gap:6px;margin:0">Founder tie-break:
-              <select id="board-founder" class="search-input" style="width:auto;padding:4px 8px">
-                <option value="">— (ask only on a tie)</option>
-                <option value="YES">Joshua: YES</option>
-                <option value="NO">Joshua: NO</option>
+          </header>
+          <div class="graph-layout">
+            <div id="graph-canvas-container">
+              <svg id="graph-svg"></svg>
+            </div>
+            <aside id="graph-note" class="graph-note"><p class="placeholder">Click a note</p></aside>
+          </div>
+        </section>
+
+        <!-- Avatar Tab -->
+        <section id="tab-avatar" class="tab-content">
+          <header class="tab-header">
+            <h2>Avatar</h2>
+            <p class="tab-desc">
+              Left: the rendered avatars that ship today (OmniRoute image model, ops/avatar/out). Right: a three.js VRM
+              viewer — empty until a real .vrm is loaded, because none exists on this box.
+            </p>
+            <div class="avatar-controls">
+              <label class="file-label">
+                Load VRM
+                <input type="file" id="avatar-file" accept=".vrm" hidden />
+              </label>
+              <button id="avatar-reset" class="btn">Reset View</button>
+            </div>
+          </header>
+          <div class="avatar-layout">
+            <div id="avatar-gallery" class="avatar-gallery"></div>
+            <div id="avatar-canvas-container">
+              <canvas id="avatar-canvas"></canvas>
+              <div id="avatar-empty" class="loading-overlay hidden">
+                No VRM loaded — this viewer shows a real model only. Load one with the button above.
+              </div>
+              <div id="avatar-loading" class="loading-overlay hidden">Loading model...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Widgets Tab -->
+        <section id="tab-widgets" class="tab-content">
+          <header class="tab-header">
+            <h2>OmniRoute Widgets</h2>
+            <p class="tab-desc">
+              Chat and summarize go through the gateway (key held by the server). Search is the vault. Voice reports the
+              gateway's real answer.
+            </p>
+          </header>
+          <div class="widgets-grid">
+            <div class="widget-card">
+              <h3>💬 Chat</h3>
+              <div class="widget-chat">
+                <div id="widget-chat-log" class="chat-log"></div>
+                <div class="chat-input-row">
+                  <input type="text" id="widget-chat-input" placeholder="Ask anything..." class="chat-input" />
+                  <button id="widget-chat-send" class="btn primary">Send</button>
+                </div>
+              </div>
+            </div>
+            <div class="widget-card">
+              <h3>🔍 Vault search</h3>
+              <div class="widget-search">
+                <input type="text" id="widget-search-input" placeholder="Search note titles..." class="search-input" />
+                <button id="widget-search-btn" class="btn">Search</button>
+                <div id="widget-search-results" class="search-results"></div>
+              </div>
+            </div>
+            <div class="widget-card">
+              <h3>📝 Summarize</h3>
+              <div class="widget-summarize">
+                <textarea
+                  id="widget-summarize-input"
+                  placeholder="Paste text to summarize..."
+                  class="textarea-input"
+                ></textarea>
+                <button id="widget-summarize-btn" class="btn">Summarize</button>
+                <div id="widget-summarize-output" class="output-box"></div>
+              </div>
+            </div>
+            <div class="widget-card">
+              <h3>🎙️ Voice</h3>
+              <div class="widget-voice">
+                <textarea id="widget-tts-input" placeholder="Text to speak..." class="textarea-input"></textarea>
+                <button id="widget-tts-btn" class="btn">Speak</button>
+                <p id="widget-tts-status" class="placeholder">
+                  No speech credential is configured on the gateway yet (owner action). The button reports the real
+                  answer.
+                </p>
+                <audio id="widget-audio" controls class="hidden"></audio>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Scenes Tab -->
+        <section id="tab-scenes" class="tab-content">
+          <header class="tab-header">
+            <h2>Scene Generator</h2>
+            <p class="tab-desc">Renders through the one image model the gateway's /images/generations route accepts.</p>
+          </header>
+          <div class="gen-layout">
+            <div class="gen-controls">
+              <textarea id="scene-prompt" placeholder="Describe your scene..." class="textarea-input large"></textarea>
+              <div class="gen-row">
+                <select id="scene-model" class="select-input">
+                  <option value="antigravity/gemini-3.1-flash-image">
+                    antigravity/gemini-3.1-flash-image (VERIFIED)
+                  </option>
+                </select>
+                <button id="scene-generate" class="btn primary">Generate Scene</button>
+              </div>
+            </div>
+            <div class="gen-output">
+              <div id="scene-result" class="gen-result">
+                <p class="placeholder">Generated scene will appear here</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Image Gen Tab -->
+        <section id="tab-image" class="tab-content">
+          <header class="tab-header">
+            <h2>Image Generation</h2>
+            <p class="tab-desc">
+              Same route as the avatar workflow (npm run fable -- workflow avatar). Video: no video model is in the
+              gateway catalog, so there is no video tab.
+            </p>
+          </header>
+          <div class="gen-layout">
+            <div class="gen-controls">
+              <textarea id="image-prompt" placeholder="Describe the image..." class="textarea-input large"></textarea>
+              <div class="gen-row">
+                <select id="image-model" class="select-input">
+                  <option value="antigravity/gemini-3.1-flash-image">
+                    antigravity/gemini-3.1-flash-image (VERIFIED)
+                  </option>
+                </select>
+                <select id="image-style" class="select-input">
+                  <option value="natural">Natural</option>
+                  <option value="anime">Anime</option>
+                  <option value="cyberpunk">Cyberpunk</option>
+                  <option value="photorealistic">Photorealistic</option>
+                  <option value="pixel-art">Pixel Art</option>
+                </select>
+                <button id="image-generate" class="btn primary">Generate Image</button>
+              </div>
+            </div>
+            <div class="gen-output">
+              <div id="image-result" class="gen-result">
+                <p class="placeholder">Generated image will appear here</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Claude CLI Tab -->
+        <section id="tab-claude" class="tab-content">
+          <header class="tab-header">
+            <h2>Official Claude CLI</h2>
+          </header>
+          <div class="widget-card" style="max-width: 760px; margin-bottom: 16px">
+            <p id="claude-bridge-status" class="placeholder">Checking the Claude CLI bridge…</p>
+            <p>Command: <code id="claude-command">claude</code></p>
+            <p id="claude-note" class="placeholder"></p>
+            <div class="gen-row" style="margin-top: 12px">
+              <button id="claude-launch" class="btn primary">Open Claude CLI window on this node</button>
+            </div>
+            <p id="claude-result" class="output-box" style="margin-top: 12px"></p>
+          </div>
+          <div class="widget-card" style="max-width: 760px">
+            <h3>Claudian — full Claude Code chat</h3>
+            <p class="tab-desc">
+              The model roster from the Obsidian Claudian plugin, in this dashboard. Model and effort map to real
+              <code>claude -p</code> flags; custom models you add are persisted in this browser.
+            </p>
+            <div class="gen-row" style="margin: 10px 0">
+              <select id="claudian-model" class="select-input" title="Model roster (add your own below)"></select>
+              <select id="claudian-effort" class="select-input" title="Permission ceiling — .env may lower what runs">
+                <option value="plan">Effort: Plan (read-only)</option>
+                <option value="default">Effort: Default</option>
+                <option value="acceptEdits">Effort: Accept edits</option>
               </select>
-            </label>
+              <input
+                type="text"
+                id="claudian-add-input"
+                class="search-input inline"
+                placeholder="Add model id…"
+                style="max-width: 220px"
+              />
+              <button id="claudian-add" class="btn">+ Add</button>
+            </div>
+            <div id="claudian-log" class="chat-log" style="height: 300px"></div>
+            <div class="chat-input-row" style="margin-top: 8px">
+              <input type="text" id="claudian-input" class="chat-input" placeholder="Message Claude Code…" />
+              <button id="claudian-send" class="btn primary">Send</button>
+            </div>
+            <p><span id="claudian-session" class="jarvis-session"></span></p>
           </div>
-          <p id="board-result" class="tab-desc" style="margin:10px 0 0"></p>
-        </div>
-        <div id="board-seats" class="agent-grid"></div>
-      </section>
-
-      <!-- Ops Tab (Phase B: Emergent app absorbed as read-only panels) -->
-      <section id="tab-ops" class="tab-content">
-        <header class="tab-header">
-          <h2>Ops</h2>
-          <p class="tab-desc">Read-only operational panels absorbed from the Emergent app (was :3210). Every number below is a live read — CLAUDE.md, the judge journal, git, Hermes, OpenClaw, the runbooks, and the node ledger.</p>
-        </header>
-        <div class="ops-layout">
-          <div id="ops-ribbon" class="ops-ribbon"><p class="placeholder">Loading mission ribbon…</p></div>
-
-          <div class="widget-card">
-            <h3>Task Commander</h3>
-            <div id="ops-tasks" class="ops-tasks"><p class="placeholder">Loading tasks…</p></div>
-          </div>
-
-          <div class="ops-grid">
-            <div class="widget-card">
-              <h3>Git — C:\ANTIGRAVITY &amp; hermes</h3>
-              <div id="ops-git" class="ops-git"><p class="placeholder">Loading git state…</p></div>
+        </section>
+        <!-- Hermes AI Voice Tab -->
+        <section id="tab-hermes" class="tab-content">
+          <header class="tab-header">
+            <h2>Hermes AI</h2>
+            <p class="tab-desc">
+              Talk to Hermes — the AI running this dashboard. Mic uses browser speech recognition; replies use a
+              preferred female browser voice; brain uses Hermes' configured model through the local CLI bridge.
+            </p>
+          </header>
+          <div class="widget-card" style="max-width: 760px">
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px">
+              <button id="hermes-voice-mic" class="btn primary" style="font-size: 18px; padding: 12px 20px">
+                🎙 Talk
+              </button>
+              <button id="hermes-voice-stop" class="btn">Stop Voice</button>
+              <span id="hermes-voice-status" class="voice-status voice-status-idle">OFF</span>
             </div>
-            <div class="widget-card">
-              <h3>Hermes router — :9119</h3>
-              <div id="ops-hermes" class="ops-service"><p class="placeholder">Loading…</p></div>
+            <div
+              class="voice-picker-row"
+              style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px"
+            >
+              <label for="hermes-voice-select" style="font-size: 13px; color: #9aa">Voice:</label>
+              <select id="hermes-voice-select" class="voice-select" style="flex: 1; min-width: 180px"></select>
+              <button id="hermes-voice-pack-download" class="btn" title="Register a locally-downloaded TTS voice pack">
+                Use local
+              </button>
+              <label
+                for="hermes-voice-local"
+                style="font-size: 13px; color: #9aa; display: inline-flex; align-items: center; gap: 4px"
+                ><input type="checkbox" id="hermes-voice-local" /> local pack only</label
+              >
+              <button id="hermes-voice-refresh" class="btn" title="Re-enumerate browser voices">↻</button>
             </div>
-            <div class="widget-card">
-              <h3>OpenClaw support — :18789</h3>
-              <div id="ops-openclaw" class="ops-service"><p class="placeholder">Loading…</p></div>
-            </div>
-            <div class="widget-card">
-              <h3>Ledger tail</h3>
-              <div id="ops-ledger" class="ops-ledger"><p class="placeholder">Loading…</p></div>
-            </div>
-          </div>
-
-          <div class="widget-card">
-            <h3>Runbooks</h3>
-            <div id="ops-runbooks" class="ops-runbooks">
-              <div id="ops-runbook-list" class="ops-runbook-list"><p class="placeholder">Loading…</p></div>
-              <div id="ops-runbook-body" class="speckit-doc-body"></div>
+            <div id="hermes-voice-log" class="chat-log" style="height: 320px"></div>
+            <div class="chat-input-row" style="margin-top: 8px">
+              <input type="text" id="hermes-voice-input" placeholder="Or type to Hermes..." class="chat-input" />
+              <button id="hermes-voice-send" class="btn primary">Send</button>
             </div>
           </div>
-        </div>
-      </section>
-
-      <!-- Social Tab (Phase C): compose + check, nothing posts from here — it only creates a Proposal -->
-      <section id="tab-social" class="tab-content">
-        <header class="tab-header">
-          <h2>Social</h2>
-          <p class="tab-desc">Compose a post for "DREAM Online", "AI Solutions", or "youandinotai" (marketing unfrozen 2026-09-19 — features, checkout, and the listing stay frozen; every date-app post also needs the 18-and-over and business-only checks below). Submitting runs the checks and creates a Proposal; nothing posts until it is approved in the Inbox.</p>
-        </header>
-        <div class="social-layout">
-          <div class="widget-card">
-            <form id="social-form" class="social-form">
-              <label>Brand
-                <select id="social-brand" name="brand">
-                  <option value="DREAM Online">DREAM Online</option>
-                  <option value="AI Solutions">AI Solutions</option>
-                  <option value="youandinotai">youandinotai (date app)</option>
+        </section>
+        <!-- JARVIS Tab -->
+        <section id="tab-jarvis" class="tab-content">
+          <div class="jarvis-hud-container">
+            <div id="jarvis-globe" class="jarvis-globe"></div>
+            <div id="jarvis-avatar" class="jarvis-avatar"></div>
+            <div class="jarvis-metrics">
+              <div class="jarvis-metric">
+                <div class="jarvis-metric-label">Services</div>
+                <div class="jarvis-metric-value" id="jarvis-services">—</div>
+              </div>
+              <div class="jarvis-metric">
+                <div class="jarvis-metric-label">Agents</div>
+                <div class="jarvis-metric-value" id="jarvis-agents">—</div>
+              </div>
+              <div class="jarvis-metric">
+                <div class="jarvis-metric-label">Omni Models</div>
+                <div class="jarvis-metric-value" id="jarvis-omni">—</div>
+              </div>
+              <div class="jarvis-metric">
+                <div class="jarvis-metric-label">Graph Nodes</div>
+                <div class="jarvis-metric-value" id="jarvis-graph">—</div>
+              </div>
+              <div class="jarvis-metric" id="jarvis-nodes">
+                <div class="jarvis-metric-label">Nodes</div>
+                <div id="jarvis-nodes-list" class="jarvis-nodes-list"></div>
+              </div>
+            </div>
+            <div id="jarvis-hud">
+              <div class="jarvis-center">
+                <div class="jarvis-title">JARVIS</div>
+                <div class="jarvis-identity">Hermes Agent on this node — JARVIS Mission Control</div>
+                <div class="jarvis-state-badge">
+                  <span class="jarvis-dot jarvis-dot-idle"></span><span class="jarvis-state">IDLE</span>
+                </div>
+              </div>
+            </div>
+            <div id="jarvis-interim" class="jarvis-interim" aria-live="polite"></div>
+            <div class="jarvis-log-head">
+              <span id="jarvis-session" class="jarvis-session"></span
+              ><button id="jarvis-session-new" class="btn" type="button">New session</button>
+            </div>
+            <div id="jarvis-log" class="jarvis-log"></div>
+            <div id="jarvis-shortcuts" class="jarvis-shortcuts" hidden>
+              1 OmniRoute · 2 Claude · 3 Ollama · 4 Hermes · Esc End conversation · ? Toggle shortcuts
+            </div>
+            <div class="jarvis-controls">
+              <button id="jarvis-mic" class="btn primary">🎙 Talk</button>
+              <button id="jarvis-conv-stop" class="btn" type="button" aria-label="Stop conversation" hidden></button>
+              <button id="jarvis-stop" class="btn">Stop</button>
+              <select
+                id="jarvis-brain"
+                class="select-input"
+                title="Brain shortcuts: Hermes (1), OmniRoute (2), Claude CLI (3), Ollama (4)"
+              >
+                <option value="hermes" data-key="1" selected>Hermes (1)</option>
+                <option value="omni" data-key="2">OmniRoute (2)</option>
+                <option value="claude" data-key="3">Claude CLI (3)</option>
+                <option value="ollama" data-key="4">Ollama (local) (4)</option>
+              </select>
+              <span id="jarvis-brain-status" class="voice-status voice-status-idle">—</span>
+              <input type="text" id="jarvis-input" placeholder="Or type to JARVIS..." class="chat-input" />
+              <button id="jarvis-send" class="btn primary">Send</button>
+            </div>
+          </div>
+        </section>
+        <!-- Crosslisting Tab -->
+        <section id="tab-crosslisting" class="tab-content">
+          <header class="tab-header">
+            <h2>Crosslisting</h2>
+            <p class="tab-desc">Catalog, inventory, and marketplace listing controls. Local app on port 3000.</p>
+          </header>
+          <div class="widget-card" style="max-width: 900px; margin-bottom: 16px">
+            <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap">
+              <span id="crosslisting-status" class="voice-status voice-status-idle">CHECKING</span>
+              <a id="crosslisting-open" class="btn primary" href="#" target="_blank" rel="noopener">Open app</a>
+              <button id="crosslisting-refresh" class="btn">Refresh status</button>
+              <button
+                class="btn dock-ask"
+                data-tab="crosslisting"
+                data-question="Check the Crosslisting OS: is it up, what do its guardrails forbid, and what should I do next in it?"
+              >
+                ⬢ Ask JARVIS
+              </button>
+            </div>
+            <p id="crosslisting-detail" class="tab-desc" style="margin-top: 12px">Checking local service...</p>
+          </div>
+          <div id="crosslisting-embed">
+            <!-- src is set by js/crosslisting.js to the same-origin proxy route (/api/proxy/crosslisting/)
+               so this frame keeps working behind a single-port tunnel; it is never a direct :3000 URL. -->
+            <iframe
+              id="crosslisting-frame"
+              title="Crosslisting"
+              style="
+                width: 100%;
+                height: calc(100vh - 220px);
+                border: 1px solid var(--border);
+                border-radius: var(--radius-lg);
+                background: #0d1117;
+              "
+            ></iframe>
+          </div>
+        </section>
+        <!-- Spec Kit Tab: read-only — lists specs/<feature>/{spec,plan,tasks}.md and the constitution -->
+        <section id="tab-speckit" class="tab-content">
+          <header class="tab-header">
+            <h2>Spec Kit</h2>
+            <p class="tab-desc">
+              Every feature under <code>specs/</code>, read live from disk, so a session starts from a written spec and
+              task list instead of re-deriving intent. Read-only.
+            </p>
+          </header>
+          <div class="speckit-layout">
+            <div class="speckit-main">
+              <div class="gen-row" style="margin-bottom: 12px">
+                <button id="speckit-refresh" class="btn">Refresh</button>
+                <button
+                  class="btn dock-ask"
+                  data-tab="speckit"
+                  data-question="Walk me through the Spec Kit features: what is specced, planned, tasked, and what is left."
+                >
+                  ⬢ Ask JARVIS
+                </button>
+              </div>
+              <div id="speckit-list" class="speckit-list"><p class="placeholder">Loading features…</p></div>
+              <div id="speckit-detail" class="speckit-detail" hidden>
+                <div class="speckit-detail-head">
+                  <h3 id="speckit-detail-title">—</h3>
+                  <div class="speckit-doc-tabs">
+                    <button class="btn speckit-doc-btn" data-doc="spec">Spec</button>
+                    <button class="btn speckit-doc-btn" data-doc="plan">Plan</button>
+                    <button class="btn speckit-doc-btn" data-doc="tasks">Tasks</button>
+                  </div>
+                </div>
+                <div id="speckit-doc-body" class="speckit-doc-body"></div>
+              </div>
+            </div>
+            <aside class="speckit-side">
+              <div class="widget-card">
+                <h3>Constitution</h3>
+                <div id="speckit-constitution" class="speckit-doc-body speckit-constitution">
+                  <p class="placeholder">Loading…</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </section>
+        <section id="tab-board" class="tab-content">
+          <h2>ClawX AI Board — six free thinkers, one founder</h2>
+          <p class="tab-desc">
+            Six AI seats vote <strong>separately</strong> on the question — no seat sees another's vote. Green = yes,
+            red = no, gray = abstain (brain down or uncountable). A 3–3 split goes to Joshua, the founder, whose vote is
+            the seventh.
+            <a id="clawx-link" href="https://clawx-aihub-zwxfcstm.manus.space/" target="_blank" rel="noopener"
+              >ClawX AI Hub ↗</a
+            >
+          </p>
+          <div class="widget-card" style="margin-bottom: 16px">
+            <input
+              type="text"
+              id="board-question"
+              class="search-input"
+              style="width: 100%"
+              placeholder="Motion before the board…"
+            />
+            <div style="display: flex; gap: 8px; margin-top: 10px; align-items: center">
+              <button id="board-vote" class="btn primary">⚖ Call the vote</button>
+              <label class="tab-desc" style="display: flex; align-items: center; gap: 6px; margin: 0"
+                >Founder tie-break:
+                <select id="board-founder" class="search-input" style="width: auto; padding: 4px 8px">
+                  <option value="">— (ask only on a tie)</option>
+                  <option value="YES">Joshua: YES</option>
+                  <option value="NO">Joshua: NO</option>
                 </select>
               </label>
-              <label>Platform
-                <select id="social-platform" name="platform"><option value="">Loading…</option></select>
-              </label>
-              <label class="full">Title
-                <input id="social-title" name="title" type="text" placeholder="Title" required />
-              </label>
-              <label class="full">Body
-                <textarea id="social-body" name="body" placeholder="Post copy…" required></textarea>
-              </label>
-              <label>Schedule (optional)
-                <input id="social-scheduled" name="scheduledFor" type="datetime-local" />
-              </label>
-              <div class="full" style="display:flex;align-items:center;gap:10px">
-                <button type="submit" class="btn">Check &amp; propose</button>
-                <button type="button" id="social-draft-fable" class="btn">Draft with Hermes</button>
-                <span id="social-form-status" class="tab-desc" style="margin:0"></span>
-              </div>
-            </form>
-            <div id="social-check-result" class="check-result"></div>
+            </div>
+            <p id="board-result" class="tab-desc" style="margin: 10px 0 0"></p>
           </div>
-          <div class="widget-card">
-            <h3>Recent proposals</h3>
-            <div id="social-proposals" class="social-proposals"><p class="placeholder">Loading…</p></div>
-          </div>
-        </div>
-      </section>
+          <div id="board-seats" class="agent-grid"></div>
+        </section>
 
-      <!-- Inbox Tab (Phase C): approve/reject/snooze every open item -->
-      <section id="tab-inbox" class="tab-content">
-        <header class="tab-header">
-          <h2>Approval Inbox</h2>
-          <p class="tab-desc">Every open item: social proposals, judge-lane items, health-loop triggers, and the sale-inbound row. Approve/reject/snooze require the founder token — it never leaves this browser tab.</p>
-        </header>
-        <div class="inbox-layout">
-          <div id="inbox-token-row" class="token-prompt">
-            <input id="inbox-token" type="password" placeholder="x-founder-token" autocomplete="off" />
-            <button id="inbox-token-save" class="btn">Save token for this tab</button>
-            <span id="inbox-token-status" class="tab-desc" style="margin:0"></span>
-          </div>
-          <div class="widget-card">
-            <div id="inbox-list" class="inbox-list"><p class="placeholder">Loading…</p></div>
-          </div>
-        </div>
-      </section>
+        <!-- Ops Tab (Phase B: Emergent app absorbed as read-only panels) -->
+        <section id="tab-ops" class="tab-content">
+          <header class="tab-header">
+            <h2>Ops</h2>
+            <p class="tab-desc">
+              Read-only operational panels absorbed from the Emergent app (was :3210). Every number below is a live read
+              — CLAUDE.md, the judge journal, git, Hermes, OpenClaw, the runbooks, and the node ledger.
+            </p>
+          </header>
+          <div class="ops-layout">
+            <div id="ops-ribbon" class="ops-ribbon"><p class="placeholder">Loading mission ribbon…</p></div>
 
-      <!-- Judge Lanes Tab (Phase D, unit 1): the real two-lane review workstation -->
-      <section id="tab-judge" class="tab-content">
-        <header class="tab-header">
-          <h2>Judge Lanes</h2>
-          <p class="tab-desc">Every code review is judged by both Claude and Codex through their own official sessions — no model is called from this panel. Both approve moves an item to APPROVED and waits for the founder's EXECUTE (the same control the Inbox tab uses); disagreement stays JUDGED and flagged.</p>
-        </header>
-        <div class="inbox-layout">
-          <div class="widget-card">
-            <h3>Open a code review</h3>
-            <form id="judge-form" class="social-form">
-              <label>Repo
-                <input id="judge-repo" name="repo" type="text" value="antigravity" />
-              </label>
-              <label>Range (base..head or a branch)
-                <input id="judge-range" name="range" type="text" placeholder="main..my-branch" required />
-              </label>
-              <label class="full">Title
-                <input id="judge-title" name="title" type="text" placeholder="What is this diff" />
-              </label>
-              <div class="full" style="display:flex;align-items:center;gap:10px">
-                <button type="submit" class="btn">Compute diff &amp; propose</button>
-                <span id="judge-form-status" class="tab-desc" style="margin:0"></span>
+            <div class="widget-card">
+              <h3>Task Commander</h3>
+              <div id="ops-tasks" class="ops-tasks"><p class="placeholder">Loading tasks…</p></div>
+            </div>
+
+            <div class="ops-grid">
+              <div class="widget-card">
+                <h3>Git — C:\ANTIGRAVITY &amp; hermes</h3>
+                <div id="ops-git" class="ops-git"><p class="placeholder">Loading git state…</p></div>
               </div>
-            </form>
-          </div>
-          <div class="widget-card">
-            <h3>Your judge lane (for posting a verdict from this tab)</h3>
-            <div class="token-prompt">
-              <select id="judge-lane-select"><option value="claude">claude</option><option value="codex">codex</option></select>
-              <input id="judge-lane-token" type="password" placeholder="x-judge-token for this lane" autocomplete="off" />
-              <button id="judge-lane-save" class="btn">Save for this tab</button>
-              <span id="judge-lane-status" class="tab-desc" style="margin:0"></span>
+              <div class="widget-card">
+                <h3>Hermes router — :9119</h3>
+                <div id="ops-hermes" class="ops-service"><p class="placeholder">Loading…</p></div>
+              </div>
+              <div class="widget-card">
+                <h3>OpenClaw support — :18789</h3>
+                <div id="ops-openclaw" class="ops-service"><p class="placeholder">Loading…</p></div>
+              </div>
+              <div class="widget-card">
+                <h3>Ledger tail</h3>
+                <div id="ops-ledger" class="ops-ledger"><p class="placeholder">Loading…</p></div>
+              </div>
+            </div>
+
+            <div class="widget-card">
+              <h3>Runbooks</h3>
+              <div id="ops-runbooks" class="ops-runbooks">
+                <div id="ops-runbook-list" class="ops-runbook-list"><p class="placeholder">Loading…</p></div>
+                <div id="ops-runbook-body" class="speckit-doc-body"></div>
+              </div>
             </div>
           </div>
+        </section>
+
+        <!-- Social Tab (Phase C): compose + check, nothing posts from here — it only creates a Proposal -->
+        <section id="tab-social" class="tab-content">
+          <header class="tab-header">
+            <h2>Social</h2>
+            <p class="tab-desc">
+              Compose a post for "DREAM Online", "AI Solutions", or "youandinotai" (marketing unfrozen 2026-09-19 —
+              features, checkout, and the listing stay frozen; every date-app post also needs the 18-and-over and
+              business-only checks below). Submitting runs the checks and creates a Proposal; nothing posts until it is
+              approved in the Inbox.
+            </p>
+          </header>
+          <div class="social-layout">
+            <div class="widget-card">
+              <form id="social-form" class="social-form">
+                <label
+                  >Brand
+                  <select id="social-brand" name="brand">
+                    <option value="DREAM Online">DREAM Online</option>
+                    <option value="AI Solutions">AI Solutions</option>
+                    <option value="youandinotai">youandinotai (date app)</option>
+                  </select>
+                </label>
+                <label
+                  >Platform
+                  <select id="social-platform" name="platform">
+                    <option value="">Loading…</option>
+                  </select>
+                </label>
+                <label class="full"
+                  >Title
+                  <input id="social-title" name="title" type="text" placeholder="Title" required />
+                </label>
+                <label class="full"
+                  >Body
+                  <textarea id="social-body" name="body" placeholder="Post copy…" required></textarea>
+                </label>
+                <label
+                  >Schedule (optional)
+                  <input id="social-scheduled" name="scheduledFor" type="datetime-local" />
+                </label>
+                <div class="full" style="display: flex; align-items: center; gap: 10px">
+                  <button type="submit" class="btn">Check &amp; propose</button>
+                  <button type="button" id="social-draft-fable" class="btn">Draft with Hermes</button>
+                  <span id="social-form-status" class="tab-desc" style="margin: 0"></span>
+                </div>
+              </form>
+              <div id="social-check-result" class="check-result"></div>
+            </div>
+            <div class="widget-card">
+              <h3>Recent proposals</h3>
+              <div id="social-proposals" class="social-proposals"><p class="placeholder">Loading…</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Inbox Tab (Phase C): approve/reject/snooze every open item -->
+        <section id="tab-inbox" class="tab-content">
+          <header class="tab-header">
+            <h2>Approval Inbox</h2>
+            <p class="tab-desc">
+              Every open item: social proposals, judge-lane items, health-loop triggers, and the sale-inbound row.
+              Approve/reject/snooze require the founder token — it never leaves this browser tab.
+            </p>
+          </header>
+          <div class="inbox-layout">
+            <div id="inbox-token-row" class="token-prompt">
+              <input id="inbox-token" type="password" placeholder="x-founder-token" autocomplete="off" />
+              <button id="inbox-token-save" class="btn">Save token for this tab</button>
+              <span id="inbox-token-status" class="tab-desc" style="margin: 0"></span>
+            </div>
+            <div class="widget-card">
+              <div id="inbox-list" class="inbox-list"><p class="placeholder">Loading…</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Judge Lanes Tab (Phase D, unit 1): the real two-lane review workstation -->
+        <section id="tab-judge" class="tab-content">
+          <header class="tab-header">
+            <h2>Judge Lanes</h2>
+            <p class="tab-desc">
+              Every code review is judged by both Claude and Codex through their own official sessions — no model is
+              called from this panel. Both approve moves an item to APPROVED and waits for the founder's EXECUTE (the
+              same control the Inbox tab uses); disagreement stays JUDGED and flagged.
+            </p>
+          </header>
+          <div class="inbox-layout">
+            <div class="widget-card">
+              <h3>Open a code review</h3>
+              <form id="judge-form" class="social-form">
+                <label
+                  >Repo
+                  <input id="judge-repo" name="repo" type="text" value="antigravity" />
+                </label>
+                <label
+                  >Range (base..head or a branch)
+                  <input id="judge-range" name="range" type="text" placeholder="main..my-branch" required />
+                </label>
+                <label class="full"
+                  >Title
+                  <input id="judge-title" name="title" type="text" placeholder="What is this diff" />
+                </label>
+                <div class="full" style="display: flex; align-items: center; gap: 10px">
+                  <button type="submit" class="btn">Compute diff &amp; propose</button>
+                  <span id="judge-form-status" class="tab-desc" style="margin: 0"></span>
+                </div>
+              </form>
+            </div>
+            <div class="widget-card">
+              <h3>Your judge lane (for posting a verdict from this tab)</h3>
+              <div class="token-prompt">
+                <select id="judge-lane-select">
+                  <option value="claude">claude</option>
+                  <option value="codex">codex</option>
+                </select>
+                <input
+                  id="judge-lane-token"
+                  type="password"
+                  placeholder="x-judge-token for this lane"
+                  autocomplete="off"
+                />
+                <button id="judge-lane-save" class="btn">Save for this tab</button>
+                <span id="judge-lane-status" class="tab-desc" style="margin: 0"></span>
+              </div>
+            </div>
+            <div class="widget-card">
+              <h3>Feed</h3>
+              <div id="judge-feed" class="inbox-list"><p class="placeholder">Loading…</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Architecture Tab (Phase E, unit 3): archify-rendered live stack -->
+        <section id="tab-architecture" class="tab-content">
+          <header class="tab-header">
+            <h2>Architecture</h2>
+            <p class="tab-desc">
+              Built from the House stage table and the health JSON, rendered by archify. A plain text page renders
+              instead if the CLI is unavailable — never an empty frame.
+            </p>
+            <button id="architecture-refresh" class="btn">Refresh</button>
+          </header>
+          <iframe
+            id="architecture-frame"
+            title="T5500 architecture"
+            style="
+              width: 100%;
+              height: 75vh;
+              border: 1px solid var(--border, #30363d);
+              border-radius: 10px;
+              background: #0d1117;
+            "
+          ></iframe>
+        </section>
+
+        <!-- Bridges Tab (Phase F, unit 1): identity-checked status for every outside agent -->
+        <section id="tab-bridges" class="tab-content">
+          <header class="tab-header">
+            <h2>Bridges</h2>
+            <p class="tab-desc">
+              One adapter per outside agent this node can reach, judged by an identity call — never a bare port. A run
+              is always a Proposal; nothing here executes until a founder approve in the Inbox.
+            </p>
+          </header>
           <div class="widget-card">
-            <h3>Feed</h3>
-            <div id="judge-feed" class="inbox-list"><p class="placeholder">Loading…</p></div>
+            <h3>Status</h3>
+            <div id="bridges-panel"><p class="placeholder">Loading bridges…</p></div>
           </div>
-        </div>
-      </section>
-
-      <!-- Architecture Tab (Phase E, unit 3): archify-rendered live stack -->
-      <section id="tab-architecture" class="tab-content">
-        <header class="tab-header">
-          <h2>Architecture</h2>
-          <p class="tab-desc">Built from the House stage table and the health JSON, rendered by archify. A plain text page renders instead if the CLI is unavailable — never an empty frame.</p>
-          <button id="architecture-refresh" class="btn">Refresh</button>
-        </header>
-        <iframe id="architecture-frame" title="T5500 architecture" style="width:100%;height:75vh;border:1px solid var(--border,#30363d);border-radius:10px;background:#0d1117"></iframe>
-      </section>
-
-      <!-- Bridges Tab (Phase F, unit 1): identity-checked status for every outside agent -->
-      <section id="tab-bridges" class="tab-content">
-        <header class="tab-header">
-          <h2>Bridges</h2>
-          <p class="tab-desc">One adapter per outside agent this node can reach, judged by an identity call — never a bare port. A run is always a Proposal; nothing here executes until a founder approve in the Inbox.</p>
-        </header>
-        <div class="widget-card">
-          <h3>Status</h3>
-          <div id="bridges-panel"><p class="placeholder">Loading bridges…</p></div>
-        </div>
-        <div class="widget-card">
-          <h3>Run a prompt (creates a Proposal)</h3>
-          <div class="chat-input-row">
-            <select id="bridges-run-select"></select>
-            <input id="bridges-run-prompt" type="text" class="chat-input" placeholder="Prompt for the chosen bridge..." />
-            <button id="bridges-run-btn" class="btn primary">Propose run</button>
+          <div class="widget-card">
+            <h3>Run a prompt (creates a Proposal)</h3>
+            <div class="chat-input-row">
+              <select id="bridges-run-select"></select>
+              <input
+                id="bridges-run-prompt"
+                type="text"
+                class="chat-input"
+                placeholder="Prompt for the chosen bridge..."
+              />
+              <button id="bridges-run-btn" class="btn primary">Propose run</button>
+            </div>
+            <p id="bridges-run-result" class="tab-desc"></p>
           </div>
-          <p id="bridges-run-result" class="tab-desc"></p>
-        </div>
-      </section>
+        </section>
 
-      <!-- Board Room Tab (2026-09-29): the mission's think tank: tracks, every AI lane's seat and trust record, the drift, the affiliate links -->
-      <section id="tab-boardroom" class="tab-content">
-        <header class="tab-header">
-          <h2>Board Room</h2>
-          <p class="tab-desc">The mission's think tank, the House of Representatives; the founder's ClawX board is the Supreme Court. Every AI lane has a seat, files its own trust record, and reviews the drift the others leave behind. Marketing, education, pet saving and Joshua's learning are the collab tracks. Claude and Codex validate the code's security first, then the rabbit gets to debate. Nothing here executes and nothing here votes; the founder's ClawX board is the vote.</p>
-        </header>
-        <div class="widget-card">
-          <h3>Think tank tracks</h3>
-          <div id="boardroom-tracks"><p class="placeholder">Loading tracks…</p></div>
-        </div>
-        <div class="widget-card">
-          <h3>Lanes</h3>
-          <div id="boardroom-lanes"><p class="placeholder">Loading lanes…</p></div>
-        </div>
-        <div class="widget-card">
-          <h3>Drift</h3>
-          <div id="boardroom-drift"><p class="placeholder">Loading drift…</p></div>
-        </div>
-        <div class="widget-card">
-          <h3>Affiliate</h3>
-          <div id="boardroom-affiliate"><p class="placeholder">Loading…</p></div>
-        </div>
-        <div class="widget-card">
-          <h3>Links</h3>
-          <div id="boardroom-links"><p class="placeholder">Loading…</p></div>
-        </div>
-      </section>
+        <!-- Board Room Tab (2026-09-29): the mission's think tank: tracks, every AI lane's seat and trust record, the drift, the affiliate links -->
+        <section id="tab-boardroom" class="tab-content">
+          <header class="tab-header">
+            <h2>Board Room</h2>
+            <p class="tab-desc">
+              The mission's think tank, the House of Representatives; the founder's ClawX board is the Supreme Court.
+              Every AI lane has a seat, files its own trust record, and reviews the drift the others leave behind.
+              Marketing, education, pet saving and Joshua's learning are the collab tracks. Claude and Codex validate
+              the code's security first, then the rabbit gets to debate. Nothing here executes and nothing here votes;
+              the founder's ClawX board is the vote.
+            </p>
+          </header>
+          <div class="widget-card">
+            <h3>Think tank tracks</h3>
+            <div id="boardroom-tracks"><p class="placeholder">Loading tracks…</p></div>
+          </div>
+          <div class="widget-card">
+            <h3>Lanes</h3>
+            <div id="boardroom-lanes"><p class="placeholder">Loading lanes…</p></div>
+          </div>
+          <div class="widget-card">
+            <h3>Drift</h3>
+            <div id="boardroom-drift"><p class="placeholder">Loading drift…</p></div>
+          </div>
+          <div class="widget-card">
+            <h3>Affiliate</h3>
+            <div id="boardroom-affiliate"><p class="placeholder">Loading…</p></div>
+          </div>
+          <div class="widget-card">
+            <h3>Links</h3>
+            <div id="boardroom-links"><p class="placeholder">Loading…</p></div>
+          </div>
+        </section>
 
-      <!-- Skills + MCP Tab (Phase F, unit 3): what is actually installed for Claude Code -->
-      <section id="tab-skills" class="tab-content">
-        <header class="tab-header">
-          <h2>Skills, Plugins &amp; MCP</h2>
-          <p class="tab-desc">Read live from ~/.claude and this repo at request time; every value is redacted before it leaves the server.</p>
-        </header>
-        <div id="skills-panel"><p class="placeholder">Loading…</p></div>
-      </section>
-    </main>
-  </div>
+        <!-- Skills + MCP Tab (Phase F, unit 3): what is actually installed for Claude Code -->
+        <section id="tab-skills" class="tab-content">
+          <header class="tab-header">
+            <h2>Skills, Plugins &amp; MCP</h2>
+            <p class="tab-desc">
+              Read live from ~/.claude and this repo at request time; every value is redacted before it leaves the
+              server.
+            </p>
+          </header>
+          <div id="skills-panel"><p class="placeholder">Loading…</p></div>
+        </section>
+      </main>
+    </div>
 
-  <script src="js/vendor/finisher-header.es5.min.js"></script>
-  <script type="module" src="js/app.js"></script>
-  <script type="module" src="js/hermes-voice.js"></script>
-  <script type="module" src="js/jarvis/jarvis.js"></script>
-  <script type="module" src="js/jarvis/dock.js"></script>
-  <script type="module" src="js/crosslisting.js"></script>
-  <script type="module" src="js/jarvis/speckit.js"></script>
-  <script type="module" src="js/jarvis/ops.js"></script>
-  <script type="module" src="js/jarvis/social.js"></script>
-  <script type="module" src="js/jarvis/inbox.js"></script>
-  <script type="module" src="js/jarvis/judge.js"></script>
-  <script type="module" src="js/jarvis/fleet.js"></script>
-  <script type="module" src="js/jarvis/architecture.js"></script>
-  <script type="module" src="js/jarvis/bridges.js"></script>
-  <script type="module" src="js/jarvis/boardroom.js"></script>
-  <script type="module" src="js/jarvis/skills.js"></script>
-</body>
+    <script src="js/vendor/finisher-header.es5.min.js"></script>
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/hermes-voice.js"></script>
+    <script type="module" src="js/jarvis/jarvis.js"></script>
+    <script type="module" src="js/jarvis/dock.js"></script>
+    <script type="module" src="js/crosslisting.js"></script>
+    <script type="module" src="js/jarvis/speckit.js"></script>
+    <script type="module" src="js/jarvis/ops.js"></script>
+    <script type="module" src="js/jarvis/social.js"></script>
+    <script type="module" src="js/jarvis/inbox.js"></script>
+    <script type="module" src="js/jarvis/judge.js"></script>
+    <script type="module" src="js/jarvis/fleet.js"></script>
+    <script type="module" src="js/jarvis/architecture.js"></script>
+    <script type="module" src="js/jarvis/bridges.js"></script>
+    <script type="module" src="js/jarvis/boardroom.js"></script>
+    <script type="module" src="js/jarvis/skills.js"></script>
+  </body>
 </html>

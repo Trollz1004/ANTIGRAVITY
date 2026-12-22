@@ -23,7 +23,7 @@ type EnvHelpers = {
   logStartupEnvCheck: (
     manifestOrDir: string,
     env?: Record<string, string | undefined>,
-    warn?: (msg: string) => void
+    warn?: (msg: string) => void,
   ) => unknown;
   buildHealthEnvLight: (opts: {
     manifestDir: string;
@@ -38,9 +38,7 @@ type EnvHelpers = {
 };
 
 function findManifestDir(baseDir: string): string {
-  return fs.existsSync(path.join(baseDir, 'env.required.json'))
-    ? baseDir
-    : path.resolve(baseDir, '..');
+  return fs.existsSync(path.join(baseDir, 'env.required.json')) ? baseDir : path.resolve(baseDir, '..');
 }
 
 function loadGovernanceEnvHelpers(): EnvHelpers {
@@ -95,7 +93,7 @@ function constantTimeEqualSecret(expected: string, candidate: string): boolean {
 function requireVoteToken(req: Request, res: Response, next: NextFunction): void {
   const loopbackCaller = isLoopbackRemote(req.socket?.remoteAddress);
   const directHeader = String(
-    req.headers['x-mission-os-token'] || req.headers['x-vote-token'] || req.headers['x-fleet-token'] || ''
+    req.headers['x-mission-os-token'] || req.headers['x-vote-token'] || req.headers['x-fleet-token'] || '',
   ).trim();
   const auth = req.headers.authorization;
   const trimmed = String(auth || '').trim();
@@ -144,7 +142,7 @@ app.use('/api/official-votes', requireVoteToken);
 registerOfficialVoteRoutes(app);
 
 const IS_MAIN_MODULE = Boolean(
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url))
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url)),
 );
 
 export { app, resolveVoteBind, requireVoteToken, readGuardToken, PORT };

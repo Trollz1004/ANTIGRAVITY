@@ -6,15 +6,15 @@ The application is designed for an independently controlled LLC. Marketplace ope
 
 ## What is implemented
 
-| Area | Included controls |
-|---|---|
-| Catalog | Create factual product records, retain SKU and UPC values, and mark records verified before workflow use. |
-| Inventory | On-hand, reserved, and available quantities; receive, reserve, release, and sale movements; atomic availability guards. |
-| Listings | Persisted channel payload previews, preflight validation, channel capability checks, and exception routing. |
-| Channels | eBay and Google Merchant readiness paths; prepared review paths for Facebook Marketplace, Mercari, and Poshmark. |
-| Automation profiles | Disabled-by-default profiles with scoped memory, skill keys, allowed actions, channel scope, and activity entries. |
-| AI drafting | Server-side `gpt-5-mini` drafts for title, description, category, and attributes using only supplied facts; every draft requires review. |
-| Governance | Activity ledger, exception queue, source-governance credits view, server-only credential status, and upstream review documentation. |
+| Area                | Included controls                                                                                                                        |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Catalog             | Create factual product records, retain SKU and UPC values, and mark records verified before workflow use.                                |
+| Inventory           | On-hand, reserved, and available quantities; receive, reserve, release, and sale movements; atomic availability guards.                  |
+| Listings            | Persisted channel payload previews, preflight validation, channel capability checks, and exception routing.                              |
+| Channels            | eBay and Google Merchant readiness paths; prepared review paths for Facebook Marketplace, Mercari, and Poshmark.                         |
+| Automation profiles | Disabled-by-default profiles with scoped memory, skill keys, allowed actions, channel scope, and activity entries.                       |
+| AI drafting         | Server-side `gpt-5-mini` drafts for title, description, category, and attributes using only supplied facts; every draft requires review. |
+| Governance          | Activity ledger, exception queue, source-governance credits view, server-only credential status, and upstream review documentation.      |
 
 ## Guardrails
 
@@ -26,13 +26,13 @@ The dashboard never sends secret values to the browser. It reports only non-sens
 
 Use [`docs/SERVER_CONFIGURATION_TEMPLATE.md`](docs/SERVER_CONFIGURATION_TEMPLATE.md) to identify the names of server-side credential values. Add actual values through the secure project credential settings, not through repository files, client code, logs, or profile memory.
 
-| Channel | Initial state |
-|---|---|
-| eBay | Review mode until authorized credentials, policy mappings, and explicit activation are configured. |
-| Google Merchant | Review mode until authorized credentials and account settings are configured. |
-| Facebook Marketplace | Prepared review workflow until eligible marketplace access is confirmed. |
-| Mercari | Prepared review workflow until the applicable API product and account eligibility are confirmed. |
-| Poshmark | Prepared review workflow unless authorized access is provided. |
+| Channel              | Initial state                                                                                      |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| eBay                 | Review mode until authorized credentials, policy mappings, and explicit activation are configured. |
+| Google Merchant      | Review mode until authorized credentials and account settings are configured.                      |
+| Facebook Marketplace | Prepared review workflow until eligible marketplace access is confirmed.                           |
+| Mercari              | Prepared review workflow until the applicable API product and account eligibility are confirmed.   |
+| Poshmark             | Prepared review workflow unless authorized access is provided.                                     |
 
 ## Upstream source governance
 

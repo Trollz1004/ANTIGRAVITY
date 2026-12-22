@@ -1,5 +1,9 @@
 import { z } from "zod";
-import { createCatalogProduct, listCatalogProducts, verifyCatalogProduct } from "../db";
+import {
+  createCatalogProduct,
+  listCatalogProducts,
+  verifyCatalogProduct,
+} from "../db";
 import { protectedProcedure, router } from "../_core/trpc";
 
 const catalogInput = z.object({
@@ -14,10 +18,14 @@ const catalogInput = z.object({
 
 export const catalogRouter = router({
   list: protectedProcedure.query(() => listCatalogProducts()),
-  create: protectedProcedure.input(catalogInput).mutation(({ input, ctx }) =>
-    createCatalogProduct({ ...input, actorUserId: ctx.user.id })
-  ),
-  verify: protectedProcedure.input(z.object({ productId: z.number().int().positive() })).mutation(({ input, ctx }) =>
-    verifyCatalogProduct(input.productId, ctx.user.id)
-  ),
+  create: protectedProcedure
+    .input(catalogInput)
+    .mutation(({ input, ctx }) =>
+      createCatalogProduct({ ...input, actorUserId: ctx.user.id })
+    ),
+  verify: protectedProcedure
+    .input(z.object({ productId: z.number().int().positive() }))
+    .mutation(({ input, ctx }) =>
+      verifyCatalogProduct(input.productId, ctx.user.id)
+    ),
 });

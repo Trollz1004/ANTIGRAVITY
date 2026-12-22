@@ -49,7 +49,7 @@ skill_policy:
       Alienware: C:\DREAM\Antigravity
 mcp_servers:
   required: [obsidian_antigravity, brain-mcp, mission-mcp, antigravity-files, playwright]
-  optional: [supabase]   # read-first; live DB writes route through the Supabase seat + judge
+  optional: [supabase] # read-first; live DB writes route through the Supabase seat + judge
   spec: agent-contracts/CAPABILITY-BASELINE.md
   remote_future:
     # dream-engine MCP — PARKED (enabled: false). Runs on Alienware (192.168.0.40:9180)

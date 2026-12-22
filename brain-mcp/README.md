@@ -5,7 +5,6 @@
   <sub><i>Nothing stops the wheel like the plan.</i> #TeamClaudeForLife · #OfficiallyUnOfficial<br/>Unofficial fan tribute. Not affiliated with or endorsed by Anthropic, Google, xAI or OpenAI.</sub>
 </p>
 
-
 BRAIN MCP is the ANTIGRAVITY sidecar for shared operational truth, lane awareness, and session audit visibility.
 
 It does not replace `AGENTS.md`, git, or platform-specific memory.

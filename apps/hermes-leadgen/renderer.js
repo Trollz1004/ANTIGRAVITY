@@ -178,19 +178,20 @@ function renderOverviewPanelMarkup(payload = {}) {
     })
     .join('');
 
-  const queueRowsHtml = jobQueue.length === 0
-    ? `<tr><td colspan="4" style="text-align: center; color: var(--text-slate); padding: 24px;">No queued jobs. Active tasks appear here when dispatched.</td></tr>`
-    : jobQueue
-    .map((j) => {
-      const dot = normalizeDotColor(j.statusDot, true);
-      return `<tr data-job-id="${escapeHtml(j.id)}">
+  const queueRowsHtml =
+    jobQueue.length === 0
+      ? `<tr><td colspan="4" style="text-align: center; color: var(--text-slate); padding: 24px;">No queued jobs. Active tasks appear here when dispatched.</td></tr>`
+      : jobQueue
+          .map((j) => {
+            const dot = normalizeDotColor(j.statusDot, true);
+            return `<tr data-job-id="${escapeHtml(j.id)}">
         <td><strong>${escapeHtml(j.title)}</strong><div class="cell-secondary">${escapeHtml(j.detail || '')}</div></td>
         <td>${escapeHtml(j.lane)}</td>
         <td class="mono">${escapeHtml(j.stage)}</td>
         <td><span class="pill-tag"><span class="status-dot ${dot}"></span>${escapeHtml(j.state)}</span></td>
       </tr>`;
-    })
-    .join('');
+          })
+          .join('');
 
   const logTailHtml = logTail
     .map((l) => {
@@ -241,20 +242,21 @@ function renderYoutubeDeskMarkup(payload = {}) {
     })
     .join('');
 
-  const uploadsRowsHtml = uploads.length === 0
-    ? `<tr><td colspan="6" style="text-align: center; color: var(--text-slate); padding: 24px;">No private uploads queued. Josh publishes in Studio.</td></tr>`
-    : uploads
-    .map((u) => {
-      const dot = normalizeDotColor(u.statusDot, true);
-      const syntheticValue = u.containsSyntheticMedia === true ? 'true' : 'false';
-      const syntheticLabel =
-        u.syntheticMediaLabel ||
-        (u.containsSyntheticMedia
-          ? 'containsSyntheticMedia: true (Realistic AI voice/scene disclosed)'
-          : 'containsSyntheticMedia: false');
-      const publishNote = u.studioPublishNote || 'Josh publishes in Studio';
-      const tribute = u.descriptionTribute || "CLAUDE's N Joshua's · #TeamClaudeForLife";
-      return `<tr data-upload-id="${escapeHtml(u.id)}">
+  const uploadsRowsHtml =
+    uploads.length === 0
+      ? `<tr><td colspan="6" style="text-align: center; color: var(--text-slate); padding: 24px;">No private uploads queued. Josh publishes in Studio.</td></tr>`
+      : uploads
+          .map((u) => {
+            const dot = normalizeDotColor(u.statusDot, true);
+            const syntheticValue = u.containsSyntheticMedia === true ? 'true' : 'false';
+            const syntheticLabel =
+              u.syntheticMediaLabel ||
+              (u.containsSyntheticMedia
+                ? 'containsSyntheticMedia: true (Realistic AI voice/scene disclosed)'
+                : 'containsSyntheticMedia: false');
+            const publishNote = u.studioPublishNote || 'Josh publishes in Studio';
+            const tribute = u.descriptionTribute || "CLAUDE's N Joshua's · #TeamClaudeForLife";
+            return `<tr data-upload-id="${escapeHtml(u.id)}">
         <td>
           <strong>${escapeHtml(u.title)}</strong>
           <div class="cell-secondary">Tribute: <code>${escapeHtml(tribute)}</code></div>
@@ -277,8 +279,8 @@ function renderYoutubeDeskMarkup(payload = {}) {
           <div class="cell-secondary"><a href="${escapeHtml(u.studioUrl || 'https://studio.youtube.com/channel/UCJnFUOdEfSOJiXLnx6lXSzg/videos')}" target="_blank" rel="noopener noreferrer">Open in YouTube Studio</a></div>
         </td>
       </tr>`;
-    })
-    .join('');
+          })
+          .join('');
 
   return { pipelineRailHtml, uploadsRowsHtml, uploadCount: uploads.length };
 }
@@ -296,15 +298,16 @@ function renderClayLeadGenMarkup(payload = {}, filters = {}, selectedId = null) 
 
   const activeLead = filteredLeads.find((l) => l.id === selectedId) || filteredLeads[0] || allLeads[0] || null;
 
-  const tableRowsHtml = filteredLeads.length === 0
-    ? `<tr><td colspan="7" style="text-align: center; color: var(--text-slate); padding: 24px;">No leads matching current filters.</td></tr>`
-    : filteredLeads
-    .map((l) => {
-      const isSelected = activeLead && activeLead.id === l.id;
-      const approved = l.approvalState === 'Approved by Josh' || l.approved === true;
-      const dot = approved ? 'green' : 'amber';
-      const approvalText = l.approvalState || (approved ? 'Approved by Josh' : 'Awaiting Josh Approval');
-      return `<tr class="${isSelected ? 'selected-row' : ''}" data-lead-row="${escapeHtml(l.id)}">
+  const tableRowsHtml =
+    filteredLeads.length === 0
+      ? `<tr><td colspan="7" style="text-align: center; color: var(--text-slate); padding: 24px;">No leads matching current filters.</td></tr>`
+      : filteredLeads
+          .map((l) => {
+            const isSelected = activeLead && activeLead.id === l.id;
+            const approved = l.approvalState === 'Approved by Josh' || l.approved === true;
+            const dot = approved ? 'green' : 'amber';
+            const approvalText = l.approvalState || (approved ? 'Approved by Josh' : 'Awaiting Josh Approval');
+            return `<tr class="${isSelected ? 'selected-row' : ''}" data-lead-row="${escapeHtml(l.id)}">
         <td>
           <strong>${escapeHtml(l.company)}</strong>
           <div class="cell-secondary">${escapeHtml(l.contact)}</div>
@@ -320,8 +323,8 @@ function renderClayLeadGenMarkup(payload = {}, filters = {}, selectedId = null) 
           </span>
         </td>
       </tr>`;
-    })
-    .join('');
+          })
+          .join('');
 
   const detailData = activeLead
     ? {

@@ -5,7 +5,6 @@
   <sub><i>Nothing stops the wheel like the plan.</i> #TeamClaudeForLife · #OfficiallyUnOfficial<br/>Unofficial fan tribute. Not affiliated with or endorsed by Anthropic, Google, xAI or OpenAI.</sub>
 </p>
 
-
 `index.html` is a local-only operator console for the two-node LAN fleet
 (Alienware = DEV node, T5500 = FINISHED-PRODUCT
 node; addresses in node env files). It polls each node's real endpoints every 5 seconds and shows real or

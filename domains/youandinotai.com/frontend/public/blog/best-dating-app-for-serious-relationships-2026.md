@@ -1,9 +1,9 @@
 ---
-title: "What to look for in a dating app for serious relationships in 2026"
-description: "How to choose the best dating app for serious relationships in 2026 by checking up-front verification, profile depth, and clear relationship intent."
+title: 'What to look for in a dating app for serious relationships in 2026'
+description: 'How to choose the best dating app for serious relationships in 2026 by checking up-front verification, profile depth, and clear relationship intent.'
 date: 2026-09-30
-keyword: "best dating app for serious relationships 2026"
-canonical: "https://youandinotai.com/blog/best-dating-app-for-serious-relationships-2026/"
+keyword: 'best dating app for serious relationships 2026'
+canonical: 'https://youandinotai.com/blog/best-dating-app-for-serious-relationships-2026/'
 ---
 
 # What to look for in a dating app for serious relationships in 2026

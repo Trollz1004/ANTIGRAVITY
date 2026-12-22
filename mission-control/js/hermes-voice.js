@@ -23,7 +23,9 @@ const hermesVoice = {
   recognition: null,
 };
 
-function vEl(id) { return document.getElementById(id); }
+function vEl(id) {
+  return document.getElementById(id);
+}
 
 function setStatus(s) {
   hermesVoice.status = s;
@@ -55,8 +57,14 @@ function speak(text) {
     // call here used to overwrite the local-pack choice every time.)
     u.voice = (voices.length ? resolveSpeakVoice({ localOnly: !!getLocalPack() }) : null) || null;
     u.rate = 1.05;
-    u.onend = () => { setStatus('idle'); resolve(); };
-    u.onerror = () => { setStatus('idle'); resolve(); };
+    u.onend = () => {
+      setStatus('idle');
+      resolve();
+    };
+    u.onerror = () => {
+      setStatus('idle');
+      resolve();
+    };
     speechSynthesis.speak(u);
   });
 }
@@ -82,7 +90,12 @@ function startListening() {
     voiceLog('hermes', 'Speech recognition not supported in this browser. Use Chrome/Edge, or type below.');
     return;
   }
-  if (hermesVoice.recognition) { hermesVoice.recognition.stop(); hermesVoice.recognition = null; setStatus('idle'); return; }
+  if (hermesVoice.recognition) {
+    hermesVoice.recognition.stop();
+    hermesVoice.recognition = null;
+    setStatus('idle');
+    return;
+  }
   const rec = new SR();
   rec.lang = 'en-US';
   rec.interimResults = false;
@@ -99,7 +112,10 @@ function startListening() {
     voiceLog('hermes', 'Mic error: ' + e.error);
     setTimeout(() => setStatus('idle'), 2000);
   };
-  rec.onend = () => { if (hermesVoice.status === 'listening') setStatus('idle'); hermesVoice.recognition = null; };
+  rec.onend = () => {
+    if (hermesVoice.status === 'listening') setStatus('idle');
+    hermesVoice.recognition = null;
+  };
   hermesVoice.recognition = rec;
   rec.start();
 }
@@ -108,10 +124,21 @@ function initHermesVoice() {
   vEl('hermes-voice-mic')?.addEventListener('click', startListening);
   const input = vEl('hermes-voice-input');
   const send = vEl('hermes-voice-send');
-  const submit = () => { const t = input.value.trim(); if (t) { input.value = ''; askHermes(t); } };
+  const submit = () => {
+    const t = input.value.trim();
+    if (t) {
+      input.value = '';
+      askHermes(t);
+    }
+  };
   send?.addEventListener('click', submit);
-  input?.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-  vEl('hermes-voice-stop')?.addEventListener('click', () => { speechSynthesis.cancel(); setStatus('idle'); });
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') submit();
+  });
+  vEl('hermes-voice-stop')?.addEventListener('click', () => {
+    speechSynthesis.cancel();
+    setStatus('idle');
+  });
 
   // Voice picker wiring
   const select = vEl('hermes-voice-select');
@@ -120,34 +147,49 @@ function initHermesVoice() {
   const dlBtn = vEl('hermes-voice-pack-download');
   const refreshBtn = vEl('hermes-voice-refresh');
   const populate = () => populateVoiceSelect(select, { preferLocal: !!localToggle?.checked });
-  refreshBtn?.addEventListener('click', () => { populate(); voiceLog('hermes', 'Voices re-enumerated'); });
+  refreshBtn?.addEventListener('click', () => {
+    populate();
+    voiceLog('hermes', 'Voices re-enumerated');
+  });
   if (select) {
     populate();
     select.addEventListener('change', () => {
       setStoredVoiceURI(select.value || null);
-      voiceLog('hermes', select.value ? 'Voice set: ' + (select.selectedOptions[0]?.textContent || select.value) : 'Voice cleared (using default)');
+      voiceLog(
+        'hermes',
+        select.value
+          ? 'Voice set: ' + (select.selectedOptions[0]?.textContent || select.value)
+          : 'Voice cleared (using default)',
+      );
     });
     if ('speechSynthesis' in window) speechSynthesis.addEventListener?.('voiceschanged', populate);
   }
   if (localToggle) {
     localToggle.checked = !!getLocalPack();
-    localToggle.addEventListener('change', () => { populate(); voiceLog('hermes', localToggle.checked ? 'Filtering to local pack' : 'Showing all voices'); });
+    localToggle.addEventListener('change', () => {
+      populate();
+      voiceLog('hermes', localToggle.checked ? 'Filtering to local pack' : 'Showing all voices');
+    });
   }
   if (dlBtn) {
     dlBtn.addEventListener('click', async () => {
-      dlBtn.disabled = true; const prev = dlBtn.textContent; dlBtn.textContent = 'Downloading…';
+      dlBtn.disabled = true;
+      const prev = dlBtn.textContent;
+      dlBtn.textContent = 'Downloading…';
       try {
         const res = await fetch(LOCAL_PACK_URL, { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const pack = await res.json();
         if (!pack || !Array.isArray(pack.voices)) throw new Error('Invalid pack shape');
-        setLocalPack(pack); voiceLog('hermes', `Local pack loaded: ${pack.voices.length} voice(s)`);
+        setLocalPack(pack);
+        voiceLog('hermes', `Local pack loaded: ${pack.voices.length} voice(s)`);
         if (localToggle && !localToggle.checked) localToggle.checked = true;
         populate();
       } catch (e) {
         voiceLog('hermes', 'Local pack download failed: ' + e.message);
       } finally {
-        dlBtn.disabled = false; dlBtn.textContent = prev;
+        dlBtn.disabled = false;
+        dlBtn.textContent = prev;
       }
     });
   }

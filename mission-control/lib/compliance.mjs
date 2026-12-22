@@ -32,7 +32,11 @@ export function checkCompliance(text, { hookPath, rules } = {}) {
   const haystack = String(text || '');
   for (let i = 0; i < ruleList.length; i++) {
     let re;
-    try { re = new RegExp(ruleList[i], 'i'); } catch { continue; }
+    try {
+      re = new RegExp(ruleList[i], 'i');
+    } catch {
+      continue;
+    }
     const m = re.exec(haystack);
     if (m) return { pass: false, ruleIndex: i, matched: m[0] };
   }

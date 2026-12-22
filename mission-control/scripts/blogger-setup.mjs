@@ -139,7 +139,13 @@ export function buildEnvUpdate(existingText, values) {
 }
 
 /** Write the Blogger keys into .env without ever printing `values`. */
-export function writeBloggerEnv({ envPath = ENV_PATH, values, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function writeBloggerEnv({
+  envPath = ENV_PATH,
+  values,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   const existing = exists(envPath) ? readFile(envPath, 'utf8') : '';
   const updated = buildEnvUpdate(existing, values);
   writeFile(envPath, updated, 'utf8');
@@ -147,17 +153,28 @@ export function writeBloggerEnv({ envPath = ENV_PATH, values, readFile = readFil
 
 /** Filter every trigger line matching `kind` out of a TRIGGERS.jsonl text. Pure. */
 export function removeTriggerLines(text, kind) {
-  return String(text || '')
-    .split(/\r?\n/)
-    .filter((line) => {
-      if (!line.trim()) return false;
-      try { return JSON.parse(line).kind !== kind; } catch { return true; }
-    })
-    .join('\n') + (String(text || '').trim() ? '\n' : '');
+  return (
+    String(text || '')
+      .split(/\r?\n/)
+      .filter((line) => {
+        if (!line.trim()) return false;
+        try {
+          return JSON.parse(line).kind !== kind;
+        } catch {
+          return true;
+        }
+      })
+      .join('\n') + (String(text || '').trim() ? '\n' : '')
+  );
 }
 
 /** Clear the blogger setup trigger if present. */
-export function clearBloggerSetupTrigger({ triggersPath = TRIGGERS_PATH, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function clearBloggerSetupTrigger({
+  triggersPath = TRIGGERS_PATH,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   if (!exists(triggersPath)) return { cleared: false };
   const text = readFile(triggersPath, 'utf8');
   const updated = removeTriggerLines(text, 'blogger_api_setup_needed');
@@ -180,7 +197,14 @@ export function parseCallback(requestUrl) {
  * Exchange the auth code for an access_token + refresh_token. Pure-ish;
  * takes an injected fetch.
  */
-export async function exchangeCodeForToken({ clientId, clientSecret, code, redirectUri, fetchFn = fetch, url = GOOGLE_TOKEN_URL } = {}) {
+export async function exchangeCodeForToken({
+  clientId,
+  clientSecret,
+  code,
+  redirectUri,
+  fetchFn = fetch,
+  url = GOOGLE_TOKEN_URL,
+} = {}) {
   if (!clientId || !clientSecret || !code) {
     return { ok: false, error: 'missing one of: clientId, clientSecret, code' };
   }
@@ -229,11 +253,14 @@ export async function listBlogs({ token, fetchFn = fetch, url = BLOGGER_LIST_BLO
 
 function openBrowser(url) {
   try {
-    if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '""', url], { shell: false, stdio: 'ignore', detached: true });
+    if (process.platform === 'win32')
+      spawn('cmd', ['/c', 'start', '""', url], { shell: false, stdio: 'ignore', detached: true });
     else if (process.platform === 'darwin') spawn('open', [url], { stdio: 'ignore', detached: true });
     else spawn('xdg-open', [url], { stdio: 'ignore', detached: true });
   } catch (e) {
-    console.log('[blogger-setup] could not auto-open a browser (' + String((e && e.message) || e) + ') — open this URL manually:');
+    console.log(
+      '[blogger-setup] could not auto-open a browser (' + String((e && e.message) || e) + ') — open this URL manually:',
+    );
     console.log(url);
   }
 }
@@ -244,14 +271,19 @@ function waitForCallback({ port = CALLBACK_PORT, timeoutMs = 5 * 60 * 1000 } = {
     const server = createServer((req, res) => {
       const { code, state, error } = parseCallback(req.url);
       res.writeHead(200, { 'content-type': 'text/html' });
-      res.end('<html><body><h3>You can close this tab.</h3><p>drift blogger-setup received the callback.</p></body></html>');
+      res.end(
+        '<html><body><h3>You can close this tab.</h3><p>drift blogger-setup received the callback.</p></body></html>',
+      );
       clearTimeout(timer);
       server.close();
       if (error) rejectPromise(new Error('Google denied consent: ' + error));
       else if (!code) rejectPromise(new Error('callback had no code'));
       else resolvePromise({ code, state });
     });
-    const timer = setTimeout(() => { server.close(); rejectPromise(new Error('timed out waiting for the Google consent callback')); }, timeoutMs);
+    const timer = setTimeout(() => {
+      server.close();
+      rejectPromise(new Error('timed out waiting for the Google consent callback'));
+    }, timeoutMs);
     server.listen(port);
   });
 }
@@ -297,7 +329,9 @@ async function main() {
     return;
   }
   if (!tok.refreshToken) {
-    console.error('[blogger-setup] no refresh_token in the response. This happens when Google has already granted the scope; re-run with prompt=consent forced by revoking https://myaccount.google.com/permissions first.');
+    console.error(
+      '[blogger-setup] no refresh_token in the response. This happens when Google has already granted the scope; re-run with prompt=consent forced by revoking https://myaccount.google.com/permissions first.',
+    );
     console.error('[blogger-setup] NO value was written to .env.');
     process.exitCode = 1;
     return;
@@ -314,7 +348,9 @@ async function main() {
       return;
     }
     if (!listing.blogs.length) {
-      console.error('[blogger-setup] token is valid but you have no Blogger blogs. Create one at https://www.blogger.com first.');
+      console.error(
+        '[blogger-setup] token is valid but you have no Blogger blogs. Create one at https://www.blogger.com first.',
+      );
       console.error('[blogger-setup] NO value was written to .env.');
       process.exitCode = 1;
       return;
@@ -331,11 +367,18 @@ async function main() {
     },
   });
   const cleared = clearBloggerSetupTrigger();
-  console.log(`[blogger-setup] ${TOKEN_ENV_KEY} + ${REFRESH_ENV_KEY} + ${BLOG_ID_ENV_KEY} written to .env (values not shown).`);
-  console.log('[blogger-setup] setup trigger ' + (cleared.cleared ? 'cleared.' : 'was not present (nothing to clear).'));
+  console.log(
+    `[blogger-setup] ${TOKEN_ENV_KEY} + ${REFRESH_ENV_KEY} + ${BLOG_ID_ENV_KEY} written to .env (values not shown).`,
+  );
+  console.log(
+    '[blogger-setup] setup trigger ' + (cleared.cleared ? 'cleared.' : 'was not present (nothing to clear).'),
+  );
 }
 
 const isMain = process.argv[1] && /blogger-setup\.mjs$/.test(process.argv[1].replace(/\\/g, '/'));
 if (isMain) {
-  main().catch((e) => { console.error('[blogger-setup] ' + String((e && e.message) || e)); process.exitCode = 1; });
+  main().catch((e) => {
+    console.error('[blogger-setup] ' + String((e && e.message) || e));
+    process.exitCode = 1;
+  });
 }

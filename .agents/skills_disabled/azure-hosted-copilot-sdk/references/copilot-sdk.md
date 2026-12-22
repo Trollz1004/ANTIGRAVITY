@@ -61,9 +61,9 @@ Read `AGENTS.md` FIRST — it lists every source file with its purpose. Then:
 
 ## Testing
 
-| Check         | Command                                                                                                          |
-| ------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Run locally   | `azd app run` — starts API + UI                                                                                  |
+| Check         | Command                                                                                                             |
+| ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Run locally   | `azd app run` — starts API + UI                                                                                     |
 | Health check  | `curl -s http://192.168.0.40:3000/health`                                                                           |
 | Test endpoint | `curl -s -X POST http://192.168.0.40:3000/api/<endpoint> -H "Content-Type: application/json" -d '{"input":"test"}'` |
 

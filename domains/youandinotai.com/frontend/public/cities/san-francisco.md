@@ -1,9 +1,9 @@
 ---
-title: "Dating in San Francisco without bots"
-description: "Dating in San Francisco without bots on YouAndINotAI. One timed question and a $1 Bot-Shield check unlock discovery, topic boards, and the USA group chat."
+title: 'Dating in San Francisco without bots'
+description: 'Dating in San Francisco without bots on YouAndINotAI. One timed question and a $1 Bot-Shield check unlock discovery, topic boards, and the USA group chat.'
 date: 2026-10-01
-city: "San Francisco"
-canonical: "https://youandinotai.com/cities/san-francisco/"
+city: 'San Francisco'
+canonical: 'https://youandinotai.com/cities/san-francisco/'
 ---
 
 # Dating in San Francisco without bots

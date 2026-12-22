@@ -2,7 +2,7 @@
 
 PREP-REND:RTP/CHARTS/CODE-PLAY
 
-HOOK: 
+HOOK:
 3 YEARS of dealing with bots and NOW I think we just found the bot-slayer. 300k role at FluidStack, but they aren't hiring humans to type. They're hiring architects to build the MCP servers that replace entire finance depts.
 
 PROBLEM:

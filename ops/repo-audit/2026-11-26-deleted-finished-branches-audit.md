@@ -6,6 +6,7 @@ One-off exception to rule 7 in RULES.md for branches only, in Trollz1004/ANTIGRA
 ## Deleted Branches (22 branches)
 
 Verified that all PRs associated with each branch were merged or closed with no open PRs:
+
 1. `ai/inbox/b7-recycle-device-posts-three`
 2. `ai/inbox/b8-recycle-devices-four`
 3. `ai/inbox/b26-onlinerecycle-booking-timezone-slots-city`

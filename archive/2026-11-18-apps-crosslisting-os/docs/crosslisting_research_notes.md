@@ -31,4 +31,3 @@ Use a Google Sheet as an internal review/template layer and an API or Seller Hub
 - eBay Seller Hub Reports supports uploading and managing inventory through CSV or XLS files. This offers a seller-controlled bulk-import route after a human reviews the enriched product data. Source: https://www.ebay.com/sellercenter/listings/ebay-bulk-listing-tools
 - To create live listings through the Inventory API, eBay requires sellers to opt into business policies and reference a fulfillment, return, and payment policy. It also requires an inventory location, a unique SKU, quantity, condition, product title, description, aspects, and image URLs. Source: https://developer.ebay.com/api-docs/sell/static/inventory/publishing-offers.html
 - Creating inventory items/offers and publishing them are distinct. Publishing makes offers live, so a review sheet should remain the primary approval/draft stage unless the seller deliberately chooses a bulk-upload or API-publish action.
-

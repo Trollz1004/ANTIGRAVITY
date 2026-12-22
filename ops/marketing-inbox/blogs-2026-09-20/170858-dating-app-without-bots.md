@@ -16,10 +16,10 @@ So, what makes You And Not AI stand out from the crowd? Our app is designed with
 
 Some of these measures include:
 
-* Advanced algorithms that detect and remove fake profiles
-* Real-time moderation to prevent automated messaging
-* User verification processes to ensure genuine accounts
-* A robust reporting system for users to flag suspicious activity
+- Advanced algorithms that detect and remove fake profiles
+- Real-time moderation to prevent automated messaging
+- User verification processes to ensure genuine accounts
+- A robust reporting system for users to flag suspicious activity
 
 **A Human-Centric Approach**
 

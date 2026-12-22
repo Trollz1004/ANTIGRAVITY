@@ -40,11 +40,15 @@ test('keepalive.ps1 Mission Control placement: every cut-over branch passes keep
     '"PESTER passed=" + $r.PassedCount + " failed=" + $r.FailedCount',
     '$r.TestResult | Where-Object { -not $_.Passed } | ForEach-Object { "FAILED: " + $_.Describe + " > " + $_.Name }',
   ].join('; ');
-  const res = spawnSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script], {
-    encoding: 'utf8',
-    timeout: 240000,
-    windowsHide: true,
-  });
+  const res = spawnSync(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', script],
+    {
+      encoding: 'utf8',
+      timeout: 240000,
+      windowsHide: true,
+    },
+  );
   const out = `${res.stdout || ''}\n${res.stderr || ''}`;
   const m = out.match(/PESTER passed=(\d+) failed=(\d+)/);
   assert.ok(m, `Pester did not report a summary:\n${out}`);
@@ -69,7 +73,10 @@ test('keepalive.ps1 mission-control and social-command-center stages follow the 
     keepaliveSrc.indexOf('$Stages = @('),
   );
   assert.ok(placementCode.length > 1000);
-  assert.doesNotMatch(placementCode, /cloudflared\.exe|\$Cloudflared|\$CfConfig|Get-TunnelProcs|Stop-Process[^\n]*tunnel/i);
+  assert.doesNotMatch(
+    placementCode,
+    /cloudflared\.exe|\$Cloudflared|\$CfConfig|Get-TunnelProcs|Stop-Process[^\n]*tunnel/i,
+  );
 });
 
 function invokeMissionLoopback(urlPath) {

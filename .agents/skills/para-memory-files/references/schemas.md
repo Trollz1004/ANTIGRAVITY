@@ -4,16 +4,16 @@
 
 ```yaml
 - id: entity-001
-  fact: "The actual fact"
+  fact: 'The actual fact'
   category: relationship | milestone | status | preference
-  timestamp: "YYYY-MM-DD"
-  source: "YYYY-MM-DD"
+  timestamp: 'YYYY-MM-DD'
+  source: 'YYYY-MM-DD'
   status: active # active | superseded
   superseded_by: null # e.g. entity-002
   related_entities:
     - companies/acme
     - people/jeff
-  last_accessed: "YYYY-MM-DD"
+  last_accessed: 'YYYY-MM-DD'
   access_count: 0
 ```
 

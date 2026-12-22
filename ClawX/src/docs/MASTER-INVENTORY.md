@@ -28,11 +28,11 @@ Use these files first:
 
 ## Node Inventory
 
-| Node           | Address           | Role                                       | Status            |
-| -------------- | ----------------- | ------------------------------------------ | ----------------- |
-| `9020`         | `192.168.0.5`     | Marketing/support utility node             | Cold / opt-in     |
-| `T5500`        | `192.168.0.15`    | Production node                            | Primary           |
-| `MINI-ASUS-PC` | local workstation | Auxiliary remote-access workstation        | Non-authoritative |
+| Node           | Address           | Role                                | Status            |
+| -------------- | ----------------- | ----------------------------------- | ----------------- |
+| `9020`         | `192.168.0.5`     | Marketing/support utility node      | Cold / opt-in     |
+| `T5500`        | `192.168.0.15`    | Production node                     | Primary           |
+| `MINI-ASUS-PC` | local workstation | Auxiliary remote-access workstation | Non-authoritative |
 
 ## Repo / Lane Rules
 

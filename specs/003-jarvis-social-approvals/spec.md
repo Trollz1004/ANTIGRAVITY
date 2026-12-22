@@ -8,7 +8,7 @@
 
 **Input**: `ops/handoffs/JARVIS-CONSOLIDATION-DISPATCH-2026-09-17.md`, Phase C
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Compose and check a post before it exists anywhere public (Priority: P1)
 
@@ -76,7 +76,7 @@ non-zero and the alerts strip renders.
 1. **Given** zero open items, **When** the inbox loads, **Then** the bell
    shows no count and the alerts strip is absent.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 - **FR-001**: Every new response redacts secrets and non-Joshua emails
   (`lib/redact.mjs`) before leaving the server.
@@ -102,7 +102,7 @@ non-zero and the alerts strip renders.
 - **FR-010**: A sale-inbound item is shown as `SOURCE: PENDING`, never a
   fabricated row, because the Gmail connector is not reachable from the server.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 - **SC-001**: `npx vitest run` passes with only the 4 known pre-existing
   failures.

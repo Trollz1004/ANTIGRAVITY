@@ -36,13 +36,13 @@ node ops/dateapp-marketing-engine/engine.js --daily \
 
 ## Files
 
-| File | Responsibility |
-|---|---|
-| `data.js` | Metros (ranked), niches, brand tag, seeded target posts |
-| `rotation.js` | Pure `pick(pool, max, window, state)` — no repeats within window |
-| `comments.js` | `generateComments(post, rotation)` — 3 variants, 3 different tag sets |
-| `engine.js` | `runDaily(opts)` orchestration + `--daily` CLI |
-| `engine.test.js` | Node test runner contract (13 tests) |
+| File             | Responsibility                                                        |
+| ---------------- | --------------------------------------------------------------------- |
+| `data.js`        | Metros (ranked), niches, brand tag, seeded target posts               |
+| `rotation.js`    | Pure `pick(pool, max, window, state)` — no repeats within window      |
+| `comments.js`    | `generateComments(post, rotation)` — 3 variants, 3 different tag sets |
+| `engine.js`      | `runDaily(opts)` orchestration + `--daily` CLI                        |
+| `engine.test.js` | Node test runner contract (13 tests)                                  |
 
 ## Routine wiring
 

@@ -43,6 +43,7 @@ historical sources folded in via subtree).
 **Performance Goals**: N/A.
 
 **Constraints**:
+
 - Never push (judge lane only pushes/merges/deletes).
 - Never touch `ops/dashboard-jarvis`, `scripts/fables-house`,
   `scripts/drift.cmd`, `ops/heartbeat`, `backend/`, `frontend/`,
@@ -59,7 +60,7 @@ duplicates), 1 symlink-inspection report. No `npm ci`/install steps.
 
 ## Constitution Check
 
-*GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
+_GATE: Must pass before Phase 0 research. Re-check after Phase 1 design._
 
 - CLAUDE.md Operating Rule 1 (work only under `C:\ANTIGRAVITY`): satisfied —
   all writes are within the repo; `gh`/`git` reads of remote repos do not
@@ -72,7 +73,7 @@ duplicates), 1 symlink-inspection report. No `npm ci`/install steps.
   task's HARD CONSTRAINT before considering that fold's commit final.
 - Protected-path constraint (from the task, not CLAUDE.md generally): plan's
   Phase 2 tasks are scoped to avoid `ops/dashboard-jarvis`, `scripts/
-  fables-house`, `scripts/drift.cmd`, `ops/heartbeat`, `backend/`,
+fables-house`, `scripts/drift.cmd`, `ops/heartbeat`, `backend/`,
   `frontend/`, `scripts/obsidian` entirely; the `apps/landing` grep explicitly
   excludes `hermes/` and `node_modules`.
 
@@ -136,4 +137,4 @@ move into `mission-control/` deferred to part 2.
 
 ## Complexity Tracking
 
-*No Constitution Check violations — table omitted.*
+_No Constitution Check violations — table omitted._

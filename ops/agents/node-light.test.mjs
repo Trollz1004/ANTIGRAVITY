@@ -5,11 +5,7 @@ import path from 'node:path';
 import test from 'node:test';
 import { createRequire } from 'node:module';
 
-import {
-  resolveAgentDriftPath,
-  readAgentDriftStatus,
-  buildHealthEnvLight,
-} from './node-light.mjs';
+import { resolveAgentDriftPath, readAgentDriftStatus, buildHealthEnvLight } from './node-light.mjs';
 
 const require = createRequire(import.meta.url);
 const cjs = require('./node-light.cjs');
@@ -80,11 +76,7 @@ test('buildHealthEnvLight returns amber on missingEnv or agent drift', () => {
     assert.equal(missingResult.driftedCount, 0);
 
     const driftPath = path.join(tmp, 'agent-drift.json');
-    fs.writeFileSync(
-      driftPath,
-      JSON.stringify({ driftedFiles: [{ file: 'CLAUDE.md', reason: 'stale' }] }),
-      'utf8',
-    );
+    fs.writeFileSync(driftPath, JSON.stringify({ driftedFiles: [{ file: 'CLAUDE.md', reason: 'stale' }] }), 'utf8');
     const driftResult = buildHealthEnvLight({
       manifestDir: tmp,
       env: { TOKEN_A: '1', TOKEN_B: '2' },

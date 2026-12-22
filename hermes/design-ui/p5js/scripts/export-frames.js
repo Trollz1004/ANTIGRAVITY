@@ -131,7 +131,7 @@ async function main() {
   } catch {
     console.log(`Mode: timed fallback (sketch does not set window._p5Ready)`);
     console.log(`  For frame-perfect capture, add noLoop() and window._p5Ready=true to setup()`);
-    await new Promise(r => setTimeout(r, opts.wait));
+    await new Promise((r) => setTimeout(r, opts.wait));
   }
 
   const startTime = Date.now();
@@ -139,9 +139,11 @@ async function main() {
   for (let i = 0; i < opts.frames; i++) {
     if (deterministic) {
       // Advance exactly one frame
-      await page.evaluate(() => { redraw(); });
+      await page.evaluate(() => {
+        redraw();
+      });
       // Brief settle time for render to complete
-      await new Promise(r => setTimeout(r, 20));
+      await new Promise((r) => setTimeout(r, 20));
     }
 
     const frameName = `frame-${String(i).padStart(4, '0')}.png`;
@@ -158,14 +160,14 @@ async function main() {
 
     // Progress
     if (i % 30 === 0 || i === opts.frames - 1) {
-      const pct = ((i + 1) / opts.frames * 100).toFixed(1);
+      const pct = (((i + 1) / opts.frames) * 100).toFixed(1);
       const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
       process.stdout.write(`\r  Frame ${i + 1}/${opts.frames} (${pct}%) — ${elapsed}s`);
     }
 
     // In timed mode, wait between frames
     if (!deterministic && i < opts.frames - 1) {
-      await new Promise(r => setTimeout(r, 1000 / opts.fps));
+      await new Promise((r) => setTimeout(r, 1000 / opts.fps));
     }
   }
 
@@ -173,7 +175,7 @@ async function main() {
   await browser.close();
 }
 
-main().catch(err => {
+main().catch((err) => {
   console.error('Error:', err.message);
   process.exit(1);
 });

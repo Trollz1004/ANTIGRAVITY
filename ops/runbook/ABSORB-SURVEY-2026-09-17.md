@@ -4,7 +4,7 @@ Read-only research via `gh api`. No repos cloned. Goal: which features are worth
 
 ## 1. tt-a1i/archify
 
-**What it is:** An agent *skill*, not a hosted app. Installed via `npx skills add tt-a1i/archify -g` into `~/.claude/skills` (or `.agents/skills`). An agent (Claude Code, Cursor, Codex CLI, OpenCode) produces a typed JSON IR describing a system (architecture/sequence/dataflow/lifecycle/workflow), and a Node.js CLI (`archify/bin/archify.mjs`) deterministically renders it to a self-contained HTML/SVG file, plus optional PNG/WebM/share-card exports. It also does before/after diagram diffing off two validated JSON snapshots.
+**What it is:** An agent _skill_, not a hosted app. Installed via `npx skills add tt-a1i/archify -g` into `~/.claude/skills` (or `.agents/skills`). An agent (Claude Code, Cursor, Codex CLI, OpenCode) produces a typed JSON IR describing a system (architecture/sequence/dataflow/lifecycle/workflow), and a Node.js CLI (`archify/bin/archify.mjs`) deterministically renders it to a self-contained HTML/SVG file, plus optional PNG/WebM/share-card exports. It also does before/after diagram diffing off two validated JSON snapshots.
 
 **Stack/run:** Node.js CLI + renderer modules (`archify/renderers/*`), no server, no ports, no database. Runs as a one-shot build step producing static HTML.
 
@@ -13,6 +13,7 @@ Read-only research via `gh api`. No repos cloned. Goal: which features are worth
 **Activity:** pushed 2026-09-17 (today), 65,807 stars (Trendshift-featured) — an actively maintained, very popular project.
 
 **Features:**
+
 - Five diagram renderers (architecture, sequence, dataflow, lifecycle, workflow) → self-contained HTML output.
 - Before/Delta/After architecture diffing between two JSON snapshots.
 - Node search, upstream/downstream reach tracing, guided "stories" inside the rendered HTML viewer.
@@ -24,6 +25,7 @@ Read-only research via `gh api`. No repos cloned. Goal: which features are worth
 **Data model:** reads a typed JSON IR file the calling agent authors; writes a single HTML file (plus optional binary exports) to disk. No persistent state of its own.
 
 **Absorbable into JARVIS as:**
+
 - (a) **panel** — a "Diagrams" panel that shells out to the archify CLI against JARVIS's own service/topology data (e.g., render the God's Eye node graph or the runbook's restart-set dependency chain as an interactive architecture diagram) and embeds the resulting static HTML in an iframe served from JARVIS's own origin. This is the standout absorb candidate: no server, no keys, MIT-licensed, and directly useful for visualizing the T5500 stack.
 - (b) diff view — reuse the Before/Delta/After renderer as a "what changed" view on top of git panel diffs. **Panel.**
 - Brand-mark/export tooling — **skip**, cosmetic, not needed for an internal ops dashboard.
@@ -32,7 +34,7 @@ No direct overlap with existing JARVIS panels (nothing today renders topology di
 
 ## 2. ItsssssJack/SlopMonster
 
-**What it is:** An agent skill / CLI, not a webapp: "turn AI-written copy into copy a human would ship." A stdlib-only Python scorer (`tools/deslop.py`) rates text 1–5 against five pattern rules (vocabulary tells, phrase shapes, punctuation habits, rhythm, and a "proof rule"), and a shell script (`tools/cleanse.sh`) hands the draft to a *different* model family (e.g., Claude wrote it → GPT cleans it) to strip the tells, then rescans until it hits 5/5. Ships a GitHub Actions gate (`slop.yml`) to fail a build below score 5.
+**What it is:** An agent skill / CLI, not a webapp: "turn AI-written copy into copy a human would ship." A stdlib-only Python scorer (`tools/deslop.py`) rates text 1–5 against five pattern rules (vocabulary tells, phrase shapes, punctuation habits, rhythm, and a "proof rule"), and a shell script (`tools/cleanse.sh`) hands the draft to a _different_ model family (e.g., Claude wrote it → GPT cleans it) to strip the tells, then rescans until it hits 5/5. Ships a GitHub Actions gate (`slop.yml`) to fail a build below score 5.
 
 **Stack/run:** Python 3 stdlib (no dependencies) + a bash wrapper that shells out to an installed `codex` or `claude` CLI. No server, no ports, no database.
 
@@ -41,6 +43,7 @@ No direct overlap with existing JARVIS panels (nothing today renders topology di
 **Activity:** pushed 2026-09-07, 393 stars.
 
 **Features:**
+
 - `deslop.py` scorer: five-rule linter (vocabulary, phrase shapes, punctuation, rhythm, unverifiable-claim/"proof" rule), scores text or an HTML/Markdown file, CI-gateable exit code.
 - `cleanse.sh`: rival-model rewrite pass, model-family-aware (routes to the opposite vendor from whoever drafted).
 - Example/receipts harness comparing a real page's before/after score.
@@ -51,6 +54,7 @@ No direct overlap with existing JARVIS panels (nothing today renders topology di
 **Data model:** reads a text/HTML/Markdown file or `--text` argument; writes nothing persistent (prints score + optional cleansed text to stdout).
 
 **Absorbable into JARVIS as:**
+
 - (c) **skip, direct absorb into the dashboard** — this repo overlaps almost completely with the already-installed `no-ai-slop` skill in `.agents/skills`, which does the same detect/rewrite job. Don't build a JARVIS panel for it; at most, wire its scorer into a CI gate for marketing copy (already governed by `product-copy-business-only`), which is a skills/CI change, not a dashboard panel.
 - The five-rule scoring approach is worth stealing as a reference for the CI gate script if not already equivalent to `no-ai-slop`'s method, but that's a skill-authoring task, not a JARVIS feature.
 
@@ -65,6 +69,7 @@ No direct overlap with existing JARVIS panels (nothing today renders topology di
 **Activity:** pushed 2026-09-17 (today), 0 stars, private-feeling solo project.
 
 **Features (all client-side simulations, confirmed by reading source):**
+
 1. Marketing hero/pricing/catalog page for "AI Solutions Store" — **skip**, this is a storefront page for ai-solutions.store, not a JARVIS panel.
 2. Dual-agent chat workstation (Alpha/Beta panes, provider picker) — **skip** for JARVIS; if kept at all it belongs on ai-solutions.store as a product, not the ops dashboard.
 3. "Jules Enterprise Code Check" — reads as a real integration in the marketing copy ("Jules Verified: Secure & Performant", "324 rules checked") but `runJulesCodeCheck` in `src/lib/checkout.ts` is five hand-rolled regex checks (hardcoded secret, raw SQL concat, eval/innerHTML, missing removeEventListener, missing try/catch) with a fake fixed "rulesChecked: 324" and randomized scan-time jitter — **no external Jules API call exists**. Flag as an unverified/misleading product claim.
@@ -75,12 +80,12 @@ No direct overlap with existing JARVIS panels (nothing today renders topology di
 
 **Product/deployed angle:** `metadata.json` names it "AI Solutions Store" storefront for "AI Solutions Store and OpusPawClaw," implying a live product tied to ai-solutions.store, but nothing in the repo calls a real backend — no server file, no API routes, only `@google/genai` wired for a chat call and everything else (Stripe, Jules, licensing) faked client-side. **Any pricing, "Jules Verified," or checkout claim in this README/app should be treated as unverified** until a real Stripe integration and a real Jules (or equivalent) scanning backend are built — currently it would be selling a product whose two headline features (security scan, payment) do not exist server-side.
 
-**Absorbable into JARVIS as:** nothing recommended. This repo's only path forward is as a genuine ai-solutions.store product (with real Stripe/Square checkout and a real code-scan backend), separate from JARVIS. If Joshua wants a "run Jules-style code review" utility inside JARVIS, it would need to be built fresh against a real scanner — the current regex stub isn't worth porting as-is; at most reuse the five rule *categories* as a starting checklist.
+**Absorbable into JARVIS as:** nothing recommended. This repo's only path forward is as a genuine ai-solutions.store product (with real Stripe/Square checkout and a real code-scan backend), separate from JARVIS. If Joshua wants a "run Jules-style code review" utility inside JARVIS, it would need to be built fresh against a real scanner — the current regex stub isn't worth porting as-is; at most reuse the five rule _categories_ as a starting checklist.
 
 ## Summary table
 
-| Repo | License verdict | Best JARVIS action |
-|---|---|---|
-| archify | MIT, reusable | Panel: diagram/topology renderer via CLI, iframe the static HTML output |
-| SlopMonster | MIT, reusable | Skip as a panel — overlaps `no-ai-slop` skill already installed |
+| Repo        | License verdict         | Best JARVIS action                                                                                                        |
+| ----------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| archify     | MIT, reusable           | Panel: diagram/topology renderer via CLI, iframe the static HTML output                                                   |
+| SlopMonster | MIT, reusable           | Skip as a panel — overlaps `no-ai-slop` skill already installed                                                           |
 | opuspawclaw | No license, not cleared | Skip entirely for JARVIS; separate product-track decision, and its Jules/Stripe/license claims are unverified simulations |

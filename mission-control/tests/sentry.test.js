@@ -1,8 +1,8 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import * as sentry from '../lib/sentry.mjs'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import * as sentry from '../lib/sentry.mjs';
 
 // mission-control/tests/fixtures/ is gitignored (runtime scratch space, not
 // checked-in data — see the *-tmp dirs other suites use the same way), so the
@@ -12,15 +12,43 @@ const FIXTURE_REGISTRY = {
     {
       name: 'Group A',
       targets: [
-        { id: 'up-with-identity', label: 'Up target', kind: 'http', url: 'http://fixture.invalid/up', identity: 'OK-MARKER', fix: 'x' },
-        { id: 'wrong-service', label: 'Wrong service target', kind: 'http', url: 'http://fixture.invalid/wrong', identity: 'OK-MARKER', fix: 'x' },
-        { id: 'no-fix', label: 'Not configured target', kind: 'http', url: 'http://fixture.invalid/nofix', identity: 'OK-MARKER', fix: null },
+        {
+          id: 'up-with-identity',
+          label: 'Up target',
+          kind: 'http',
+          url: 'http://fixture.invalid/up',
+          identity: 'OK-MARKER',
+          fix: 'x',
+        },
+        {
+          id: 'wrong-service',
+          label: 'Wrong service target',
+          kind: 'http',
+          url: 'http://fixture.invalid/wrong',
+          identity: 'OK-MARKER',
+          fix: 'x',
+        },
+        {
+          id: 'no-fix',
+          label: 'Not configured target',
+          kind: 'http',
+          url: 'http://fixture.invalid/nofix',
+          identity: 'OK-MARKER',
+          fix: null,
+        },
       ],
     },
     {
       name: 'Group B',
       targets: [
-        { id: 'auth-target', label: 'Auth-gated target', kind: 'http', url: 'http://fixture.invalid/auth', authEnv: 'FIXTURE_TOKEN', fix: 'x' },
+        {
+          id: 'auth-target',
+          label: 'Auth-gated target',
+          kind: 'http',
+          url: 'http://fixture.invalid/auth',
+          authEnv: 'FIXTURE_TOKEN',
+          fix: 'x',
+        },
       ],
     },
   ],
@@ -29,27 +57,27 @@ const FIXTURE_REGISTRY = {
 // A throwaway repo dir per test run, so envValue() (which reads <repo>/.env)
 // never touches the real C:\ANTIGRAVITY\.env, and a throwaway targets.json so
 // probeSnapshot never touches the real mission-control/config/sentry-targets.json.
-let repoNoEnv, repoWithEnv, FIXTURE
+let repoNoEnv, repoWithEnv, FIXTURE;
 
 beforeEach(() => {
-  sentry.clearSentryCache()
-  repoNoEnv = mkdtempSync(join(tmpdir(), 'sentry-test-noenv-'))
-  repoWithEnv = mkdtempSync(join(tmpdir(), 'sentry-test-env-'))
-  writeFileSync(join(repoWithEnv, '.env'), 'FIXTURE_TOKEN=abc123\n')
-  FIXTURE = join(repoNoEnv, 'sentry-targets.fixture.json')
-  writeFileSync(FIXTURE, JSON.stringify(FIXTURE_REGISTRY))
-})
+  sentry.clearSentryCache();
+  repoNoEnv = mkdtempSync(join(tmpdir(), 'sentry-test-noenv-'));
+  repoWithEnv = mkdtempSync(join(tmpdir(), 'sentry-test-env-'));
+  writeFileSync(join(repoWithEnv, '.env'), 'FIXTURE_TOKEN=abc123\n');
+  FIXTURE = join(repoNoEnv, 'sentry-targets.fixture.json');
+  writeFileSync(FIXTURE, JSON.stringify(FIXTURE_REGISTRY));
+});
 
 afterEach(() => {
-  rmSync(repoNoEnv, { recursive: true, force: true })
-  rmSync(repoWithEnv, { recursive: true, force: true })
-})
+  rmSync(repoNoEnv, { recursive: true, force: true });
+  rmSync(repoWithEnv, { recursive: true, force: true });
+});
 
 /** Routes the fixture's four http targets to canned responses; the real network is never touched. */
 function installFetch({ authStatus = 401 } = {}) {
-  const calls = []
+  const calls = [];
   globalThis.fetch = async (url, opts = {}) => {
-    calls.push({ url: String(url), headers: opts.headers || {} })
+    calls.push({ url: String(url), headers: opts.headers || {} });
     const text = (body, status = 200) => ({ status, text: async () => body });
     if (String(url).includes('/up')) return text('service says OK-MARKER, all good');
     if (String(url).includes('/wrong')) return text('this is some other service entirely');

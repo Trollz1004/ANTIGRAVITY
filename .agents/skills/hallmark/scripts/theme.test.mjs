@@ -11,7 +11,10 @@ test('validate accepts a theme with either LF or CRLF line endings', () => {
   const cli = fileURLToPath(new URL('./theme.mjs', import.meta.url));
   const dir = mkdtempSync(join(tmpdir(), 'hallmark-theme-'));
   try {
-    for (const [name, text] of [['lf', source], ['crlf', source.replace(/\n/g, '\r\n')]]) {
+    for (const [name, text] of [
+      ['lf', source],
+      ['crlf', source.replace(/\n/g, '\r\n')],
+    ]) {
       assert.ok(Buffer.byteLength(text) < 8000, 'fixture must stay below the independent size limit');
       const file = join(dir, `${name}.md`);
       writeFileSync(file, text);

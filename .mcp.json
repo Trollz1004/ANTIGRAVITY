@@ -2,30 +2,21 @@
   "mcpServers": {
     "brain-mcp": {
       "command": "node",
-      "args": [
-        "C:\\ANTIGRAVITY\\brain-mcp\\dist\\index.js"
-      ],
+      "args": ["C:\\ANTIGRAVITY\\brain-mcp\\dist\\index.js"],
       "env": {
         "HOME": "C:\\Users\\joshi"
       }
     },
     "mission-mcp": {
       "command": "node",
-      "args": [
-        "C:\\ANTIGRAVITY\\services\\mission-mcp\\dist\\server.js"
-      ],
+      "args": ["C:\\ANTIGRAVITY\\services\\mission-mcp\\dist\\server.js"],
       "env": {
         "HOME": "C:\\Users\\joshi"
       }
     },
     "playwright": {
       "command": "cmd",
-      "args": [
-        "/c",
-        "npx",
-        "-y",
-        "@playwright/mcp@latest"
-      ]
+      "args": ["/c", "npx", "-y", "@playwright/mcp@latest"]
     },
     "supabase": {
       "type": "http",
@@ -33,9 +24,7 @@
     },
     "dateapp-desk": {
       "command": "node",
-      "args": [
-        "C:/ANTIGRAVITY/services/dateapp-desk-mcp/server.mjs"
-      ]
+      "args": ["C:/ANTIGRAVITY/services/dateapp-desk-mcp/server.mjs"]
     },
     "omniroute": {
       "type": "http",
@@ -46,11 +35,7 @@
     },
     "omniroute-cli": {
       "command": "cmd",
-      "args": [
-        "/c",
-        "omniroute",
-        "mcp"
-      ]
+      "args": ["/c", "omniroute", "mcp"]
     }
   }
 }

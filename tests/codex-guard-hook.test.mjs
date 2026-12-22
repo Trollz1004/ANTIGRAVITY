@@ -13,11 +13,11 @@ const GUARD = path.join(REPO_ROOT, '.claude', 'hooks', 'guard-protected-paths.ps
 const FAKE_ENV = 'D:\\made-up-guard-fixture\\project\\.env';
 
 function runGuard(payload) {
-  return spawnSync(
-    'powershell.exe',
-    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', GUARD],
-    { input: JSON.stringify(payload), encoding: 'utf8', timeout: 60000 },
-  );
+  return spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', GUARD], {
+    input: JSON.stringify(payload),
+    encoding: 'utf8',
+    timeout: 60000,
+  });
 }
 
 function denied(result) {
@@ -28,12 +28,7 @@ function denied(result) {
   } catch {
     out = null;
   }
-  return (
-    result.status === 0 &&
-    out !== null &&
-    out.hookEventName === 'PreToolUse' &&
-    out.permissionDecision === 'deny'
-  );
+  return result.status === 0 && out !== null && out.hookEventName === 'PreToolUse' && out.permissionDecision === 'deny';
 }
 
 test('hooks.json runs the guard from the session folder, which is the git root for lane runs', () => {
@@ -53,11 +48,7 @@ test('a Claude-shaped payload naming a protected path is blocked', () => {
 });
 
 test('a Codex apply_patch payload naming a protected path is blocked', () => {
-  const patch = [
-    '*** Begin Patch',
-    `*** Update File: ${FAKE_ENV}`,
-    '*** End Patch',
-  ].join('\n');
+  const patch = ['*** Begin Patch', `*** Update File: ${FAKE_ENV}`, '*** End Patch'].join('\n');
   const result = runGuard({ tool_name: 'apply_patch', tool_input: { command: patch } });
   assert.equal(denied(result), true, JSON.stringify(result));
 });

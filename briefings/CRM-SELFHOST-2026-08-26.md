@@ -6,12 +6,12 @@
 
 ## Stack (all local)
 
-| Piece | How | Where |
-|---|---|---|
-| MongoDB | Native `mongod.exe` (no Docker — Docker Desktop is unreliable on this box) | `crm/.runtime/mongo-data`, port 27017, db `crm` |
-| Backend | FastAPI + Motor, venv at `crm/backend/.venv` | `http://127.0.0.1:8001/api/` (docs at `/docs`) |
-| Frontend | React (CRA + craco + tailwind), built to `crm/frontend/build`, served statically | `http://127.0.0.1:3001/` |
-| AI (was emergent) | OmniRoute OpenAI-compatible gateway | `http://127.0.0.1:20128/v1`, model `auto/best-coding` |
+| Piece             | How                                                                              | Where                                                 |
+| ----------------- | -------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| MongoDB           | Native `mongod.exe` (no Docker — Docker Desktop is unreliable on this box)       | `crm/.runtime/mongo-data`, port 27017, db `crm`       |
+| Backend           | FastAPI + Motor, venv at `crm/backend/.venv`                                     | `http://127.0.0.1:8001/api/` (docs at `/docs`)        |
+| Frontend          | React (CRA + craco + tailwind), built to `crm/frontend/build`, served statically | `http://127.0.0.1:3001/`                              |
+| AI (was emergent) | OmniRoute OpenAI-compatible gateway                                              | `http://127.0.0.1:20128/v1`, model `auto/best-coding` |
 
 ## Start / verify
 

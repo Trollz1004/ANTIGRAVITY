@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Send,
-  GitCompare,
-  History,
-  Terminal,
-  Columns2,
-  Sparkles,
-  Zap,
-} from 'lucide-react';
+import { Send, GitCompare, History, Terminal, Columns2, Sparkles, Zap } from 'lucide-react';
 
 interface TaskCommanderProps {
   onBroadcast: (task: string, target: 'both' | 'alpha' | 'beta') => void;
@@ -15,13 +7,9 @@ interface TaskCommanderProps {
   isStreaming: boolean;
 }
 
-export const TaskCommander: React.FC<TaskCommanderProps> = ({
-  onBroadcast,
-  onOpenCompare,
-  isStreaming,
-}) => {
+export const TaskCommander: React.FC<TaskCommanderProps> = ({ onBroadcast, onOpenCompare, isStreaming }) => {
   const [taskInput, setTaskInput] = useState(
-    'Create an enterprise Stripe webhook receiver in TypeScript with signature validation and Jules compliance check'
+    'Create an enterprise Stripe webhook receiver in TypeScript with signature validation and Jules compliance check',
   );
   const [target, setTarget] = useState<'both' | 'alpha' | 'beta'>('both');
   const [history, setHistory] = useState<string[]>([
@@ -97,9 +85,7 @@ export const TaskCommander: React.FC<TaskCommanderProps> = ({
             type="button"
             onClick={() => setTarget('alpha')}
             className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${
-              target === 'alpha'
-                ? 'bg-[#d97706] text-white font-bold'
-                : 'bg-[#1e293b] text-[#8ba3c7] hover:text-white'
+              target === 'alpha' ? 'bg-[#d97706] text-white font-bold' : 'bg-[#1e293b] text-[#8ba3c7] hover:text-white'
             }`}
           >
             Alpha
@@ -146,10 +132,7 @@ export const TaskCommander: React.FC<TaskCommanderProps> = ({
         <div className="absolute left-16 right-16 top-full mt-1 z-30 rounded-xl border border-[#2a3a52] bg-[#0f172a] p-2 shadow-2xl">
           <div className="flex items-center justify-between pb-1.5 px-2 border-b border-[#1e293b] text-[10px] font-mono uppercase text-[#64748b]">
             <span>Recent Task Broadcasts</span>
-            <button
-              onClick={() => setShowHistory(false)}
-              className="text-[#94a3b8] hover:text-white"
-            >
+            <button onClick={() => setShowHistory(false)} className="text-[#94a3b8] hover:text-white">
               Close
             </button>
           </div>

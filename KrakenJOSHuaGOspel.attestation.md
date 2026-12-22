@@ -4,13 +4,13 @@ This attestation anchors the state record so it can be verified byte-for-byte by
 
 ## Anchors
 
-| Field | Value |
-|---|---|
-| Artifact | `KrakenJOSHuaGOspel.md` (repo root) |
+| Field                    | Value                                                              |
+| ------------------------ | ------------------------------------------------------------------ |
+| Artifact                 | `KrakenJOSHuaGOspel.md` (repo root)                                |
 | SHA-256 (file bytes, LF) | `9a928478f6bf58895b7655368d8f912bfe843fbac002a998da872407fe409a5a` |
-| Git blob SHA | `cda5b5f22335e07cea25988fc96aaa287aa6aef0` |
-| Committed in | `70bb0c9f03980fcb6d38d1d1b1a15fa88a1fb5c5` (main) |
-| Attested (UTC) | 2026-08-19T20:59:44Z |
+| Git blob SHA             | `cda5b5f22335e07cea25988fc96aaa287aa6aef0`                         |
+| Committed in             | `70bb0c9f03980fcb6d38d1d1b1a15fa88a1fb5c5` (main)                  |
+| Attested (UTC)           | 2026-08-19T20:59:44Z                                               |
 
 ## Attestor
 
@@ -35,13 +35,13 @@ If all three match, the record is exactly what was attested — unaltered since 
 
 ## Anchor v2 — verified-live update
 
-| Field | Value |
-|---|---|
+| Field                    | Value                                                              |
+| ------------------------ | ------------------------------------------------------------------ |
 | SHA-256 (file bytes, LF) | `82f77a5c81cdeaa1aa5f3448d1ae375eda20e95aa029b911d3e2fe7c015eeb69` |
-| Git blob SHA | `c2dc2fa141475ac0996b9a51a0a60308b7608006` |
-| Committed in | `17ef20bb6da0a5e0b44d93c021c31019f506ac39` |
-| Attested (UTC) | 2026-08-19T21:34:12Z |
-| Attestor | Claude Fable 5 (`claude-fable-5`), account auth, judge lane |
+| Git blob SHA             | `c2dc2fa141475ac0996b9a51a0a60308b7608006`                         |
+| Committed in             | `17ef20bb6da0a5e0b44d93c021c31019f506ac39`                         |
+| Attested (UTC)           | 2026-08-19T21:34:12Z                                               |
+| Attestor                 | Claude Fable 5 (`claude-fable-5`), account auth, judge lane        |
 
 v2 supersedes v1 as the current state; v1 anchors above remain valid proof of the earlier text. Verify v2 the same way using commit `17ef20bb`.
 

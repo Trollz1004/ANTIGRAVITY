@@ -65,7 +65,15 @@ import { probeAll } from './lib/nodes.mjs';
 import { logStartupEnvCheck } from '../ops/agents/env-required.mjs';
 import { buildHealthEnvLight } from '../ops/agents/node-light.mjs';
 import { getSentrySnapshot, getSentrySummary } from './lib/sentry.mjs';
-import { resolveClaudeBinary, killTree, runClaude, isSameOrigin, PERMISSION_MODES, PERSONAS, sse } from './lib/claude-bridge.mjs';
+import {
+  resolveClaudeBinary,
+  killTree,
+  runClaude,
+  isSameOrigin,
+  PERMISSION_MODES,
+  PERSONAS,
+  sse,
+} from './lib/claude-bridge.mjs';
 import { getNodeIp, getServiceUrl } from '../ops/fleet/fleet-map.mjs';
 import { resolveHermesBinary } from './lib/bridge-routes.mjs';
 import { handleBridgeRoutes } from './lib/bridge-routes.mjs';
@@ -89,16 +97,38 @@ import { redact } from './lib/redact.mjs';
 import { createProposalStore } from './lib/proposals.mjs';
 import { checkCompliance } from './lib/compliance.mjs';
 import { scoreCopy } from './lib/copy-score.mjs';
-import { listPlatforms, validateBrand, PLATFORM_IDS, isManualPlatform, executeManualHandoff, checkAdultVenue, checkBusinessOnly, applyRequiredFooter, DATEAPP_BRAND, BRAND_RULING } from './lib/social-adapters.mjs';
+import {
+  listPlatforms,
+  validateBrand,
+  PLATFORM_IDS,
+  isManualPlatform,
+  executeManualHandoff,
+  checkAdultVenue,
+  checkBusinessOnly,
+  applyRequiredFooter,
+  DATEAPP_BRAND,
+  BRAND_RULING,
+} from './lib/social-adapters.mjs';
 import { draftWithFable, platformLimit } from './lib/fable-draft.mjs';
-import { selectDueProposals, passesMechanicalChecks, isDue, reviewedTodayCount, nyDay, DAILY_CAP_PER_BRAND } from './lib/social-review.mjs';
+import {
+  selectDueProposals,
+  passesMechanicalChecks,
+  isDue,
+  reviewedTodayCount,
+  nyDay,
+  DAILY_CAP_PER_BRAND,
+} from './lib/social-review.mjs';
 import { hermesLocalReview } from './lib/hermes-review.mjs';
 import { buildInbox, performAction, readTriggers, appendAudit } from './lib/inbox.mjs';
 import { executeRedditAdapter } from './lib/reddit-api.mjs';
 import { createAgentTools } from './lib/agent-tools.mjs';
 import {
-  runAskAgent, refreshAskModels, DEFAULT_MODEL as ASK_DEFAULT_MODEL,
-  readAgenticEvidence, recordAgenticEvidenceEntry, buildModelPicker,
+  runAskAgent,
+  refreshAskModels,
+  DEFAULT_MODEL as ASK_DEFAULT_MODEL,
+  readAgenticEvidence,
+  recordAgenticEvidenceEntry,
+  buildModelPicker,
 } from './lib/ask-agent.mjs';
 import { handleMcpRequest } from './lib/mcp-server.mjs';
 import { createReviewProposal, buildJudgeFeed, postVerdict } from './lib/judge.mjs';
@@ -120,7 +150,12 @@ const LAN_IP = CFG.lanIp;
 const OMNI = CFG.omni;
 // Vault resolution self-heals across machines: a configured path that does not exist
 // (e.g. a T5500 path on Alienware) is skipped in favour of an existing candidate.
-const VAULT_CFG = resolveVault({ env: process.env, readEnv: () => ({}), envFile: CFG.envFile, candidates: [join(REPO, 'Antigravity'), 'C:\\DREAM\\AlienwareDream'] });
+const VAULT_CFG = resolveVault({
+  env: process.env,
+  readEnv: () => ({}),
+  envFile: CFG.envFile,
+  candidates: [join(REPO, 'Antigravity'), 'C:\\DREAM\\AlienwareDream'],
+});
 const VAULT = VAULT_CFG.path;
 const VAULT_NAME = VAULT_CFG.name;
 const VAULT_ID = VAULT_CFG.id; // stable Obsidian vault id for obsidian:// deep links
@@ -139,19 +174,43 @@ async function hermesBoardAsk(question) {
   writeFileSync(file, question, 'utf8');
   try {
     const out = await new Promise((resolve, reject) => {
-      const child = spawn(bin, ['chat', '--query-file', file, '-Q', '--oneshot', '-c', 'clawx-board', '--create-if-missing'], { cwd: REPO, env: process.env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
-      let o = '', e = '';
-      const timer = setTimeout(() => { try { child.kill(); } catch {} reject(new Error('hermes timeout')); }, 120000);
-      child.stdout.on('data', (c) => { o += String(c); });
-      child.stderr.on('data', (c) => { e += String(c); });
-      child.on('error', (err) => { clearTimeout(timer); reject(err); });
-      child.on('close', (code) => { clearTimeout(timer); code === 0 ? resolve(o) : reject(new Error(e.trim().slice(-160) || 'hermes exit ' + code)); });
+      const child = spawn(
+        bin,
+        ['chat', '--query-file', file, '-Q', '--oneshot', '-c', 'clawx-board', '--create-if-missing'],
+        { cwd: REPO, env: process.env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true },
+      );
+      let o = '',
+        e = '';
+      const timer = setTimeout(() => {
+        try {
+          child.kill();
+        } catch {}
+        reject(new Error('hermes timeout'));
+      }, 120000);
+      child.stdout.on('data', (c) => {
+        o += String(c);
+      });
+      child.stderr.on('data', (c) => {
+        e += String(c);
+      });
+      child.on('error', (err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+      child.on('close', (code) => {
+        clearTimeout(timer);
+        code === 0 ? resolve(o) : reject(new Error(e.trim().slice(-160) || 'hermes exit ' + code));
+      });
     });
     return { text: out };
-  } finally { try { unlinkFileSync(file); } catch {} }
+  } finally {
+    try {
+      unlinkFileSync(file);
+    } catch {}
+  }
 }
 // Summary providers shared with the bridge so JARVIS's HUD preamble is composed
- // from exactly the data this server serves the page.
+// from exactly the data this server serves the page.
 async function vaultStatusSummary() {
   const caPath = envValue('OBSIDIAN_REST_CA_CERT');
   const r =
@@ -159,7 +218,11 @@ async function vaultStatusSummary() {
       ? await getJsonWithCa(OBSIDIAN_REST + '/', caPath, 5000)
       : await getJson(OBSIDIAN_REST + '/', 5000);
   const up = r.status === 200 && /Obsidian Local REST API/.test(r.text || '');
-  return { up, state: up ? 'UP' : (r.status ? 'WRONG SERVICE' : 'DOWN'), detail: up ? 'identity ok' : (r.error || 'HTTP ' + r.status) };
+  return {
+    up,
+    state: up ? 'UP' : r.status ? 'WRONG SERVICE' : 'DOWN',
+    detail: up ? 'identity ok' : r.error || 'HTTP ' + r.status,
+  };
 }
 // Crosslisting health on behalf of the page: the browser cannot read :3000 cross-origin,
 // so its old client probe reported a CORS failure as ONLINE. The tRPC health route is
@@ -167,8 +230,19 @@ async function vaultStatusSummary() {
 async function crosslistingStatusSummary() {
   const probe = CROSSLISTING + '/api/trpc/system.health?input=' + encodeURIComponent('{"json":{"timestamp":0}}');
   const r = await getJson(probe, 5000);
-  const ok = r.status === 200 && r.json && r.json.result && r.json.result.data && r.json.result.data.json && r.json.result.data.json.ok === true;
-  return { up: ok, state: ok ? 'UP' : (r.status ? 'DOWN' : 'DOWN'), detail: ok ? 'health ok' : (r.error || 'HTTP ' + r.status), url: CROSSLISTING };
+  const ok =
+    r.status === 200 &&
+    r.json &&
+    r.json.result &&
+    r.json.result.data &&
+    r.json.result.data.json &&
+    r.json.result.data.json.ok === true;
+  return {
+    up: ok,
+    state: ok ? 'UP' : r.status ? 'DOWN' : 'DOWN',
+    detail: ok ? 'health ok' : r.error || 'HTTP ' + r.status,
+    url: CROSSLISTING,
+  };
 }
 function agentsSummary() {
   const a = agents();
@@ -196,10 +270,13 @@ function vaultGraphSummary() {
 const newsService = createNewsService({});
 function trendsSummary() {
   const r = loadTrends(CFG.trendsPath);
-  return r.ok ? { ok: true, source: r.source, summary: r.summary } : { ok: false, error: r.error, source: CFG.trendsPath };
+  return r.ok
+    ? { ok: true, source: r.source, summary: r.summary }
+    : { ok: false, error: r.error, source: CFG.trendsPath };
 }
 // Skills tree: the classic .agents/skills layout when present, else this repo's skills/ folder.
-const SKILLS = [join(REPO, '.agents', 'skills'), join(REPO, 'skills')].find((d) => existsSync(d)) || join(REPO, 'skills');
+const SKILLS =
+  [join(REPO, '.agents', 'skills'), join(REPO, 'skills')].find((d) => existsSync(d)) || join(REPO, 'skills');
 const AVATARS = join(REPO, 'ops', 'avatar', 'out');
 // Spec Kit panel: specs/<feature>/{spec,plan,tasks}.md and the ratified constitution — both read live, no cache.
 const SPECS_DIR = join(REPO, 'specs');
@@ -210,9 +287,7 @@ const JUDGE_STATE_PATH = join(REPO, '.agents', 'journals', 'paperclip-judge', 'S
 // Git panel (Phase B): the one real checkout on this node. The hermes clone
 // entry was dropped 2026-09-17 — Trollz1004/hermes is archived (folded into
 // this repo under hermes/) and the ~/hermes clone is a stale leftover.
-const GIT_REPOS = [
-  { id: 'antigravity', path: REPO },
-];
+const GIT_REPOS = [{ id: 'antigravity', path: REPO }];
 // Hermes router + OpenClaw support (Phase B): fleet LAN addresses from ops/fleet/fleet-map.json.
 const HERMES_URL = (envValue('HERMES_URL') || getServiceUrl('hermes-dashboard')).replace(/\/$/, '');
 const OPENCLAW_URL = (envValue('OPENCLAW_URL') || `http://${ALIENWARE_IP}:18789`).replace(/\/$/, '');
@@ -249,8 +324,16 @@ const JUDGE_REPOS = GIT_REPOS;
 // 2026-09-17 (checked ops/ and .agents/harness-config/) — its `probe` stays
 // null, which lib/fleet.mjs reports honestly as NOT CONFIGURED.
 const FLEET_HARNESSES = [
-  { lane: 'hermes', stateMdPath: join(REPO, '.agents', 'journals', 'hermes', 'STATE.md'), probe: { url: HERMES_URL + '/api/health', host: T5500_IP, port: 9119 } },
-  { lane: 'openclaw', stateMdPath: join(REPO, '.agents', 'journals', 'openclaw', 'STATE.md'), probe: { url: OPENCLAW_URL + '/healthz', host: ALIENWARE_IP, port: 18789 } },
+  {
+    lane: 'hermes',
+    stateMdPath: join(REPO, '.agents', 'journals', 'hermes', 'STATE.md'),
+    probe: { url: HERMES_URL + '/api/health', host: T5500_IP, port: 9119 },
+  },
+  {
+    lane: 'openclaw',
+    stateMdPath: join(REPO, '.agents', 'journals', 'openclaw', 'STATE.md'),
+    probe: { url: OPENCLAW_URL + '/healthz', host: ALIENWARE_IP, port: 18789 },
+  },
   { lane: 'opencode', stateMdPath: join(REPO, '.agents', 'journals', 'opencode', 'STATE.md'), probe: null },
   { lane: 'emergent', stateMdPath: join(REPO, '.agents', 'journals', 'emergent', 'STATE.md'), probe: null },
   { lane: 'genspark', stateMdPath: join(REPO, '.agents', 'journals', 'genspark', 'STATE.md'), probe: null },
@@ -274,7 +357,8 @@ function resolveCodexBinary(env = process.env) {
 }
 // Emergent wing chat (Joshua, 2026-09-29: "add that link to mission control"):
 // the affiliate-swarm workspace. A link only; nothing here probes or runs it.
-const EMERGENT_WING_URL = envValue('EMERGENT_WING_URL') || 'https://app.emergent.sh/wing?wm=38de0c26-2757-4d2a-bde2-a86da9663c97';
+const EMERGENT_WING_URL =
+  envValue('EMERGENT_WING_URL') || 'https://app.emergent.sh/wing?wm=38de0c26-2757-4d2a-bde2-a86da9663c97';
 // The cloud address of this dashboard (Cloudflare Access in front, one-time PIN
 // to Joshua's address): the "eye in the sky" he opens from any Claude Code
 // session, cloud or node. Same JARVIS, same origin rules, no second dashboard.
@@ -283,7 +367,11 @@ const CLOUD_DASHBOARD_URL = envValue('CLOUD_DASHBOARD_URL') || getServiceUrl('mi
 // JARVIS stays the code name in files, routes and identity strings.
 const DISPLAY_NAME = 'Driftus';
 const BRIDGE_DEPS_LIVE = {
-  hermes: { dashboardUrl: HERMES_URL + '/', gatewayUrl: getServiceUrl('hermes-gateway', '/health'), resolveHermesBin: resolveHermesBinary },
+  hermes: {
+    dashboardUrl: HERMES_URL + '/',
+    gatewayUrl: getServiceUrl('hermes-gateway', '/health'),
+    resolveHermesBin: resolveHermesBinary,
+  },
   openclaw: { dashboardUrl: OPENCLAW_URL + '/' },
   claude: { resolveBin: () => resolveClaudeBinary() },
   codex: { resolveBin: () => resolveCodexBinary() },
@@ -297,7 +385,11 @@ const BRIDGE_DEPS_LIVE = {
 // The one place the fleet builder is called, so /api/fleet and the Board Room
 // read the same rows through the same probes.
 function buildFleetLive() {
-  return buildFleet({ harnesses: FLEET_HARNESSES, probeService, omni: { base: OMNI, key: envValue('OMNI_ROUTE_API_KEY') } });
+  return buildFleet({
+    harnesses: FLEET_HARNESSES,
+    probeService,
+    omni: { base: OMNI, key: envValue('OMNI_ROUTE_API_KEY') },
+  });
 }
 // Board Room (2026-09-29): the mission's think tank, every AI lane in one room. The lane
 // rows join the SAME bridge and fleet builders the /api/bridges and /api/fleet routes call
@@ -319,40 +411,50 @@ function buildBoardRoom() {
 // the MCP house_map tool serves its text, or says plainly that it is not here.
 const HOUSE_MAP_PATH = join(REPO, '.agents', 'skills', 'ultracode-house', 'SKILL.md');
 function readHouseMap() {
-  try { return readFileSync(HOUSE_MAP_PATH, 'utf8'); }
-  catch (e) {
+  try {
+    return readFileSync(HOUSE_MAP_PATH, 'utf8');
+  } catch (e) {
     if (e && e.code === 'ENOENT') return 'NOT CONFIGURED: .agents/skills/ultracode-house/SKILL.md is not on this node';
-    return 'NOT CONFIGURED: .agents/skills/ultracode-house/SKILL.md could not be read (' + ((e && e.code) || 'error') + ')';
+    return (
+      'NOT CONFIGURED: .agents/skills/ultracode-house/SKILL.md could not be read (' + ((e && e.code) || 'error') + ')'
+    );
   }
 }
 // Executes an approved bridge.run proposal (only ever called from the
 // founder's own /api/inbox/:id/approve click — see lib/inbox.mjs).
 const bridgeExecutorAdapters = {
-  execute: (proposal) => executeBridgeRun({
-    proposal,
-    deps: {
-      cwd: REPO, resolveHermesBin: resolveHermesBinary, spawn,
-      runClaudeImpl: runClaude,
-      ollamaBase: envValue('JARVIS_OLLAMA_URL') || getServiceUrl('ollama-t5500'),
-      ollamaModel: envValue('JARVIS_OLLAMA_MODEL'),
-      streamOllamaChatImpl: streamOllamaChat, fetch: globalThis.fetch,
-    },
-  }),
+  execute: (proposal) =>
+    executeBridgeRun({
+      proposal,
+      deps: {
+        cwd: REPO,
+        resolveHermesBin: resolveHermesBinary,
+        spawn,
+        runClaudeImpl: runClaude,
+        ollamaBase: envValue('JARVIS_OLLAMA_URL') || getServiceUrl('ollama-t5500'),
+        ollamaModel: envValue('JARVIS_OLLAMA_MODEL'),
+        streamOllamaChatImpl: streamOllamaChat,
+        fetch: globalThis.fetch,
+      },
+    }),
 };
 const TTS_CACHE_DIR = join(HERE, 'data', 'tts');
 const TTS_VENDOR_DIR = join(HERE, 'vendor', 'piper');
 // Skills, plugins, MCP panel (Phase F, unit 3).
-const CLAUDE_HOME = join((process.env.USERPROFILE || process.env.HOME || ''), '.claude');
+const CLAUDE_HOME = join(process.env.USERPROFILE || process.env.HOME || '', '.claude');
 const LAUNCH_CMD_PATH = resolveLaunchCmdPath(REPO);
 // JARVIS MCP endpoint (Phase F, unit 4): read-only state_record listing,
 // sandboxed the same way vaultNote() is above.
 const STATE_RECORDS_DIR = join(REPO, 'docs');
 function listStateRecords() {
   if (!existsSync(STATE_RECORDS_DIR)) return [];
-  return readdirSync(STATE_RECORDS_DIR).filter((f) => /^NODE-STATE-.*\.md$/i.test(f)).sort();
+  return readdirSync(STATE_RECORDS_DIR)
+    .filter((f) => /^NODE-STATE-.*\.md$/i.test(f))
+    .sort();
 }
 function readStateRecord(name) {
-  if (!name || /\.\.|[\\/]/.test(name) || !/^NODE-STATE-.*\.md$/i.test(name)) return { ok: false, error: 'bad request' };
+  if (!name || /\.\.|[\\/]/.test(name) || !/^NODE-STATE-.*\.md$/i.test(name))
+    return { ok: false, error: 'bad request' };
   const full = resolve(STATE_RECORDS_DIR, name);
   if (!full.startsWith(resolve(STATE_RECORDS_DIR) + sep) || !existsSync(full)) return { ok: false, error: 'not found' };
   return { ok: true, text: readFileSync(full, 'utf8') };
@@ -371,23 +473,33 @@ const socialAdapters = {
     // back to the same inbox file every other manual platform uses.
     if (proposal.platform === 'reddit') {
       return executeRedditAdapter({
-        proposal, envValue, inboxDir: MARKETING_INBOX_DIR,
-        triggersPath: TRIGGERS_PATH, rateStatePath: REDDIT_RATE_STATE_PATH,
+        proposal,
+        envValue,
+        inboxDir: MARKETING_INBOX_DIR,
+        triggersPath: TRIGGERS_PATH,
+        rateStatePath: REDDIT_RATE_STATE_PATH,
       });
     }
     if (isManualPlatform(proposal.platform)) {
       // X (specs/010, unit 5): stays a manual handoff to the Grok lane —
       // write the approved copy and note in the inbox where it went.
       const handoff = executeManualHandoff({
-        inboxDir: MARKETING_INBOX_DIR, platform: proposal.platform, id: proposal.id,
-        title: proposal.title, body: proposal.body, brand: proposal.brand,
+        inboxDir: MARKETING_INBOX_DIR,
+        platform: proposal.platform,
+        id: proposal.id,
+        title: proposal.title,
+        body: proposal.body,
+        brand: proposal.brand,
       });
       if (handoff.ok && proposal.platform === 'x') {
         return { ...handoff, note: 'handed to the Grok lane: ' + handoff.path };
       }
       return handoff;
     }
-    return { ok: false, error: `syndication auto-post not wired in this phase for "${proposal.platform}" — run scripts/seo/post.mjs manually with the approved copy` };
+    return {
+      ok: false,
+      error: `syndication auto-post not wired in this phase for "${proposal.platform}" — run scripts/seo/post.mjs manually with the approved copy`,
+    };
   },
 };
 // Hermes-local auto-reviewer (replaces the Claude CLI reviewer lane).
@@ -405,14 +517,22 @@ function runHermesLocalReview(proposal) {
       appendAudit({
         dir: AUDIT_DIR,
         record: {
-          kind: 'social-review', id: proposal.id, brand: proposal.brand, platform: proposal.platform,
-          status: verdict.status, reasons: verdict.reasons, reviewer: 'hermes-local',
+          kind: 'social-review',
+          id: proposal.id,
+          brand: proposal.brand,
+          platform: proposal.platform,
+          status: verdict.status,
+          reasons: verdict.reasons,
+          reviewer: 'hermes-local',
         },
       });
       const actor = 'hermes (local rubric)';
       if (verdict.status === 'rejected') {
         proposalStore.transition(proposal.id, {
-          state: 'REJECTED', reviewActor: actor, reviewReasons: verdict.reasons, reviewedAt: new Date().toISOString(),
+          state: 'REJECTED',
+          reviewActor: actor,
+          reviewReasons: verdict.reasons,
+          reviewedAt: new Date().toISOString(),
         });
         return;
       }
@@ -421,29 +541,41 @@ function runHermesLocalReview(proposal) {
         appendAudit({
           dir: AUDIT_DIR,
           record: {
-            kind: 'social-review-cap', id: proposal.id, brand: proposal.brand,
+            kind: 'social-review-cap',
+            id: proposal.id,
+            brand: proposal.brand,
             reason: `daily cap of ${DAILY_CAP_PER_BRAND} per brand reached for ${nyDay(new Date())}`,
           },
         });
         proposalStore.transition(proposal.id, {
-          state: 'APPROVED', reviewActor: actor, reviewReasons: ['daily cap reached; left for a human — not executed'],
+          state: 'APPROVED',
+          reviewActor: actor,
+          reviewReasons: ['daily cap reached; left for a human — not executed'],
           reviewedAt: new Date().toISOString(),
         });
         return;
       }
       const approvedRec = proposalStore.transition(proposal.id, {
-        state: 'APPROVED', reviewActor: actor, reviewReasons: verdict.reasons, reviewedAt: new Date().toISOString(),
+        state: 'APPROVED',
+        reviewActor: actor,
+        reviewReasons: verdict.reasons,
+        reviewedAt: new Date().toISOString(),
       });
       let result;
-      try { result = await Promise.resolve(socialAdapters.execute(approvedRec)); }
-      catch (e) { result = { ok: false, error: String((e && e.message) || e) }; }
+      try {
+        result = await Promise.resolve(socialAdapters.execute(approvedRec));
+      } catch (e) {
+        result = { ok: false, error: String((e && e.message) || e) };
+      }
       if (result && result.ok) {
         proposalStore.transition(proposal.id, {
-          state: 'EXECUTED', evidence: result.note || result.url || result.path || null,
+          state: 'EXECUTED',
+          evidence: result.note || result.url || result.path || null,
         });
       } else {
         proposalStore.transition(proposal.id, {
-          state: 'FAILED', evidence: (result && result.error) || 'adapter failed',
+          state: 'FAILED',
+          evidence: (result && result.error) || 'adapter failed',
         });
       }
     } catch (e) {
@@ -486,20 +618,35 @@ const ASK_TOOLS = createAgentTools({
   repo: REPO,
   getNodeHealth: () => readHeartbeat({ jsonPath: HEARTBEAT_JSON_PATH, logPath: HEARTBEAT_LOG_PATH }),
   getGodsEye: () => getSentrySnapshot(),
-  getInbox: () => buildInbox({ store: proposalStore, triggersPath: TRIGGERS_PATH, heartbeat: { jsonPath: HEARTBEAT_JSON_PATH, logPath: HEARTBEAT_LOG_PATH } }),
+  getInbox: () =>
+    buildInbox({
+      store: proposalStore,
+      triggersPath: TRIGGERS_PATH,
+      heartbeat: { jsonPath: HEARTBEAT_JSON_PATH, logPath: HEARTBEAT_LOG_PATH },
+    }),
   getSpecs: () => ({ features: listFeatures(SPECS_DIR) }),
   listRunbooksFn: () => listRunbooks(RUNBOOK_DIR),
   readRunbookFn: (name) => resolveRunbook(RUNBOOK_DIR, name),
   proposalStore,
-  getBridgeRow: async (id) => { const { bridges } = await buildBridges(BRIDGE_DEPS_LIVE); return findBridge(bridges, id); },
+  getBridgeRow: async (id) => {
+    const { bridges } = await buildBridges(BRIDGE_DEPS_LIVE);
+    return findBridge(bridges, id);
+  },
   createBridgeRunProposalFn: createBridgeRunProposal,
 });
 const ASK_MODELS_CACHE_PATH = join(HERE, 'data', 'ask-models-cache.json');
 function readAskModelsCache() {
-  try { return JSON.parse(readFileSync(ASK_MODELS_CACHE_PATH, 'utf8')); } catch { return null; }
+  try {
+    return JSON.parse(readFileSync(ASK_MODELS_CACHE_PATH, 'utf8'));
+  } catch {
+    return null;
+  }
 }
 function writeAskModelsCache(data) {
-  try { mkdirSync(join(HERE, 'data'), { recursive: true }); writeFileSync(ASK_MODELS_CACHE_PATH, JSON.stringify(data), 'utf8'); } catch {}
+  try {
+    mkdirSync(join(HERE, 'data'), { recursive: true });
+    writeFileSync(ASK_MODELS_CACHE_PATH, JSON.stringify(data), 'utf8');
+  } catch {}
 }
 // Model-picker fix (specs/010, unit 6): real-run evidence, not a synthetic
 // probe, is what "agentic" means now — data/ask-agentic-evidence.json,
@@ -509,7 +656,18 @@ const ASK_AGENTIC_EVIDENCE_PATH = join(HERE, 'data', 'ask-agentic-evidence.json'
 
 const STARTED_AT = new Date().toISOString(); // the House restarts this server when server.mjs is newer
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.md': 'text/markdown; charset=utf-8' };
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.md': 'text/markdown; charset=utf-8',
+};
 
 // Secrets are read strictly from process.env at request time and never logged or returned.
 function envValue(name) {
@@ -524,26 +682,49 @@ function agents() {
     if (/--[0-9a-f]{6,}$/.test(d)) continue;
     const f = join(SKILLS, d, 'SKILL.md');
     if (!existsSync(f)) continue;
-    let name = d, description = '';
+    let name = d,
+      description = '';
     try {
       const head = readFileSync(f, 'utf8').slice(0, 4000);
       const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(head);
       if (fm) {
-        const n = /^name:\s*(.+)$/m.exec(fm[1]); if (n) name = n[1].trim().replace(/^"|"$/g, '');
+        const n = /^name:\s*(.+)$/m.exec(fm[1]);
+        if (n) name = n[1].trim().replace(/^"|"$/g, '');
         const ds = /^description:\s*([\s\S]*?)(?=\n[a-zA-Z_-]+:|\s*$)/m.exec(fm[1]);
-        if (ds) description = ds[1].replace(/^[>|]-?\s*/, '').replace(/^"|"$/g, '').replace(/\s+/g, ' ').trim();
+        if (ds)
+          description = ds[1]
+            .replace(/^[>|]-?\s*/, '')
+            .replace(/^"|"$/g, '')
+            .replace(/\s+/g, ' ')
+            .trim();
       }
     } catch {}
-    const category = d.startsWith('agency-') ? 'agency'
-      : d.startsWith('dateapp-') ? 'date app'
-      : d.startsWith('hermes-') ? 'hermes'
-      : d.startsWith('paperclip') ? 'paperclip (parked)'
-      : d.startsWith('azure-') || d.startsWith('microsoft-') || d.startsWith('entra-') || d.startsWith('appinsights') ? 'azure'
-      : /market|growth|seo|social|content|affiliate|copy|devrel|preorder|revenue/.test(d) ? 'marketing'
-      : /judge|orchestrat|house|t5500|mission|omniroute|fables|self-improving|ceo|status-card|issue-triage|doc-maint|workspace-memory|para-memory|planning|verification|requesting|finishing|executing|writing-plans|subagent|dispatching|using-git|systematic|tdd|test-driven|brainstorm|find-skills|skill-creator|create-skills|caveman|adhd|reflection/.test(d) ? 'ops + method'
-      : /game|unreal|godot|unity|dream|motion/.test(d) ? 'game + design'
-      : /supabase|payments|browser|agent-reach|miyo|obsidian|openviking|system-connector|webapp|ui-ux|sleek|21st/.test(d) ? 'tools'
-      : 'other';
+    const category = d.startsWith('agency-')
+      ? 'agency'
+      : d.startsWith('dateapp-')
+        ? 'date app'
+        : d.startsWith('hermes-')
+          ? 'hermes'
+          : d.startsWith('paperclip')
+            ? 'paperclip (parked)'
+            : d.startsWith('azure-') ||
+                d.startsWith('microsoft-') ||
+                d.startsWith('entra-') ||
+                d.startsWith('appinsights')
+              ? 'azure'
+              : /market|growth|seo|social|content|affiliate|copy|devrel|preorder|revenue/.test(d)
+                ? 'marketing'
+                : /judge|orchestrat|house|t5500|mission|omniroute|fables|self-improving|ceo|status-card|issue-triage|doc-maint|workspace-memory|para-memory|planning|verification|requesting|finishing|executing|writing-plans|subagent|dispatching|using-git|systematic|tdd|test-driven|brainstorm|find-skills|skill-creator|create-skills|caveman|adhd|reflection/.test(
+                      d,
+                    )
+                  ? 'ops + method'
+                  : /game|unreal|godot|unity|dream|motion/.test(d)
+                    ? 'game + design'
+                    : /supabase|payments|browser|agent-reach|miyo|obsidian|openviking|system-connector|webapp|ui-ux|sleek|21st/.test(
+                          d,
+                        )
+                      ? 'tools'
+                      : 'other';
     out.push({ id: d, name, description, category, path: `.agents/skills/${d}/SKILL.md` });
   }
   return out.sort((a, b) => a.id.localeCompare(b.id));
@@ -578,7 +759,12 @@ function vaultGraph() {
   const seen = new Set();
   for (const rel of files) {
     const src = byName.get(rel.replace(/\.md$/i, '').toLowerCase());
-    let txt; try { txt = readFileSync(join(VAULT, rel), 'utf8'); } catch { continue; }
+    let txt;
+    try {
+      txt = readFileSync(join(VAULT, rel), 'utf8');
+    } catch {
+      continue;
+    }
     for (const m of txt.matchAll(/\[\[([^\]|#]+)(?:[#|][^\]]*)?\]\]/g)) {
       const target = byName.get(m[1].trim().replace(/\.md$/i, '').toLowerCase());
       if (!target || target === src) continue;
@@ -586,11 +772,22 @@ function vaultGraph() {
       if (seen.has(key)) continue;
       seen.add(key);
       links.push({ source: src.id, target: target.id });
-      src.out++; target.in++;
+      src.out++;
+      target.in++;
     }
   }
-  const data = { ok: true, vault: VAULT, name: VAULT_NAME, id: VAULT_ID, notes: nodes.length, wikilinks: links.length,
-    orphans: nodes.filter((n) => n.in + n.out === 0).length, nodes, links, at: new Date().toISOString() };
+  const data = {
+    ok: true,
+    vault: VAULT,
+    name: VAULT_NAME,
+    id: VAULT_ID,
+    notes: nodes.length,
+    wikilinks: links.length,
+    orphans: nodes.filter((n) => n.in + n.out === 0).length,
+    nodes,
+    links,
+    at: new Date().toISOString(),
+  };
   graphCache = { at: Date.now(), data };
   return data;
 }
@@ -607,31 +804,59 @@ function vaultNote(rel) {
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 async function getJson(url, ms = 20000, headers = {}) {
-  const c = new AbortController(); const t = setTimeout(() => c.abort(), ms);
-  try { const r = await fetch(url, { signal: c.signal, headers }); const text = await r.text(); let j = null; try { j = JSON.parse(text); } catch {} return { status: r.status, json: j, text }; }
-  catch (e) { return { status: 0, error: (e && typeof e.code === 'string' && e.code) || 'request failed' }; }
-  finally { clearTimeout(t); }
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: c.signal, headers });
+    const text = await r.text();
+    let j = null;
+    try {
+      j = JSON.parse(text);
+    } catch {}
+    return { status: r.status, json: j, text };
+  } catch (e) {
+    return { status: 0, error: (e && typeof e.code === 'string' && e.code) || 'request failed' };
+  } finally {
+    clearTimeout(t);
+  }
 }
 // fetch using an explicit local CA bundle (never disabling TLS certificate verification).
 async function getJsonWithCa(url, caPath, ms = 20000) {
   let ca;
-  try { ca = readFileSync(caPath); } catch { return { status: 0, error: 'invalid ca bundle' }; }
+  try {
+    ca = readFileSync(caPath);
+  } catch {
+    return { status: 0, error: 'invalid ca bundle' };
+  }
   return new Promise((resolve) => {
     const req = httpsRequest(url, { ca, timeout: ms }, (r) => {
       const chunks = [];
       r.on('data', (c) => chunks.push(c));
       r.on('end', () => {
         const text = Buffer.concat(chunks).toString('utf8');
-        let json = null; try { json = JSON.parse(text); } catch {}
+        let json = null;
+        try {
+          json = JSON.parse(text);
+        } catch {}
         resolve({ status: r.statusCode, json, text });
       });
     });
-    req.on('timeout', () => { req.destroy(new Error('timeout')); });
-    req.on('error', (e) => resolve({ status: 0, error: (e && typeof e.code === 'string' && e.code) || 'request failed' }));
+    req.on('timeout', () => {
+      req.destroy(new Error('timeout'));
+    });
+    req.on('error', (e) =>
+      resolve({ status: 0, error: (e && typeof e.code === 'string' && e.code) || 'request failed' }),
+    );
     req.end();
   });
 }
-function readBody(req) { return new Promise((res) => { const b = []; req.on('data', (c) => b.push(c)); req.on('end', () => res(Buffer.concat(b))); }); }
+function readBody(req) {
+  return new Promise((res) => {
+    const b = [];
+    req.on('data', (c) => b.push(c));
+    req.on('end', () => res(Buffer.concat(b)));
+  });
+}
 // Bounded, never-throwing, non-blocking shells for the Skills panel (Phase F,
 // unit 3). `claude mcp list` checks every configured server's live health
 // (~180 servers, ~40s observed on this node 2026-09-17) — a *Sync exec would
@@ -640,14 +865,23 @@ function readBody(req) { return new Promise((res) => { const b = []; req.on('dat
 // or crash this route.
 function spawnAsyncText(bin, args, timeoutMs = 60000) {
   return new Promise((resolve) => {
-    execFile(bin, args, { encoding: 'utf8', windowsHide: true, timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 }, (err, stdout) => {
-      resolve(String(stdout || ''));
-    });
+    execFile(
+      bin,
+      args,
+      { encoding: 'utf8', windowsHide: true, timeout: timeoutMs, maxBuffer: 16 * 1024 * 1024 },
+      (err, stdout) => {
+        resolve(String(stdout || ''));
+      },
+    );
   });
 }
 async function spawnAsyncJson(bin, args, timeoutMs) {
   const text = await spawnAsyncText(bin, args, timeoutMs);
-  try { return JSON.parse(text); } catch { return []; }
+  try {
+    return JSON.parse(text);
+  } catch {
+    return [];
+  }
 }
 function send(res, code, body, type = 'application/json') {
   res.writeHead(code, { 'content-type': type, 'access-control-allow-origin': '*', 'cache-control': 'no-store' });
@@ -671,24 +905,39 @@ function sanitizeServiceProbe(probe) {
 // a session/auth cookie from Hermes or OpenClaw must never reach the browser.
 async function proxyStripped(req, res, url, base, prefix) {
   const target = base + url.pathname.slice(prefix.length) + url.search;
-  const c = new AbortController(); const t = setTimeout(() => c.abort(), 20000);
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), 20000);
   try {
     const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await readBody(req);
-    const r = await fetch(target, { method: req.method, headers: { 'content-type': req.headers['content-type'] || 'application/json' }, body, signal: c.signal, redirect: 'manual' });
+    const r = await fetch(target, {
+      method: req.method,
+      headers: { 'content-type': req.headers['content-type'] || 'application/json' },
+      body,
+      signal: c.signal,
+      redirect: 'manual',
+    });
     const buf = Buffer.from(await r.arrayBuffer());
     const headers = sanitizeHeaders(r.headers);
-    res.writeHead(r.status, { 'content-type': headers['content-type'] || 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+    res.writeHead(r.status, {
+      'content-type': headers['content-type'] || 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+    });
     return res.end(buf);
   } catch {
     const label = base.includes('9119') ? 'Hermes' : 'OpenClaw';
     return send(res, 502, { error: `${label} unreachable`, target });
-  } finally { clearTimeout(t); }
+  } finally {
+    clearTimeout(t);
+  }
 }
 function serveStatic(res, rel) {
   const full = resolve(HERE, '.' + rel);
   if (!full.startsWith(resolve(HERE) + sep) && full !== resolve(HERE)) return send(res, 403, { error: 'forbidden' });
   if (!existsSync(full) || statSync(full).isDirectory()) return send(res, 404, { error: 'not found' });
-  res.writeHead(200, { 'content-type': MIME[extname(full).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
+  res.writeHead(200, {
+    'content-type': MIME[extname(full).toLowerCase()] || 'application/octet-stream',
+    'cache-control': 'no-store',
+  });
   res.end(readFileSync(full));
 }
 
@@ -696,8 +945,16 @@ function serveStatic(res, rel) {
 // Bridge + Ollama routes (lib/bridge-routes.mjs) run first: no wildcard CORS, origin-checked, local-only by default.
 const BRIDGE_DEPS = {
   cfg: { ...CFG, vaultName: VAULT_NAME, vaultPath: VAULT, vaultId: VAULT_ID },
-  envValue, spawn, killTree: (child) => killTree(child, { spawn }), resolveBinary: () => resolveClaudeBinary(), fetch: globalThis.fetch,
-  probeAll, vaultStatus: vaultStatusSummary, agentsSummary, houseSummary, vaultGraph: vaultGraphSummary,
+  envValue,
+  spawn,
+  killTree: (child) => killTree(child, { spawn }),
+  resolveBinary: () => resolveClaudeBinary(),
+  fetch: globalThis.fetch,
+  probeAll,
+  vaultStatus: vaultStatusSummary,
+  agentsSummary,
+  houseSummary,
+  vaultGraph: vaultGraphSummary,
   // Durable JARVIS memory (dashboard/jarvis/data/jarvis-memory.json; /data is never served).
   jarvisMemory: { dataFile: join(HERE, 'data', 'jarvis-memory.json') },
   // FreeBuff wake bridge (wake-file protocol from ANTIGRAVITY's paperclip-ceo):
@@ -712,10 +969,12 @@ const BRIDGE_DEPS = {
     seatTimeoutMs: 120000,
     brains: [
       { name: 'Hermes', ask: (q) => hermesBoardAsk(q) },
-      ...['gemma4:e4b', 'ornith-1.5:9b', 'deepseek-v4-flash:cloud', 'glm-5.3-flash:cloud', 'qwen3:1.7b'].map((model) => ({
-        name: 'Ollama/' + model.split(':')[0],
-        ask: async (q) => streamOllamaChat({ model, messages: [{ role: 'user', content: q }], onEvent: () => {} }),
-      })),
+      ...['gemma4:e4b', 'ornith-1.5:9b', 'deepseek-v4-flash:cloud', 'glm-5.3-flash:cloud', 'qwen3:1.7b'].map(
+        (model) => ({
+          name: 'Ollama/' + model.split(':')[0],
+          ask: async (q) => streamOllamaChat({ model, messages: [{ role: 'user', content: q }], onEvent: () => {} }),
+        }),
+      ),
     ],
   },
 };
@@ -772,7 +1031,7 @@ function verifyGuardedDashboardAccess(req) {
       process.env.MISSION_CONTROL_TOKEN ||
       process.env.DASHBOARD_BRIDGE_TOKEN ||
       process.env.FLEET_SHARED_TOKEN ||
-      ''
+      '',
   ).trim();
 
   if (isLocalCaller(req.socket && req.socket.remoteAddress) && (!expected || !candidate)) {
@@ -796,13 +1055,25 @@ export const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname;
   if (await handleBridgeRoutes(req, res, BRIDGE_DEPS)) return;
-  if (req.method === 'OPTIONS') { res.writeHead(204, { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'GET,POST,OPTIONS' }); return res.end(); }
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, {
+      'access-control-allow-origin': '*',
+      'access-control-allow-headers': '*',
+      'access-control-allow-methods': 'GET,POST,OPTIONS',
+    });
+    return res.end();
+  }
   if (isGuardedDashboardRoute(req.method, p)) {
     const guard = verifyGuardedDashboardAccess(req);
     if (!guard.ok) return send(res, guard.status, { ok: false, error: guard.error });
   }
 
-  if (p === '/favicon.ico') { res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'max-age=86400' }); return res.end('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0d1117"/><circle cx="16" cy="16" r="9" fill="none" stroke="#58a6ff" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#3fb950"/></svg>'); }
+  if (p === '/favicon.ico') {
+    res.writeHead(200, { 'content-type': 'image/svg+xml', 'cache-control': 'max-age=86400' });
+    return res.end(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0d1117"/><circle cx="16" cy="16" r="9" fill="none" stroke="#58a6ff" stroke-width="3"/><circle cx="16" cy="16" r="3" fill="#3fb950"/></svg>',
+    );
+  }
   if (p === '/health') {
     return send(res, 200, {
       status: 'ok',
@@ -816,19 +1087,33 @@ export const server = createServer(async (req, res) => {
   if (p === '/api/config') {
     const host = (req.headers.host || '').replace(/:\d+$/, '') || LAN_IP;
     return send(res, 200, {
-      host, lanIp: LAN_IP, omniRoute: OMNI, omniProxy: '/api/omni',
+      host,
+      lanIp: LAN_IP,
+      omniRoute: OMNI,
+      omniProxy: '/api/omni',
       // LAN-only "open in a new tab" links are built from LAN_IP, never req.headers.host:
       // behind a tunnel that host is the tunnel's own domain (not this LAN), so a link
       // built from it would be a silently broken URL instead of a clearly-labelled LAN one.
-      missionControl: CFG.missionControl, hermesDashboard: `http://${LAN_IP}:9119/`, sentry: '/api/sentry',
-      displayName: DISPLAY_NAME, cloudDashboard: CLOUD_DASHBOARD_URL, emergentWing: EMERGENT_WING_URL, cockpit: '/cockpit/',
+      missionControl: CFG.missionControl,
+      hermesDashboard: `http://${LAN_IP}:9119/`,
+      sentry: '/api/sentry',
+      displayName: DISPLAY_NAME,
+      cloudDashboard: CLOUD_DASHBOARD_URL,
+      emergentWing: EMERGENT_WING_URL,
+      cockpit: '/cockpit/',
       vault: { path: VAULT, name: VAULT_NAME, id: VAULT_ID, rest: OBSIDIAN_REST },
       crosslisting: { base: CROSSLISTING, status: '/api/crosslisting/status', embed: '/api/proxy/crosslisting/' },
       claude: {
-        chat: '/api/claude/chat', status: '/api/claude/status', launch: '/api/launch/claude',
+        chat: '/api/claude/chat',
+        status: '/api/claude/status',
+        launch: '/api/launch/claude',
         command: 'claude -p --output-format stream-json (headless, account auth)',
-        note: 'Chat streams from the official Claude CLI on ' + (CFG.nodeName || hostname()) + '. Loopback callers only unless DASHBOARD_BRIDGE_TOKEN is set in .env. The launch button opens an interactive window on this host.',
-        personas: Object.keys(PERSONAS), permissionModes: PERMISSION_MODES,
+        note:
+          'Chat streams from the official Claude CLI on ' +
+          (CFG.nodeName || hostname()) +
+          '. Loopback callers only unless DASHBOARD_BRIDGE_TOKEN is set in .env. The launch button opens an interactive window on this host.',
+        personas: Object.keys(PERSONAS),
+        permissionModes: PERMISSION_MODES,
       },
       at: new Date().toISOString(),
     });
@@ -842,25 +1127,37 @@ export const server = createServer(async (req, res) => {
     const voicesDir = process.env.JARVIS_VOICES_DIR || join(HERE, 'voices');
     let voices = [];
     try {
-      voices = readdirSync(voicesDir).filter((f) => /\.(wav|mp3|ogg|m4a)$/i.test(f)).map((f) => ({
-        name: f.replace(/\.[^.]+$/, ''),
-        uri: '/api/voices/' + encodeURIComponent(f),
-        lang: 'en-US',
-        local: true,
-      }));
+      voices = readdirSync(voicesDir)
+        .filter((f) => /\.(wav|mp3|ogg|m4a)$/i.test(f))
+        .map((f) => ({
+          name: f.replace(/\.[^.]+$/, ''),
+          uri: '/api/voices/' + encodeURIComponent(f),
+          lang: 'en-US',
+          local: true,
+        }));
     } catch {
       // Directory missing is fine — return an empty pack so the picker still works.
       voices = [];
     }
-    return send(res, 200, { voices, dir: voicesDir, note: 'Drop .wav/.mp3/.ogg/.m4a files into the voices dir and refresh the picker.' });
+    return send(res, 200, {
+      voices,
+      dir: voicesDir,
+      note: 'Drop .wav/.mp3/.ogg/.m4a files into the voices dir and refresh the picker.',
+    });
   }
   if (p.startsWith('/api/voices/')) {
     const voicesDir = process.env.JARVIS_VOICES_DIR || join(HERE, 'voices');
     const name = decodeURIComponent(p.slice('/api/voices/'.length));
     if (!name || name.includes('/') || name.includes('..')) return send(res, 400, { error: 'Bad voice name' });
     const file = resolve(voicesDir, name);
-    if (!file.startsWith(resolve(voicesDir) + sep) || !existsSync(file) || !statSync(file).isFile()) return send(res, 404, { error: 'Voice file not found' });
-    res.writeHead(200, { 'content-type': 'audio/wav', 'content-length': statSync(file).size, 'cache-control': 'max-age=3600', 'access-control-allow-origin': '*' });
+    if (!file.startsWith(resolve(voicesDir) + sep) || !existsSync(file) || !statSync(file).isFile())
+      return send(res, 404, { error: 'Voice file not found' });
+    res.writeHead(200, {
+      'content-type': 'audio/wav',
+      'content-length': statSync(file).size,
+      'cache-control': 'max-age=3600',
+      'access-control-allow-origin': '*',
+    });
     return res.end(readFileSync(file));
   }
 
@@ -870,67 +1167,130 @@ export const server = createServer(async (req, res) => {
   // this just forwards bytes to a loopback service the browser otherwise cannot reach.
   if (p === '/api/proxy/crosslisting' || p.startsWith('/api/proxy/crosslisting/')) {
     const target = CROSSLISTING + p.slice('/api/proxy/crosslisting'.length) + url.search;
-    const c = new AbortController(); const t = setTimeout(() => c.abort(), 20000);
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), 20000);
     try {
       const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await readBody(req);
-      const r = await fetch(target, { method: req.method, headers: { 'content-type': req.headers['content-type'] || 'application/json' }, body, signal: c.signal });
+      const r = await fetch(target, {
+        method: req.method,
+        headers: { 'content-type': req.headers['content-type'] || 'application/json' },
+        body,
+        signal: c.signal,
+      });
       const buf = Buffer.from(await r.arrayBuffer());
-      res.writeHead(r.status, { 'content-type': r.headers.get('content-type') || 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.writeHead(r.status, {
+        'content-type': r.headers.get('content-type') || 'text/html; charset=utf-8',
+        'cache-control': 'no-store',
+      });
       return res.end(buf);
-    } catch { return send(res, 502, { error: 'Crosslisting unreachable', target: CROSSLISTING }); }
-    finally { clearTimeout(t); }
+    } catch {
+      return send(res, 502, { error: 'Crosslisting unreachable', target: CROSSLISTING });
+    } finally {
+      clearTimeout(t);
+    }
   }
 
   if (p.startsWith('/api/omni/')) {
     const key = envValue('OMNI_ROUTE_API_KEY');
     if (!key) return send(res, 503, { error: 'AUTH MISSING: OMNI_ROUTE_API_KEY not configured' });
     const target = OMNI + p.slice('/api/omni'.length) + url.search;
-    const c = new AbortController(); const t = setTimeout(() => c.abort(), 300000);
+    const c = new AbortController();
+    const t = setTimeout(() => c.abort(), 300000);
     try {
       const body = req.method === 'GET' || req.method === 'HEAD' ? undefined : await readBody(req);
-      const r = await fetch(target, { method: req.method, headers: { authorization: 'Bearer ' + key, 'content-type': req.headers['content-type'] || 'application/json' }, body, signal: c.signal });
+      const r = await fetch(target, {
+        method: req.method,
+        headers: { authorization: 'Bearer ' + key, 'content-type': req.headers['content-type'] || 'application/json' },
+        body,
+        signal: c.signal,
+      });
       const buf = Buffer.from(await r.arrayBuffer());
-      res.writeHead(r.status, { 'content-type': r.headers.get('content-type') || 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' });
+      res.writeHead(r.status, {
+        'content-type': r.headers.get('content-type') || 'application/json',
+        'access-control-allow-origin': '*',
+        'cache-control': 'no-store',
+      });
       return res.end(buf);
-    } catch { return send(res, 502, { error: 'OmniRoute unreachable' }); }
-    finally { clearTimeout(t); }
+    } catch {
+      return send(res, 502, { error: 'OmniRoute unreachable' });
+    } finally {
+      clearTimeout(t);
+    }
   }
 
-  if (p === '/api/agents') { const a = agents(); return send(res, 200, { count: a.length, source: SKILLS, agents: a, at: new Date().toISOString() }); }
+  if (p === '/api/agents') {
+    const a = agents();
+    return send(res, 200, { count: a.length, source: SKILLS, agents: a, at: new Date().toISOString() });
+  }
   // Spec Kit panel (read-only): specs/<feature>/{spec,plan,tasks}.md + the constitution.
-  if (p === '/api/speckit') return send(res, 200, { constitution: readConstitution(CONSTITUTION_PATH), features: listFeatures(SPECS_DIR), at: new Date().toISOString() });
+  if (p === '/api/speckit')
+    return send(res, 200, {
+      constitution: readConstitution(CONSTITUTION_PATH),
+      features: listFeatures(SPECS_DIR),
+      at: new Date().toISOString(),
+    });
   // Ops tab (Phase B): mission ribbon (read-only, no cache).
-  if (p === '/api/mission-ribbon') return send(res, 200, readMissionRibbon({ claudeMdPath: CLAUDE_MD_PATH, stateMdPath: JUDGE_STATE_PATH }));
-  if (p === '/api/task-commander') return send(res, 200, { features: listTaskCommander(SPECS_DIR), at: new Date().toISOString() });
+  if (p === '/api/mission-ribbon')
+    return send(res, 200, readMissionRibbon({ claudeMdPath: CLAUDE_MD_PATH, stateMdPath: JUDGE_STATE_PATH }));
+  if (p === '/api/task-commander')
+    return send(res, 200, { features: listTaskCommander(SPECS_DIR), at: new Date().toISOString() });
   if (p === '/api/git-panel') return send(res, 200, { repos: gitPanel(GIT_REPOS), at: new Date().toISOString() });
 
   // Hermes router + OpenClaw support panels: status probe (identity-checked when JSON,
   // reachable+TCP when the service only serves HTML) and a session-stripping reverse proxy
   // so an embedded view never leaks a Set-Cookie / auth header to the browser.
-  if (p === '/api/hermes-status') return send(res, 200, sanitizeServiceProbe(await probeService({ url: HERMES_URL + '/api/health', host: T5500_IP, port: 9119 })));
-  if (p === '/api/openclaw-status') return send(res, 200, sanitizeServiceProbe(await probeService({ url: OPENCLAW_URL + '/healthz', host: ALIENWARE_IP, port: 18789 })));
-  if (p === '/api/proxy/hermes' || p.startsWith('/api/proxy/hermes/')) return proxyStripped(req, res, url, HERMES_URL, '/api/proxy/hermes');
-  if (p === '/api/proxy/openclaw' || p.startsWith('/api/proxy/openclaw/')) return proxyStripped(req, res, url, OPENCLAW_URL, '/api/proxy/openclaw');
-  if (p === '/api/heartbeat') return send(res, 200, readHeartbeat({ jsonPath: HEARTBEAT_JSON_PATH, logPath: HEARTBEAT_LOG_PATH }));
+  if (p === '/api/hermes-status')
+    return send(
+      res,
+      200,
+      sanitizeServiceProbe(await probeService({ url: HERMES_URL + '/api/health', host: T5500_IP, port: 9119 })),
+    );
+  if (p === '/api/openclaw-status')
+    return send(
+      res,
+      200,
+      sanitizeServiceProbe(await probeService({ url: OPENCLAW_URL + '/healthz', host: ALIENWARE_IP, port: 18789 })),
+    );
+  if (p === '/api/proxy/hermes' || p.startsWith('/api/proxy/hermes/'))
+    return proxyStripped(req, res, url, HERMES_URL, '/api/proxy/hermes');
+  if (p === '/api/proxy/openclaw' || p.startsWith('/api/proxy/openclaw/'))
+    return proxyStripped(req, res, url, OPENCLAW_URL, '/api/proxy/openclaw');
+  if (p === '/api/heartbeat')
+    return send(res, 200, readHeartbeat({ jsonPath: HEARTBEAT_JSON_PATH, logPath: HEARTBEAT_LOG_PATH }));
   // Screenshot health: the frame-verified verdict per domain and dashboard (God's Eye reads it beside the port probes).
-  if (p === '/api/screenshot-health') return send(res, 200, readScreenshotHealth({ jsonPath: SCREENSHOT_HEALTH_JSON_PATH }));
+  if (p === '/api/screenshot-health')
+    return send(res, 200, readScreenshotHealth({ jsonPath: SCREENSHOT_HEALTH_JSON_PATH }));
   // Backup health: last nightly backup verdict (GREEN/YELLOW/RED), STALE after 26 hours.
   if (p === '/api/backup-health') return send(res, 200, redact(readBackupHealth({ file: BACKUP_HEALTH_JSON_PATH })));
-  { const m = /^\/api\/screenshot-health\/shot\/([a-z0-9-]+)$/.exec(p);
+  {
+    const m = /^\/api\/screenshot-health\/shot\/([a-z0-9-]+)$/.exec(p);
     if (m) {
       const latest = readScreenshotHealth({ jsonPath: SCREENSHOT_HEALTH_JSON_PATH });
       const row = latest.targets.find((t) => t.id === m[1]);
       const shot = row && row.shot ? resolve(String(row.shot)) : null;
-      if (!shot || !shot.startsWith(resolve(SCREENSHOT_SHOTS_ROOT) + sep) || !existsSync(shot)) return send(res, 404, { error: 'no frame for ' + m[1] });
+      if (!shot || !shot.startsWith(resolve(SCREENSHOT_SHOTS_ROOT) + sep) || !existsSync(shot))
+        return send(res, 404, { error: 'no frame for ' + m[1] });
       res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' });
       return res.end(readFileSync(shot));
-    } }
-  if (p === '/api/runbooks') return send(res, 200, { runbooks: listRunbooks(RUNBOOK_DIR), at: new Date().toISOString() });
-  { const m = /^\/api\/runbooks\/([^/]+)$/.exec(p);
-    if (m) { const r = resolveRunbook(RUNBOOK_DIR, decodeURIComponent(m[1])); return send(res, r.ok ? 200 : (r.error === 'not found' ? 404 : 400), r); } }
+    }
+  }
+  if (p === '/api/runbooks')
+    return send(res, 200, { runbooks: listRunbooks(RUNBOOK_DIR), at: new Date().toISOString() });
+  {
+    const m = /^\/api\/runbooks\/([^/]+)$/.exec(p);
+    if (m) {
+      const r = resolveRunbook(RUNBOOK_DIR, decodeURIComponent(m[1]));
+      return send(res, r.ok ? 200 : r.error === 'not found' ? 404 : 400, r);
+    }
+  }
   if (p === '/api/ledger') return send(res, 200, await readLedger());
-  { const m = /^\/api\/speckit\/([^/]+)\/([^/]+)$/.exec(p);
-    if (m) { const r = resolveDoc(SPECS_DIR, decodeURIComponent(m[1]), decodeURIComponent(m[2])); return send(res, r.ok ? 200 : (r.error === 'not found' ? 404 : 400), r); } }
+  {
+    const m = /^\/api\/speckit\/([^/]+)\/([^/]+)$/.exec(p);
+    if (m) {
+      const r = resolveDoc(SPECS_DIR, decodeURIComponent(m[1]), decodeURIComponent(m[2]));
+      return send(res, r.ok ? 200 : r.error === 'not found' ? 404 : 400, r);
+    }
+  }
   // God's-eye view: every LAN service probed with an identity check (lib/nodes.mjs). No sample data.
   if (p === '/api/nodes') return send(res, 200, await probeAll({ timeoutMs: 3000 }));
   if (p === '/api/vault/graph') return send(res, 200, vaultGraph());
@@ -944,14 +1304,29 @@ export const server = createServer(async (req, res) => {
   }
   if (p === '/api/news') {
     const news = await newsService.getTopStories();
-    return send(res, 200, news.ok ? news : { ok: false, source: news.source, items: [], error: 'News feed unavailable' });
+    return send(
+      res,
+      200,
+      news.ok ? news : { ok: false, source: news.source, items: [], error: 'News feed unavailable' },
+    );
   }
   if (p === '/api/trends') return send(res, 200, trendsSummary());
   if (p === '/api/house') return send(res, 200, await houseSummary({ force: url.searchParams.get('force') === '1' }));
-  if (p === '/api/sentry') return send(res, 200, await getSentrySnapshot({ force: url.searchParams.get('force') === '1' }));
-  if (p === '/api/sentry/summary') return send(res, 200, await getSentrySummary({ force: url.searchParams.get('force') === '1' }));
+  if (p === '/api/sentry')
+    return send(res, 200, await getSentrySnapshot({ force: url.searchParams.get('force') === '1' }));
+  if (p === '/api/sentry/summary')
+    return send(res, 200, await getSentrySummary({ force: url.searchParams.get('force') === '1' }));
   if (p === '/api/avatars') {
-    const files = existsSync(AVATARS) ? readdirSync(AVATARS).filter((f) => /\.(png|jpg|jpeg|webp)$/i.test(f)).map((f) => ({ file: f, url: '/avatars/' + encodeURIComponent(f), bytes: statSync(join(AVATARS, f)).size, modified: statSync(join(AVATARS, f)).mtime.toISOString() })) : [];
+    const files = existsSync(AVATARS)
+      ? readdirSync(AVATARS)
+          .filter((f) => /\.(png|jpg|jpeg|webp)$/i.test(f))
+          .map((f) => ({
+            file: f,
+            url: '/avatars/' + encodeURIComponent(f),
+            bytes: statSync(join(AVATARS, f)).size,
+            modified: statSync(join(AVATARS, f)).mtime.toISOString(),
+          }))
+      : [];
     return send(res, 200, { dir: AVATARS, count: files.length, files });
   }
   if (p.startsWith('/avatars/')) {
@@ -969,12 +1344,19 @@ export const server = createServer(async (req, res) => {
     return send(res, 200, redact({ platforms: listPlatforms({ envValue }), at: new Date().toISOString() }));
   }
   if (p === '/api/social/proposals' && req.method === 'GET') {
-    return send(res, 200, redact({ proposals: proposalStore.list().filter((x) => x.source === 'social'), at: new Date().toISOString() }));
+    return send(
+      res,
+      200,
+      redact({ proposals: proposalStore.list().filter((x) => x.source === 'social'), at: new Date().toISOString() }),
+    );
   }
   if (p === '/api/social/proposals' && req.method === 'POST') {
     let body;
-    try { body = JSON.parse((await readBody(req)).toString('utf8') || '{}'); }
-    catch { return send(res, 400, { error: 'invalid JSON body' }); }
+    try {
+      body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
+    } catch {
+      return send(res, 400, { error: 'invalid JSON body' });
+    }
     const brandCheck = validateBrand(body.brand);
     if (!brandCheck.ok) return send(res, 400, { error: brandCheck.error });
     if (!PLATFORM_IDS.includes(body.platform)) return send(res, 400, { error: 'unknown platform: ' + body.platform });
@@ -1000,18 +1382,27 @@ export const server = createServer(async (req, res) => {
       checks.adultVenue = adultVenue;
       checks.businessOnly = businessOnly;
       if (!adultVenue.pass) return send(res, 400, { error: '18-and-over check failed: ' + adultVenue.reason, checks });
-      if (!businessOnly.pass) return send(res, 400, { error: 'business-only check failed: ' + businessOnly.reason, checks });
+      if (!businessOnly.pass)
+        return send(res, 400, { error: 'business-only check failed: ' + businessOnly.reason, checks });
       extra.brandRuling = BRAND_RULING;
     }
     // Reddit (specs/010, unit 3): carry the subreddit through so the adapter
     // never has to guess it from free text.
     if (body.platform === 'reddit' && body.subreddit) {
-      extra.subreddit = String(body.subreddit).trim().replace(/^\/?r\//, '');
+      extra.subreddit = String(body.subreddit)
+        .trim()
+        .replace(/^\/?r\//, '');
     }
     const rec = proposalStore.create({
-      source: 'social', kind: 'post', brand: brandCheck.brand, platform: body.platform,
-      title: body.title, body: postBody, scheduledFor: body.scheduledFor || null,
-      checks, ...extra,
+      source: 'social',
+      kind: 'post',
+      brand: brandCheck.brand,
+      platform: body.platform,
+      title: body.title,
+      body: postBody,
+      scheduledFor: body.scheduledFor || null,
+      checks,
+      ...extra,
     });
     // Model review before approval (specs/010, unit 2): fires in the
     // background, never blocks this response — the inbox reflects the
@@ -1025,11 +1416,17 @@ export const server = createServer(async (req, res) => {
   }
   if (p === '/api/social/draft' && req.method === 'POST') {
     let body;
-    try { body = JSON.parse((await readBody(req)).toString('utf8') || '{}'); }
-    catch { return send(res, 400, { error: 'invalid JSON body' }); }
+    try {
+      body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
+    } catch {
+      return send(res, 400, { error: 'invalid JSON body' });
+    }
     const r = await draftWithFable({
-      brand: body.brand, platform: body.platform, brief: body.brief,
-      fetch: globalThis.fetch, ollamaBase: envValue('JARVIS_OLLAMA_URL') || getServiceUrl('ollama-t5500'),
+      brand: body.brand,
+      platform: body.platform,
+      brief: body.brief,
+      fetch: globalThis.fetch,
+      ollamaBase: envValue('JARVIS_OLLAMA_URL') || getServiceUrl('ollama-t5500'),
       hookPath: COMPLIANCE_HOOK_PATH,
     });
     return send(res, r.status, redact(r.body));
@@ -1039,45 +1436,78 @@ export const server = createServer(async (req, res) => {
   // + the always-honest sale-inbound placeholder. approve/reject/snooze require
   // x-founder-token === JARVIS_FOUNDER_TOKEN; unset env is 503, wrong/missing token is 401.
   if (p === '/api/inbox' && req.method === 'GET') {
-    return send(res, 200, redact(buildInbox({
-      store: proposalStore, triggersPath: TRIGGERS_PATH,
-      heartbeat: { jsonPath: HEARTBEAT_JSON_PATH, logPath: HEARTBEAT_LOG_PATH },
-    })));
+    return send(
+      res,
+      200,
+      redact(
+        buildInbox({
+          store: proposalStore,
+          triggersPath: TRIGGERS_PATH,
+          heartbeat: { jsonPath: HEARTBEAT_JSON_PATH, logPath: HEARTBEAT_LOG_PATH },
+        }),
+      ),
+    );
   }
-  { const m = /^\/api\/inbox\/([^/]+)\/(approve|reject|snooze)$/.exec(p);
+  {
+    const m = /^\/api\/inbox\/([^/]+)\/(approve|reject|snooze)$/.exec(p);
     if (m && req.method === 'POST') {
-      const id = decodeURIComponent(m[1]); const action = m[2];
+      const id = decodeURIComponent(m[1]);
+      const action = m[2];
       const founderToken = envValue('JARVIS_FOUNDER_TOKEN');
       const token = req.headers['x-founder-token'];
-      const r = await performAction({ store: proposalStore, id, action, token, founderToken, adapters: socialAdapters, bridgeAdapters: bridgeExecutorAdapters, auditDir: AUDIT_DIR });
+      const r = await performAction({
+        store: proposalStore,
+        id,
+        action,
+        token,
+        founderToken,
+        adapters: socialAdapters,
+        bridgeAdapters: bridgeExecutorAdapters,
+        auditDir: AUDIT_DIR,
+      });
       return send(res, r.status, redact(r.body));
-    } }
+    }
+  }
 
   // Judge Lanes (Phase D, unit 1): a code.review proposal reuses the same
   // proposal store as Social/Inbox; no model is called here — verdicts are
   // posted by the judges' own official-CLI sessions.
   if (p === '/api/judge/reviews' && req.method === 'POST') {
     let body;
-    try { body = JSON.parse((await readBody(req)).toString('utf8') || '{}'); }
-    catch { return send(res, 400, { error: 'invalid JSON body' }); }
+    try {
+      body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
+    } catch {
+      return send(res, 400, { error: 'invalid JSON body' });
+    }
     const r = createReviewProposal({ store: proposalStore, repos: JUDGE_REPOS, body, exec: gitExec });
     return send(res, r.status, redact(r.body));
   }
   if (p === '/api/judge/feed' && req.method === 'GET') {
     return send(res, 200, redact(buildJudgeFeed({ store: proposalStore })));
   }
-  { const m = /^\/api\/judge\/([^/]+)\/verdict$/.exec(p);
+  {
+    const m = /^\/api\/judge\/([^/]+)\/verdict$/.exec(p);
     if (m && req.method === 'POST') {
       let body;
-      try { body = JSON.parse((await readBody(req)).toString('utf8') || '{}'); }
-      catch { return send(res, 400, { error: 'invalid JSON body' }); }
+      try {
+        body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
+      } catch {
+        return send(res, 400, { error: 'invalid JSON body' });
+      }
       const tokens = { claude: envValue('JARVIS_JUDGE_TOKEN_CLAUDE'), codex: envValue('JARVIS_JUDGE_TOKEN_CODEX') };
       const r = postVerdict({
-        store: proposalStore, id: decodeURIComponent(m[1]), lane: body.lane, verdict: body.verdict, reasoning: body.reasoning,
-        token: req.headers['x-judge-token'], tokens, auditDir: AUDIT_DIR,
+        store: proposalStore,
+        id: decodeURIComponent(m[1]),
+        lane: body.lane,
+        verdict: body.verdict,
+        reasoning: body.reasoning,
+        token: req.headers['x-judge-token'],
+        tokens,
+        auditDir: AUDIT_DIR,
       });
       return send(res, r.status, redact(r.body));
-    } }
+    }
+  }
 
   // Fleet panel (Phase D, unit 2): identity-probed status + journal tail per
   // lane + OmniRoute usage (honestly null when no usage route answers).
@@ -1089,8 +1519,13 @@ export const server = createServer(async (req, res) => {
   // Board Room (2026-09-29): the AI lanes, their branches and the affiliate links in
   // one read. Redacted like every other route; the GitHub token never leaves this file.
   if (p === '/api/boardroom' && req.method === 'GET') {
-    try { return send(res, 200, redact(await buildBoardRoom())); }
-    catch (e) { return send(res, 502, { error: 'Board Room unavailable: ' + ((e && typeof e.code === 'string' && e.code) || 'unavailable') }); }
+    try {
+      return send(res, 200, redact(await buildBoardRoom()));
+    } catch (e) {
+      return send(res, 502, {
+        error: 'Board Room unavailable: ' + ((e && typeof e.code === 'string' && e.code) || 'unavailable'),
+      });
+    }
   }
 
   // Architecture panel (Phase E, unit 3): typed JSON from the House stage
@@ -1112,12 +1547,18 @@ export const server = createServer(async (req, res) => {
     return res.end(r.html);
   }
   if (p === '/api/architecture/diff') {
-    const base = url.searchParams.get('base'); const head = url.searchParams.get('head');
+    const base = url.searchParams.get('base');
+    const head = url.searchParams.get('head');
     if (!base || !head) return send(res, 400, { error: 'base and head query params are required' });
     if (!JUDGE_REPOS.find((r) => r.id === 'antigravity')) return send(res, 400, { error: 'repo not configured' });
     const r = await renderArchitectureDiff({
-      repoPath: REPO, base, head, healthPath: HEARTBEAT_JSON_PATH, archifyBin: ARCHIFY_BIN,
-      workDir: ARCHIFY_WORK_DIR, exec: gitExec,
+      repoPath: REPO,
+      base,
+      head,
+      healthPath: HEARTBEAT_JSON_PATH,
+      archifyBin: ARCHIFY_BIN,
+      workDir: ARCHIFY_WORK_DIR,
+      exec: gitExec,
     });
     if (!r.ok) return send(res, 502, { error: r.error });
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
@@ -1132,50 +1573,83 @@ export const server = createServer(async (req, res) => {
     const r = await buildBridges(BRIDGE_DEPS_LIVE);
     return send(res, 200, redact(r));
   }
-  { const m = /^\/api\/bridges\/([^/]+)$/.exec(p);
+  {
+    const m = /^\/api\/bridges\/([^/]+)$/.exec(p);
     if (m && req.method === 'GET') {
       const { bridges } = await buildBridges(BRIDGE_DEPS_LIVE);
       const row = findBridge(bridges, decodeURIComponent(m[1]));
       if (!row) return send(res, 404, { error: 'unknown bridge: ' + m[1] });
       return send(res, 200, redact(row));
-    } }
-  { const m = /^\/api\/bridges\/([^/]+)\/run$/.exec(p);
+    }
+  }
+  {
+    const m = /^\/api\/bridges\/([^/]+)\/run$/.exec(p);
     if (m && req.method === 'POST') {
       let body;
-      try { body = JSON.parse((await readBody(req)).toString('utf8') || '{}'); }
-      catch { return send(res, 400, { error: 'invalid JSON body' }); }
+      try {
+        body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
+      } catch {
+        return send(res, 400, { error: 'invalid JSON body' });
+      }
       const id = decodeURIComponent(m[1]);
       const { bridges } = await buildBridges(BRIDGE_DEPS_LIVE);
       const bridgeRow = findBridge(bridges, id);
       const r = createBridgeRunProposal({ store: proposalStore, id, prompt: body.prompt, bridgeRow });
       return send(res, r.status, redact(r.body));
-    } }
+    }
+  }
   if (p === '/api/ask' && req.method === 'POST') {
     let body;
-    try { body = JSON.parse((await readBody(req)).toString('utf8') || '{}'); }
-    catch { return send(res, 400, { error: 'invalid JSON body' }); }
+    try {
+      body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
+    } catch {
+      return send(res, 400, { error: 'invalid JSON body' });
+    }
     if (body.bridge === 'omniroute') {
       // Ask-JARVIS agentic loop (specs/009-jarvis-agentic-ask): streamed as SSE
       // (init/delta/tool/result/error), same vocabulary the Claude bridge already
       // uses, so the dock's existing SSE reader handles both without a fork.
-      res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+      res.writeHead(200, {
+        'content-type': 'text/event-stream',
+        'cache-control': 'no-store',
+        connection: 'keep-alive',
+        'x-accel-buffering': 'no',
+      });
       res.write(sse('init', { bridge: 'omniroute', model: body.model || ASK_DEFAULT_MODEL }));
       try {
         await runAskAgent({
-          question: body.question, model: body.model, tools: ASK_TOOLS,
-          base: OMNI, key: envValue('OMNI_ROUTE_API_KEY'), auditDir: AUDIT_DIR,
-          onEvent: (type, data) => { try { res.write(sse(type, redact(data))); } catch {} },
-          recordEvidence: (model, at) => recordAgenticEvidenceEntry(ASK_AGENTIC_EVIDENCE_PATH, model, at, {
-            readFile: readFileSync, writeFile: writeFileSync, exists: existsSync, mkdir: mkdirSync, dirname,
-          }),
+          question: body.question,
+          model: body.model,
+          tools: ASK_TOOLS,
+          base: OMNI,
+          key: envValue('OMNI_ROUTE_API_KEY'),
+          auditDir: AUDIT_DIR,
+          onEvent: (type, data) => {
+            try {
+              res.write(sse(type, redact(data)));
+            } catch {}
+          },
+          recordEvidence: (model, at) =>
+            recordAgenticEvidenceEntry(ASK_AGENTIC_EVIDENCE_PATH, model, at, {
+              readFile: readFileSync,
+              writeFile: writeFileSync,
+              exists: existsSync,
+              mkdir: mkdirSync,
+              dirname,
+            }),
         });
       } catch (e) {
-        try { res.write(sse('error', { message: String((e && e.message) || e) })); } catch {}
+        try {
+          res.write(sse('error', { message: String((e && e.message) || e) }));
+        } catch {}
       }
-      try { res.end(); } catch {}
+      try {
+        res.end();
+      } catch {}
       return;
     }
-    if (!BRIDGE_IDS.includes(String(body.bridge || ''))) return send(res, 400, { error: 'unknown bridge: ' + body.bridge });
+    if (!BRIDGE_IDS.includes(String(body.bridge || '')))
+      return send(res, 400, { error: 'unknown bridge: ' + body.bridge });
     const { bridges } = await buildBridges(BRIDGE_DEPS_LIVE);
     const bridgeRow = findBridge(bridges, body.bridge);
     const r = createBridgeRunProposal({ store: proposalStore, id: body.bridge, prompt: body.question, bridgeRow });
@@ -1193,8 +1667,13 @@ export const server = createServer(async (req, res) => {
     const force = url.searchParams.get('force') === '1';
     const key = envValue('OMNI_ROUTE_API_KEY');
     if (key) {
-      refreshAskModels({ base: OMNI, key, force, readCache: readAskModelsCache, writeCache: writeAskModelsCache })
-        .catch(() => {}); // best-effort background refresh; a failure here must never surface to this request
+      refreshAskModels({
+        base: OMNI,
+        key,
+        force,
+        readCache: readAskModelsCache,
+        writeCache: writeAskModelsCache,
+      }).catch(() => {}); // best-effort background refresh; a failure here must never surface to this request
     }
     const builtin = [{ id: 'claude-code', label: 'Claude Code (Claudian)', agentic: true, builtin: true }];
     return send(res, 200, redact({ ...picker, builtin }));
@@ -1204,14 +1683,30 @@ export const server = createServer(async (req, res) => {
   // tells the client to fall back to its own browser speechSynthesis.
   if (p === '/api/tts' && req.method === 'POST') {
     let body;
-    try { body = JSON.parse((await readBody(req)).toString('utf8') || '{}'); }
-    catch { return send(res, 400, { error: 'invalid JSON body' }); }
-    const r = await synthesizeSpeech({ text: body.text, voice: body.voice, cacheDir: TTS_CACHE_DIR, vendorDir: TTS_VENDOR_DIR });
+    try {
+      body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
+    } catch {
+      return send(res, 400, { error: 'invalid JSON body' });
+    }
+    const r = await synthesizeSpeech({
+      text: body.text,
+      voice: body.voice,
+      cacheDir: TTS_CACHE_DIR,
+      vendorDir: TTS_VENDOR_DIR,
+    });
     if (r.ok) {
-      res.writeHead(200, { 'content-type': 'audio/mpeg', 'cache-control': 'no-store', 'x-tts-engine': r.engine, 'x-tts-cached': String(Boolean(r.cached)) });
+      res.writeHead(200, {
+        'content-type': 'audio/mpeg',
+        'cache-control': 'no-store',
+        'x-tts-engine': r.engine,
+        'x-tts-cached': String(Boolean(r.cached)),
+      });
       return res.end(r.buffer);
     }
-    if (r.engine === null) { res.writeHead(204, { 'x-tts-reason': String(r.reason || '').slice(0, 200) }); return res.end(); }
+    if (r.engine === null) {
+      res.writeHead(204, { 'x-tts-reason': String(r.reason || '').slice(0, 200) });
+      return res.end();
+    }
     return send(res, 502, { error: 'tts failed', engine: r.engine });
   }
   if (p === '/api/tts/voices') return send(res, 200, { voices: EDGE_VOICES, default: 'en-US-GuyNeural' });
@@ -1219,16 +1714,31 @@ export const server = createServer(async (req, res) => {
   // Skills, plugins, and MCP panel (Phase F, unit 3): everything read live
   // from ~/.claude and this repo at request time, redacted before it leaves.
   if (p === '/api/skills' && req.method === 'GET') {
-    let settingsJson = null, pluginListJson = [], mcpListText = '', launchCmdText = '';
-    try { settingsJson = JSON.parse(readFileSync(join(CLAUDE_HOME, 'settings.json'), 'utf8')); } catch {}
-    try { pluginListJson = await spawnAsyncJson('claude', ['plugin', 'list', '--json'], 15000); } catch {}
-    try { mcpListText = await spawnAsyncText('claude', ['mcp', 'list'], 60000); } catch {}
-    try { launchCmdText = readFileSync(LAUNCH_CMD_PATH, 'utf8'); } catch {}
+    let settingsJson = null,
+      pluginListJson = [],
+      mcpListText = '',
+      launchCmdText = '';
+    try {
+      settingsJson = JSON.parse(readFileSync(join(CLAUDE_HOME, 'settings.json'), 'utf8'));
+    } catch {}
+    try {
+      pluginListJson = await spawnAsyncJson('claude', ['plugin', 'list', '--json'], 15000);
+    } catch {}
+    try {
+      mcpListText = await spawnAsyncText('claude', ['mcp', 'list'], 60000);
+    } catch {}
+    try {
+      launchCmdText = readFileSync(LAUNCH_CMD_PATH, 'utf8');
+    } catch {}
     const obsidianPlugin = (pluginListJson || []).find((pl) => String(pl.id || '').startsWith('obsidian-second-brain'));
     const r = buildSkillsPanel({
-      settingsJson, pluginListJson, mcpListText, launchCmdText,
+      settingsJson,
+      pluginListJson,
+      mcpListText,
+      launchCmdText,
       obsidianPluginInstallPath: obsidianPlugin ? obsidianPlugin.installPath : '',
-      homeDir: process.env.USERPROFILE || process.env.HOME || '', repoRoot: REPO,
+      homeDir: process.env.USERPROFILE || process.env.HOME || '',
+      repoRoot: REPO,
     });
     return send(res, 200, redact(r));
   }
@@ -1238,7 +1748,8 @@ export const server = createServer(async (req, res) => {
   // Bearer-gated on JARVIS_MCP_TOKEN (503 unset, 401 wrong) — see lib/mcp-server.mjs.
   if (p === '/mcp' && req.method === 'POST') {
     return handleMcpRequest(req, res, {
-      token: envValue('JARVIS_MCP_TOKEN'), readBody,
+      token: envValue('JARVIS_MCP_TOKEN'),
+      readBody,
       deps: {
         getHealth: () => readHeartbeat({ jsonPath: HEARTBEAT_JSON_PATH, logPath: HEARTBEAT_LOG_PATH }),
         getTriggers: () => readTriggers(TRIGGERS_PATH),
@@ -1246,7 +1757,8 @@ export const server = createServer(async (req, res) => {
         getBridges: () => buildBridges(BRIDGE_DEPS_LIVE),
         listRunbooks: () => listRunbooks(RUNBOOK_DIR),
         readRunbook: (name) => resolveRunbook(RUNBOOK_DIR, name),
-        listStateRecords, readStateRecord,
+        listStateRecords,
+        readStateRecord,
         getBoardRoom: () => buildBoardRoom(),
         getBackupHealth: () => readBackupHealth({ file: BACKUP_HEALTH_JSON_PATH }),
         getHouseMap: () => redact(readHouseMap()), // a plain string skips the MCP layer's own redact, so mask it here
@@ -1257,14 +1769,20 @@ export const server = createServer(async (req, res) => {
   // Operator cockpit (tools/cockpit, local only): served here so it shares this
   // origin with /api/nodes and can read cockpit.local.json over HTTP. Never
   // under domains/; the LAN and the Access-gated dashboard hostname only.
-  if (p === '/cockpit' ) { res.writeHead(302, { location: '/cockpit/' }); return res.end(); }
+  if (p === '/cockpit') {
+    res.writeHead(302, { location: '/cockpit/' });
+    return res.end();
+  }
   if (p.startsWith('/cockpit/')) {
     const root = resolve(REPO, 'tools', 'cockpit');
     const rel = p === '/cockpit/' ? 'index.html' : p.slice('/cockpit/'.length);
     const full = resolve(root, rel);
     if (!full.startsWith(root + sep)) return send(res, 403, { error: 'forbidden' });
     if (!existsSync(full) || statSync(full).isDirectory()) return send(res, 404, { error: 'not found' });
-    res.writeHead(200, { 'content-type': MIME[extname(full).toLowerCase()] || 'application/octet-stream', 'cache-control': 'no-store' });
+    res.writeHead(200, {
+      'content-type': MIME[extname(full).toLowerCase()] || 'application/octet-stream',
+      'cache-control': 'no-store',
+    });
     return res.end(readFileSync(full));
   }
   if (p === '/' || p === '/index.html') return serveStatic(res, '/index.html');
@@ -1277,6 +1795,8 @@ const IS_MAIN_MODULE = Boolean(process.argv[1] && resolve(process.argv[1]) === r
 if (IS_MAIN_MODULE) {
   logStartupEnvCheck(HERE);
   server.listen(PORT, BIND_HOST, () => {
-    console.log(`JARVIS dashboard on http://${BIND_HOST}:${PORT}  (LAN: http://${LAN_IP}:${PORT})  omni=${OMNI}  vault=${VAULT}`);
+    console.log(
+      `JARVIS dashboard on http://${BIND_HOST}:${PORT}  (LAN: http://${LAN_IP}:${PORT})  omni=${OMNI}  vault=${VAULT}`,
+    );
   });
 }

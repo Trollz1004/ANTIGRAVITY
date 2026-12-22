@@ -5,14 +5,14 @@ destroyed and what is still only bytecode.
 
 ## What fires, and when
 
-| | |
-|---|---|
-| Scheduled task | `HermesDailyVideo` |
-| Time | 06:30 local, daily |
-| Runs | `scripts/hermes-youtube/run-daily.ps1` |
-| Which runs | `python -m newsvideo.daily --unattended` (cwd `ops/hermes`) |
-| Log | `ops/hermes/logs/daily-<YYYYMMDD-HHMMSS>.log` |
-| Summary | `ops/hermes/DAILY-SUMMARY.md`, newest first |
+|                |                                                             |
+| -------------- | ----------------------------------------------------------- |
+| Scheduled task | `HermesDailyVideo`                                          |
+| Time           | 06:30 local, daily                                          |
+| Runs           | `scripts/hermes-youtube/run-daily.ps1`                      |
+| Which runs     | `python -m newsvideo.daily --unattended` (cwd `ops/hermes`) |
+| Log            | `ops/hermes/logs/daily-<YYYYMMDD-HHMMSS>.log`               |
+| Summary        | `ops/hermes/DAILY-SUMMARY.md`, newest first                 |
 
 `StartWhenAvailable` is on, so a morning missed because the machine was asleep
 or off runs when it next wakes instead of being skipped. A late video is
@@ -22,12 +22,12 @@ recoverable; a missing one is not.
 
 Task Scheduler's **Last Run Result** is the pipeline's exit code:
 
-| Code | Meaning |
-|---|---|
-| 0 | video produced and shipped |
-| 2 | a stage or a gate failed — nothing shipped |
-| 3 | video produced and verified, but upload is not armed (no credentials) |
-| 4 | bad invocation or environment (no ffmpeg, no day folder, …) |
+| Code | Meaning                                                               |
+| ---- | --------------------------------------------------------------------- |
+| 0    | video produced and shipped                                            |
+| 2    | a stage or a gate failed — nothing shipped                            |
+| 3    | video produced and verified, but upload is not armed (no credentials) |
+| 4    | bad invocation or environment (no ffmpeg, no day folder, …)           |
 
 Or ask the pipeline:
 
@@ -56,7 +56,7 @@ launcher that delegates to the tracked generator at
 `scripts/dashboard-aidoesitall/yesterday-news-today.py`. The generator pulls
 yesterday's stories from RSS (Good News Network, Reasons to be Cheerful) and
 writes `script.txt` + `metadata.json`; `source` then copies them into the repo
-day folder and verifies them there. It only ever produces *yesterday* — any
+day folder and verifies them there. It only ever produces _yesterday_ — any
 other date must use `--no-source` against an existing day folder.
 
 **voice** prefers OmniRoute TTS and falls back to local `edge-tts`

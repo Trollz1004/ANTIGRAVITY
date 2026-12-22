@@ -23,11 +23,11 @@ The goal is to preserve Claude Design's useful design behavior and taste while r
 
 Hermes has three design-related skills under `skills/creative/`. They do different jobs — load the right one (or combine them):
 
-| Skill | What it gives you | Use when the user wants... |
-|---|---|---|
-| **claude-design** (this one) | Design *process and taste* — how to scope a brief, gather context, produce variants, verify a local HTML artifact, avoid AI-design slop | a from-scratch designed artifact (landing page, prototype, deck, component lab, motion study) with no specific brand or token system dictated |
-| **popular-web-designs** | 54 ready-to-paste design systems — exact colors, typography, components, CSS values for sites like Square, Linear, Vercel, Notion, Airbnb | "make it look like Linear / Vercel / Fintech SaaS", a page styled after a known brand, or a visual starting point pulled from a real product |
-| **design-md** | Google's DESIGN.md spec format — author/validate/diff/export design-token files, WCAG contrast checking, Tailwind/DTCG export | a formal, persistent, machine-readable design-system *spec file* (tokens + rationale) that lives in a repo and gets consumed by agents over time |
+| Skill                        | What it gives you                                                                                                                         | Use when the user wants...                                                                                                                       |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **claude-design** (this one) | Design _process and taste_ — how to scope a brief, gather context, produce variants, verify a local HTML artifact, avoid AI-design slop   | a from-scratch designed artifact (landing page, prototype, deck, component lab, motion study) with no specific brand or token system dictated    |
+| **popular-web-designs**      | 54 ready-to-paste design systems — exact colors, typography, components, CSS values for sites like Square, Linear, Vercel, Notion, Airbnb | "make it look like Linear / Vercel / Fintech SaaS", a page styled after a known brand, or a visual starting point pulled from a real product     |
+| **design-md**                | Google's DESIGN.md spec format — author/validate/diff/export design-token files, WCAG contrast checking, Tailwind/DTCG export             | a formal, persistent, machine-readable design-system _spec file_ (tokens + rationale) that lives in a repo and gets consumed by agents over time |
 
 Rule of thumb:
 
@@ -167,7 +167,7 @@ When proceeding with assumptions, label only the important ones.
 
 ## Surface-First: Commit to a Composition Before Touching Tokens
 
-The single highest-leverage anti-slop rule. Most AI design slop is **compositional, not cosmetic** — the model reaches for a centered hero + three equal-weight feature cards for *every* surface, then decorates. Recoloring or restyling that layout never fixes it, because the layout was wrong before a single color was chosen.
+The single highest-leverage anti-slop rule. Most AI design slop is **compositional, not cosmetic** — the model reaches for a centered hero + three equal-weight feature cards for _every_ surface, then decorates. Recoloring or restyling that layout never fixes it, because the layout was wrong before a single color was chosen.
 
 Before you write any colors, type scale, or components, **commit out loud to exactly one surface archetype.** This conditions generation on a high-level plan first, which collapses the entropy of what gets produced — the same reason a chain-of-thought step improves reasoning.
 
@@ -453,7 +453,7 @@ The ten tells (presence of each = one point of slop; lower is better):
 How to run it:
 
 - Score the artifact out of 10 (10 = maximum slop). State the score and list which tells fired, in one short report.
-- Treat the report as **context, not a to-do list** — it tells you *where* to spend repair effort, it does not dictate edits.
+- Treat the report as **context, not a to-do list** — it tells you _where_ to spend repair effort, it does not dictate edits.
 - Then repair, matched to the diagnosis:
   - tells 3, 8, 10 → **re-layout / re-compose** (revisit the surface choice — do not recolor).
   - tells 1, 2, 9 → **recolor / re-typeset** (palette and type are genuinely the problem here).
@@ -650,6 +650,7 @@ You are running in CLI/API mode, not hosted Claude Design. Ignore references to 
 - Do not claim browser verification unless it actually happened.
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

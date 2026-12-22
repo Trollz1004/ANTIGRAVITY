@@ -35,24 +35,35 @@ export const AUTO_REVIEW_VALUE = 'hermes';
 
 /** True only when JARVIS_AUTO_REVIEW_SOCIAL is exactly "hermes" (case-insensitive). */
 export function autoReviewEnabled(envValue) {
-  return String((envValue && envValue(AUTO_REVIEW_ENV)) || '').trim().toLowerCase() === AUTO_REVIEW_VALUE;
+  return (
+    String((envValue && envValue(AUTO_REVIEW_ENV)) || '')
+      .trim()
+      .toLowerCase() === AUTO_REVIEW_VALUE
+  );
 }
 
 /** America/New_York calendar day for `date`, formatted YYYY-MM-DD. */
 export function nyDay(date = new Date()) {
   return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   }).format(date);
 }
 
 /** How many of `brand`'s social proposals this review lane already approved today (NY). */
 export function reviewedTodayCount(proposals, brand, { now = () => new Date() } = {}) {
   const day = nyDay(now());
-  return (proposals || []).filter((p) => p
-    && p.source === 'social' && p.brand === brand
-    && ['APPROVED', 'EXECUTED'].includes(p.state)
-    && p.reviewActor === REVIEW_ACTOR
-    && p.reviewedAt && nyDay(new Date(p.reviewedAt)) === day
+  return (proposals || []).filter(
+    (p) =>
+      p &&
+      p.source === 'social' &&
+      p.brand === brand &&
+      ['APPROVED', 'EXECUTED'].includes(p.state) &&
+      p.reviewActor === REVIEW_ACTOR &&
+      p.reviewedAt &&
+      nyDay(new Date(p.reviewedAt)) === day,
   ).length;
 }
 
@@ -72,10 +83,16 @@ export function isDue(scheduledFor, now = () => new Date()) {
  * loop) owns tracking which ids are already mid-review this tick.
  */
 export function selectDueProposals(proposals, { now = () => new Date(), excludeIds = new Set() } = {}) {
-  return (proposals || []).filter((p) => p
-    && p.source === 'social' && p.state === 'PROPOSED' && !p.reviewActor
-    && passesMechanicalChecks(p.checks) && isDue(p.scheduledFor, now)
-    && !excludeIds.has(p.id));
+  return (proposals || []).filter(
+    (p) =>
+      p &&
+      p.source === 'social' &&
+      p.state === 'PROPOSED' &&
+      !p.reviewActor &&
+      passesMechanicalChecks(p.checks) &&
+      isDue(p.scheduledFor, now) &&
+      !excludeIds.has(p.id),
+  );
 }
 
 /** True when the mechanical checks server.mjs already computed all passed. */
@@ -110,9 +127,13 @@ export function parseVerdict(stdout) {
   const m = text.match(/\{[\s\S]*\}/);
   if (!m) return null;
   let j;
-  try { j = JSON.parse(m[0]); } catch { return null; }
+  try {
+    j = JSON.parse(m[0]);
+  } catch {
+    return null;
+  }
   if (typeof j.approve !== 'boolean') return null;
-  const reasons = Array.isArray(j.reasons) ? j.reasons.map(String) : (j.reasons ? [String(j.reasons)] : []);
+  const reasons = Array.isArray(j.reasons) ? j.reasons.map(String) : j.reasons ? [String(j.reasons)] : [];
   return { approve: j.approve, reasons };
 }
 
@@ -123,14 +144,24 @@ export function parseVerdict(stdout) {
  * {status:'approved'|'rejected'|'unavailable', reasons, raw}.
  */
 export function runClaudeReview({
-  proposal, rubricPath, spawnImpl = nodeSpawn, timeoutMs = REVIEW_TIMEOUT_MS,
-  readFile = readFileSync, model = REVIEW_MODEL, maxTurns = REVIEW_MAX_TURNS,
+  proposal,
+  rubricPath,
+  spawnImpl = nodeSpawn,
+  timeoutMs = REVIEW_TIMEOUT_MS,
+  readFile = readFileSync,
+  model = REVIEW_MODEL,
+  maxTurns = REVIEW_MAX_TURNS,
 } = {}) {
   return new Promise((resolvePromise) => {
     let rubric;
-    try { rubric = readFile(rubricPath, 'utf8'); }
-    catch (e) {
-      return resolvePromise({ status: 'unavailable', reasons: ['rubric unreadable: ' + String((e && e.message) || e)], raw: '' });
+    try {
+      rubric = readFile(rubricPath, 'utf8');
+    } catch (e) {
+      return resolvePromise({
+        status: 'unavailable',
+        reasons: ['rubric unreadable: ' + String((e && e.message) || e)],
+        raw: '',
+      });
     }
 
     const prompt = buildReviewPrompt({ rubric, proposal });
@@ -138,7 +169,11 @@ export function runClaudeReview({
     try {
       child = spawnImpl('claude', ['-p', '--model', model, '--max-turns', String(maxTurns)], { shell: false });
     } catch (e) {
-      return resolvePromise({ status: 'unavailable', reasons: ['claude CLI unavailable: ' + String((e && e.message) || e)], raw: '' });
+      return resolvePromise({
+        status: 'unavailable',
+        reasons: ['claude CLI unavailable: ' + String((e && e.message) || e)],
+        raw: '',
+      });
     }
 
     let out = '';
@@ -147,35 +182,60 @@ export function runClaudeReview({
     const timer = setTimeout(() => {
       if (settled) return;
       settled = true;
-      try { child.kill(); } catch {}
+      try {
+        child.kill();
+      } catch {}
       resolvePromise({ status: 'unavailable', reasons: ['review timed out after ' + timeoutMs + 'ms'], raw: out });
     }, timeoutMs);
 
-    if (child.stdout) child.stdout.on('data', (d) => { out += String(d); });
-    if (child.stderr) child.stderr.on('data', (d) => { err += String(d); });
+    if (child.stdout)
+      child.stdout.on('data', (d) => {
+        out += String(d);
+      });
+    if (child.stderr)
+      child.stderr.on('data', (d) => {
+        err += String(d);
+      });
     child.on('error', (e) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
-      resolvePromise({ status: 'unavailable', reasons: ['claude CLI error: ' + String((e && e.message) || e)], raw: out });
+      resolvePromise({
+        status: 'unavailable',
+        reasons: ['claude CLI error: ' + String((e && e.message) || e)],
+        raw: out,
+      });
     });
     child.on('close', (code) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
       if (code !== 0) {
-        return resolvePromise({ status: 'unavailable', reasons: ['claude CLI exited ' + code + (err ? ': ' + err.slice(0, 300) : '')], raw: out });
+        return resolvePromise({
+          status: 'unavailable',
+          reasons: ['claude CLI exited ' + code + (err ? ': ' + err.slice(0, 300) : '')],
+          raw: out,
+        });
       }
       const verdict = parseVerdict(out);
       if (!verdict) {
-        return resolvePromise({ status: 'unavailable', reasons: ['could not parse a JSON verdict from the CLI output'], raw: out });
+        return resolvePromise({
+          status: 'unavailable',
+          reasons: ['could not parse a JSON verdict from the CLI output'],
+          raw: out,
+        });
       }
       resolvePromise({ status: verdict.approve ? 'approved' : 'rejected', reasons: verdict.reasons, raw: out });
     });
 
     try {
-      if (child.stdin) { child.stdin.write(prompt); child.stdin.end(); }
-    } catch { /* a stdin write failure surfaces via 'error'/'close' above */ }
+      if (child.stdin) {
+        child.stdin.write(prompt);
+        child.stdin.end();
+      }
+    } catch {
+      /* a stdin write failure surfaces via 'error'/'close' above */
+    }
   });
 }
 
@@ -187,12 +247,23 @@ export function runClaudeReview({
  * "left PROPOSED" no-op — nothing here is ever silent.
  */
 export async function reviewAndMaybeExecute({
-  store, proposal, rubricPath, spawnImpl, readFile, execute, now = () => new Date(), auditFn = () => {},
+  store,
+  proposal,
+  rubricPath,
+  spawnImpl,
+  readFile,
+  execute,
+  now = () => new Date(),
+  auditFn = () => {},
 }) {
   const verdict = await runClaudeReview({ proposal, rubricPath, spawnImpl, readFile });
   auditFn({
-    kind: 'social-review', id: proposal.id, brand: proposal.brand, platform: proposal.platform,
-    status: verdict.status, reasons: verdict.reasons,
+    kind: 'social-review',
+    id: proposal.id,
+    brand: proposal.brand,
+    platform: proposal.platform,
+    status: verdict.status,
+    reasons: verdict.reasons,
   });
 
   if (verdict.status === 'unavailable') {
@@ -201,7 +272,10 @@ export async function reviewAndMaybeExecute({
 
   if (verdict.status === 'rejected') {
     const updated = store.transition(proposal.id, {
-      state: 'REJECTED', reviewActor: REVIEW_ACTOR, reviewReasons: verdict.reasons, reviewedAt: now().toISOString(),
+      state: 'REJECTED',
+      reviewActor: REVIEW_ACTOR,
+      reviewReasons: verdict.reasons,
+      reviewedAt: now().toISOString(),
     });
     return { proposal: updated, action: 'rejected', reasons: verdict.reasons };
   }
@@ -210,19 +284,29 @@ export async function reviewAndMaybeExecute({
   const todayCount = reviewedTodayCount(store.list(), proposal.brand, { now });
   if (todayCount >= DAILY_CAP_PER_BRAND) {
     auditFn({
-      kind: 'social-review-cap', id: proposal.id, brand: proposal.brand,
+      kind: 'social-review-cap',
+      id: proposal.id,
+      brand: proposal.brand,
       reason: `daily cap of ${DAILY_CAP_PER_BRAND} per brand reached for ${nyDay(now())}`,
     });
     return { proposal, action: 'left-proposed', reasons: ['daily cap reached; left for a human'] };
   }
 
   const approvedRec = store.transition(proposal.id, {
-    state: 'APPROVED', reviewActor: REVIEW_ACTOR, reviewReasons: verdict.reasons, reviewedAt: now().toISOString(),
+    state: 'APPROVED',
+    reviewActor: REVIEW_ACTOR,
+    reviewReasons: verdict.reasons,
+    reviewedAt: now().toISOString(),
   });
   let result;
-  try { result = await Promise.resolve(execute(approvedRec)); } catch (e) { result = { ok: false, error: String((e && e.message) || e) }; }
-  const finalRec = (result && result.ok)
-    ? store.transition(proposal.id, { state: 'EXECUTED', evidence: result.note || result.url || result.path || null })
-    : store.transition(proposal.id, { state: 'FAILED', evidence: (result && result.error) || 'adapter failed' });
-  return { proposal: finalRec, action: (result && result.ok) ? 'executed' : 'failed', reasons: verdict.reasons };
+  try {
+    result = await Promise.resolve(execute(approvedRec));
+  } catch (e) {
+    result = { ok: false, error: String((e && e.message) || e) };
+  }
+  const finalRec =
+    result && result.ok
+      ? store.transition(proposal.id, { state: 'EXECUTED', evidence: result.note || result.url || result.path || null })
+      : store.transition(proposal.id, { state: 'FAILED', evidence: (result && result.error) || 'adapter failed' });
+  return { proposal: finalRec, action: result && result.ok ? 'executed' : 'failed', reasons: verdict.reasons };
 }

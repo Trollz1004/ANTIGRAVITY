@@ -3,6 +3,7 @@
 ## Report shape
 
 Each session end, write one status line the dashboard reads:
+
 - `GREEN: <fact> — <evidence handle>`
 - `YELLOW: <what is unconfirmed>`
 - `RED: <blocker> — <next action>`

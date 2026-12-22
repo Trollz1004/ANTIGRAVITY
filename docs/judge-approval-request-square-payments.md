@@ -9,12 +9,14 @@
 ## What This Commit Does
 
 ### Critical Fix (Primary)
+
 - **Fixed Square Location ID mismatch** in `backend/fastapi-app/.env`
   - Old: `LMX91E4QMFCXF` (inactive location)
   - New: `LY5GN09F5AN83` (active location "YouAndiNotAi")
 - **Verified live:** `POST /api/v1/billing/checkout-link` now returns `https://square.link/u/uF24yyeM` (real Square checkout URL)
 
 ### New Features
+
 1. **Discovery & Matching API** (`app/routers/discovery.py`)
    - `GET /api/v1/discover` — Verified profiles for discovery
    - `GET /api/v1/discover/preview` — Public preview (no auth)
@@ -79,6 +81,7 @@ POST /api/v1/discover/like → 200 OK {matched: true, match_id: "25b1dd78-..."}
 ## Judge Instructions
 
 Please review for:
+
 1. Code quality and security
 2. Verification evidence (all endpoints tested live)
 3. No secrets exposed in commits

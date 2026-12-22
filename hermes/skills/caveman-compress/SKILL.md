@@ -24,6 +24,7 @@ Compress natural language files (CLAUDE.md, todos, preferences) into caveman-spe
 python3 -m scripts <absolute_filepath>
 
 3. The CLI will:
+
 - detect file type (no tokens)
 - call Claude to compress
 - validate output (no tokens)
@@ -36,6 +37,7 @@ python3 -m scripts <absolute_filepath>
 ## Compression Rules
 
 ### Remove
+
 - Articles: a, an, the
 - Filler: just, really, basically, actually, simply, essentially, generally
 - Pleasantries: "sure", "certainly", "of course", "happy to", "I'd recommend"
@@ -44,6 +46,7 @@ python3 -m scripts <absolute_filepath>
 - Connective fluff: "however", "furthermore", "additionally", "in addition"
 
 ### Preserve EXACTLY (never modify)
+
 - Code blocks (fenced ``` and indented)
 - Inline code (`backtick content`)
 - URLs and links (full URLs, markdown links)
@@ -55,6 +58,7 @@ python3 -m scripts <absolute_filepath>
 - Environment variables (`$HOME`, `NODE_ENV`)
 
 ### Preserve Structure
+
 - All markdown headings (keep exact heading text, compress body below)
 - Bullet point hierarchy (keep nesting level)
 - Numbered lists (keep numbering)
@@ -62,6 +66,7 @@ python3 -m scripts <absolute_filepath>
 - Frontmatter/YAML headers in markdown files
 
 ### Compress
+
 - Use short synonyms: "big" not "extensive", "fix" not "implement a solution for", "use" not "utilize"
 - Fragments OK: "Run tests before commit" not "You should always run tests before committing"
 - Drop "you should", "make sure to", "remember to" — just state the action
@@ -69,8 +74,9 @@ python3 -m scripts <absolute_filepath>
 - Keep one example where multiple examples show the same pattern
 
 CRITICAL RULE:
-Anything inside ``` ... ``` must be copied EXACTLY.
+Anything inside `...` must be copied EXACTLY.
 Do not:
+
 - remove comments
 - remove spacing
 - reorder lines
@@ -81,6 +87,7 @@ Inline code (`...`) must be preserved EXACTLY.
 Do not modify anything inside backticks.
 
 If file contains code blocks:
+
 - Treat code blocks as read-only regions
 - Only compress text outside them
 - Do not merge sections around code
@@ -88,15 +95,19 @@ If file contains code blocks:
 ## Pattern
 
 Original:
+
 > You should always make sure to run the test suite before pushing any changes to the main branch. This is important because it helps catch bugs early and prevents broken builds from being deployed to production.
 
 Compressed:
+
 > Run tests before push to main. Catch bugs early, prevent broken prod deploys.
 
 Original:
+
 > The application uses a microservices architecture with the following components. The API gateway handles all incoming requests and routes them to the appropriate service. The authentication service is responsible for managing user sessions and JWT tokens.
 
 Compressed:
+
 > Microservices architecture. API gateway route all requests to services. Auth service manage user sessions + JWT tokens.
 
 ## Boundaries
@@ -111,6 +122,7 @@ Compressed:
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

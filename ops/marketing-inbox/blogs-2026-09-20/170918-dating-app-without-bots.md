@@ -14,9 +14,9 @@ Bots can lead to a range of negative experiences for legitimate users, from fake
 
 Identifying bots on dating apps can be tricky, but there are some telltale signs. These include:
 
-* **Overly flattering or generic messages**: Be wary of messages that seem too good to be true or follow a predictable pattern.
-* **Suspicious profile behavior**: Look out for profiles with inconsistencies in their bio, profile picture, or interests.
-* **Unusual language patterns**: Pay attention to language that seems unnatural or repetitive.
+- **Overly flattering or generic messages**: Be wary of messages that seem too good to be true or follow a predictable pattern.
+- **Suspicious profile behavior**: Look out for profiles with inconsistencies in their bio, profile picture, or interests.
+- **Unusual language patterns**: Pay attention to language that seems unnatural or repetitive.
 
 **A Fresh Approach: You And Not AI**
 

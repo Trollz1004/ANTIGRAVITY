@@ -317,7 +317,8 @@ describe('YouAndINotAI House Look v1 — Route & Form Endpoint Contract', () => 
   it('requires 18+ date of birth for new Google sign-in accounts before creating account', async () => {
     useAuth.setState({ user: null, loading: false });
     let capturedCallback:
-      ((resp: { credential: string }) => Promise<void>) | null = null;
+      | ((resp: { credential: string }) => Promise<void>)
+      | null = null;
     window.google = {
       accounts: {
         id: {
@@ -409,7 +410,8 @@ describe('YouAndINotAI House Look v1 — Route & Form Endpoint Contract', () => 
   it('navigates /login after Google sign-in to user.has_profile ? nextPath : /app/profile', async () => {
     useAuth.setState({ user: null, loading: false });
     let capturedCallback:
-      ((resp: { credential: string }) => Promise<void>) | null = null;
+      | ((resp: { credential: string }) => Promise<void>)
+      | null = null;
     window.google = {
       accounts: {
         id: {

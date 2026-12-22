@@ -4,12 +4,12 @@
 
 ## What Is Ready to Inspect
 
-| Surface | What a reviewer can inspect now | Evidence |
-|---|---|---|
-| Mission Control human tools | Repository knowledge, Graphy, independent harness journals, Supabase/Obsidian readiness, and one bounded MCP surface. | 11 focused server tests and a clean server type-check. |
-| ClawX shared workspace | Provider bridge availability and execution-route context in chat/broadcast work. | 12 focused tests and a production build. |
-| Governance health | Hermes/OpenClaw identity-aware state, active-fault visibility, and official governance isolation. | Operational-status and ClawX governance tests. |
-| Safety remediation | Fail-closed legacy autostart installer and live Hermes watchdog path filters. | Static remediation checks plus Copilot audit reconciliation. |
+| Surface                     | What a reviewer can inspect now                                                                                       | Evidence                                                     |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Mission Control human tools | Repository knowledge, Graphy, independent harness journals, Supabase/Obsidian readiness, and one bounded MCP surface. | 11 focused server tests and a clean server type-check.       |
+| ClawX shared workspace      | Provider bridge availability and execution-route context in chat/broadcast work.                                      | 12 focused tests and a production build.                     |
+| Governance health           | Hermes/OpenClaw identity-aware state, active-fault visibility, and official governance isolation.                     | Operational-status and ClawX governance tests.               |
+| Safety remediation          | Fail-closed legacy autostart installer and live Hermes watchdog path filters.                                         | Static remediation checks plus Copilot audit reconciliation. |
 
 ## Safe Inspection Before S1 Is Landed
 
@@ -26,13 +26,13 @@
 
 ## What Remains Intentionally Blocked
 
-| Item | Reason |
-|---|---|
-| Runtime service launch | The S1 gate has not been landed by the authorized judge lane. |
-| Supabase live operational workspace | Tool transport and a read-first table/column allowlist still require confirmation. |
-| Obsidian mirror | No approved read-only vault connection is configured. |
-| Data writes, schema changes, and integration credentials | Require a separate access, audit, and confirmation review. |
-| Official governance execution | Must continue to use designated official paths, never general operational routing. |
+| Item                                                     | Reason                                                                             |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Runtime service launch                                   | The S1 gate has not been landed by the authorized judge lane.                      |
+| Supabase live operational workspace                      | Tool transport and a read-first table/column allowlist still require confirmation. |
+| Obsidian mirror                                          | No approved read-only vault connection is configured.                              |
+| Data writes, schema changes, and integration credentials | Require a separate access, audit, and confirmation review.                         |
+| Official governance execution                            | Must continue to use designated official paths, never general operational routing. |
 
 ## When S1 Is Later Authorized
 

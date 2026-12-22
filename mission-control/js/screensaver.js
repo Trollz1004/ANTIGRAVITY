@@ -13,7 +13,12 @@
 
 const MARKS = ['CL', 'CX', 'HE', 'OL', 'OR', 'FB']; // Claude CLI, Codex, Hermes, Ollama, OmniRoute, Freebuff
 
-export function createScreensaver({ document: doc = globalThis.document, fetch: fetchImpl = globalThis.fetch, idleMs = 120000, refreshMs = 90000 } = {}) {
+export function createScreensaver({
+  document: doc = globalThis.document,
+  fetch: fetchImpl = globalThis.fetch,
+  idleMs = 120000,
+  refreshMs = 90000,
+} = {}) {
   let overlay = null;
   let canvas = null;
   let ctx = null;
@@ -50,7 +55,8 @@ export function createScreensaver({ document: doc = globalThis.document, fetch: 
 
     const disclaimer = doc.createElement('div');
     disclaimer.className = 'ss-disclaimer';
-    disclaimer.textContent = 'Officially Unofficial — community lettermarks, not affiliated with or endorsed by any platform.';
+    disclaimer.textContent =
+      'Officially Unofficial — community lettermarks, not affiliated with or endorsed by any platform.';
     overlay.appendChild(disclaimer);
 
     overlay.addEventListener('click', () => {
@@ -59,7 +65,11 @@ export function createScreensaver({ document: doc = globalThis.document, fetch: 
       if (godsEye && godsEye.click) godsEye.click(); // the real handler switches the tab
     });
 
-    try { ctx = canvas.getContext && canvas.getContext('2d'); } catch { ctx = null; }
+    try {
+      ctx = canvas.getContext && canvas.getContext('2d');
+    } catch {
+      ctx = null;
+    }
     doc.body.appendChild(overlay);
     return overlay;
   }
@@ -72,7 +82,8 @@ export function createScreensaver({ document: doc = globalThis.document, fetch: 
       sp: 0.0004 + Math.random() * 0.0012,
       size: 1 + Math.random() * 2.2,
     }));
-    void w; void h;
+    void w;
+    void h;
   }
 
   function paint(now) {
@@ -109,7 +120,8 @@ export function createScreensaver({ document: doc = globalThis.document, fetch: 
   }
 
   // Animation frame helpers that survive hosts without rAF (tests, odd webviews).
-  const rafRequest = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(() => fn(Date.now()), 16);
+  const rafRequest =
+    typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(() => fn(Date.now()), 16);
   const rafCancel = typeof cancelAnimationFrame === 'function' ? cancelAnimationFrame : clearTimeout;
 
   function loop(now) {
@@ -123,15 +135,24 @@ export function createScreensaver({ document: doc = globalThis.document, fetch: 
     const newsEl = overlay.querySelector('.ss-news');
     const trendsEl = overlay.querySelector('.ss-trends');
     const [news, trends] = await Promise.all([
-      fetchImpl('/api/news').then((r) => r.json()).catch((e) => ({ ok: false, error: String(e.message || e) })),
-      fetchImpl('/api/trends').then((r) => r.json()).catch((e) => ({ ok: false, error: String(e.message || e) })),
+      fetchImpl('/api/news')
+        .then((r) => r.json())
+        .catch((e) => ({ ok: false, error: String(e.message || e) })),
+      fetchImpl('/api/trends')
+        .then((r) => r.json())
+        .catch((e) => ({ ok: false, error: String(e.message || e) })),
     ]);
-    newsEl.textContent = news.ok && news.items && news.items.length
-      ? `HN · ${news.items.slice(0, 6).map((x) => `${x.title} (+${x.score})`).join('  ·  ')}`
-      : `Hacker News — DOWN (${news.error || 'no items'})`;
-    trendsEl.textContent = trends.ok && trends.summary
-      ? `Trends notebook · ${trends.summary.datasets.join(', ') || 'no datasets read'} · ${trends.summary.headings.join(' / ') || ''}`
-      : `Trends — DOWN (${trends.error || 'unavailable'})`;
+    newsEl.textContent =
+      news.ok && news.items && news.items.length
+        ? `HN · ${news.items
+            .slice(0, 6)
+            .map((x) => `${x.title} (+${x.score})`)
+            .join('  ·  ')}`
+        : `Hacker News — DOWN (${news.error || 'no items'})`;
+    trendsEl.textContent =
+      trends.ok && trends.summary
+        ? `Trends notebook · ${trends.summary.datasets.join(', ') || 'no datasets read'} · ${trends.summary.headings.join(' / ') || ''}`
+        : `Trends — DOWN (${trends.error || 'unavailable'})`;
   }
 
   function armIdle() {
@@ -164,7 +185,12 @@ export function createScreensaver({ document: doc = globalThis.document, fetch: 
     armIdle();
   }
 
-  function cancelAnimationFrameSafe() { if (raf) { rafCancel(raf); raf = 0; } }
+  function cancelAnimationFrameSafe() {
+    if (raf) {
+      rafCancel(raf);
+      raf = 0;
+    }
+  }
 
   function once() {
     return inflight ? Promise.resolve(inflight) : Promise.resolve();

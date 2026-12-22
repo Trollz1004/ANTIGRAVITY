@@ -24,7 +24,9 @@ export const HARNESSES = ['hermes', 'openclaw', 'opencode', 'emergent', 'genspar
  * queue depth counted as the number of `next:` lines in that entry.
  */
 export function lastJournalEntry(text) {
-  const parts = String(text || '').split(/\n(?=##\s)/).filter((p) => /^##\s/.test(p.trim()));
+  const parts = String(text || '')
+    .split(/\n(?=##\s)/)
+    .filter((p) => /^##\s/.test(p.trim()));
   if (!parts.length) return null;
   const part = parts[parts.length - 1];
   const headingLine = part.split(/\r?\n/)[0] || '';
@@ -36,10 +38,14 @@ export function lastJournalEntry(text) {
 
 /** Read one harness's STATE.md tail. Honest about a missing file — never a fixture row. */
 export function readHarnessJournal(stateMdPath, { readFile = readFileSync, exists = existsSync } = {}) {
-  if (!exists(stateMdPath)) return { ok: false, currentTask: null, queueDepth: 0, error: 'STATE.md not found: ' + stateMdPath };
+  if (!exists(stateMdPath))
+    return { ok: false, currentTask: null, queueDepth: 0, error: 'STATE.md not found: ' + stateMdPath };
   let text;
-  try { text = readFile(stateMdPath, 'utf8'); }
-  catch (e) { return { ok: false, currentTask: null, queueDepth: 0, error: String((e && e.message) || e) }; }
+  try {
+    text = readFile(stateMdPath, 'utf8');
+  } catch (e) {
+    return { ok: false, currentTask: null, queueDepth: 0, error: String((e && e.message) || e) };
+  }
   const entry = lastJournalEntry(text);
   if (!entry) return { ok: true, currentTask: null, queueDepth: 0 };
   return { ok: true, currentTask: entry.did, queueDepth: entry.queueDepth };
@@ -52,7 +58,12 @@ export function readHarnessJournal(stateMdPath, { readFile = readFileSync, exist
  * override or a harness-config file actually names one; otherwise `null`,
  * which server.mjs reports honestly as NOT CONFIGURED.
  */
-export function resolveOpenCodePort({ envValue = () => '', harnessConfigDir, exists = existsSync, readFile = readFileSync } = {}) {
+export function resolveOpenCodePort({
+  envValue = () => '',
+  harnessConfigDir,
+  exists = existsSync,
+  readFile = readFileSync,
+} = {}) {
   const fromEnv = envValue('OPENCODE_PORT') || envValue('OPENCODE_URL');
   if (fromEnv) return fromEnv;
   if (harnessConfigDir) {
@@ -62,7 +73,9 @@ export function resolveOpenCodePort({ envValue = () => '', harnessConfigDir, exi
       try {
         const m = /port\s*:\s*(\d+)/i.exec(readFile(p, 'utf8'));
         if (m) return m[1];
-      } catch { /* fall through to null */ }
+      } catch {
+        /* fall through to null */
+      }
     }
   }
   return null;
@@ -77,14 +90,26 @@ export function resolveOpenCodePort({ envValue = () => '', harnessConfigDir, exi
 // tokenSpendToday stays null + source:'unavailable' rather than a guess.
 export const OMNI_USAGE_CANDIDATES = ['/v1/usage', '/api/v1/usage', '/v1/usage/today', '/api/usage'];
 
-export async function fetchOmniUsage({ omniBase, key, fetchImpl = fetch, timeoutMs = 5000, candidates = OMNI_USAGE_CANDIDATES } = {}) {
-  if (!key) return { tokenSpendToday: null, source: 'unavailable', detail: 'AUTH MISSING: no OmniRoute key configured' };
-  const base = String(omniBase || '').replace(/\/v1$/, '').replace(/\/$/, '');
+export async function fetchOmniUsage({
+  omniBase,
+  key,
+  fetchImpl = fetch,
+  timeoutMs = 5000,
+  candidates = OMNI_USAGE_CANDIDATES,
+} = {}) {
+  if (!key)
+    return { tokenSpendToday: null, source: 'unavailable', detail: 'AUTH MISSING: no OmniRoute key configured' };
+  const base = String(omniBase || '')
+    .replace(/\/v1$/, '')
+    .replace(/\/$/, '');
   for (const path of candidates) {
     const c = new AbortController();
     const t = setTimeout(() => c.abort(), timeoutMs);
     try {
-      const r = await fetchImpl(base + path, { signal: c.signal, headers: { authorization: 'Bearer ' + key, accept: 'application/json' } });
+      const r = await fetchImpl(base + path, {
+        signal: c.signal,
+        headers: { authorization: 'Bearer ' + key, accept: 'application/json' },
+      });
       clearTimeout(t);
       if (r.status === 200) {
         const j = await r.json().catch(() => null);
@@ -93,7 +118,9 @@ export async function fetchOmniUsage({ omniBase, key, fetchImpl = fetch, timeout
           return { tokenSpendToday: typeof spend === 'number' ? spend : null, source: base + path };
         }
       }
-    } catch { clearTimeout(t); }
+    } catch {
+      clearTimeout(t);
+    }
   }
   return { tokenSpendToday: null, source: 'unavailable', detail: 'no usage endpoint answered on this gateway' };
 }
@@ -105,21 +132,27 @@ export async function fetchOmniUsage({ omniBase, key, fetchImpl = fetch, timeout
  */
 export async function buildFleet({ harnesses, probeService, omni, journalOpts, usageOpts } = {}) {
   const usage = await fetchOmniUsage({ omniBase: omni && omni.base, key: omni && omni.key, ...(usageOpts || {}) });
-  const rows = await Promise.all((harnesses || []).map(async (h) => {
-    const journal = readHarnessJournal(h.stateMdPath, journalOpts);
-    let status = 'NOT CONFIGURED';
-    if (h.probe && probeService) {
-      try {
-        const p = await probeService(h.probe);
-        status = p.reachable ? 'UP' : 'DOWN';
-      } catch {
-        status = 'DOWN';
+  const rows = await Promise.all(
+    (harnesses || []).map(async (h) => {
+      const journal = readHarnessJournal(h.stateMdPath, journalOpts);
+      let status = 'NOT CONFIGURED';
+      if (h.probe && probeService) {
+        try {
+          const p = await probeService(h.probe);
+          status = p.reachable ? 'UP' : 'DOWN';
+        } catch {
+          status = 'DOWN';
+        }
       }
-    }
-    return {
-      lane: h.lane, status, currentTask: journal.currentTask, queueDepth: journal.queueDepth,
-      tokenSpendToday: usage.tokenSpendToday, source: usage.source,
-    };
-  }));
+      return {
+        lane: h.lane,
+        status,
+        currentTask: journal.currentTask,
+        queueDepth: journal.queueDepth,
+        tokenSpendToday: usage.tokenSpendToday,
+        source: usage.source,
+      };
+    }),
+  );
   return { rows, usageDetail: usage.detail || null, at: new Date().toISOString() };
 }

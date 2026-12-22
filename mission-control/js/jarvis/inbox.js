@@ -23,10 +23,18 @@ function escapeHtml(s) {
 }
 
 function getToken() {
-  try { return sessionStorage.getItem(TOKEN_KEY) || ''; } catch { return ''; }
+  try {
+    return sessionStorage.getItem(TOKEN_KEY) || '';
+  } catch {
+    return '';
+  }
 }
 function setToken(v) {
-  try { sessionStorage.setItem(TOKEN_KEY, v); } catch { /* private-window storage can throw; the tab still works this session */ }
+  try {
+    sessionStorage.setItem(TOKEN_KEY, v);
+  } catch {
+    /* private-window storage can throw; the tab still works this session */
+  }
 }
 
 async function fetchJson(url, opts, fetchImpl = fetch) {
@@ -37,10 +45,13 @@ async function fetchJson(url, opts, fetchImpl = fetch) {
 
 function renderChecks(checks) {
   if (!checks) return '';
-  const c = checks.compliance; const s = checks.copyScore;
+  const c = checks.compliance;
+  const s = checks.copyScore;
   const parts = [];
-  if (c) parts.push(`<span class="check-pill ${c.pass ? 'pass' : 'fail'}">compliance: ${c.pass ? 'pass' : 'fail'}</span>`);
-  if (s && typeof s.score === 'number') parts.push(`<span class="check-pill ${s.score === 5 ? 'pass' : 'fail'}">copy ${s.score}/5</span>`);
+  if (c)
+    parts.push(`<span class="check-pill ${c.pass ? 'pass' : 'fail'}">compliance: ${c.pass ? 'pass' : 'fail'}</span>`);
+  if (s && typeof s.score === 'number')
+    parts.push(`<span class="check-pill ${s.score === 5 ? 'pass' : 'fail'}">copy ${s.score}/5</span>`);
   return parts.join(' ');
 }
 
@@ -76,8 +87,12 @@ function renderInbox(el, j) {
 function renderBell(count) {
   const badge = document.getElementById('jarvis-bell-count');
   if (!badge) return;
-  if (count > 0) { badge.textContent = String(count); badge.hidden = false; }
-  else { badge.hidden = true; }
+  if (count > 0) {
+    badge.textContent = String(count);
+    badge.hidden = false;
+  } else {
+    badge.hidden = true;
+  }
 }
 
 function renderAlertsStrip(j) {
@@ -85,9 +100,18 @@ function renderAlertsStrip(j) {
   if (!strip) return;
   const red = (j.items || []).find((i) => i.source === 'health');
   const trigger = (j.items || []).find((i) => i.source === 'trigger');
-  if (red) { strip.hidden = false; strip.textContent = 'RED — ' + (red.title || 'heartbeat unhealthy'); return; }
-  if (trigger) { strip.hidden = false; strip.textContent = 'Trigger open — ' + (trigger.title || trigger.id); return; }
-  strip.hidden = true; strip.textContent = '';
+  if (red) {
+    strip.hidden = false;
+    strip.textContent = 'RED — ' + (red.title || 'heartbeat unhealthy');
+    return;
+  }
+  if (trigger) {
+    strip.hidden = false;
+    strip.textContent = 'Trigger open — ' + (trigger.title || trigger.id);
+    return;
+  }
+  strip.hidden = true;
+  strip.textContent = '';
 }
 
 let lastUnread = 0;
@@ -95,7 +119,11 @@ function maybeNotify(j) {
   if (typeof Notification === 'undefined') return;
   const unread = j.unread || 0;
   if (unread > lastUnread && Notification.permission === 'granted') {
-    try { new Notification('JARVIS inbox', { body: unread + ' item(s) need attention' }); } catch { /* best-effort only */ }
+    try {
+      new Notification('JARVIS inbox', { body: unread + ' item(s) need attention' });
+    } catch {
+      /* best-effort only */
+    }
   }
   lastUnread = unread;
 }
@@ -118,9 +146,14 @@ async function loadInbox(fetchImpl = fetch) {
 
 async function performAction(id, action, fetchImpl = fetch) {
   const token = getToken();
-  const r = await fetchJson(`/api/inbox/${encodeURIComponent(id)}/${action}`, {
-    method: 'POST', headers: { 'x-founder-token': token },
-  }, fetchImpl);
+  const r = await fetchJson(
+    `/api/inbox/${encodeURIComponent(id)}/${action}`,
+    {
+      method: 'POST',
+      headers: { 'x-founder-token': token },
+    },
+    fetchImpl,
+  );
   return r;
 }
 
@@ -129,10 +162,11 @@ function initTokenRow() {
   const save = document.getElementById('inbox-token-save');
   const status = document.getElementById('inbox-token-status');
   if (input) input.value = getToken();
-  if (save) save.addEventListener('click', () => {
-    setToken(input ? input.value : '');
-    if (status) status.textContent = 'saved for this tab only';
-  });
+  if (save)
+    save.addEventListener('click', () => {
+      setToken(input ? input.value : '');
+      if (status) status.textContent = 'saved for this tab only';
+    });
 }
 
 function initActions() {
@@ -146,7 +180,7 @@ function initActions() {
     const r = await performAction(id, act);
     if (!r.ok) {
       const status = document.getElementById('inbox-token-status');
-      if (status) status.textContent = (r.body && r.body.error) || ('HTTP ' + r.status);
+      if (status) status.textContent = (r.body && r.body.error) || 'HTTP ' + r.status;
     }
     await loadInbox();
   });
@@ -168,7 +202,10 @@ function initInbox() {
   let inboxLoaded = false;
   document.querySelectorAll('.nav-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
-      if (tab.dataset && tab.dataset.tab === 'inbox' && !inboxLoaded) { inboxLoaded = true; loadInbox(); }
+      if (tab.dataset && tab.dataset.tab === 'inbox' && !inboxLoaded) {
+        inboxLoaded = true;
+        loadInbox();
+      }
     });
   });
   // Bell/alerts strip need fresh data regardless of which tab is open.
@@ -180,6 +217,18 @@ if (typeof document !== 'undefined') {
 }
 
 export {
-  escapeHtml, getToken, setToken, fetchJson, renderChecks, renderItem, renderInbox,
-  renderBell, renderAlertsStrip, maybeNotify, loadInbox, performAction, initInbox, TOKEN_KEY,
+  escapeHtml,
+  getToken,
+  setToken,
+  fetchJson,
+  renderChecks,
+  renderItem,
+  renderInbox,
+  renderBell,
+  renderAlertsStrip,
+  maybeNotify,
+  loadInbox,
+  performAction,
+  initInbox,
+  TOKEN_KEY,
 };

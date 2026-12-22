@@ -6,10 +6,10 @@ Joshua's ask, 2026-09-29: "make sure obsidian and supabase on both antigravity a
 
 One organization (Trollz1004's Org), two projects, both `ACTIVE_HEALTHY`, both Postgres 17, region us-east-2, no Edge Functions, storage buckets empty.
 
-| Project | Ref | Belongs to | Tables (public) | Rows with data |
-|---|---|---|---|---|
-| ANTIGRAVITY | `jmvgdqomvnkfgknmgwxp` | this repository | 34 (date-app schema, agent hub, paperclip state) | `paperclip_agent_state` 6, `agent_tasks` 11; every date-app table is empty |
-| DREAM-ONLINE-MMORPG-PvP-OPENWORLD-OR-OPEN-DREAM- | `nmwxzciaapguzqjynena` | `Trollz1004/dream-online` | 1 (`paperclip_agent_state`) | 0 |
+| Project                                          | Ref                    | Belongs to                | Tables (public)                                  | Rows with data                                                             |
+| ------------------------------------------------ | ---------------------- | ------------------------- | ------------------------------------------------ | -------------------------------------------------------------------------- |
+| ANTIGRAVITY                                      | `jmvgdqomvnkfgknmgwxp` | this repository           | 34 (date-app schema, agent hub, paperclip state) | `paperclip_agent_state` 6, `agent_tasks` 11; every date-app table is empty |
+| DREAM-ONLINE-MMORPG-PvP-OPENWORLD-OR-OPEN-DREAM- | `nmwxzciaapguzqjynena` | `Trollz1004/dream-online` | 1 (`paperclip_agent_state`)                      | 0                                                                          |
 
 Read the second column plainly: the date app's Supabase tables hold no users, no matches, no messages. The backend reads `SUPABASE_DB_URL` first and `DATABASE_URL` second (`domains/youandinotai.com/backend/docs/DATABASE_MIGRATION_STRATEGY.md`), and whatever it has been writing to, it has not been this project.
 
@@ -26,10 +26,10 @@ Read the second column plainly: the date app's Supabase tables hold no users, no
 
 Two vaults, one per node, both gitignored, neither backed up until today.
 
-| Node | Vault | Read by | Local REST |
-|---|---|---|---|
-| T5500 192.168.0.15 | `C:\ANTIGRAVITY\Antigravity` (`OBSIDIAN_VAULT_PATH`) | JARVIS Knowledge Graph, `/api/vault`, the House's `/obsidian-save` | `https://127.0.0.1:27124` (`OBSIDIAN_REST_URL`), probed by JARVIS as the Obsidian bridge |
-| Alienware 192.168.0.40 | `C:\DREAM\dream-online\DREAM-ONLINE` (vault id `2289237e7c63ff36`) | `drift`, the dream-brain MCP, the game journal | 27123 report-only (Alienware runbook) |
+| Node                   | Vault                                                              | Read by                                                            | Local REST                                                                               |
+| ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| T5500 192.168.0.15     | `C:\ANTIGRAVITY\Antigravity` (`OBSIDIAN_VAULT_PATH`)               | JARVIS Knowledge Graph, `/api/vault`, the House's `/obsidian-save` | `https://127.0.0.1:27124` (`OBSIDIAN_REST_URL`), probed by JARVIS as the Obsidian bridge |
+| Alienware 192.168.0.40 | `C:\DREAM\dream-online\DREAM-ONLINE` (vault id `2289237e7c63ff36`) | `drift`, the dream-brain MCP, the game journal                     | 27123 report-only (Alienware runbook)                                                    |
 
 **Local snapshot, not disaster recovery.** Read this before trusting the word "backup": by default the sets live under `ops/backups/` on the same disk as the vault and the repository, so one disk failure, one ransomware event or one lost node takes the vault and its copies together. What this buys today is recovery from a bad edit, a bad sync or a deleted note. Joshua's move for real recovery: point `BACKUP_DIR` at a second volume (an external drive or the other node's share) in the node's `.env`; an off-node copy stage (object storage or a second machine) is a ruling and a spec, not something the script claims.
 
@@ -43,11 +43,11 @@ Checked through the claude.ai Vercel connector on 2026-09-29: the connected acco
 
 ## What runs where, after this page
 
-| Job | Node | How | Output |
-|---|---|---|---|
-| Nightly backup (Supabase dump + vault copy) | T5500 | Hermes cron `0 3 * * *` `node C:\ANTIGRAVITY\mission-control\scripts\backup-node.mjs` (row in `ops/skills/date-app-hermes-operations/SKILL.md`) | `ops/heartbeat/backup-node.json`, `.log`, `ops/backups/<stamp>/` |
-| Nightly backup (DREAM dump + game vault copy) | Alienware | scheduled task `DREAM-Alienware-Backup` at 03:30, `node C:\DREAM\dream-online\ops\node\backup-node.mjs` (register with `schtasks`, command in the Alienware runbook §4) | same shape under the game repo |
-| Backup health endpoint | T5500 | JARVIS `/api/backup-health` | operator-reachable JSON (NOT CONFIGURED, RED on a corrupt file, STALE, or the run's verdict); no dashboard tile, House stage or screenshot-loop consumer yet, those are follow-ups |
+| Job                                           | Node      | How                                                                                                                                                                     | Output                                                                                                                                                                             |
+| --------------------------------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Nightly backup (Supabase dump + vault copy)   | T5500     | Hermes cron `0 3 * * *` `node C:\ANTIGRAVITY\mission-control\scripts\backup-node.mjs` (row in `ops/skills/date-app-hermes-operations/SKILL.md`)                         | `ops/heartbeat/backup-node.json`, `.log`, `ops/backups/<stamp>/`                                                                                                                   |
+| Nightly backup (DREAM dump + game vault copy) | Alienware | scheduled task `DREAM-Alienware-Backup` at 03:30, `node C:\DREAM\dream-online\ops\node\backup-node.mjs` (register with `schtasks`, command in the Alienware runbook §4) | same shape under the game repo                                                                                                                                                     |
+| Backup health endpoint                        | T5500     | JARVIS `/api/backup-health`                                                                                                                                             | operator-reachable JSON (NOT CONFIGURED, RED on a corrupt file, STALE, or the run's verdict); no dashboard tile, House stage or screenshot-loop consumer yet, those are follow-ups |
 
 ## Verified from the cloud, and not
 

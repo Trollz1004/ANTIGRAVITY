@@ -26,18 +26,18 @@ Node/Next.js service.
 
 ## Route table
 
-| Path | Methods | Auth class | Notes |
-|---|---|---|---|
-| `/` | GET | none | 307 redirect → `/dashboard`. VERIFIED live + `src/server/authz/classify.ts:53-59`, `pipeline.ts:258-263`. |
-| `/api/v1/models` | GET | CLIENT_API (optional here — see Auth) | Lists all models incl. combo aliases. VERIFIED live, 200 OK, 2758 models. |
-| `/api/v1/chat/completions` | POST | CLIENT_API | OpenAI-compatible chat. SSE when `stream:true` or `Accept: text/event-stream`. VERIFIED route exists (`dist/.build/next/server/app/api/v1/chat/route.js`); request validation VERIFIED in `src/sse/handlers/chat.ts`. **Live POST call did not return — see Known State.** |
-| `/api/v1/responses` | POST | CLIENT_API | Responses-API-shaped endpoint; also reachable via `/codex` alias (`classify.ts:19-21`). UNVERIFIED body schema (route source not shipped). |
-| `/api/v1/files` | POST/GET | CLIENT_API | File upload/list. Table schema VERIFIED: `src/lib/db/migrations/028_create_files_and_batches.sql` (`id, bytes, created_at, filename, purpose, content, mime_type, api_key_id, deleted_at, status, expires_at`). |
-| `/api/v1/images/edits` | POST | CLIENT_API | Image edit endpoint (dir `dist/.../app/api/v1/images` VERIFIED to exist). Body schema UNVERIFIED. |
-| `/api/v1/audio/transcriptions` | POST | CLIENT_API | Route dir VERIFIED to exist. Body schema UNVERIFIED (OpenAI-compatible multipart assumed, not directly confirmed). |
-| `/api/v1/ws` | GET (handshake) | CLIENT_API (special-cased) | `?handshake=1` is treated as an anonymous metadata read even with no key — VERIFIED `src/server/authz/policies/clientApi.ts:10-19,65-67`. Live GET to the handshake URL did not return a response in this session (see Known State). |
-| `/api/docs` | GET | MANAGEMENT | Requires a management-scoped credential (an `oma_` access token, or an API key with the `manage` scope) — plain client API keys are NOT sufficient. VERIFIED live: 401 with `AUTH_001`. |
-| `/api/v1beta/*`, `/v1/*`, `/v1beta/*`, `/chat/completions`, `/responses`, `/models`, `/codex*` | — | CLIENT_API | Aliased to the canonical `/api/v1/...` paths. VERIFIED `src/server/authz/classify.ts:8-45`. |
+| Path                                                                                           | Methods         | Auth class                            | Notes                                                                                                                                                                                                                                                                      |
+| ---------------------------------------------------------------------------------------------- | --------------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                                                                            | GET             | none                                  | 307 redirect → `/dashboard`. VERIFIED live + `src/server/authz/classify.ts:53-59`, `pipeline.ts:258-263`.                                                                                                                                                                  |
+| `/api/v1/models`                                                                               | GET             | CLIENT_API (optional here — see Auth) | Lists all models incl. combo aliases. VERIFIED live, 200 OK, 2758 models.                                                                                                                                                                                                  |
+| `/api/v1/chat/completions`                                                                     | POST            | CLIENT_API                            | OpenAI-compatible chat. SSE when `stream:true` or `Accept: text/event-stream`. VERIFIED route exists (`dist/.build/next/server/app/api/v1/chat/route.js`); request validation VERIFIED in `src/sse/handlers/chat.ts`. **Live POST call did not return — see Known State.** |
+| `/api/v1/responses`                                                                            | POST            | CLIENT_API                            | Responses-API-shaped endpoint; also reachable via `/codex` alias (`classify.ts:19-21`). UNVERIFIED body schema (route source not shipped).                                                                                                                                 |
+| `/api/v1/files`                                                                                | POST/GET        | CLIENT_API                            | File upload/list. Table schema VERIFIED: `src/lib/db/migrations/028_create_files_and_batches.sql` (`id, bytes, created_at, filename, purpose, content, mime_type, api_key_id, deleted_at, status, expires_at`).                                                            |
+| `/api/v1/images/edits`                                                                         | POST            | CLIENT_API                            | Image edit endpoint (dir `dist/.../app/api/v1/images` VERIFIED to exist). Body schema UNVERIFIED.                                                                                                                                                                          |
+| `/api/v1/audio/transcriptions`                                                                 | POST            | CLIENT_API                            | Route dir VERIFIED to exist. Body schema UNVERIFIED (OpenAI-compatible multipart assumed, not directly confirmed).                                                                                                                                                         |
+| `/api/v1/ws`                                                                                   | GET (handshake) | CLIENT_API (special-cased)            | `?handshake=1` is treated as an anonymous metadata read even with no key — VERIFIED `src/server/authz/policies/clientApi.ts:10-19,65-67`. Live GET to the handshake URL did not return a response in this session (see Known State).                                       |
+| `/api/docs`                                                                                    | GET             | MANAGEMENT                            | Requires a management-scoped credential (an `oma_` access token, or an API key with the `manage` scope) — plain client API keys are NOT sufficient. VERIFIED live: 401 with `AUTH_001`.                                                                                    |
+| `/api/v1beta/*`, `/v1/*`, `/v1beta/*`, `/chat/completions`, `/responses`, `/models`, `/codex*` | —               | CLIENT_API                            | Aliased to the canonical `/api/v1/...` paths. VERIFIED `src/server/authz/classify.ts:8-45`.                                                                                                                                                                                |
 
 Other `/api/v1/*` route directories exist in the compiled bundle but were out
 of scope for this pass (VERIFIED present, not documented in depth):
@@ -68,7 +68,7 @@ means `/api/v1/models` answered with no `Authorization` header at all in the
 live test below; that is expected behavior on this instance, not a bug.
 
 `/api/docs` and other unlisted `/api/*` paths classify as **MANAGEMENT**
-(`classify.ts:103-119`), which is a *different, stricter* policy
+(`classify.ts:103-119`), which is a _different, stricter_ policy
 (`src/server/authz/policies/management.ts`): it needs either an `oma_`
 management access token or an API key carrying the `manage` scope — a normal
 inference API key is rejected with `AUTH_001`.
@@ -76,9 +76,10 @@ inference API key is rejected with `AUTH_001`.
 ## Streaming
 
 **VERIFIED** `src/sse/handlers/chat.ts:365-377`. SSE activates when either:
+
 - the request body sets `"stream": true`, or
 - the request has no `stream` field but sends `Accept: text/event-stream`
-  (and does *not* also list `application/json`, which signals a
+  (and does _not_ also list `application/json`, which signals a
   non-streaming OpenAI/Vercel-AI-SDK client).
 
 An explicit `stream: true`/`false` in the body always wins over the header.
@@ -88,16 +89,27 @@ An explicit `stream: true`/`false` in the body always wins over the header.
 Two shapes coexist (both **VERIFIED live**):
 
 Route-not-found (any unmatched `/api/v1/...` path):
+
 ```json
-{"error":{"message":"Unknown API route: /api/v1/does-not-exist-xyz","type":"not_found","code":"unknown_route","path":"/api/v1/does-not-exist-xyz"}}
+{
+  "error": {
+    "message": "Unknown API route: /api/v1/does-not-exist-xyz",
+    "type": "not_found",
+    "code": "unknown_route",
+    "path": "/api/v1/does-not-exist-xyz"
+  }
+}
 ```
+
 HTTP 404. Also present verbatim in the compiled bundle
 (`dist/.build/next/server/chunks/[root-of-the-server]__0b3erg-._.js`).
 
 MANAGEMENT-class auth rejection (e.g. `/api/docs` with no credential):
+
 ```json
-{"error":{"code":"AUTH_001","message":"Authentication required","correlation_id":"<uuid>"}}
+{ "error": { "code": "AUTH_001", "message": "Authentication required", "correlation_id": "<uuid>" } }
 ```
+
 HTTP 401. Source: `src/server/authz/policies/management.ts:308-313` +
 `src/server/authz/pipeline.ts:73-91` (adds `correlation_id`).
 
@@ -125,6 +137,7 @@ A third, older envelope shape also exists in the codebase
   timeout is most likely a Windows Firewall inbound-rule gap for that port,
   not an application bind issue. Fix (**needs elevated shell — Joshua runs
   it**):
+
   ```
   netsh advfirewall firewall add rule name="OmniRoute 20128" dir=in action=allow protocol=TCP localport=20128
   ```

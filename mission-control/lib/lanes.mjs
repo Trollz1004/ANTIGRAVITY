@@ -39,54 +39,93 @@ import { buildDriftBoard } from './drift.mjs';
 
 export const LANES = [
   {
-    id: 'claude', name: 'Claude Code', role: 'judge lane', connects: 'official CLI',
-    node: ['t5500', 'alienware', 'cloud'], bridgeId: 'claude',
+    id: 'claude',
+    name: 'Claude Code',
+    role: 'judge lane',
+    connects: 'official CLI',
+    node: ['t5500', 'alienware', 'cloud'],
+    bridgeId: 'claude',
     journal: '.agents/journals/claude-judge/STATE.md',
     note: 'Official signed-in Claude CLI. Branches, tests, merges and pushes; never routed through OmniRoute.',
   },
   {
-    id: 'codex', name: 'Codex', role: 'judge lane', connects: 'official CLI',
-    node: ['t5500'], bridgeId: 'codex',
+    id: 'codex',
+    name: 'Codex',
+    role: 'judge lane',
+    connects: 'official CLI',
+    node: ['t5500'],
+    bridgeId: 'codex',
     note: 'Official Codex CLI. The second judge lane beside Claude Code.',
   },
   {
-    id: 'hermes', name: 'Hermes', role: 'is JARVIS: the brain behind Driftus', connects: 'gateway',
-    node: ['t5500'], bridgeId: 'hermes', fleetId: 'hermes',
+    id: 'hermes',
+    name: 'Hermes',
+    role: 'is JARVIS: the brain behind Driftus',
+    connects: 'gateway',
+    node: ['t5500'],
+    bridgeId: 'hermes',
+    fleetId: 'hermes',
     journal: '.agents/journals/hermes/STATE.md',
     note: 'Gateway :9119 on T5500. Runs the official Claude and Codex CLIs; no extras.',
   },
   {
-    id: 'opencode', name: 'OpenCode', role: 'ACP lane', connects: 'ACP',
-    node: ['t5500'], fleetId: 'opencode',
+    id: 'opencode',
+    name: 'OpenCode',
+    role: 'ACP lane',
+    connects: 'ACP',
+    node: ['t5500'],
+    fleetId: 'opencode',
     journal: '.agents/journals/opencode/STATE.md',
     note: 'No probe port is named anywhere in this repo, so its fleet row stays NOT CONFIGURED until one is.',
   },
   {
-    id: 'openclaw', name: 'OpenClaw', role: 'API lane on the Pi', connects: 'API',
-    node: ['pi'], bridgeId: 'openclaw', fleetId: 'openclaw',
+    id: 'openclaw',
+    name: 'OpenClaw',
+    role: 'API lane on the Pi',
+    connects: 'API',
+    node: ['pi'],
+    bridgeId: 'openclaw',
+    fleetId: 'openclaw',
     journal: '.agents/journals/openclaw/STATE.md',
     note: 'Joshua: "have to use apis and i use them on pi". The probe reads OPENCLAW_URL from this node, so DOWN here does not by itself mean the Pi copy is down.',
   },
   {
-    id: 'gemini', name: 'Gemini', role: 'browser lane', connects: 'browser',
-    node: ['browser'], bridgeId: 'gemini',
-    note: 'Gemini in Chrome, in Joshua\'s own signed-in browser. The Pi API lane is his by his word. No API key is held on T5500 or Alienware.',
+    id: 'gemini',
+    name: 'Gemini',
+    role: 'browser lane',
+    connects: 'browser',
+    node: ['browser'],
+    bridgeId: 'gemini',
+    note: "Gemini in Chrome, in Joshua's own signed-in browser. The Pi API lane is his by his word. No API key is held on T5500 or Alienware.",
   },
   {
-    id: 'emergent', name: 'Emergent wing', role: 'affiliate swarm', connects: 'hosted link',
-    node: ['cloud'], bridgeId: 'emergent', fleetId: 'emergent',
+    id: 'emergent',
+    name: 'Emergent wing',
+    role: 'affiliate swarm',
+    connects: 'hosted link',
+    node: ['cloud'],
+    bridgeId: 'emergent',
+    fleetId: 'emergent',
     journal: '.agents/journals/emergent/STATE.md',
     note: 'Hosted workspace. LINKED means a link is configured, never that it is up; nothing here probes it and no key is held for it.',
   },
   {
-    id: 'genspark', name: 'Genspark', role: 'helper lane', connects: 'hosted link',
-    node: ['cloud'], fleetId: 'genspark',
+    id: 'genspark',
+    name: 'Genspark',
+    role: 'helper lane',
+    connects: 'hosted link',
+    node: ['cloud'],
+    fleetId: 'genspark',
     journal: '.agents/journals/genspark/STATE.md',
     note: 'Hosted helper (research, sheets). No probe target exists, so its fleet row stays NOT CONFIGURED.',
   },
   {
-    id: 'buzz', name: 'Buzz relay', role: 'relay (read only)', connects: 'relay',
-    node: ['cloud'], bridgeId: 'buzz',
+    id: 'buzz',
+    name: 'Buzz relay',
+    role: 'relay (read only)',
+    connects: 'relay',
+    node: ['cloud'],
+    bridgeId: 'buzz',
     note: 'not a runtime by ruling 2026-09-29; its ACP catalog may be read, it never executes',
   },
 ];
@@ -130,7 +169,8 @@ function laneStatus(bridge, fleetRow) {
     return { status: fleetRow.status, detail: fleetDetail(fleetRow), source: 'fleet' };
   }
   if (bridge) return { status: 'NOT CONFIGURED', detail: bridge.identity || 'no probe on this node', source: 'bridge' };
-  if (fleetRow) return { status: 'NOT CONFIGURED', detail: 'no probe target configured for this lane', source: 'fleet' };
+  if (fleetRow)
+    return { status: 'NOT CONFIGURED', detail: 'no probe target configured for this lane', source: 'fleet' };
   return { status: 'NOT CONFIGURED', detail: 'no probe on this node', source: null };
 }
 
@@ -149,8 +189,12 @@ export function joinLaneStatus(lanes, { bridges, fleet } = {}) {
 }
 
 export const AFFILIATE_BRIEF = 'ops/handoffs/PROMPT-FOR-EMERGENT-AFFILIATE-2026-09-28.md';
-export const AFFILIATE_TERMS = 'Founding Member $14.99/mo, 3 months $39.99, 12 months $99.99; up to 50% of net, lifetime of the referred subscription';
-export const FOUNDER_BOARD = { tab: 'board', note: "the founder's ClawX board is the Supreme Court; votes stay there, never here. This room is the House. Claude and Codex validate the code's security first, then the rabbit gets to debate (Joshua, 2026-09-29)" };
+export const AFFILIATE_TERMS =
+  'Founding Member $14.99/mo, 3 months $39.99, 12 months $99.99; up to 50% of net, lifetime of the referred subscription';
+export const FOUNDER_BOARD = {
+  tab: 'board',
+  note: "the founder's ClawX board is the Supreme Court; votes stay there, never here. This room is the House. Claude and Codex validate the code's security first, then the rabbit gets to debate (Joshua, 2026-09-29)",
+};
 
 /**
  * The think tank's tracks. `record` is a repo-relative file that holds the
@@ -158,8 +202,20 @@ export const FOUNDER_BOARD = { tab: 'board', note: "the founder's ClawX board is
  * CONFIGURED, and nothing is written for it here.
  */
 export const TRACKS = [
-  { id: 'mission', name: '#UntilNoKidInNeed', kind: 'mission', lead: 'joshua', record: 'domains/untilnokidinneed.com/dao/index.html' },
-  { id: 'marketing', name: 'Marketing collab', kind: 'collab', lead: 'emergent', record: 'ops/handoffs/PROMPT-FOR-EMERGENT-AFFILIATE-2026-09-28.md' },
+  {
+    id: 'mission',
+    name: '#UntilNoKidInNeed',
+    kind: 'mission',
+    lead: 'joshua',
+    record: 'domains/untilnokidinneed.com/dao/index.html',
+  },
+  {
+    id: 'marketing',
+    name: 'Marketing collab',
+    kind: 'collab',
+    lead: 'emergent',
+    record: 'ops/handoffs/PROMPT-FOR-EMERGENT-AFFILIATE-2026-09-28.md',
+  },
   { id: 'education', name: 'Education collab', kind: 'collab', lead: null, record: null },
   { id: 'pet-saving', name: 'Pet saving collab', kind: 'collab', lead: null, record: null },
   { id: 'joshua-learning', name: 'Joshua is learning collab', kind: 'collab', lead: null, record: null },
@@ -201,7 +257,10 @@ export function filedDateOf(text) {
   return m ? m[1] : null;
 }
 
-export function readAttestations(lanes, { repoRoot, exists = existsSync, stat = statSync, readFile = readFileSync } = {}) {
+export function readAttestations(
+  lanes,
+  { repoRoot, exists = existsSync, stat = statSync, readFile = readFileSync } = {},
+) {
   return (lanes || []).map((lane) => {
     const file = repoPath(repoRoot, trustPathOf(lane));
     if (!exists(file)) return { lane: lane.id, status: 'NOT FILED' };
@@ -214,7 +273,11 @@ export function readAttestations(lanes, { repoRoot, exists = existsSync, stat = 
       if (filed) out.filedAt = filed;
       return out;
     } catch (e) {
-      return { lane: lane.id, status: 'NOT FILED', detail: 'TRUST.md could not be read (' + ((e && e.code) || 'error') + ')' };
+      return {
+        lane: lane.id,
+        status: 'NOT FILED',
+        detail: 'TRUST.md could not be read (' + ((e && e.code) || 'error') + ')',
+      };
     }
   });
 }
@@ -227,7 +290,17 @@ export function readAttestations(lanes, { repoRoot, exists = existsSync, stat = 
  *   repoRoot, fs           where the track records, the affiliate brief and the TRUST.md files are checked
  * A reader that throws is not swallowed (that would print a crashed probe as "no probe on this node"); the caller answers with the error.
  */
-export async function composeBoardRoom({ getBridges, getFleet, token, fetchImpl, wingUrl, cloudUrl, repoRoot, fs = {}, now = () => Date.now() } = {}) {
+export async function composeBoardRoom({
+  getBridges,
+  getFleet,
+  token,
+  fetchImpl,
+  wingUrl,
+  cloudUrl,
+  repoRoot,
+  fs = {},
+  now = () => Date.now(),
+} = {}) {
   const [bridges, fleet, drift] = await Promise.all([
     getBridges ? getBridges() : null,
     getFleet ? getFleet() : null,
@@ -239,7 +312,12 @@ export async function composeBoardRoom({ getBridges, getFleet, token, fetchImpl,
     attestations: readAttestations(LANES, { repoRoot, exists, stat: fs.stat, readFile: fs.readFile }),
     tracks: resolveTracks(TRACKS, { repoRoot, exists }),
     drift,
-    affiliate: { wing: wingUrl || null, brief: AFFILIATE_BRIEF, briefExists: exists(repoPath(repoRoot, AFFILIATE_BRIEF)), terms: AFFILIATE_TERMS },
+    affiliate: {
+      wing: wingUrl || null,
+      brief: AFFILIATE_BRIEF,
+      briefExists: exists(repoPath(repoRoot, AFFILIATE_BRIEF)),
+      terms: AFFILIATE_TERMS,
+    },
     founderBoard: { ...FOUNDER_BOARD },
     cloud: cloudUrl || null,
     at: new Date(now()).toISOString(),

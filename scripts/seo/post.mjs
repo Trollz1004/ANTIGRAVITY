@@ -69,7 +69,8 @@ function parseArgs(argv) {
     else die(EXIT.USAGE, `Unknown argument: ${a}`);
   }
   if (!out.brand || !BRANDS[out.brand]) die(EXIT.USAGE, `--brand must be one of: ${Object.keys(BRANDS).join('|')}`);
-  if (!out.platform || !PLATFORM_NAMES.includes(out.platform)) die(EXIT.USAGE, `--platform must be one of: ${PLATFORM_NAMES.join('|')}`);
+  if (!out.platform || !PLATFORM_NAMES.includes(out.platform))
+    die(EXIT.USAGE, `--platform must be one of: ${PLATFORM_NAMES.join('|')}`);
   if (!out.allNew && !out.file) die(EXIT.USAGE, 'Either --file <md> or --all-new is required.');
   return out;
 }
@@ -362,7 +363,9 @@ const PLATFORM_NAMES = ['devto', 'hashnode', 'wordpress', 'tumblr', 'blogger', '
 function tagsFromKeywords(keywords, max) {
   const out = [];
   for (const k of keywords || []) {
-    const t = String(k).toLowerCase().replace(/[^a-z0-9]/g, '');
+    const t = String(k)
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
     if (t && !out.includes(t)) out.push(t);
     if (out.length >= max) break;
   }
@@ -468,7 +471,14 @@ const PLATFORMS = {
         // source_url is Tumblr's closest built-in field to a canonical
         // reference; it is NOT a rendered rel="canonical" HTML tag — honest
         // best-effort only. See docs/seo/FABLE-TIER-SEO.md.
-        formParams: { type: 'text', title: fm.title, body: html, source_url: fm.canonical, format: 'html', state: 'published' },
+        formParams: {
+          type: 'text',
+          title: fm.title,
+          body: html,
+          source_url: fm.canonical,
+          format: 'html',
+          state: 'published',
+        },
       };
     },
     applyAuth(req, env, B) {
@@ -481,7 +491,7 @@ const PLATFORMS = {
         env[`SEO_${B}_TUMBLR_CONSUMER_KEY`],
         env[`SEO_${B}_TUMBLR_CONSUMER_SECRET`],
         env[`SEO_${B}_TUMBLR_TOKEN`],
-        env[`SEO_${B}_TUMBLR_TOKEN_SECRET`]
+        env[`SEO_${B}_TUMBLR_TOKEN_SECRET`],
       );
       req.body = new URLSearchParams(req.formParams).toString();
     },
@@ -554,7 +564,9 @@ async function processOne(brand, platform, filePath, opts, env) {
     die(EXIT.DUPLICATE, `DUPLICATE: ${brand}/${platform}/${fm.slug} already in ledger.`);
   }
 
-  const html = mdToHtml(body) + `\n<p><a href="${utmUrl(fm.canonical, platform, brand, fm.slug)}">Read more at ${BRANDS[brand].name}</a></p>`;
+  const html =
+    mdToHtml(body) +
+    `\n<p><a href="${utmUrl(fm.canonical, platform, brand, fm.slug)}">Read more at ${BRANDS[brand].name}</a></p>`;
 
   const adapter = PLATFORMS[platform];
   const B = BRANDS[brand].key;

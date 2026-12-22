@@ -21,7 +21,8 @@ export function listRunbooks(dir) {
 
 /** Resolve one runbook's markdown. Rejects traversal, non-.md names, and anything outside dir. */
 export function resolveRunbook(dir, name) {
-  if (!name || /\.\.|[\\/]/.test(name) || !name.toLowerCase().endsWith('.md')) return { ok: false, error: 'bad request' };
+  if (!name || /\.\.|[\\/]/.test(name) || !name.toLowerCase().endsWith('.md'))
+    return { ok: false, error: 'bad request' };
   const full = resolve(dir, name);
   if (!full.startsWith(resolve(dir) + sep)) return { ok: false, error: 'outside runbook dir' };
   if (!existsSync(full)) return { ok: false, error: 'not found' };

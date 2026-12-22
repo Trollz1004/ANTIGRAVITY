@@ -17,7 +17,7 @@ own green pull requests), `ops/runbook/BACKUPS-AND-DATA-TOOLS-2026-09-29.md`,
 and specs 005 and 006 (the fleet, the bridges, and the `/mcp` endpoint this
 feature extends).
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - The one map skill (Priority: P1)
 
@@ -196,7 +196,7 @@ cloud and what only the node can verify.
 5. **Given** `mission-control/README.md`, **When** it is read, **Then** it
    lists the new route, the three tools and the env var names, never values.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 - **FR-001**: Every row, count and line the skill, the route, the tab and the
   three tools show MUST come from a repo file or a live read. There are no
@@ -308,7 +308,7 @@ cloud and what only the node can verify.
   `scripts/drift.cmd`, `ops/skills/sabretooth-node/**` or `.github/**`. The one
   protected path it edits is `ops/runbook/**`, by the Claude judge lane only.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 - **SC-001**: `.agents/skills/ultracode-house/SKILL.md` is 220 lines or fewer,
   has 10 sections in the stated order, and its coverage test passes: 100

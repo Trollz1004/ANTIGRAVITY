@@ -15,9 +15,7 @@ const MISSION_OS_URL = getServiceUrl('mission-os');
 const MISSION_OS_HOST = new URL(MISSION_OS_URL).hostname;
 const LOOPBACK = ['127', '0', '0', '1'].join('.');
 const LOOPBACK_URL = `http://${LOOPBACK}:3130`;
-const HARD_CODED_MISSION_OS = new RegExp(
-  `(?:192\\.168\\.0\\.15|${LOOPBACK.replaceAll('.', '\\.')}|localhost):3130\\b`,
-);
+const HARD_CODED_MISSION_OS = new RegExp(`(?:192\\.168\\.0\\.15|${LOOPBACK.replaceAll('.', '\\.')}|localhost):3130\\b`);
 
 const PYTHON_REACHERS = [
   ['ops/check-3130.py', 'BASE'],
@@ -89,7 +87,7 @@ function reachedBases({ answering, local }) {
   return JSON.parse(raw.split(/\r?\n/).pop());
 }
 
-test('fleet_map.py tells this machine\'s own addresses apart without binding a socket or sending a packet', () => {
+test("fleet_map.py tells this machine's own addresses apart without binding a socket or sending a packet", () => {
   const script = [
     'import json, sys',
     `sys.path.insert(0, ${JSON.stringify(HERE)})`,

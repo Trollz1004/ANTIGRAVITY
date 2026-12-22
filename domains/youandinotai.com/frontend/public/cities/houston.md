@@ -1,9 +1,9 @@
 ---
-title: "Dating in Houston without bots"
-description: "Dating in Houston without bots. YouAndINotAI requires one timed question and a $1 Bot-Shield check before swiping, messaging, or the USA group chat."
+title: 'Dating in Houston without bots'
+description: 'Dating in Houston without bots. YouAndINotAI requires one timed question and a $1 Bot-Shield check before swiping, messaging, or the USA group chat.'
 date: 2026-10-01
-city: "Houston"
-canonical: "https://youandinotai.com/cities/houston/"
+city: 'Houston'
+canonical: 'https://youandinotai.com/cities/houston/'
 ---
 
 # Dating in Houston without bots

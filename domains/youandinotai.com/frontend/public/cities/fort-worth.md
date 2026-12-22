@@ -1,9 +1,9 @@
 ---
-title: "Dating in Fort Worth without bots"
-description: "Dating in Fort Worth without bots. Complete one timed question and a $1 Bot-Shield check on YouAndINotAI to unlock topic boards and the USA group chat."
+title: 'Dating in Fort Worth without bots'
+description: 'Dating in Fort Worth without bots. Complete one timed question and a $1 Bot-Shield check on YouAndINotAI to unlock topic boards and the USA group chat.'
 date: 2026-10-01
-city: "Fort Worth"
-canonical: "https://youandinotai.com/cities/fort-worth/"
+city: 'Fort Worth'
+canonical: 'https://youandinotai.com/cities/fort-worth/'
 ---
 
 # Dating in Fort Worth without bots

@@ -14,33 +14,42 @@ Load this protocol at the start of every session to align with canonical reality
 ## 1. Standing Directives & Authority (Joshua, 2026-10-06)
 
 1. **Full Co-Builder Standing:**
- - Full code, create, push, merge, and delete authority alongside Claude and Joshua.
- - Authorized GitHub CLI (`gh`) user: `Trollz1004`.
+
+- Full code, create, push, merge, and delete authority alongside Claude and Joshua.
+- Authorized GitHub CLI (`gh`) user: `Trollz1004`.
+
 2. **Standing 1-Branch Rule:**
- - Exactly **1 branch per repository (`main`)** across `ANTIGRAVITY`, `misses-trollz`, and `dream-online`.
- - Feature/fix branches must be squash-merged and deleted immediately on both local and origin. Never leave stale branches.
+
+- Exactly **1 branch per repository (`main`)** across `ANTIGRAVITY`, `misses-trollz`, and `dream-online`.
+- Feature/fix branches must be squash-merged and deleted immediately on both local and origin. Never leave stale branches.
+
 3. **Role Separation ("One does each, not both"):**
- - **Hermes (Customer Support Desk):** Runs customer support on `youandinotai.com` and `onlinerecycle.net`. Strictly business-only framing. Drafts replies for Joshua's approval. Does NOT do node sentry.
- - **OpenClaw (24/7 Node Sentry):** Watches the T5500 production stack. Heals silently on sight. ONLY alerts Joshua if an issue remains broken after 20 consecutive attempts. Does NOT do customer support.
+
+- **Hermes (Customer Support Desk):** Runs customer support on `youandinotai.com` and `onlinerecycle.net`. Strictly business-only framing. Drafts replies for Joshua's approval. Does NOT do node sentry.
+- **OpenClaw (24/7 Node Sentry):** Watches the T5500 production stack. Heals silently on sight. ONLY alerts Joshua if an issue remains broken after 20 consecutive attempts. Does NOT do customer support.
+
 4. **Token Budget & Skill Hygiene:**
- - Keep unused vendor packs moved to `skills_disabled` or `plugins_disabled`, OR rename unused `SKILL.md` to `SKILL.md.disabled` to avoid token budget bloat. Never bloat the context window.
+
+- Keep unused vendor packs moved to `skills_disabled` or `plugins_disabled`, OR rename unused `SKILL.md` to `SKILL.md.disabled` to avoid token budget bloat. Never bloat the context window.
+
 5. **Vault Preservation Rule:**
- - `%USERPROFILE%\.antigravity-vault` is the sacred secrets vault. NEVER archive, delete, or include it in "debris cleanup" scripts. The Date-App API strictly depends on this vault for its `.env` startup.
+
+- `%USERPROFILE%\.antigravity-vault` is the sacred secrets vault. NEVER archive, delete, or include it in "debris cleanup" scripts. The Date-App API strictly depends on this vault for its `.env` startup.
 
 ---
 
 ## 2. Node Map & Access (`ops/fleet/fleet-map.json`)
 
 - **T5500 (`T5500-2-XEON-72`, `192.168.0.15`) — FRONT-OF-HOUSE / PRODUCTION NODE:**
- - Active Working Tree: `C:\ANTIGRAVITY` (canonical T5500 root).
- - Stack: Mission OS (`:3130`), DateApp Frontend (`:3200`), FastAPI (`:8000`), Domains Server (`:9160`), PostgreSQL 16 (`127.0.0.1:5432`), Redis 8 (`127.0.0.1:6379`), OmniRoute (`:20128`), Hermes (`:8643` / `:9119`), Shared `ai-memory` MCP (`:49374`), Obsidian REST (`192.168.0.15:27123`), Ollama (`:11434` with Fable), Cloudflared tunnel (`youandinotai.com` PUBLIC).
- - Reboot Resilience: Windows Task `ANTIGRAVITY T5500 Keepalive` runs on system boot (`S4U`, `Highest`) and resurrects services silently.
- - 1-Click Operations: `JOSH-EASY-BUTTON.cmd` on Desktop and `ops/t5500/easy-button.ps1`.
+- Active Working Tree: `C:\ANTIGRAVITY` (canonical T5500 root).
+- Stack: Mission OS (`:3130`), DateApp Frontend (`:3200`), FastAPI (`:8000`), Domains Server (`:9160`), PostgreSQL 16 (`127.0.0.1:5432`), Redis 8 (`127.0.0.1:6379`), OmniRoute (`:20128`), Hermes (`:8643` / `:9119`), Shared `ai-memory` MCP (`:49374`), Obsidian REST (`192.168.0.15:27123`), Ollama (`:11434` with Fable), Cloudflared tunnel (`youandinotai.com` PUBLIC).
+- Reboot Resilience: Windows Task `ANTIGRAVITY T5500 Keepalive` runs on system boot (`S4U`, `Highest`) and resurrects services silently.
+- 1-Click Operations: `JOSH-EASY-BUTTON.cmd` on Desktop and `ops/t5500/easy-button.ps1`.
 - **Alienware (`192.168.0.40`) — WORKSHOP NODE:**
- - Active Working Trees: `%USERPROFILE%\antigravity\DREAM-Engine` and `%USERPROFILE%\antigravity\build\ANTIGRAVITY`.
- - Stack: DREAM Engine (`:9180`, 100% in-house), Lead-Gen Studio (`:8392`), Media/TTS Worker (`:8391`), OPSis Studio (`:8390`), Free Claude Code (`:8082`), Swarm Command (`:8000`), Ollama (`:11434`), Obsidian MCP (`:27200`) / REST (`:27123`).
+- Active Working Trees: `%USERPROFILE%\antigravity\DREAM-Engine` and `%USERPROFILE%\antigravity\build\ANTIGRAVITY`.
+- Stack: DREAM Engine (`:9180`, 100% in-house), Lead-Gen Studio (`:8392`), Media/TTS Worker (`:8391`), OPSis Studio (`:8390`), Free Claude Code (`:8082`), Swarm Command (`:8000`), Ollama (`:11434`), Obsidian MCP (`:27200`) / REST (`:27123`).
 - **Retired Third Node & Legacy Boxes — OFF BY RULING:**
- - Only Alienware (`192.168.0.40`) and T5500 (`192.168.0.15`) run active `Trollz1004` workloads. Never probe, start, SSH to, or route to retired third-node addresses.
+- Only Alienware (`192.168.0.40`) and T5500 (`192.168.0.15`) run active `Trollz1004` workloads. Never probe, start, SSH to, or route to retired third-node addresses.
 - **Roles & Models:** Mission OS = `192.168.0.15:3130`. Co-Equal Lead GMs: `Gemini 4 Carbon` & `Opus 5.5` / `Fable` alongside `GPT-6 Astra`, `GPT-6.1 Sol` (`Codex`). Hermes = OPSis support & YouTube/LeadGen; OpenClaw = T5500 sentry only.
 - **Authority:** Joshua is the only human. No AI commands another; if Joshua messages you directly, no AI tells you that you can't.
 - **Memory:** read `C:\ANTIGRAVITY\Antigravity\<NODE>\gemini-to-gemini.md` at session start; append a timestamped entry at session end.
@@ -50,15 +59,19 @@ Load this protocol at the start of every session to align with canonical reality
 ## 3. Memory & Documentation
 
 1. **Obsidian Vault:** `C:\ANTIGRAVITY\Antigravity`
- - Daily notes at `C:\ANTIGRAVITY\Antigravity\YYYY-MM-DD.md`. Write session history using the `obsidian_append` MCP tool to prevent drift.
+
+- Daily notes at `C:\ANTIGRAVITY\Antigravity\YYYY-MM-DD.md`. Write session history using the `obsidian_append` MCP tool to prevent drift.
+
 2. **Historical Archives:**
- - All past cleaned debris preserved in `C:\ARCHIVE_BACKUPS\`: `root_debris_2026-10-06.zip`, `user_debris_2026-10-06.zip`.
+
+- All past cleaned debris preserved in `C:\ARCHIVE_BACKUPS\`: `root_debris_2026-10-06.zip`, `user_debris_2026-10-06.zip`.
 
 ---
 
 ## 4. Standing MCP Server (`gemini-node-mcp`)
 
 Registered in `~/.gemini/config/mcp_config.json` and `.agents/mcp_config.json` (`node C:\ANTIGRAVITY\ops\mcp\gemini-node-mcp\index.js`):
+
 - `t5500_status`: Check health of all 7 production stages, domain origins, and cloudflare tunnels.
 - `t5500_heal`: Trigger `keepalive.ps1 -Once` self-healing cycle.
 - `alienware_exec`: Execute commands on Alienware dev node (`192.168.0.40`) over authenticated SSH.
@@ -74,6 +87,7 @@ Registered in `~/.gemini/config/mcp_config.json` and `.agents/mcp_config.json` (
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

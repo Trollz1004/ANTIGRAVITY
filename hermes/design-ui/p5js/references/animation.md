@@ -20,18 +20,18 @@ function draw() {
 x += speed;
 
 // Time-based (consistent speed regardless of framerate)
-x += speed * (deltaTime / 16.67);  // normalized to 60fps
+x += speed * (deltaTime / 16.67); // normalized to 60fps
 ```
 
 ### Normalized Time
 
 ```javascript
 // Progress from 0 to 1 over N seconds
-let duration = 5000;  // 5 seconds in ms
+let duration = 5000; // 5 seconds in ms
 let t = constrain(millis() / duration, 0, 1);
 
 // Looping progress (0 → 1 → 0 → 1...)
-let period = 3000;  // 3 second loop
+let period = 3000; // 3 second loop
 let t = (millis() % period) / period;
 
 // Ping-pong (0 → 1 → 0 → 1...)
@@ -55,14 +55,26 @@ let y = map(t, 0, 1, startY, endY);
 
 ```javascript
 // Ease in (slow start)
-function easeInQuad(t) { return t * t; }
-function easeInCubic(t) { return t * t * t; }
-function easeInExpo(t) { return t === 0 ? 0 : pow(2, 10 * (t - 1)); }
+function easeInQuad(t) {
+  return t * t;
+}
+function easeInCubic(t) {
+  return t * t * t;
+}
+function easeInExpo(t) {
+  return t === 0 ? 0 : pow(2, 10 * (t - 1));
+}
 
 // Ease out (slow end)
-function easeOutQuad(t) { return 1 - (1 - t) * (1 - t); }
-function easeOutCubic(t) { return 1 - pow(1 - t, 3); }
-function easeOutExpo(t) { return t === 1 ? 1 : 1 - pow(2, -10 * t); }
+function easeOutQuad(t) {
+  return 1 - (1 - t) * (1 - t);
+}
+function easeOutCubic(t) {
+  return 1 - pow(1 - t, 3);
+}
+function easeOutExpo(t) {
+  return t === 1 ? 1 : 1 - pow(2, -10 * t);
+}
 
 // Ease in-out (slow both ends)
 function easeInOutCubic(t) {
@@ -75,22 +87,33 @@ function easeInOutQuint(t) {
 // Elastic (spring overshoot)
 function easeOutElastic(t) {
   if (t === 0 || t === 1) return t;
-  return pow(2, -10 * t) * sin((t * 10 - 0.75) * (2 * PI / 3)) + 1;
+  return pow(2, -10 * t) * sin((t * 10 - 0.75) * ((2 * PI) / 3)) + 1;
 }
 
 // Bounce
 function easeOutBounce(t) {
-  if (t < 1/2.75) return 7.5625 * t * t;
-  else if (t < 2/2.75) { t -= 1.5/2.75; return 7.5625 * t * t + 0.75; }
-  else if (t < 2.5/2.75) { t -= 2.25/2.75; return 7.5625 * t * t + 0.9375; }
-  else { t -= 2.625/2.75; return 7.5625 * t * t + 0.984375; }
+  if (t < 1 / 2.75) return 7.5625 * t * t;
+  else if (t < 2 / 2.75) {
+    t -= 1.5 / 2.75;
+    return 7.5625 * t * t + 0.75;
+  } else if (t < 2.5 / 2.75) {
+    t -= 2.25 / 2.75;
+    return 7.5625 * t * t + 0.9375;
+  } else {
+    t -= 2.625 / 2.75;
+    return 7.5625 * t * t + 0.984375;
+  }
 }
 
 // Smooth step (Hermite interpolation — great default)
-function smoothstep(t) { return t * t * (3 - 2 * t); }
+function smoothstep(t) {
+  return t * t * (3 - 2 * t);
+}
 
 // Smoother step (Ken Perlin)
-function smootherstep(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
+function smootherstep(t) {
+  return t * t * t * (t * (t * 6 - 15) + 10);
+}
 ```
 
 ### Applying Easing
@@ -128,7 +151,9 @@ class Spring {
     return this.value;
   }
 
-  setTarget(t) { this.target = t; }
+  setTarget(t) {
+    this.target = t;
+  }
   isSettled(threshold = 0.01) {
     return abs(this.velocity) < threshold && abs(this.value - this.target) < threshold;
   }
@@ -139,7 +164,7 @@ let springX = new Spring(0, 0, 0.08, 0.85);
 function draw() {
   springX.setTarget(mouseX);
   let x = springX.update();
-  ellipse(x, height/2, 50);
+  ellipse(x, height / 2, 50);
 }
 ```
 
@@ -239,14 +264,14 @@ timeline
     let alpha = easeOutCubic(t) * 255;
     fill(255, alpha);
     textSize(48);
-    text("Hello", width/2, height/2);
+    text('Hello', width / 2, height / 2);
   })
   .at(2000, 1000, (t) => {
     // Scene 2: title fade out (2-3s)
     let alpha = (1 - easeInCubic(t)) * 255;
     fill(255, alpha);
     textSize(48);
-    text("Hello", width/2, height/2);
+    text('Hello', width / 2, height / 2);
   })
   .at(3000, 5000, (t) => {
     // Scene 3: main content (3-8s)
@@ -283,8 +308,12 @@ let hue = map(noise(frameCount * 0.003), 0, 1, 0, 360);
 ### Fade In/Out
 
 ```javascript
-function fadeIn(t) { return constrain(t, 0, 1); }
-function fadeOut(t) { return constrain(1 - t, 0, 1); }
+function fadeIn(t) {
+  return constrain(t, 0, 1);
+}
+function fadeOut(t) {
+  return constrain(1 - t, 0, 1);
+}
 ```
 
 ### Slide
@@ -293,10 +322,14 @@ function fadeOut(t) { return constrain(1 - t, 0, 1); }
 function slideIn(t, direction = 'left') {
   let et = easeOutCubic(t);
   switch (direction) {
-    case 'left': return lerp(-width, 0, et);
-    case 'right': return lerp(width, 0, et);
-    case 'up': return lerp(-height, 0, et);
-    case 'down': return lerp(height, 0, et);
+    case 'left':
+      return lerp(-width, 0, et);
+    case 'right':
+      return lerp(width, 0, et);
+    case 'up':
+      return lerp(-height, 0, et);
+    case 'down':
+      return lerp(height, 0, et);
   }
 }
 ```
@@ -307,9 +340,9 @@ function slideIn(t, direction = 'left') {
 function scaleReveal(t) {
   let et = easeOutElastic(constrain(t, 0, 1));
   push();
-  translate(width/2, height/2);
+  translate(width / 2, height / 2);
   scale(et);
-  translate(-width/2, -height/2);
+  translate(-width / 2, -height / 2);
   // draw content...
   pop();
 }
@@ -319,7 +352,7 @@ function scaleReveal(t) {
 
 ```javascript
 // N elements appear one after another
-let staggerDelay = 100;  // ms between each
+let staggerDelay = 100; // ms between each
 for (let i = 0; i < elements.length; i++) {
   let itemStart = baseTime + i * staggerDelay;
   let t = constrain((millis() - itemStart) / 500, 0, 1);
@@ -334,12 +367,15 @@ for (let i = 0; i < elements.length; i++) {
 For frame-perfect export, use frame count instead of millis():
 
 ```javascript
-const TOTAL_FRAMES = 300;  // 10 seconds at 30fps
+const TOTAL_FRAMES = 300; // 10 seconds at 30fps
 const FPS = 30;
 
 function draw() {
-  let t = frameCount / TOTAL_FRAMES;  // 0 to 1 over full duration
-  if (t > 1) { noLoop(); return; }
+  let t = frameCount / TOTAL_FRAMES; // 0 to 1 over full duration
+  if (t > 1) {
+    noLoop();
+    return;
+  }
 
   // Use t for all animation timing — deterministic
   renderFrame(t);
@@ -356,18 +392,18 @@ function draw() {
 Every scene in a multi-scene video needs fade-in and fade-out. Hard cuts between visually different generative scenes are jarring.
 
 ```javascript
-const SCENE_FRAMES = 150;  // 5 seconds at 30fps
-const FADE = 15;           // half-second fade
+const SCENE_FRAMES = 150; // 5 seconds at 30fps
+const FADE = 15; // half-second fade
 
 function draw() {
-  let lf = frameCount - 1;  // 0-indexed local frame
+  let lf = frameCount - 1; // 0-indexed local frame
   let t = lf / SCENE_FRAMES; // 0..1 normalized progress
 
   // Fade envelope: ramp up at start, ramp down at end
   let fade = 1;
   if (lf < FADE) fade = lf / FADE;
   if (lf > SCENE_FRAMES - FADE) fade = (SCENE_FRAMES - lf) / FADE;
-  fade = fade * fade * (3 - 2 * fade);  // smoothstep for organic feel
+  fade = fade * fade * (3 - 2 * fade); // smoothstep for organic feel
 
   // Apply fade to all visual output
   // Option 1: multiply alpha values by fade
@@ -406,7 +442,7 @@ Slowly change a parameter to show the algorithm evolving:
 
 ```javascript
 // Attractor with drifting parameters
-let a = -1.7 + sin(t * 0.5) * 0.2;  // oscillate around base value
+let a = -1.7 + sin(t * 0.5) * 0.2; // oscillate around base value
 let b = 1.3 + cos(t * 0.3) * 0.15;
 ```
 
@@ -416,10 +452,10 @@ Apply subtle zoom or rotation to the final image:
 
 ```javascript
 push();
-translate(width/2, height/2);
-scale(1 + t * 0.05);       // slow 5% zoom over scene duration
-rotate(t * 0.1);            // gentle rotation
-translate(-width/2, -height/2);
+translate(width / 2, height / 2);
+scale(1 + t * 0.05); // slow 5% zoom over scene duration
+rotate(t * 0.1); // gentle rotation
+translate(-width / 2, -height / 2);
 image(precomputedResult, 0, 0);
 pop();
 ```
@@ -434,6 +470,6 @@ image(staticResult, 0, 0);
 // Dynamic overlay
 for (let p of ambientParticles) {
   p.update();
-  p.display();  // slow-moving specks add life
+  p.display(); // slow-moving specks add life
 }
 ```

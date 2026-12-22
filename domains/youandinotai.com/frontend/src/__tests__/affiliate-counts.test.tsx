@@ -88,7 +88,8 @@ describe('Referral attribution on sign-up and read-only founder affiliate counts
     localStorage.setItem('antigravity_partner_id', 'creator-google');
 
     let capturedCallback:
-      ((resp: { credential: string }) => Promise<void>) | null = null;
+      | ((resp: { credential: string }) => Promise<void>)
+      | null = null;
     window.google = {
       accounts: {
         id: {

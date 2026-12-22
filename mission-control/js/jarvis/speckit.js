@@ -31,27 +31,51 @@ function renderMarkdown(md) {
   const lines = escapeHtml(md).split(/\r?\n/);
   const out = [];
   let inList = false;
-  const closeList = () => { if (inList) { out.push('</ul>'); inList = false; } };
+  const closeList = () => {
+    if (inList) {
+      out.push('</ul>');
+      inList = false;
+    }
+  };
   for (const raw of lines) {
     const line = raw;
     const h = /^(#{1,6})\s+(.*)$/.exec(line);
-    if (h) { closeList(); const lvl = h[1].length; out.push(`<h${lvl}>${inline(h[2])}</h${lvl}>`); continue; }
+    if (h) {
+      closeList();
+      const lvl = h[1].length;
+      out.push(`<h${lvl}>${inline(h[2])}</h${lvl}>`);
+      continue;
+    }
     const task = /^\s*-\s*\[( |x|X)\]\s*(.*)$/.exec(line);
     if (task) {
-      if (!inList) { out.push('<ul class="speckit-tasklist">'); inList = true; }
+      if (!inList) {
+        out.push('<ul class="speckit-tasklist">');
+        inList = true;
+      }
       const done = /x/i.test(task[1]);
-      out.push(`<li class="${done ? 'done' : ''}"><span class="speckit-check">${done ? '✓' : '☐'}</span> ${inline(task[2])}</li>`);
+      out.push(
+        `<li class="${done ? 'done' : ''}"><span class="speckit-check">${done ? '✓' : '☐'}</span> ${inline(task[2])}</li>`,
+      );
       continue;
     }
     const item = /^\s*[-*]\s+(.*)$/.exec(line);
     if (item) {
-      if (!inList) { out.push('<ul>'); inList = true; }
+      if (!inList) {
+        out.push('<ul>');
+        inList = true;
+      }
       out.push(`<li>${inline(item[1])}</li>`);
       continue;
     }
     closeList();
-    if (!line.trim()) { out.push(''); continue; }
-    if (line.trim() === '---') { out.push('<hr/>'); continue; }
+    if (!line.trim()) {
+      out.push('');
+      continue;
+    }
+    if (line.trim() === '---') {
+      out.push('<hr/>');
+      continue;
+    }
     out.push(`<p>${inline(line)}</p>`);
   }
   closeList();
@@ -82,7 +106,10 @@ const state = { features: [], selected: null, doc: 'spec' };
 function renderList() {
   const el = document.getElementById('speckit-list');
   if (!el) return;
-  if (!state.features.length) { el.innerHTML = '<p class="placeholder">No features under specs/ yet.</p>'; return; }
+  if (!state.features.length) {
+    el.innerHTML = '<p class="placeholder">No features under specs/ yet.</p>';
+    return;
+  }
   el.innerHTML = '';
   for (const f of state.features) {
     const card = document.createElement('div');
@@ -106,7 +133,9 @@ function renderList() {
 function renderConstitution() {
   const el = document.getElementById('speckit-constitution');
   if (!el) return;
-  el.innerHTML = state.constitution ? renderMarkdown(state.constitution) : '<p class="placeholder">No constitution found at .specify/memory/constitution.md</p>';
+  el.innerHTML = state.constitution
+    ? renderMarkdown(state.constitution)
+    : '<p class="placeholder">No constitution found at .specify/memory/constitution.md</p>';
 }
 
 async function selectFeature(id, doc = 'spec', fetchImpl = fetch) {
@@ -124,7 +153,8 @@ async function selectFeature(id, doc = 'spec', fetchImpl = fetch) {
     const r = await fetchDoc(id, doc, fetchImpl);
     if (body) body.innerHTML = renderMarkdown(r.markdown);
   } catch (e) {
-    if (body) body.innerHTML = `<p class="placeholder">Could not load ${escapeHtml(doc)}: ${escapeHtml(e.message || e)}</p>`;
+    if (body)
+      body.innerHTML = `<p class="placeholder">Could not load ${escapeHtml(doc)}: ${escapeHtml(e.message || e)}</p>`;
   }
 }
 
@@ -146,12 +176,17 @@ async function loadSpeckit(fetchImpl = fetch) {
 function initSpeckit() {
   document.getElementById('speckit-refresh')?.addEventListener('click', () => loadSpeckit());
   document.querySelectorAll('.speckit-doc-btn').forEach((btn) => {
-    btn.addEventListener('click', () => { if (state.selected) selectFeature(state.selected, btn.dataset.doc); });
+    btn.addEventListener('click', () => {
+      if (state.selected) selectFeature(state.selected, btn.dataset.doc);
+    });
   });
   let loaded = false;
   document.querySelectorAll('.nav-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
-      if (tab.dataset && tab.dataset.tab === 'speckit' && !loaded) { loaded = true; loadSpeckit(); }
+      if (tab.dataset && tab.dataset.tab === 'speckit' && !loaded) {
+        loaded = true;
+        loadSpeckit();
+      }
     });
   });
 }
@@ -160,4 +195,15 @@ if (typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', initSpeckit);
 }
 
-export { SPECKIT_URL, docUrl, escapeHtml, renderMarkdown, fetchSpeckit, fetchDoc, selectFeature, loadSpeckit, initSpeckit, state };
+export {
+  SPECKIT_URL,
+  docUrl,
+  escapeHtml,
+  renderMarkdown,
+  fetchSpeckit,
+  fetchDoc,
+  selectFeature,
+  loadSpeckit,
+  initSpeckit,
+  state,
+};

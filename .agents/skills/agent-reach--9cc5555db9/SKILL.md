@@ -24,6 +24,7 @@ metadata:
 # Agent Reach — 互联网能力路由器
 
 > **TRUST & SOURCE GATE (MANDATORY — `docs/standards/AGENT-STANDARD.md` §8)**:
+>
 > - **Who may run this skill**: Only **Claude (`Opus 5.5` / `Fable`)** and **Gemini (`Gemini 4 Carbon`)** (with `GPT-6 Astra` / `GPT-6.1 Sol` alongside on official code review lanes) may run `agent-reach` — **never Hermes (`OPSis`), Free Claude Code, or any local model**.
 > - **Sources ON**: Reddit, Hacker News, GitHub, and X through their official APIs.
 > - **YouTube source OFF (`youtube: false`)**: The YouTube source and any downloader (`yt-dlp`, `youtube-dl`, `opencli youtube`) are permanently switched **OFF** for every agent and every node.
@@ -44,15 +45,15 @@ metadata:
 
 ## 路由表
 
-| 用户意图 | 分类 | 详细文档 |
-|---------|------|---------|
-| 网页搜索/代码搜索 | search | [references/search.md](references/search.md) |
-| 小红书/推特/B站/V2EX/Reddit/Facebook/Instagram | social | [references/social.md](references/social.md) |
-| 招聘/职位/LinkedIn | career | [references/career.md](references/career.md) |
-| GitHub/代码 | dev | [references/dev.md](references/dev.md) |
-| 网页/文章/RSS | web | [references/web.md](references/web.md) |
-| B站/播客字幕 (YouTube OFF) | video | [references/video.md](references/video.md) |
-| 雪球/股票行情 | finance | [references/finance.md](references/finance.md) |
+| 用户意图                                       | 分类    | 详细文档                                       |
+| ---------------------------------------------- | ------- | ---------------------------------------------- |
+| 网页搜索/代码搜索                              | search  | [references/search.md](references/search.md)   |
+| 小红书/推特/B站/V2EX/Reddit/Facebook/Instagram | social  | [references/social.md](references/social.md)   |
+| 招聘/职位/LinkedIn                             | career  | [references/career.md](references/career.md)   |
+| GitHub/代码                                    | dev     | [references/dev.md](references/dev.md)         |
+| 网页/文章/RSS                                  | web     | [references/web.md](references/web.md)         |
+| B站/播客字幕 (YouTube OFF)                     | video   | [references/video.md](references/video.md)     |
+| 雪球/股票行情                                  | finance | [references/finance.md](references/finance.md) |
 
 ## 零配置快速命令
 
@@ -96,10 +97,12 @@ agent-reach doctor --json
 ## 工作区规则
 
 **不要在 agent workspace 创建文件。** 使用 `/tmp/` 存放临时输出，`~/.agent-reach/` 存放持久数据。
+
 - House rules: `docs/house/HOUSE-MOTION-RULE.md` and `docs/standards/AGENT-STANDARD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

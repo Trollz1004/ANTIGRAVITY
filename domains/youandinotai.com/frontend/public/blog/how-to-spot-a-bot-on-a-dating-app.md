@@ -1,9 +1,9 @@
 ---
-title: "How to spot a bot on a dating app in under a minute"
-description: "Learn how to spot a bot on a dating app in under sixty seconds using reply timing, context tests, and profile clues."
+title: 'How to spot a bot on a dating app in under a minute'
+description: 'Learn how to spot a bot on a dating app in under sixty seconds using reply timing, context tests, and profile clues.'
 date: 2026-09-25
-keyword: "how to spot a bot on a dating app"
-canonical: "https://youandinotai.com/blog/how-to-spot-a-bot-on-a-dating-app/"
+keyword: 'how to spot a bot on a dating app'
+canonical: 'https://youandinotai.com/blog/how-to-spot-a-bot-on-a-dating-app/'
 ---
 
 # How to spot a bot on a dating app in under a minute

@@ -1,9 +1,9 @@
 ---
-title: "Dating in Nashville without bots"
-description: "Dating in Nashville without bots on YouAndINotAI. One timed question and a $1 Bot-Shield check unlock discovery, topic boards, and the USA group chat."
+title: 'Dating in Nashville without bots'
+description: 'Dating in Nashville without bots on YouAndINotAI. One timed question and a $1 Bot-Shield check unlock discovery, topic boards, and the USA group chat.'
 date: 2026-10-01
-city: "Nashville"
-canonical: "https://youandinotai.com/cities/nashville/"
+city: 'Nashville'
+canonical: 'https://youandinotai.com/cities/nashville/'
 ---
 
 # Dating in Nashville without bots

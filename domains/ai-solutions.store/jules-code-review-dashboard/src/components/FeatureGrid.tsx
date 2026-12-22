@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  Columns2,
-  Cpu,
-  Code2,
-  Sparkles,
-  Compass,
-  ShieldCheck,
-  ArrowRight,
-} from 'lucide-react';
+import { Columns2, Cpu, Code2, Sparkles, Compass, ShieldCheck, ArrowRight } from 'lucide-react';
 import { STORE_FEATURES } from '../data/products';
 
 interface FeatureGridProps {
@@ -15,18 +7,9 @@ interface FeatureGridProps {
   onLaunchWorkstation: () => void;
 }
 
-const ICONS = [
-  Columns2,
-  Cpu,
-  Code2,
-  Sparkles,
-  Compass,
-  ShieldCheck,
-];
+const ICONS = [Columns2, Cpu, Code2, Sparkles, Compass, ShieldCheck];
 
-export const FeatureGrid: React.FC<FeatureGridProps> = ({
-  onLaunchWorkstation,
-}) => {
+export const FeatureGrid: React.FC<FeatureGridProps> = ({ onLaunchWorkstation }) => {
   return (
     <section id="features" className="py-20 border-t border-[#1e293b]/80 bg-[#0a0f1a] relative">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -38,8 +21,8 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({
             Everything your workflow needs. In one surface.
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#94a3b8]">
-            Built from first principles to orchestrate modern frontier models side-by-side
-            with zero lock-in, zero cloud key storage, and native development tooling.
+            Built from first principles to orchestrate modern frontier models side-by-side with zero lock-in, zero cloud
+            key storage, and native development tooling.
           </p>
         </div>
 
@@ -57,23 +40,16 @@ export const FeatureGrid: React.FC<FeatureGridProps> = ({
                     className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#2a3a52] bg-[#0a0f1a] mb-5 group-hover:scale-105 transition-transform"
                     style={{ borderColor: `${feature.accentColor}40` }}
                   >
-                    <Icon
-                      className="h-6 w-6"
-                      style={{ color: feature.accentColor }}
-                    />
+                    <Icon className="h-6 w-6" style={{ color: feature.accentColor }} />
                   </div>
 
                   <h3 className="text-xl font-bold text-white tracking-tight group-hover:text-[#00d4ff] transition-colors">
                     {feature.title}
                   </h3>
 
-                  <div className="mt-1 text-xs font-semibold font-mono text-[#38bdf8]">
-                    {feature.tagline}
-                  </div>
+                  <div className="mt-1 text-xs font-semibold font-mono text-[#38bdf8]">{feature.tagline}</div>
 
-                  <p className="mt-3 text-sm text-[#94a3b8] leading-relaxed">
-                    {feature.description}
-                  </p>
+                  <p className="mt-3 text-sm text-[#94a3b8] leading-relaxed">{feature.description}</p>
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-[#1e293b] flex items-center justify-between text-xs font-medium text-[#64748b] group-hover:text-white transition-colors">

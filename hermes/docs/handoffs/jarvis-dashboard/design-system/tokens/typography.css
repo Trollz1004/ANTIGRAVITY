@@ -7,8 +7,8 @@
 
 :root {
   /* ---- Families --------------------------------------------------------- */
-  --ag-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --ag-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", "Courier New", monospace;
+  --ag-font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --ag-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Courier New', monospace;
 
   /* ---- Weights ---------------------------------------------------------- */
   --ag-weight-light: 300;
@@ -16,20 +16,20 @@
   --ag-weight-medium: 500;
   --ag-weight-semibold: 600;
   --ag-weight-bold: 700;
-  --ag-weight-black: 900;      /* "italic black" section headings */
+  --ag-weight-black: 900; /* "italic black" section headings */
 
   /* ---- Type scale (rem) ------------------------------------------------- */
-  --ag-text-3xs: 0.625rem;     /* 10px — the universal mono UI label */
-  --ag-text-2xs: 0.6875rem;    /* 11px */
-  --ag-text-xs:  0.75rem;      /* 12px */
-  --ag-text-sm:  0.875rem;     /* 14px */
-  --ag-text-base: 1rem;        /* 16px — body */
-  --ag-text-lg:  1.125rem;     /* 18px */
-  --ag-text-xl:  1.25rem;      /* 20px — small section heading */
-  --ag-text-2xl: 1.5rem;       /* 24px — section heading */
-  --ag-text-3xl: 1.875rem;     /* 30px — stat value */
-  --ag-text-4xl: 2.25rem;      /* 36px — hero */
-  --ag-text-5xl: 3rem;         /* 48px — display hero */
+  --ag-text-3xs: 0.625rem; /* 10px — the universal mono UI label */
+  --ag-text-2xs: 0.6875rem; /* 11px */
+  --ag-text-xs: 0.75rem; /* 12px */
+  --ag-text-sm: 0.875rem; /* 14px */
+  --ag-text-base: 1rem; /* 16px — body */
+  --ag-text-lg: 1.125rem; /* 18px */
+  --ag-text-xl: 1.25rem; /* 20px — small section heading */
+  --ag-text-2xl: 1.5rem; /* 24px — section heading */
+  --ag-text-3xl: 1.875rem; /* 30px — stat value */
+  --ag-text-4xl: 2.25rem; /* 36px — hero */
+  --ag-text-5xl: 3rem; /* 48px — display hero */
 
   /* ---- Line heights ----------------------------------------------------- */
   --ag-leading-tight: 1.15;
@@ -38,12 +38,12 @@
   --ag-leading-relaxed: 1.65;
 
   /* ---- Letter spacing --------------------------------------------------- */
-  --ag-tracking-tighter: -0.04em;  /* big black headings (tracking-tighter) */
+  --ag-tracking-tighter: -0.04em; /* big black headings (tracking-tighter) */
   --ag-tracking-tight: -0.02em;
   --ag-tracking-normal: 0;
   --ag-tracking-wide: 0.05em;
-  --ag-tracking-widest: 0.2em;     /* mono labels — uppercase tracking-widest */
-  --ag-tracking-mega: 0.3em;       /* footer / eyebrow */
+  --ag-tracking-widest: 0.2em; /* mono labels — uppercase tracking-widest */
+  --ag-tracking-mega: 0.3em; /* footer / eyebrow */
 
   /* ======================================================================
      SEMANTIC ALIASES

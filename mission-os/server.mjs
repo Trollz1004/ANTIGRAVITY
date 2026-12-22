@@ -73,7 +73,8 @@ import { createMarketingPlansCache } from './marketing-plans-cache.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT =
-  process.env.MISSION_OS_ROOT || (fs.existsSync('C:/ANTIGRAVITY/mission-os/server.mjs') ? 'C:/ANTIGRAVITY' : path.resolve(HERE, '..'));
+  process.env.MISSION_OS_ROOT ||
+  (fs.existsSync('C:/ANTIGRAVITY/mission-os/server.mjs') ? 'C:/ANTIGRAVITY' : path.resolve(HERE, '..'));
 export const T5500_IP = getNodeIp('t5500');
 export const ALIENWARE_IP = getNodeIp('alienware');
 const MISSION_OS_SVC = getService('mission-os');
@@ -258,7 +259,12 @@ export const SERVICES = [
     what: 'Date app API (api.youandinotai.com)',
     url: getServiceUrl('dateapp-api', '/docs'),
   },
-  { id: 'postgres', serviceId: 'postgres', port: 5432, what: 'PostgreSQL (date app + Mission OS data · T5500 local-only)' },
+  {
+    id: 'postgres',
+    serviceId: 'postgres',
+    port: 5432,
+    what: 'PostgreSQL (date app + Mission OS data · T5500 local-only)',
+  },
   { id: 'redis', serviceId: 'redis', port: 6379, what: 'Redis (sessions/cache · T5500 local-only)' },
   {
     id: 'obsidian',
@@ -2076,7 +2082,11 @@ export function createMissionHandler({
     }
   };
   // Builds the marketing plans answer once at startup so the first real caller is not the one that waits.
-  handler.warmMarketingPlans = () => marketingPlansCache.get().then(() => undefined, () => undefined);
+  handler.warmMarketingPlans = () =>
+    marketingPlansCache.get().then(
+      () => undefined,
+      () => undefined,
+    );
   return handler;
 }
 

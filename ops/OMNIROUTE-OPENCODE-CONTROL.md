@@ -11,7 +11,7 @@ Keep the laptop free of model-processing load while still using OpenCode from th
 | OpenCode            | Laptop and T5500 Paperclip adapters | Interactive coding UI/CLI                                        |
 | OmniRoute           | Laptop and T5500                    | Lightweight router and policy control for local-node models only |
 | Claude Code         | Laptop                              | Direct vendor CLI; keep off OmniRoute                            |
-| Local model servers | T5500 and T5500 node            | Heavy inference                                                  |
+| Local model servers | T5500 and T5500 node                | Heavy inference                                                  |
 | Paperclip           | T5500                               | Single clean-repo coordination app                               |
 
 ## Current Node Facts
@@ -20,8 +20,8 @@ Keep the laptop free of model-processing load while still using OpenCode from th
 | ---------- | -------------: | -------------- |
 | Laptop     | `192.168.0.13` | Control seat   |
 | T5500      | `192.168.0.15` | Paperclip host |
-| T5500 |  `192.168.0.15` | Compute node   |
-| T5500 node  |  `192.168.0.5` | Compute node   |
+| T5500      | `192.168.0.15` | Compute node   |
+| T5500 node |  `192.168.0.5` | Compute node   |
 
 ## OpenCode
 

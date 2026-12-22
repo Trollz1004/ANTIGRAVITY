@@ -21,9 +21,9 @@
 
 ## 2. Currencies
 
-| Currency | Earned | Bought | Spends on |
-|---|---|---|---|
-| **Sols** | Mob drops, selling loot/fish/materials | never | Gear, tonics, town repairs |
+| Currency  | Earned                                           | Bought                                 | Spends on                                                                                  |
+| --------- | ------------------------------------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Sols**  | Mob drops, selling loot/fish/materials           | never                                  | Gear, tonics, town repairs                                                                 |
 | **NEEDS** | Rare drop (~1.5% mobs, fishing, boss-guaranteed) | Yes — packs via Square-hosted checkout | Cosmetics w/ perks, Fable's Popup Camper, Mercy Writ, stash expansion, unique rare unlocks |
 
 NEEDS is sold publicly as **product currency only**. 13+ age gate + TOS acceptance at
@@ -80,15 +80,17 @@ party modifier — never to whoever taps first, holds the ground, or rolls. Solo
 counts as a party of one. This is what makes groups matter without making them mandatory.
 
 Group-content robotic eye duo in the Arena of Lenses:
+
 - **GeminEYE** — splits into a mirrored twin at half health.
 - **OpenAEye** — periodic gaze applies **Cross-Eyed**: your view literally doubles for
   6 seconds (render-layer double-vision effect).
-Defeating both: large Sols purse, guaranteed NEED shards, Oculus Crown trophy.
-Designed for duos/groups; soloable at high level.
+  Defeating both: large Sols purse, guaranteed NEED shards, Oculus Crown trophy.
+  Designed for duos/groups; soloable at high level.
 
 ## 8. SupO — the companion orb (storyline spine)
 
 Every dreamer wakes with **SupO**, a small floating orb that hovers at your shoulder.
+
 - **Guide:** contextual whispers — low durability warnings, "water nearby — cast a line,"
   red-name cautions, boss lore intros, first-visit tutorials. SupO is the tutorial; there
   are no popups.
@@ -110,7 +112,7 @@ real-world mission/company language. Rating compliance rejected pre-render.
 - **GM Control (internal, never public):** `DREAM GM Control.dc.html` in this project is
   the operator console spec — Mission Control structure, polls the game node
   (`192.168.0.8:20128/api/v1`), live-npc-lab :9127 and dreamops-bridge :9133. Proposals
-  only: hotfix propose, rollback *plan*, event pause. Every mutation appends to
+  only: hotfix propose, rollback _plan_, event pause. Every mutation appends to
   `game/server/audit.log`. Founder approves safe_mode / rollback execution by hand.
 - **Auth:** Postgres users table, argon2id password hashes, TOTP 2FA (enrollment at
   signup, required for marketplace actions), session JWTs, rate-limited login.
@@ -147,6 +149,7 @@ NPCs propose, the server decides, the player chooses (§9 four laws still apply)
 
 **Marketplace is its own platform** (Paperclip-class service, separate from the game
 server, same doctrine):
+
 - Moderates the **tax** on every item sold; tax rate is a formula, not a constant.
 - **Layaway:** any item can be held with a deposit and paid off over time — built for
   players who cannot pay up front. No interest, no penalty beyond losing the hold.

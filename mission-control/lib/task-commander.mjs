@@ -31,7 +31,10 @@ export function listTaskCommander(specsDir) {
     const dir = join(specsDir, id);
     if (!statSync(dir).isDirectory()) continue;
     const tasksPath = join(dir, 'tasks.md');
-    if (!existsSync(tasksPath)) { out.push({ id, total: 0, done: 0, unchecked: [] }); continue; }
+    if (!existsSync(tasksPath)) {
+      out.push({ id, total: 0, done: 0, unchecked: [] });
+      continue;
+    }
     const { total, done, unchecked } = parseTasks(readFileSync(tasksPath, 'utf8'));
     out.push({ id, total, done, unchecked });
   }

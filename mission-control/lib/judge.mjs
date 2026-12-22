@@ -69,12 +69,19 @@ export function createReviewProposal({ store, repos, body, exec }) {
   if (!body.range) return { status: 400, body: { error: 'range is required' } };
   const diff = computeDiffStat({ repoPath: repo.path, range: body.range, exec });
   if (!diff.ok) return { status: 400, body: { error: 'git diff failed: ' + diff.error } };
-  const initialVerdicts = { claude: { state: 'pending', reasoning: '', ts: null }, codex: { state: 'pending', reasoning: '', ts: null } };
+  const initialVerdicts = {
+    claude: { state: 'pending', reasoning: '', ts: null },
+    codex: { state: 'pending', reasoning: '', ts: null },
+  };
   const rec = store.create({
-    source: 'judge', kind: 'code.review', brand: null, platform: null,
+    source: 'judge',
+    kind: 'code.review',
+    brand: null,
+    platform: null,
     title: body.title || `${body.repo} ${diff.range}`,
     body: diff.statText,
-    repo: body.repo, range: diff.range,
+    repo: body.repo,
+    range: diff.range,
     diffStat: { files: diff.files, insertions: diff.insertions, deletions: diff.deletions },
     verdicts: initialVerdicts,
   });
@@ -91,7 +98,8 @@ export function computeDisagreement(verdicts) {
 
 /** GET /api/judge/feed payload: every judge-kind proposal with a live disagreement flag. */
 export function buildJudgeFeed({ store }) {
-  const items = store.list()
+  const items = store
+    .list()
     .filter((p) => p.source === 'judge' && JUDGE_KINDS.includes(p.kind))
     .map((p) => ({ ...p, disagreement: computeDisagreement(p.verdicts) }));
   return { items, count: items.length, at: new Date().toISOString() };
@@ -103,7 +111,9 @@ export function appendJudgeAudit({ dir, record, now = () => new Date() }) {
     mkdirSync(dir, { recursive: true });
     const file = join(dir, now().toISOString().slice(0, 10) + '.jsonl');
     appendFileSync(file, JSON.stringify({ at: now().toISOString(), ...record }) + '\n', 'utf8');
-  } catch { /* an audit-write failure must never block the verdict itself */ }
+  } catch {
+    /* an audit-write failure must never block the verdict itself */
+  }
 }
 
 /**
@@ -120,7 +130,12 @@ export function postVerdict({ store, id, lane, verdict, reasoning, token, tokens
   if (!['approve', 'reject'].includes(verdict)) return { status: 400, body: { error: 'unknown verdict: ' + verdict } };
   const expected = tokens && tokens[lane];
   if (!expected) {
-    return { status: 503, body: { error: `judge token not configured — set JARVIS_JUDGE_TOKEN_${lane.toUpperCase()} in the repo .env (one line; the value is never shown here)` } };
+    return {
+      status: 503,
+      body: {
+        error: `judge token not configured — set JARVIS_JUDGE_TOKEN_${lane.toUpperCase()} in the repo .env (one line; the value is never shown here)`,
+      },
+    };
   }
   if (!token || token !== expected) {
     return { status: 401, body: { error: 'unauthorized: missing or incorrect x-judge-token for lane ' + lane } };
@@ -135,7 +150,9 @@ export function postVerdict({ store, id, lane, verdict, reasoning, token, tokens
   const verdicts = { ...(proposal.verdicts || {}), [lane]: { state: verdict, reasoning: reasoning || '', ts: at } };
   const disagreement = computeDisagreement(verdicts);
   const bothApprove = LANES.every((l) => verdicts[l] && verdicts[l].state === 'approve');
-  const bothVoted = LANES.every((l) => verdicts[l] && (verdicts[l].state === 'approve' || verdicts[l].state === 'reject'));
+  const bothVoted = LANES.every(
+    (l) => verdicts[l] && (verdicts[l].state === 'approve' || verdicts[l].state === 'reject'),
+  );
   let state = proposal.state;
   if (bothApprove) state = 'APPROVED';
   else if (bothVoted) state = 'JUDGED';

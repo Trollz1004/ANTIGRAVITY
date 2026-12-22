@@ -58,16 +58,16 @@ Mission Control tab for system status.
 
 ## Panel -> Route -> Module Map
 
-| Panel | Route(s) | Module | Data source |
-|---|---|---|---|
-| Mission ribbon | `GET /api/mission-ribbon` | `lib/mission-ribbon.mjs` | `CLAUDE.md`, `.agents/journals/paperclip-judge/STATE.md` |
-| Task commander | `GET /api/task-commander` | `lib/task-commander.mjs` | `specs/*/tasks.md` |
-| Git panel | `GET /api/git-panel` | `lib/git-panel.mjs` | `git` in `C:\ANTIGRAVITY` and `C:\Users\joshi\hermes` |
-| Hermes router | `ANY /api/proxy/hermes/*`, `GET /api/hermes-status` | `lib/session-proxy.mjs` | `http://127.0.0.1:9119` |
-| OpenClaw support | `ANY /api/proxy/openclaw/*`, `GET /api/openclaw-status` | `lib/session-proxy.mjs` | `http://127.0.0.1:18789` |
-| System status | merged into existing Mission Control tab | `lib/heartbeat.mjs` | `ops/heartbeat/sabretooth-health.json`, `health.log` |
-| Runbook viewer | `GET /api/runbooks`, `GET /api/runbooks/:name` | `lib/runbooks.mjs` | `ops/runbook/*.md` |
-| Ledger | `GET /api/ledger` | `lib/ledger.mjs` | `npm run fable -- ledger --tail 30` |
+| Panel            | Route(s)                                                | Module                   | Data source                                              |
+| ---------------- | ------------------------------------------------------- | ------------------------ | -------------------------------------------------------- |
+| Mission ribbon   | `GET /api/mission-ribbon`                               | `lib/mission-ribbon.mjs` | `CLAUDE.md`, `.agents/journals/paperclip-judge/STATE.md` |
+| Task commander   | `GET /api/task-commander`                               | `lib/task-commander.mjs` | `specs/*/tasks.md`                                       |
+| Git panel        | `GET /api/git-panel`                                    | `lib/git-panel.mjs`      | `git` in `C:\ANTIGRAVITY` and `C:\Users\joshi\hermes`    |
+| Hermes router    | `ANY /api/proxy/hermes/*`, `GET /api/hermes-status`     | `lib/session-proxy.mjs`  | `http://127.0.0.1:9119`                                  |
+| OpenClaw support | `ANY /api/proxy/openclaw/*`, `GET /api/openclaw-status` | `lib/session-proxy.mjs`  | `http://127.0.0.1:18789`                                 |
+| System status    | merged into existing Mission Control tab                | `lib/heartbeat.mjs`      | `ops/heartbeat/sabretooth-health.json`, `health.log`     |
+| Runbook viewer   | `GET /api/runbooks`, `GET /api/runbooks/:name`          | `lib/runbooks.mjs`       | `ops/runbook/*.md`                                       |
+| Ledger           | `GET /api/ledger`                                       | `lib/ledger.mjs`         | `npm run fable -- ledger --tail 30`                      |
 
 ## Retirement note
 

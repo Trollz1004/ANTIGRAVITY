@@ -1,7 +1,7 @@
 ---
-title: "Selling a Small Online Business: How a Business-Exchange Marketplace Handles Listing, Valuing, and Handoff"
+title: 'Selling a Small Online Business: How a Business-Exchange Marketplace Handles Listing, Valuing, and Handoff'
 slug: business-exchange-marketplace-guide
-description: "What actually goes into listing, valuing, and handing off a small online business through a business-exchange marketplace."
+description: 'What actually goes into listing, valuing, and handing off a small online business through a business-exchange marketplace.'
 keywords:
   - business exchange marketplace
   - sell a small online business

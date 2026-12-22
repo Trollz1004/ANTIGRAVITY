@@ -11,15 +11,15 @@ Goal: one objective in, three independent harness packets out, one summary prese
 
 All dispatch and collection goes through **mission-mcp**:
 
-| Tool | Purpose |
-|------|---------|
-| `create_task` | Fan the objective to each harness as a task |
-| `list_tasks` | Poll for harness completion |
-| `update_task` | Mark status, write result summaries |
-| `write_file` | Each harness writes its packet to `ops/packets/` |
-| `read_file` | Orchestrator reads completed packets |
-| `create_issue` | Flag blockers discovered during dispatch |
-| `store_memory` | Persist cross-session learnings |
+| Tool           | Purpose                                          |
+| -------------- | ------------------------------------------------ |
+| `create_task`  | Fan the objective to each harness as a task      |
+| `list_tasks`   | Poll for harness completion                      |
+| `update_task`  | Mark status, write result summaries              |
+| `write_file`   | Each harness writes its packet to `ops/packets/` |
+| `read_file`    | Orchestrator reads completed packets             |
+| `create_issue` | Flag blockers discovered during dispatch         |
+| `store_memory` | Persist cross-session learnings                  |
 
 ## Before anything (every session, every agent — judges included)
 
@@ -71,13 +71,15 @@ Each harness:
 2. Loads the five floor skills (writing-plans, TDD, systematic-debugging, verification-before-completion, requesting-code-review)
 3. Does the work — implementation, testing, verification
 4. Writes its packet via `write_file`:
- - Path: `ops/packets/<task-slug>-<date>/<harness>.md`
- - Content must include:
- - What it verified vs assumed (VERIFIED / UNVERIFIED / BLOCKED with evidence)
- - Proposal or diff summary
- - Test evidence (real command output)
- - Risks and what's missing
- - "Unverified" is a valid answer; invented detail is not
+
+- Path: `ops/packets/<task-slug>-<date>/<harness>.md`
+- Content must include:
+- What it verified vs assumed (VERIFIED / UNVERIFIED / BLOCKED with evidence)
+- Proposal or diff summary
+- Test evidence (real command output)
+- Risks and what's missing
+- "Unverified" is a valid answer; invented detail is not
+
 5. Updates its task: `update_task(id: <task_id>, status: "done", result: "<one-line summary>")`
 
 ### Step 4: Orchestrator collects and summarizes
@@ -86,10 +88,12 @@ Once all three tasks show `status: "done"` (poll via `list_tasks`):
 
 1. Read each packet via `read_file(path: "ops/packets/<task-slug>-<date>/<harness>.md")`
 2. Write `ops/packets/<task-slug>-<date>/SUMMARY.md` via `write_file`:
- - Compare the three packets
- - Name the strongest
- - List disagreements
- - State what's missing
+
+- Compare the three packets
+- Name the strongest
+- List disagreements
+- State what's missing
+
 3. Store the summary via `store_memory` for cross-session recall
 4. STOP.
 
@@ -119,6 +123,7 @@ final merge gate. Only a judge pushes, merges, or deletes.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

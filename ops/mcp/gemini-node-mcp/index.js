@@ -2,7 +2,7 @@
 /**
  * gemini-node-mcp
  * Standing Gemini Co-Builder MCP Server for Antigravity & Node Operations.
- * 
+ *
  * Supports:
  * - t5500_status: Inspect 7-stage T5500 production health and Cloudflare tunnel.
  * - t5500_heal: Trigger keepalive.ps1 -Once self-healing cycle.
@@ -37,11 +37,7 @@ async function handleToolCall(name, args) {
           let raw = fs.readFileSync(STATUS_FILE, 'utf8');
           raw = raw.replace(/^\uFEFF/, '').trim();
           const data = JSON.parse(raw);
-          const lines = [
-            `T5500 Node Status (Updated: ${data.updated})`,
-            `Node: ${data.node}`,
-            '--- Stages ---'
-          ];
+          const lines = [`T5500 Node Status (Updated: ${data.updated})`, `Node: ${data.node}`, '--- Stages ---'];
           for (const s of data.stages || []) {
             lines.push(`- ${s.stage}: ${s.status} (Failures: ${s.consecutive_failures})`);
           }
@@ -106,7 +102,7 @@ async function handleToolCall(name, args) {
         const results = [];
         const repos = [
           { name: 'ANTIGRAVITY', path: REPO_ROOT },
-          { name: 'misses-trollz', path: path.join(REPO_ROOT, 'misses-trollz') }
+          { name: 'misses-trollz', path: path.join(REPO_ROOT, 'misses-trollz') },
         ];
 
         for (const repo of repos) {
@@ -114,7 +110,7 @@ async function handleToolCall(name, args) {
             try {
               const branches = execSync('git branch --list', { cwd: repo.path, encoding: 'utf8' })
                 .split('\n')
-                .map(b => b.replace('*', '').trim())
+                .map((b) => b.replace('*', '').trim())
                 .filter(Boolean);
               const is1Branch = branches.length === 1 && branches[0] === 'main';
               results.push(`- ${repo.name}: ${branches.join(', ')} [${is1Branch ? 'PASS: 1-branch' : 'VIOLATION'}]`);
@@ -150,12 +146,13 @@ async function handleToolCall(name, args) {
 const TOOLS = [
   {
     name: 't5500_status',
-    description: 'Inspect the current status of all 7 production stages, domain origins, and cloudflare tunnels on the T5500 node.',
+    description:
+      'Inspect the current status of all 7 production stages, domain origins, and cloudflare tunnels on the T5500 node.',
     inputSchema: {
       type: 'object',
       properties: {},
-      required: []
-    }
+      required: [],
+    },
   },
   {
     name: 't5500_heal',
@@ -163,8 +160,8 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {},
-      required: []
-    }
+      required: [],
+    },
   },
   {
     name: 'alienware_exec',
@@ -174,29 +171,30 @@ const TOOLS = [
       properties: {
         command: {
           type: 'string',
-          description: 'The command line string to execute on Alienware'
-        }
+          description: 'The command line string to execute on Alienware',
+        },
       },
-      required: ['command']
-    }
+      required: ['command'],
+    },
   },
   {
     name: 'obsidian_append',
-    description: 'Append an audit or session log block to the Obsidian daily note in C:\\ANTIGRAVITY\\Antigravity\\YYYY-MM-DD.md.',
+    description:
+      'Append an audit or session log block to the Obsidian daily note in C:\\ANTIGRAVITY\\Antigravity\\YYYY-MM-DD.md.',
     inputSchema: {
       type: 'object',
       properties: {
         title: {
           type: 'string',
-          description: 'Section header title'
+          description: 'Section header title',
         },
         content: {
           type: 'string',
-          description: 'Markdown body content to append'
-        }
+          description: 'Markdown body content to append',
+        },
       },
-      required: ['title', 'content']
-    }
+      required: ['title', 'content'],
+    },
   },
   {
     name: 'verify_1branch',
@@ -204,18 +202,19 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {},
-      required: []
-    }
+      required: [],
+    },
   },
   {
     name: 'easy_button',
-    description: 'Run the full easy-button audit/heal script (ops/t5500/easy-button.ps1) and return the complete health table.',
+    description:
+      'Run the full easy-button audit/heal script (ops/t5500/easy-button.ps1) and return the complete health table.',
     inputSchema: {
       type: 'object',
       properties: {},
-      required: []
-    }
-  }
+      required: [],
+    },
+  },
 ];
 
 // Handle incoming JSON-RPC message
@@ -231,13 +230,13 @@ async function handleMessage(msg) {
       result: {
         protocolVersion: '2024-11-05',
         capabilities: {
-          tools: {}
+          tools: {},
         },
         serverInfo: {
           name: 'gemini-node-mcp',
-          version: '1.0.0'
-        }
-      }
+          version: '1.0.0',
+        },
+      },
     });
     return;
   }
@@ -250,7 +249,7 @@ async function handleMessage(msg) {
     sendResponse({
       jsonrpc: '2.0',
       id,
-      result: {}
+      result: {},
     });
     return;
   }
@@ -260,8 +259,8 @@ async function handleMessage(msg) {
       jsonrpc: '2.0',
       id,
       result: {
-        tools: TOOLS
-      }
+        tools: TOOLS,
+      },
     });
     return;
   }
@@ -278,10 +277,10 @@ async function handleMessage(msg) {
           content: [
             {
               type: 'text',
-              text: typeof output === 'string' ? output : JSON.stringify(output, null, 2)
-            }
-          ]
-        }
+              text: typeof output === 'string' ? output : JSON.stringify(output, null, 2),
+            },
+          ],
+        },
       });
     } catch (err) {
       sendResponse({
@@ -292,10 +291,10 @@ async function handleMessage(msg) {
           content: [
             {
               type: 'text',
-              text: `Error: ${err.message}`
-            }
-          ]
-        }
+              text: `Error: ${err.message}`,
+            },
+          ],
+        },
       });
     }
     return;
@@ -307,8 +306,8 @@ async function handleMessage(msg) {
       id,
       error: {
         code: -32601,
-        message: `Method not found: ${method}`
-      }
+        message: `Method not found: ${method}`,
+      },
     });
   }
 }
@@ -318,7 +317,7 @@ let buffer = '';
 
 process.stdin.setEncoding('utf8');
 
-process.stdin.on('data', chunk => {
+process.stdin.on('data', (chunk) => {
   buffer += chunk;
 
   while (buffer.length > 0) {
@@ -375,6 +374,6 @@ process.stdin.on('end', () => {
   process.exit(0);
 });
 
-process.on('uncaughtException', err => {
+process.on('uncaughtException', (err) => {
   // Prevent crash
 });

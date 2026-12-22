@@ -1,9 +1,9 @@
 ---
-title: "Dating in San Jose without bots"
-description: "Dating in San Jose without bots on YouAndINotAI. One timed question and a $1 check keep automated spam out of discovery, topic boards, and the USA group chat."
+title: 'Dating in San Jose without bots'
+description: 'Dating in San Jose without bots on YouAndINotAI. One timed question and a $1 check keep automated spam out of discovery, topic boards, and the USA group chat.'
 date: 2026-10-01
-city: "San Jose"
-canonical: "https://youandinotai.com/cities/san-jose/"
+city: 'San Jose'
+canonical: 'https://youandinotai.com/cities/san-jose/'
 ---
 
 # Dating in San Jose without bots

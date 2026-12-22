@@ -298,10 +298,7 @@ export default function App() {
         'Changes ready to commit: (use "git commit" to ship)',
       ]);
     } else {
-      setTerminalLogs((prev) => [
-        ...prev,
-        `Command executed with exit code 0: ${cmd}`,
-      ]);
+      setTerminalLogs((prev) => [...prev, `Command executed with exit code 0: ${cmd}`]);
     }
   };
 
@@ -317,21 +314,12 @@ export default function App() {
             onOpenLicenseVerify={() => setVerifyModalOpen(true)}
           />
           <main className="flex-1">
-            <Hero
-              onOpenCheckout={handleOpenCheckout}
-              onLaunchWorkstation={handleLaunchWorkstation}
-            />
+            <Hero onOpenCheckout={handleOpenCheckout} onLaunchWorkstation={handleLaunchWorkstation} />
             <TrustBar />
             <FeatureGrid onLaunchWorkstation={handleLaunchWorkstation} />
-            <PricingSection
-              onOpenCheckout={handleOpenCheckout}
-              onLaunchWorkstation={handleLaunchWorkstation}
-            />
+            <PricingSection onOpenCheckout={handleOpenCheckout} onLaunchWorkstation={handleLaunchWorkstation} />
           </main>
-          <Footer
-            onOpenLegal={setLegalModal}
-            onLaunchWorkstation={handleLaunchWorkstation}
-          />
+          <Footer onOpenLegal={setLegalModal} onLaunchWorkstation={handleLaunchWorkstation} />
         </div>
       )}
 
@@ -345,15 +333,9 @@ export default function App() {
             onOpenLicenseVerify={() => setVerifyModalOpen(true)}
           />
           <main className="flex-1">
-            <ProductCatalog
-              onOpenCheckout={handleOpenCheckout}
-              onLaunchWorkstation={handleLaunchWorkstation}
-            />
+            <ProductCatalog onOpenCheckout={handleOpenCheckout} onLaunchWorkstation={handleLaunchWorkstation} />
           </main>
-          <Footer
-            onOpenLegal={setLegalModal}
-            onLaunchWorkstation={handleLaunchWorkstation}
-          />
+          <Footer onOpenLegal={setLegalModal} onLaunchWorkstation={handleLaunchWorkstation} />
         </div>
       )}
 
@@ -494,10 +476,7 @@ export default function App() {
         }}
       />
 
-      <LegalModals
-        modalType={legalModal}
-        onClose={() => setLegalModal(null)}
-      />
+      <LegalModals modalType={legalModal} onClose={() => setLegalModal(null)} />
 
       <SettingsModal
         isOpen={settingsOpen}
@@ -507,11 +486,7 @@ export default function App() {
         }}
       />
 
-      <AgeGateModal
-        isOpen={ageGateOpen}
-        onConfirmAdult={handleConfirmAge}
-        onSelectKidsMode={handleSelectKidsMode}
-      />
+      <AgeGateModal isOpen={ageGateOpen} onConfirmAdult={handleConfirmAge} onSelectKidsMode={handleSelectKidsMode} />
 
       <CompareDiffModal
         isOpen={compareDiffOpen}

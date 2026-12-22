@@ -9,17 +9,17 @@
     },
     "silver": {
       "min_subscribers": 10000,
-      "commission_rate": 0.30,
+      "commission_rate": 0.3,
       "description": "30% recurring on all referred subscriptions"
     },
     "gold": {
       "min_subscribers": 50000,
-      "commission_rate": 0.40,
+      "commission_rate": 0.4,
       "description": "40% recurring on all referred subscriptions"
     },
     "platinum": {
       "min_subscribers": 100000,
-      "commission_rate": 0.50,
+      "commission_rate": 0.5,
       "description": "50% recurring on all referred subscriptions"
     }
   },

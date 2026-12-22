@@ -28,13 +28,7 @@
     "muted": "#F3F0E9",
     "muted_foreground": "#718096",
     "border": "#E2E8F0",
-    "chart_palette": [
-      "#4A7B59",
-      "#D97757",
-      "#E2E8F0",
-      "#4A90E2",
-      "#D4AF37"
-    ]
+    "chart_palette": ["#4A7B59", "#D97757", "#E2E8F0", "#4A90E2", "#D4AF37"]
   },
   "layout_and_spacing": {
     "spacing_scale": "Generous (p-6 to p-12 for containers)",

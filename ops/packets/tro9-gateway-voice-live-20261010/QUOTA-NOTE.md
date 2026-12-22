@@ -34,7 +34,7 @@ died once":
 
 - One daily video narrates in **~7 segments** = 7 requests.
 - The free tier is **10 requests/day**.
-- So a morning run fits only if *nothing else* touches the route that day. One
+- So a morning run fits only if _nothing else_ touches the route that day. One
   retry, one test, one re-render, or one afternoon of A/B sampling and the 06:30
   job has no narration left.
 - An afternoon of sampling is exactly what just happened.

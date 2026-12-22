@@ -109,14 +109,18 @@ test('logStartupEnvCheck logs only missing setting names via warn, skips when ok
 
   // 3. All satisfied -> zero warnings
   const warns3 = [];
-  const res3 = esm.logStartupEnvCheck(manifest, { SVC_TOKEN: fakeSecret, SECOND_KEY: fakeSecret }, (msg) => warns3.push(msg));
+  const res3 = esm.logStartupEnvCheck(manifest, { SVC_TOKEN: fakeSecret, SECOND_KEY: fakeSecret }, (msg) =>
+    warns3.push(msg),
+  );
   assert.equal(res3.ok, true);
   assert.equal(warns3.length, 0);
 
   // 4. Non-existent manifest path -> never throws
   const warns4 = [];
   assert.doesNotThrow(() => {
-    const res4 = esm.logStartupEnvCheck(path.join(os.tmpdir(), 'does-not-exist-env-required-dir'), {}, (msg) => warns4.push(msg));
+    const res4 = esm.logStartupEnvCheck(path.join(os.tmpdir(), 'does-not-exist-env-required-dir'), {}, (msg) =>
+      warns4.push(msg),
+    );
     assert.equal(res4.ok, false);
   });
   assert.equal(warns4.length, 1);

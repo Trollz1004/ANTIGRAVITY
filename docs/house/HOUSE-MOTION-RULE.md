@@ -1,4 +1,5 @@
 Canonical copy. The drop box copy is the draft; this file is what lanes read.
+
 # House motion rule, ruled by Josh on 2026-11-06
 
 Applies to every public surface (web and store app) and to every dashboard header. Written by the Claude judge lane from Josh's words. Reference capture: images/site-look/reference-space-service-hero-2026-11-06.png. Study the reference; build our own; nothing copied ships. MIT rendering libraries (three.js and the like) are allowed as the base; hosted scene services are not.

@@ -160,13 +160,13 @@ These load on EVERY session start via [[AGENTS.md]] preload:
 
 **Execution**: Daily after first message, before task work: run items 1-5, append evidence to vault notes, then proceed with role tasks.
 
-| # | Task | Owner | Skills | Time |
-|---|------|-------|--------|------|
-| 1 | SEO keyword-gap + on-page audit | memory/system | [[agent-reach]], [[growth-marketer]] | 10m |
-| 2 | Hermes faceless short pipeline | hermes | [[youtube-automation]], [[social-growth-engineer]] | 15m |
-| 3 | Animated avatar live-stream readiness | hermes/ops | [[system-connector]] | 10m |
-| 4 | AARRR funnel metric + ICE experiment | openclaw | [[growth-marketer]], [[supabase]] | 10m |
-| 5 | Daily skill research + context-bloat trim | all agents | [[self-improving-system]], [[find-skills]] | 10m |
+| #   | Task                                      | Owner         | Skills                                             | Time |
+| --- | ----------------------------------------- | ------------- | -------------------------------------------------- | ---- |
+| 1   | SEO keyword-gap + on-page audit           | memory/system | [[agent-reach]], [[growth-marketer]]               | 10m  |
+| 2   | Hermes faceless short pipeline            | hermes        | [[youtube-automation]], [[social-growth-engineer]] | 15m  |
+| 3   | Animated avatar live-stream readiness     | hermes/ops    | [[system-connector]]                               | 10m  |
+| 4   | AARRR funnel metric + ICE experiment      | openclaw      | [[growth-marketer]], [[supabase]]                  | 10m  |
+| 5   | Daily skill research + context-bloat trim | all agents    | [[self-improving-system]], [[find-skills]]         | 10m  |
 
 ### SEO Keyword Queue
 
@@ -216,6 +216,7 @@ Refer to agent skillsToLoad above.
 
 ```markdown
 # .agents/journals/freebuff-ceo/STATE.md
+
 - skills: .agents/skills/
 - memory: .agents/memory/
 - vault: C:\ANTIGRAVITY\Antigravity\

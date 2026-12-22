@@ -5,7 +5,6 @@
   <sub><i>Nothing stops the wheel like the plan.</i> #TeamClaudeForLife · #OfficiallyUnOfficial<br/>Unofficial fan tribute. Not affiliated with or endorsed by Anthropic, Google, xAI or OpenAI.</sub>
 </p>
 
-
 Originally moved from `Trollz1004/hermes` `dashboard/jarvis` on 2026-09-17 by
 Joshua's direction, then folded from `ops/dashboard-jarvis` into this folder,
 `mission-control/`, by the repo consolidation (part 2) later the same day.
@@ -63,7 +62,7 @@ Dispatch: `ops/handoffs/JARVIS-CONSOLIDATION-DISPATCH-2026-09-17.md` and
   shells out to the vendored archify CLI (20 s timeout, 5-minute cache) and
   serves its HTML same-origin, falling back to a plain HTML node/edge/card
   list on any CLI failure — never an empty frame; `GET /api/architecture/diff
-  ?base=&head=` renders an archify before/after delta for a chosen commit
+?base=&head=` renders an archify before/after delta for a chosen commit
   range (the House stage table's content at those two refs via `git show`,
   read-only). archify is vendored at `mission-control/vendor/archify`
   (gitignored third-party CLI/skill — `tt-a1i/archify`, MIT — restored per

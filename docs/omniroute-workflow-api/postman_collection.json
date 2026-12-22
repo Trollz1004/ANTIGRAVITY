@@ -10,9 +10,7 @@
   ],
   "auth": {
     "type": "bearer",
-    "bearer": [
-      { "key": "token", "value": "{{apiKey}}", "type": "string" }
-    ]
+    "bearer": [{ "key": "token", "value": "{{apiKey}}", "type": "string" }]
   },
   "item": [
     {
@@ -31,9 +29,7 @@
       "name": "Chat completion (non-streaming)",
       "request": {
         "method": "POST",
-        "header": [
-          { "key": "Content-Type", "value": "application/json" }
-        ],
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
           "raw": "{\n  \"model\": \"auto/best-coding\",\n  \"messages\": [{\"role\": \"user\", \"content\": \"Say OK.\"}],\n  \"max_tokens\": 5,\n  \"stream\": false\n}"

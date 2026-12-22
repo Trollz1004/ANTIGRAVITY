@@ -25,11 +25,11 @@ conventions (pure-function unit tests + a thin wiring assertion against
 
 - `lib/redact.mjs` — deep-redact any JSON value (unit 1, done).
 - `lib/proposals.mjs` — JSONL append + in-memory index, `{id, ts, source,
-  kind, brand, platform, title, body, scheduledFor, checks, state, history}`.
+kind, brand, platform, title, body, scheduledFor, checks, state, history}`.
 - `lib/compliance.mjs` — parses `BANNED_WORDS`/`BANNED_SPLITS` out of
   `.githooks/pre-commit-canonical` at call time (same technique as
   `scripts/seo/post.mjs`'s `loadBannedPattern`); returns `{pass, ruleIndex,
-  matched}`, never the full list.
+matched}`, never the full list.
 - `lib/copy-score.mjs` — MIT-attributed reimplementation of a subset of
   SlopMonster's `tools/deslop.py` rules (vocabulary, AI-construction phrases,
   em-dash/semicolon density, invented-proof numbers) as pure JS.

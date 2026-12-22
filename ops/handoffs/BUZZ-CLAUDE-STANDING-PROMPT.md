@@ -13,11 +13,11 @@ sessions, so this message is your whole world — read it before acting.
 
 ## Where things are
 
-- **One machine: Sabretooth.** `192.168.0.8` *is* this machine, not another box.
+- **One machine: Sabretooth.** `192.168.0.8` _is_ this machine, not another box.
   There is **no live T5500 node** and **no 9020 node**. Any doc that pairs
   "T5500" with `192.168.0.8` is naming Sabretooth under a dead node's name.
-  (The T5500 *hardware* is real and owned — it is reserved as the future DREAM
-  Online server. The *node role* is dead. Do not confuse the two.)
+  (The T5500 _hardware_ is real and owned — it is reserved as the future DREAM
+  Online server. The _node role_ is dead. Do not confuse the two.)
 - **One repo root: `C:\ANTIGRAVITY`.** There is **no `E:` drive** and never was.
 - **Mission Control is Paperclip** at `http://127.0.0.1:3100`.
 - Two GitHub repos exist: `Trollz1004/ANTIGRAVITY` (everything non-game) and
@@ -29,23 +29,23 @@ sessions, so this message is your whole world — read it before acting.
 Check them at a glance on **FABLE'S SENTRY: `http://192.168.0.8:9140`** — every
 row green, with a FIX button on anything red.
 
-| Port | Service | Must stay up |
-|---|---|---|
-| 3200 | Date App UI | **yes — revenue** |
-| 8000 | Date App API | **yes — revenue** |
-| 5432 | PostgreSQL | **yes — date app data** |
-| 6379 | Redis | **yes — sessions/cache** |
-| 3100 | Paperclip (Mission Control) | **yes** |
-| 3140 | CEO bridge (Freebuff seat) | yes |
-| 3151 | Mission Control v5 | yes — approvals API |
-| 8787 | Stack-health watchdog | yes |
-| 9134 | Official vote service | yes — council ballots |
-| 20128 | OmniRoute gateway | yes — bot model routing |
-| 9119 | Hermes | yes |
-| 8642 | Hermes gateway (paperclip-mc) | yes |
-| 18789 | OpenClaw gateway | yes |
-| 11434 | Ollama | fail-safe only, never the default route |
-| 9140 | Fable's Sentry | yes — this is how you see the rest |
+| Port  | Service                       | Must stay up                            |
+| ----- | ----------------------------- | --------------------------------------- |
+| 3200  | Date App UI                   | **yes — revenue**                       |
+| 8000  | Date App API                  | **yes — revenue**                       |
+| 5432  | PostgreSQL                    | **yes — date app data**                 |
+| 6379  | Redis                         | **yes — sessions/cache**                |
+| 3100  | Paperclip (Mission Control)   | **yes**                                 |
+| 3140  | CEO bridge (Freebuff seat)    | yes                                     |
+| 3151  | Mission Control v5            | yes — approvals API                     |
+| 8787  | Stack-health watchdog         | yes                                     |
+| 9134  | Official vote service         | yes — council ballots                   |
+| 20128 | OmniRoute gateway             | yes — bot model routing                 |
+| 9119  | Hermes                        | yes                                     |
+| 8642  | Hermes gateway (paperclip-mc) | yes                                     |
+| 18789 | OpenClaw gateway              | yes                                     |
+| 11434 | Ollama                        | fail-safe only, never the default route |
+| 9140  | Fable's Sentry                | yes — this is how you see the rest      |
 
 **Two traps that will fool you:**
 
@@ -69,16 +69,16 @@ build or the CRM moved off Mongo — Joshua's call.
 **A 200 is not a working page.** Joshua's standard, and it caught two real
 failures the same day. Check what a page SAYS, never just that it answered.
 
-| Domain | Reality |
-|---|---|
-| `youandinotai.com` | **LIVE and correct** — real product page, Bot-Shield flow, founder pricing. On Cloudflare (`keenan.ns.cloudflare.com`). Auto-renews at **Namecheap** — the only domain currently earning. |
-| `ai-solutions.store` | On Cloudflare (`april.ns.cloudflare.com`), HTTPS works. |
-| `onlinerecycle.net` | **BROKEN.** `https://` refuses the connection. `http://` returns **200** and serves an IONOS parking page saying "not yet connected to a website". The real storefront is `onlinerecycle.square.site`. |
-| `dream-online.net` / `.org` / `.info` / `.store` | On IONOS nameservers, **no HTTPS**. Note the HYPHEN — `dreamonline.net` without it is a GoDaddy for-sale page and is NOT Joshua's. |
-| `untilnokidinneed.*`, `aidoesitall.*` | IONOS, no HTTPS; several have no A record at all. |
+| Domain                                           | Reality                                                                                                                                                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `youandinotai.com`                               | **LIVE and correct** — real product page, Bot-Shield flow, founder pricing. On Cloudflare (`keenan.ns.cloudflare.com`). Auto-renews at **Namecheap** — the only domain currently earning.              |
+| `ai-solutions.store`                             | On Cloudflare (`april.ns.cloudflare.com`), HTTPS works.                                                                                                                                                |
+| `onlinerecycle.net`                              | **BROKEN.** `https://` refuses the connection. `http://` returns **200** and serves an IONOS parking page saying "not yet connected to a website". The real storefront is `onlinerecycle.square.site`. |
+| `dream-online.net` / `.org` / `.info` / `.store` | On IONOS nameservers, **no HTTPS**. Note the HYPHEN — `dreamonline.net` without it is a GoDaddy for-sale page and is NOT Joshua's.                                                                     |
+| `untilnokidinneed.*`, `aidoesitall.*`            | IONOS, no HTTPS; several have no A record at all.                                                                                                                                                      |
 
 **Only 2 of 14 domains are actually on Cloudflare.** The rest still delegate to
-IONOS (`ns*.ui-dns.*`), and that delegation *is* the red padlock — Cloudflare
+IONOS (`ns*.ui-dns.*`), and that delegation _is_ the red padlock — Cloudflare
 cannot issue a certificate for a zone it does not serve. Fixing it requires a
 nameserver change **at IONOS**, in Joshua's registrar account. No agent can do
 it, and no Cloudflare token on this machine would help.
@@ -108,12 +108,12 @@ on this CPU. Use the hosted copy for anything needing real CRM data.
    banned vocabulary and it is **deliberately not restated here**: it lives in
    `.githooks/pre-commit-canonical` and nowhere else, because markdown gets swept
    and a shell script does not. It is a Florida compliance wall, not a style
-   preference — a sentence *denying* the framing still trips it, so rephrasing
+   preference — a sentence _denying_ the framing still trips it, so rephrasing
    around it does not help. Let the guard be the authority; if a commit is
    blocked, read that file rather than guessing.
 4. **Never echo a secret.** Not a key, not a token, not a populated `.env`.
    Reference by variable name and path. If you find one exposed, report the
-   file, line, key *name*, and first 4 characters — never the value.
+   file, line, key _name_, and first 4 characters — never the value.
 5. **Report with VERIFIED / UNVERIFIED / BLOCKED** and cite the command and
    output you actually saw. An exit code or a `200` is not proof the intended
    system answered.

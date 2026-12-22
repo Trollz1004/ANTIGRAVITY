@@ -1,14 +1,5 @@
 import React from 'react';
-import {
-  Layers,
-  Settings,
-  Shield,
-  Maximize2,
-  Minimize2,
-  X,
-  Store,
-  CheckCircle2,
-} from 'lucide-react';
+import { Layers, Settings, Shield, Maximize2, Minimize2, X, Store, CheckCircle2 } from 'lucide-react';
 import { WorkstationMode } from '../types';
 
 interface TitleBarProps {
@@ -38,21 +29,13 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             title="Exit to Store"
             className="h-3 w-3 rounded-full bg-[#ef4444] hover:brightness-125 transition-all"
           />
-          <button
-            title="Minimize"
-            className="h-3 w-3 rounded-full bg-[#f59e0b] hover:brightness-125 transition-all"
-          />
-          <button
-            title="Maximize"
-            className="h-3 w-3 rounded-full bg-[#10b981] hover:brightness-125 transition-all"
-          />
+          <button title="Minimize" className="h-3 w-3 rounded-full bg-[#f59e0b] hover:brightness-125 transition-all" />
+          <button title="Maximize" className="h-3 w-3 rounded-full bg-[#10b981] hover:brightness-125 transition-all" />
         </div>
 
         <div className="flex items-center gap-2">
           <Layers className="h-4 w-4 text-[#00d4ff]" />
-          <span className="font-bold text-xs tracking-tight text-white">
-            OpusPawClaw
-          </span>
+          <span className="font-bold text-xs tracking-tight text-white">OpusPawClaw</span>
           <span className="rounded bg-[#1e293b] px-1.5 py-0.5 text-[10px] font-mono text-[#94a3b8] uppercase">
             {currentMode} mode
           </span>
@@ -79,8 +62,8 @@ export const TitleBar: React.FC<TitleBarProps> = ({
             licenseTier === 'pro'
               ? 'bg-[#00d4ff]/15 text-[#00d4ff] border border-[#00d4ff]/30'
               : licenseTier === 'enterprise'
-              ? 'bg-[#ffb300]/15 text-[#ffb300] border border-[#ffb300]/30'
-              : 'bg-[#1e293b] text-[#94a3b8]'
+                ? 'bg-[#ffb300]/15 text-[#ffb300] border border-[#ffb300]/30'
+                : 'bg-[#1e293b] text-[#94a3b8]'
           }`}
         >
           {licenseTier}

@@ -1,9 +1,9 @@
 ---
-title: "Dating in Los Angeles without bots"
-description: "Dating in Los Angeles without bots. Complete one timed question and a $1 Bot-Shield check on YouAndINotAI and join the USA group chat for 18+ adults."
+title: 'Dating in Los Angeles without bots'
+description: 'Dating in Los Angeles without bots. Complete one timed question and a $1 Bot-Shield check on YouAndINotAI and join the USA group chat for 18+ adults.'
 date: 2026-10-01
-city: "Los Angeles"
-canonical: "https://youandinotai.com/cities/los-angeles/"
+city: 'Los Angeles'
+canonical: 'https://youandinotai.com/cities/los-angeles/'
 ---
 
 # Dating in Los Angeles without bots

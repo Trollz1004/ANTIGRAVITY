@@ -79,12 +79,7 @@ In your components that currently use safety features, replace imports:
 
 ```javascript
 // Before
-import {
-  SafetyDrawer,
-  ReportForm,
-  BlockConfirmationDialog,
-  SafetyTipBanner,
-} from './components';
+import { SafetyDrawer, ReportForm, BlockConfirmationDialog, SafetyTipBanner } from './components';
 
 // After
 import {
@@ -113,7 +108,7 @@ safetyService.loadOfflineActions();
 import { safetyService } from '../lib/safetyService';
 
 useEffect(() => {
-  const unsubscribe = safetyService.subscribe(event => {
+  const unsubscribe = safetyService.subscribe((event) => {
     // Handle safety events (notifications, updates, etc.)
     console.log('Safety event:', event);
   });

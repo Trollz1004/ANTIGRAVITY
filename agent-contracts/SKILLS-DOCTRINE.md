@@ -1,9 +1,6 @@
 AI-MANDATORY use of skills per task given and sub agents used ----YOU DO NOT JUST LOAD 1 you load all skills for each task below on top of any other mandatory load on all session start skills !!!!!!
 
-Ref:https://www.skills.sh/topic 
-
-
-
+Ref:https://www.skills.sh/topic
 
 Testing skills
 Testing skills give your agent the frameworks to write meaningful tests rather than boilerplate coverage — TDD loops, Playwright automation, end-to-end verification passes, and React component testing patterns.
@@ -46,9 +43,7 @@ Control a live browser via the Playwright CLI to record, inspect, and replay int
 Works with your agent
 Testing skills are compatible with Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, Codex, Gemini CLI, and all agents that support the skills CLI.
 
-
-
-**********
+---
 
 skills
 /
@@ -176,9 +171,7 @@ Design and write lead magnets matched to audience intent
 Works with your agent
 Marketing skills are compatible with Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, Codex, Gemini CLI, and all agents that support the skills CLI.
 
-
-
-***************
+---
 
 skills
 /
@@ -233,10 +226,7 @@ Building on Vercel? Several of these ship together as a single plugin — npx pl
 Works with your agent
 React skills are compatible with Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, Codex, Gemini CLI, and all agents that support the skills CLI.
 
-
-
-***************
-
+---
 
 skills
 /
@@ -339,9 +329,7 @@ Emil Kowalski's design engineering principles covering motion, detail, and craft
 Works with your agent
 Design & UI skills are compatible with Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, Codex, Gemini CLI, and all agents that support the skills CLI.
 
-
-*********
-
+---
 
 skills
 /
@@ -394,9 +382,7 @@ Expo SDK upgrade guide covering breaking changes, native module compatibility, a
 Works with your agent
 Mobile skills are compatible with Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, Codex, Gemini CLI, and all agents that support the skills CLI.
 
-
-
-***************
+---
 
 skills
 /
@@ -520,11 +506,7 @@ Ralph loop implementation with agent mode for sustained autonomous task completi
 Works with your agent
 Agent workflows skills are compatible with Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, Codex, Gemini CLI, and all agents that support the skills CLI.
 
-
-
-***********************************************
-
-
+---
 
 skills
 /
@@ -615,11 +597,7 @@ Drizzle ORM: type-safe schemas, migrations, and queries with end-to-end TypeScri
 Works with your agent
 Databases skills are compatible with Claude Code, Cursor, GitHub Copilot, Windsurf, Cline, Codex, Gemini CLI, and all agents that support the skills CLI.
 
-
-***********
-
-
-
+---
 
 - House rules: `docs/house/HOUSE-MOTION-RULE.md` and `docs/standards/AGENT-STANDARD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).

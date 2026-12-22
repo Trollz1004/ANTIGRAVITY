@@ -1,6 +1,6 @@
 # News-Droid — “Yesterday’s News Today”
 
-*This product copy is AI-generated.*
+_This product copy is AI-generated._
 
 ## What It Is
 
@@ -21,10 +21,10 @@ News-Droid is an automated news digest service. It collects previously published
 
 ## Pricing
 
-| Plan | Price | Billing |
-|------|-------|---------|
+| Plan     | Price      | Billing            |
+| -------- | ---------- | ------------------ |
 | Standard | $8 / month | Monthly via Stripe |
-| Annual | $80 / year | Yearly via Stripe |
+| Annual   | $80 / year | Yearly via Stripe  |
 
 All payments are processed exclusively through **Stripe**. We do not accept any other payment method.
 
@@ -38,4 +38,4 @@ Subscribe in under a minute. Cancel anytime from your Stripe billing portal.
 
 ---
 
-*Content on this page is AI-generated. News-Droid is a product offering; no claims are made beyond the features described above.*
+_Content on this page is AI-generated. News-Droid is a product offering; no claims are made beyond the features described above._

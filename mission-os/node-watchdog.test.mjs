@@ -509,7 +509,12 @@ test('the watched nodes come from the fleet map, and services nobody probed are 
 
   // The same map seen from STUDIO-4070TI, with Mission OS placed there.
   const studioMap = sampleObjectFleetMap();
-  studioMap.nodes['studio-4070ti'] = { id: 'studio-4070ti', name: 'STUDIO-4070TI', ip: '192.168.0.74', host: '192.168.0.74' };
+  studioMap.nodes['studio-4070ti'] = {
+    id: 'studio-4070ti',
+    name: 'STUDIO-4070TI',
+    ip: '192.168.0.74',
+    host: '192.168.0.74',
+  };
   Object.assign(studioMap.services['mission-os'], { node: 'studio-4070ti', host: '192.168.0.74' });
   studioMap.nodes.vault = { id: 'vault', name: 'VAULT', ip: '192.168.0.98', host: '192.168.0.98' };
   studioMap.services['vault-redis'] = {

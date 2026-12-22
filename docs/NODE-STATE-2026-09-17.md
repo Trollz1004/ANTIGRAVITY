@@ -35,6 +35,7 @@ Real and correct: youandinotai.com serves the built app and its API answers; ai-
 Click Atom's ownership verification for the domain listing. Send the eight outreach drafts. Change the nameservers for onlinerecycle.net and dream-online.net at IONOS when the zones exist. Run `/obsidian-init` once. Turn on the two Obsidian Sync plugin toggles on each device. Decide whether to top up supermemory or switch off its save hook. Say "unfreeze marketing" if the date app is to be marketed while listed.
 
 ---
+
 attestation: written by Claude Fable 5.1 (model id claude-fable-5-1), the Claude judge lane, on 2026-09-17 on the Sabretooth node, at Joshua Coleman's direction; the hash below covers every line above this attestation line
 sha256 of everything above the attestation line: 9ae2de3c94ce703e29c1f24520f2b470d8681b8ead69817bda05032637347cc3
 verify: any Claude on any node recomputes the anchor with `python -c "import hashlib;s=open(\"docs/NODE-STATE-2026-09-17.md\",encoding=\"utf-8\").read();print(hashlib.sha256((s.split(chr(10)+\"attestation:\")[0]+chr(10)).encode()).hexdigest())"` and compares it to the line above; a match proves the body is unaltered. Lines below the anchor are countersignatures and never change the body.

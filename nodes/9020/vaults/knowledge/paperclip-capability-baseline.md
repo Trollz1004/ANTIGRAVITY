@@ -11,14 +11,14 @@ All [[node-9020]] agents inherit these through Paperclip tool connections (compa
 
 ## Tool connections (Paperclip → MCP)
 
-| Connection | Transport | Health |
-|---|---|---|
-| brain-mcp | local_stdio (template `brain-mcp`) | ok |
-| mission-mcp | local_stdio (template `mission-mcp`) | ok |
-| antigravity-files | local_stdio (template `antigravity-files`) | ok |
-| playwright | local_stdio (template `playwright-mcp`) | ok |
-| omniroute | mcp_remote `:20128/api/mcp/stream` | needs API-key secret binding (UI) |
-| supabase | mcp_remote | needs OAuth reconnect (UI) |
+| Connection        | Transport                                  | Health                            |
+| ----------------- | ------------------------------------------ | --------------------------------- |
+| brain-mcp         | local_stdio (template `brain-mcp`)         | ok                                |
+| mission-mcp       | local_stdio (template `mission-mcp`)       | ok                                |
+| antigravity-files | local_stdio (template `antigravity-files`) | ok                                |
+| playwright        | local_stdio (template `playwright-mcp`)    | ok                                |
+| omniroute         | mcp_remote `:20128/api/mcp/stream`         | needs API-key secret binding (UI) |
+| supabase          | mcp_remote                                 | needs OAuth reconnect (UI)        |
 
 Company: ANTIGRAVITY Marketing Co (`92223de0`). Connections installed company-wide → every agent's runtime receives them (`buildPaperclipRuntimeMcpServers`).
 

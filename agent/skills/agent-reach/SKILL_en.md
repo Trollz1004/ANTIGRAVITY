@@ -19,6 +19,7 @@ metadata:
 # Agent Reach — internet capability router
 
 > **TRUST & SOURCE GATE (MANDATORY — `docs/standards/AGENT-STANDARD.md` §8)**:
+>
 > - **Who may run this skill**: Only **Claude (Opus, Fable)** and **Gemini (Argon)** may run `agent-reach` — **never Hermes (`OPSis`), Free Claude Code, or any local model**.
 > - **Sources ON**: Reddit, Hacker News, GitHub, and X through their official APIs.
 > - **YouTube source OFF (`youtube: false`)**: The YouTube source and any downloader (`yt-dlp`, `youtube-dl`, `opencli youtube`) are permanently switched **OFF** for every agent and every node.
@@ -35,15 +36,15 @@ metadata:
 
 ## Routing table
 
-| User intent | Category | Details |
-|---------|------|---------|
-| Web / code search | search | [references/search.md](references/search.md) |
-| Twitter / Reddit / V2EX | social | [references/social.md](references/social.md) |
-| Jobs / LinkedIn | career | [references/career.md](references/career.md) |
-| GitHub / code | dev | [references/dev.md](references/dev.md) |
-| Web pages / articles / RSS | web | [references/web.md](references/web.md) |
-| Video / podcast transcripts (YouTube OFF) | video | [references/video.md](references/video.md) |
-| Xueqiu / stock quotes | finance | [references/finance.md](references/finance.md) |
+| User intent                               | Category | Details                                        |
+| ----------------------------------------- | -------- | ---------------------------------------------- |
+| Web / code search                         | search   | [references/search.md](references/search.md)   |
+| Twitter / Reddit / V2EX                   | social   | [references/social.md](references/social.md)   |
+| Jobs / LinkedIn                           | career   | [references/career.md](references/career.md)   |
+| GitHub / code                             | dev      | [references/dev.md](references/dev.md)         |
+| Web pages / articles / RSS                | web      | [references/web.md](references/web.md)         |
+| Video / podcast transcripts (YouTube OFF) | video    | [references/video.md](references/video.md)     |
+| Xueqiu / stock quotes                     | finance  | [references/finance.md](references/finance.md) |
 
 ## Zero-config quick commands
 

@@ -5,7 +5,6 @@
   <sub><i>Nothing stops the wheel like the plan.</i> #TeamClaudeForLife · #OfficiallyUnOfficial<br/>Unofficial fan tribute. Not affiliated with or endorsed by Anthropic, Google, xAI or OpenAI.</sub>
 </p>
 
-
 The app code lives here: `domains/youandinotai.com/backend` (FastAPI +
 Postgres + Redis, moved from `backend/fastapi-app`) and
 `domains/youandinotai.com/frontend` (React, moved from `frontend/react-app`),

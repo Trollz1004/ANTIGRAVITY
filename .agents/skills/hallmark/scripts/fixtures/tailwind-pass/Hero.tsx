@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState } from 'react';
 
 type HeroProps = { onStart?: () => void; readings: Array<{ id: string; label: string }> };
 
@@ -23,7 +23,9 @@ export function Hero({ onStart, readings }: HeroProps) {
         </button>
         <ul className="mt-8 space-y-2">
           {readings.map((r) => (
-            <li key={r.id} className="text-sm text-muted">{r.label}</li>
+            <li key={r.id} className="text-sm text-muted">
+              {r.label}
+            </li>
           ))}
         </ul>
       </div>

@@ -1,9 +1,9 @@
-import { useState, useEffect } from "react";
-import axios from "axios";
-import { 
-  Share2, 
-  Plus, 
-  Copy, 
+import { useState, useEffect } from 'react';
+import axios from 'axios';
+import {
+  Share2,
+  Plus,
+  Copy,
   Check,
   Facebook,
   Instagram,
@@ -12,22 +12,16 @@ import {
   Users,
   ExternalLink,
   Loader2,
-  Link as LinkIcon
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Link as LinkIcon,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Dialog,
   DialogContent,
@@ -36,8 +30,8 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-} from "@/components/ui/dialog";
-import { toast } from "sonner";
+} from '@/components/ui/dialog';
+import { toast } from 'sonner';
 
 const API = `${process.env.REACT_APP_BACKEND_URL}/api`;
 
@@ -49,25 +43,25 @@ const PLATFORM_ICONS = {
 };
 
 const PLATFORM_COLORS = {
-  facebook: "bg-blue-100 text-blue-700 border-blue-200",
-  instagram: "bg-pink-100 text-pink-700 border-pink-200",
-  twitter: "bg-sky-100 text-sky-700 border-sky-200",
-  linkedin: "bg-indigo-100 text-indigo-700 border-indigo-200",
+  facebook: 'bg-blue-100 text-blue-700 border-blue-200',
+  instagram: 'bg-pink-100 text-pink-700 border-pink-200',
+  twitter: 'bg-sky-100 text-sky-700 border-sky-200',
+  linkedin: 'bg-indigo-100 text-indigo-700 border-indigo-200',
 };
 
 export default function SocialCapture() {
   const [captures, setCaptures] = useState([]);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState(null);
-  
+
   // Form state
   const [dialogOpen, setDialogOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [newCapture, setNewCapture] = useState({
-    platform: "facebook",
-    campaign_name: "",
-    form_fields: ["name", "email"],
-    redirect_url: "",
+    platform: 'facebook',
+    campaign_name: '',
+    form_fields: ['name', 'email'],
+    redirect_url: '',
   });
 
   const fetchData = async () => {
@@ -76,8 +70,8 @@ export default function SocialCapture() {
       const res = await axios.get(`${API}/social-capture`);
       setCaptures(res.data);
     } catch (error) {
-      console.error("Error fetching data:", error);
-      toast.error("Failed to load social captures");
+      console.error('Error fetching data:', error);
+      toast.error('Failed to load social captures');
     } finally {
       setLoading(false);
     }
@@ -89,24 +83,24 @@ export default function SocialCapture() {
 
   const handleCreateCapture = async () => {
     if (!newCapture.campaign_name) {
-      toast.error("Please enter a campaign name");
+      toast.error('Please enter a campaign name');
       return;
     }
 
     setSubmitting(true);
     try {
       await axios.post(`${API}/social-capture`, newCapture);
-      toast.success("Social capture created successfully!");
+      toast.success('Social capture created successfully!');
       setDialogOpen(false);
       setNewCapture({
-        platform: "facebook",
-        campaign_name: "",
-        form_fields: ["name", "email"],
-        redirect_url: "",
+        platform: 'facebook',
+        campaign_name: '',
+        form_fields: ['name', 'email'],
+        redirect_url: '',
       });
       fetchData();
     } catch (error) {
-      toast.error("Failed to create social capture");
+      toast.error('Failed to create social capture');
     } finally {
       setSubmitting(false);
     }
@@ -117,13 +111,13 @@ export default function SocialCapture() {
     navigator.clipboard.writeText(url);
     setCopiedId(captureId);
     setTimeout(() => setCopiedId(null), 2000);
-    toast.success("Form URL copied to clipboard!");
+    toast.success('Form URL copied to clipboard!');
   };
 
   const toggleField = (field) => {
     const fields = newCapture.form_fields;
     if (fields.includes(field)) {
-      if (field === "email") return; // Email is required
+      if (field === 'email') return; // Email is required
       setNewCapture({
         ...newCapture,
         form_fields: fields.filter((f) => f !== field),
@@ -147,9 +141,7 @@ export default function SocialCapture() {
           <h1 className="text-3xl md:text-4xl font-heading font-semibold tracking-tight text-foreground">
             Social Lead Capture
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Capture leads from social media campaigns
-          </p>
+          <p className="text-muted-foreground mt-1">Capture leads from social media campaigns</p>
         </div>
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
@@ -211,16 +203,13 @@ export default function SocialCapture() {
               <div className="space-y-2">
                 <Label>Form Fields</Label>
                 <div className="grid grid-cols-2 gap-3">
-                  {["name", "email", "phone", "city"].map((field) => (
-                    <div
-                      key={field}
-                      className="flex items-center justify-between p-3 rounded-lg border border-border"
-                    >
+                  {['name', 'email', 'phone', 'city'].map((field) => (
+                    <div key={field} className="flex items-center justify-between p-3 rounded-lg border border-border">
                       <span className="capitalize">{field}</span>
                       <Switch
                         checked={newCapture.form_fields.includes(field)}
                         onCheckedChange={() => toggleField(field)}
-                        disabled={field === "email"}
+                        disabled={field === 'email'}
                         data-testid={`field-toggle-${field}`}
                       />
                     </div>
@@ -248,7 +237,7 @@ export default function SocialCapture() {
                 className="bg-primary hover:bg-primary/90"
                 data-testid="submit-capture-btn"
               >
-                {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create"}
+                {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Create'}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -301,7 +290,9 @@ export default function SocialCapture() {
       {/* Capture Forms */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-48" />)}
+          {[...Array(3)].map((_, i) => (
+            <Skeleton key={i} className="h-48" />
+          ))}
         </div>
       ) : captures.length === 0 ? (
         <Card className="content-card">
@@ -316,18 +307,20 @@ export default function SocialCapture() {
           {captures.map((capture, index) => {
             const PlatformIcon = PLATFORM_ICONS[capture.platform] || Share2;
             return (
-              <Card 
-                key={capture.id} 
+              <Card
+                key={capture.id}
                 className="content-card hover:-translate-y-0.5 transition-all"
                 data-testid={`capture-card-${index}`}
               >
                 <CardHeader className="pb-3">
                   <div className="flex items-start justify-between">
-                    <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${PLATFORM_COLORS[capture.platform]}`}>
+                    <div
+                      className={`w-10 h-10 rounded-lg flex items-center justify-center ${PLATFORM_COLORS[capture.platform]}`}
+                    >
                       <PlatformIcon className="w-5 h-5" />
                     </div>
-                    <Badge className={capture.active ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-700"}>
-                      {capture.active ? "Active" : "Inactive"}
+                    <Badge className={capture.active ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-700'}>
+                      {capture.active ? 'Active' : 'Inactive'}
                     </Badge>
                   </div>
                   <CardTitle className="font-heading text-lg mt-3">{capture.campaign_name}</CardTitle>
@@ -339,7 +332,7 @@ export default function SocialCapture() {
                       <span className="text-muted-foreground">Leads Captured</span>
                       <span className="font-semibold text-lg">{capture.leads_captured}</span>
                     </div>
-                    
+
                     <div className="flex flex-wrap gap-1">
                       {capture.form_fields.map((field) => (
                         <Badge key={field} variant="outline" className="badge-muted text-xs">
@@ -392,21 +385,27 @@ export default function SocialCapture() {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="space-y-2">
-              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">1</div>
+              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
+                1
+              </div>
               <h4 className="font-medium">Create Capture Form</h4>
               <p className="text-sm text-muted-foreground">
                 Click "Create Capture Form" and select your platform and fields.
               </p>
             </div>
             <div className="space-y-2">
-              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">2</div>
+              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
+                2
+              </div>
               <h4 className="font-medium">Connect to Ads</h4>
               <p className="text-sm text-muted-foreground">
                 Use the form endpoint URL in your Facebook/Instagram lead ads webhook.
               </p>
             </div>
             <div className="space-y-2">
-              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">3</div>
+              <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center text-primary font-semibold">
+                3
+              </div>
               <h4 className="font-medium">Auto-Capture Leads</h4>
               <p className="text-sm text-muted-foreground">
                 Leads are automatically added to your CRM with source tracking.

@@ -4,7 +4,19 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useLocation } from 'wouter';
-import { Bot, Brain, Sparkles, Search, Zap, Code2, MessageSquare, BarChart3, Radio, Shield, Server } from 'lucide-react';
+import {
+  Bot,
+  Brain,
+  Sparkles,
+  Search,
+  Zap,
+  Code2,
+  MessageSquare,
+  BarChart3,
+  Radio,
+  Shield,
+  Server,
+} from 'lucide-react';
 
 const providerIcons: Record<string, React.ElementType> = {
   manus: Bot,
@@ -139,7 +151,9 @@ export default function Home() {
                   </div>
                   <p className="mt-3 text-xs text-muted-foreground">
                     Last seen:{' '}
-                    {integration.lastSeen ? new Date(integration.lastSeen).toLocaleString() : 'No verified response yet'}
+                    {integration.lastSeen
+                      ? new Date(integration.lastSeen).toLocaleString()
+                      : 'No verified response yet'}
                   </p>
                 </CardContent>
               </Card>

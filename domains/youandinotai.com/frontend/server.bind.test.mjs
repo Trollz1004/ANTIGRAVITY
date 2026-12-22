@@ -149,7 +149,10 @@ test(
         // Public route (youandinotai.com): light and counts only, never names or file paths.
         assert.equal('missingEnv' in healthBody, false);
         assert.equal('driftedFiles' in healthBody, false);
-        assert.equal(JSON.stringify(healthBody).includes('FLEET_SHARED_TOKEN'), false);
+        assert.equal(
+          JSON.stringify(healthBody).includes('FLEET_SHARED_TOKEN'),
+          false
+        );
         assert.equal(typeof healthBody.missingEnvCount, 'number');
 
         const apiHealth = await fetch(`http://${LOOPBACK}:${port}/api/health`);
@@ -167,7 +170,10 @@ test(
           );
         } else {
           assert.equal('missingEnv' in apiHealthBody, false);
-          assert.equal(JSON.stringify(apiHealthBody).includes('FLEET_SHARED_TOKEN'), false);
+          assert.equal(
+            JSON.stringify(apiHealthBody).includes('FLEET_SHARED_TOKEN'),
+            false
+          );
           assert.equal(apiHealthBody.missingEnvCount, 1);
           assert.equal(apiHealthBody.nodeLight, 'amber');
         }
@@ -206,11 +212,21 @@ test('youandinotai frontend server preloads manifest/drift outside /health handl
 });
 
 test('tab-dateapp-api.ps1 warns and uses DATEAPP_API_HOST when FLEET_SHARED_TOKEN is missing instead of exiting', () => {
-  const apiLauncherPath = path.resolve(HERE, '..', '..', '..', 'scripts', 'fables-house', 'tab-dateapp-api.ps1');
+  const apiLauncherPath = path.resolve(
+    HERE,
+    '..',
+    '..',
+    '..',
+    'scripts',
+    'fables-house',
+    'tab-dateapp-api.ps1'
+  );
   const src = fs.readFileSync(apiLauncherPath, 'utf8');
   assert.doesNotMatch(src, /Refusing to bind/);
 
-  const match = src.match(/\$fleetToken\s*=\s*\[string\]\$env:FLEET_SHARED_TOKEN[\s\S]*?\$ApiBindHost\s*=\s*Get-FleetBindHost\s+-ServiceId\s+'dateapp-api'\s*\}/);
+  const match = src.match(
+    /\$fleetToken\s*=\s*\[string\]\$env:FLEET_SHARED_TOKEN[\s\S]*?\$ApiBindHost\s*=\s*Get-FleetBindHost\s+-ServiceId\s+'dateapp-api'\s*\}/
+  );
   assert.ok(match, 'Expected bind resolution block in tab-dateapp-api.ps1');
 
   const psSnippet = [
@@ -224,15 +240,34 @@ test('tab-dateapp-api.ps1 warns and uses DATEAPP_API_HOST when FLEET_SHARED_TOKE
 
   const res = spawnSync(
     'powershell',
-    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-Command', psSnippet],
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-ExecutionPolicy',
+      'Bypass',
+      '-Command',
+      psSnippet,
+    ],
     { encoding: 'utf8', timeout: 8000 }
   );
-  assert.equal(res.status, 0, `Expected exit 0, got ${res.status}: ${res.stdout} ${res.stderr}`);
+  assert.equal(
+    res.status,
+    0,
+    `Expected exit 0, got ${res.status}: ${res.stdout} ${res.stderr}`
+  );
   assert.match(`${res.stdout}\n${res.stderr}`, /WARNING:/i);
   assert.match(res.stdout, /BIND_HOST=0\.0\.0\.0/);
 });
 test('tab-dateapp.cmd HOST value is accepted by resolveFrontendBind with no FLEET_SHARED_TOKEN', () => {
-  const cmdPath = path.resolve(HERE, '..', '..', '..', 'scripts', 'fables-house', 'tab-dateapp.cmd');
+  const cmdPath = path.resolve(
+    HERE,
+    '..',
+    '..',
+    '..',
+    'scripts',
+    'fables-house',
+    'tab-dateapp.cmd'
+  );
   const cmdSrc = fs.readFileSync(cmdPath, 'utf8');
   const match = cmdSrc.match(/^\s*set\s+"HOST=([^"\r\n]+)"/im);
   assert.ok(match, 'tab-dateapp.cmd must set HOST');
@@ -260,7 +295,11 @@ test(
     const hadDistIndex = fs.existsSync(distIndex);
     if (!hadDistIndex) {
       fs.mkdirSync(distDir, { recursive: true });
-      fs.writeFileSync(distIndex, '<!doctype html><html><body>stub</body></html>\n', 'utf8');
+      fs.writeFileSync(
+        distIndex,
+        '<!doctype html><html><body>stub</body></html>\n',
+        'utf8'
+      );
     }
 
     const port = await getFreePort();
@@ -325,7 +364,14 @@ test(
   }
 );
 test('start-mission-control.ps1 resolves mission-os/server.mjs for port 3130 with WindowStyle Hidden and loopback bind when token is missing', () => {
-  const launcherPath = path.resolve(HERE, '..', '..', '..', 'scripts', 'start-mission-control.ps1');
+  const launcherPath = path.resolve(
+    HERE,
+    '..',
+    '..',
+    '..',
+    'scripts',
+    'start-mission-control.ps1'
+  );
   const src = fs.readFileSync(launcherPath, 'utf8');
   assert.match(src, /mission-os[\\/]server\.mjs/);
   assert.match(src, /-WindowStyle\s+Hidden/);

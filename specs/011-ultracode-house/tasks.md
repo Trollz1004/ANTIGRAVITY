@@ -7,13 +7,13 @@ done. `[ ]` means the judge lane owns it, or only the node can do it.
 
 ## Story 1 - The one map skill (P1)
 
-- [X] T001 `.agents/skills/ultracode-house/SKILL.md`: frontmatter with `name`
+- [x] T001 `.agents/skills/ultracode-house/SKILL.md`: frontmatter with `name`
       and an always-load `description`; ten sections in order (read first,
       nodes, dashboards, lanes, MCP, brains and memory, journals, rulings
       digest, token savers, Joshua's open clicks); caveman style; 240 lines or
       fewer; the repo file behind each fact named inline; the disk-wins rule
       stated.
-- [X] T002 `mission-control/tests/ultracode-house-skill.test.js`: the coverage
+- [x] T002 `mission-control/tests/ultracode-house-skill.test.js`: the coverage
       test. It imports `NODES` and `SERVICES` (`lib/nodes.mjs`), `BRIDGE_IDS`
       (`lib/bridges.mjs`), `HARNESSES` (`lib/fleet.mjs`) and `MCP_TOOL_NAMES`
       (`lib/mcp-server.mjs`) and fails when the skill omits a node address, a
@@ -32,40 +32,40 @@ done. `[ ]` means the judge lane owns it, or only the node can do it.
 
 ## Story 2 - The Board Room tab in Driftus (P2)
 
-- [X] T010 `mission-control/lib/lanes.mjs`: the registry of nine lanes (claude,
+- [x] T010 `mission-control/lib/lanes.mjs`: the registry of nine lanes (claude,
       codex, hermes, opencode, openclaw, gemini, emergent, genspark, buzz) with
       role, how each connects, nodes, bridge id, fleet id and journal path;
       `joinLaneStatus` joins the live bridge and fleet rows and probes nothing.
-- [X] T011 `mission-control/tests/lanes.test.js`: registry shape, the join
+- [x] T011 `mission-control/tests/lanes.test.js`: registry shape, the join
       order (bridge row, then fleet row, then NOT CONFIGURED with a reason),
       Emergent never UP, Gemini NOT CONFIGURED, no mutation of the inputs.
-- [X] T012 `mission-control/lib/drift.mjs`: GitHub read for
+- [x] T012 `mission-control/lib/drift.mjs`: GitHub read for
       `Trollz1004/ANTIGRAVITY` and `Trollz1004/dream-online`; DEAD, LIVE, STALE
       and WORKING in that order; lane by branch prefix; per-lane badge counts;
       `skipped` and `truncated`; NOT CONFIGURED without `GITHUB_TOKEN`; DOWN per
       repository on an error; 5-minute cache that never holds an error;
       injected `fetch` and clock.
-- [X] T013 `mission-control/tests/drift.test.js`: a fake GitHub with every
+- [x] T013 `mission-control/tests/drift.test.js`: a fake GitHub with every
       state, the request URLs and headers, call counts for the cache, the
       no-token case (zero requests), a 403 making one repository DOWN while the
       other stays up, the orphan branch under `skipped`.
-- [X] T014 `mission-control/server.mjs`: `GET /api/boardroom` (tracks, lanes,
+- [x] T014 `mission-control/server.mjs`: `GET /api/boardroom` (tracks, lanes,
       attestations, drift, affiliate, founderBoard, cloud address, timestamp),
       one `buildBoardRoom` shared
       with the MCP tool, the bridge and fleet builders reused rather than
       probed again, `GITHUB_TOKEN` read from `.env` server-side, response
       redacted. No other new route.
-- [X] T015 `mission-control/tests/boardroom-routes.test.js`: the route's four
+- [x] T015 `mission-control/tests/boardroom-routes.test.js`: the route's four
       blocks, the affiliate block (wing URL, brief path and flag, terms line),
       the founder-board note, the five tracks with their ON RECORD or NOT
       CONFIGURED status, the nine attestation rows (FILED or NOT FILED against
       a fake fs), and a token value that appears nowhere in the response.
-- [X] T016 `mission-control/js/jarvis/boardroom.js` and the Board Room tab in
+- [x] T016 `mission-control/js/jarvis/boardroom.js` and the Board Room tab in
       `mission-control/index.html`: Think tank tracks, Lanes (with a trust
       column), Drift, Affiliate and Links cards; NOT CONFIGURED, DOWN and
       populated states; per-lane badge counts; the founder-board note naming
       the ClawX Board tab; no vote and no button that calls a mutating route.
-- [X] T017 `mission-control/tests/boardroom-client.test.js`: the tab renders
+- [x] T017 `mission-control/tests/boardroom-client.test.js`: the tab renders
       each state, draws no branch row for NOT CONFIGURED or DOWN, and wires no
       mutating call.
 - [ ] T018 Start JARVIS from the branch in the cloud container on a
@@ -85,22 +85,22 @@ done. `[ ]` means the judge lane owns it, or only the node can do it.
 
 ## Story 3 - The universal MCP (P3)
 
-- [X] T030 `mission-control/lib/mcp-server.mjs`: register `boardroom`,
+- [x] T030 `mission-control/lib/mcp-server.mjs`: register `boardroom`,
       `backup_health` and `house_map`; `MCP_TOOL_NAMES` grows to nine; a tool
       with no wired source answers with an error result saying so.
-- [X] T031 `mission-control/tests/mcp-server.test.js`: `tools/list` returns the
+- [x] T031 `mission-control/tests/mcp-server.test.js`: `tools/list` returns the
       nine names; each new tool answers a real call in the SDK handshake; the
       not-wired case; 503 and 401 unchanged.
-- [X] T032 `mission-control/server.mjs` wiring (`getBoardRoom`,
+- [x] T032 `mission-control/server.mjs` wiring (`getBoardRoom`,
       `getBackupHealth`, `getHouseMap`) and
       `mission-control/tests/mcp-routes.test.js`: the tools read through the
       same functions as `/api/boardroom` and `/api/backup-health`; the skill
       file is read from disk at call time and a missing file says NOT
       CONFIGURED.
 - [ ] T033 Re-run `npx vitest run tests/mcp-server.test.js
-      tests/mcp-routes.test.js` on the branch and read the count. Confirm the
+    tests/mcp-routes.test.js` on the branch and read the count. Confirm the
       three descriptions name their outputs and that no tool can change state.
-- [X] T034 Record the per-lane attach lines (Claude by
+- [x] T034 Record the per-lane attach lines (Claude by
       `claude mcp add --transport http`, Hermes, OpenCode and OpenClaw over
       Streamable HTTP with the same bearer header) as UNVERIFIED in the
       runbook, stating the transport plainly: plain HTTP on the private LAN
@@ -112,8 +112,8 @@ done. `[ ]` means the judge lane owns it, or only the node can do it.
 
 ## Story 4 - Records (P4)
 
-- [X] T040 `specs/011-ultracode-house/spec.md` and `tasks.md` (this pair).
-- [X] T041 `ops/skills/SKILLS-HUB.md`: the `ultracode-house` row.
+- [x] T040 `specs/011-ultracode-house/spec.md` and `tasks.md` (this pair).
+- [x] T041 `ops/skills/SKILLS-HUB.md`: the `ultracode-house` row.
 - [ ] T042 `mission-control/README.md`: the `GET /api/boardroom` route, the
       Board Room tab, the three new MCP tools and the env var names
       (`GITHUB_TOKEN`, `EMERGENT_WING_URL`, `JARVIS_MCP_TOKEN`), never values.
@@ -141,7 +141,7 @@ done. `[ ]` means the judge lane owns it, or only the node can do it.
       REST and MCP loopback ports, the `.acpxrc.json` note), and the secret
       patterns in `.githooks/secret-patterns.txt`. Expect zero unapproved
       loopback hits and zero hits for the other scans. Record the exact commands.
-- [X] T063 `wc -l .agents/skills/ultracode-house/SKILL.md` reports 240 or fewer
+- [x] T063 `wc -l .agents/skills/ultracode-house/SKILL.md` reports 240 or fewer
       (raised from 220 to hold the whole service registry; 222 after the follow-up).
 - [ ] T064 `package.json` and the lockfile show no new dependency (FR-003).
 - [ ] T065 Run the code-review skill on the diff. Fix findings.

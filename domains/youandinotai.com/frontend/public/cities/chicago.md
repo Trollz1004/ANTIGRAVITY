@@ -1,9 +1,9 @@
 ---
-title: "Dating in Chicago without bots"
-description: "Dating in Chicago without bots on YouAndINotAI. Every verified member completes one timed question and a $1 check before messaging or the USA group chat."
+title: 'Dating in Chicago without bots'
+description: 'Dating in Chicago without bots on YouAndINotAI. Every verified member completes one timed question and a $1 check before messaging or the USA group chat.'
 date: 2026-10-01
-city: "Chicago"
-canonical: "https://youandinotai.com/cities/chicago/"
+city: 'Chicago'
+canonical: 'https://youandinotai.com/cities/chicago/'
 ---
 
 # Dating in Chicago without bots

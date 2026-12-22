@@ -1,9 +1,9 @@
 ---
-title: "Dating in Las Vegas without bots"
-description: "Dating in Las Vegas without bots. YouAndINotAI requires one timed question and a $1 check before swiping, topic boards, or the nationwide USA group chat."
+title: 'Dating in Las Vegas without bots'
+description: 'Dating in Las Vegas without bots. YouAndINotAI requires one timed question and a $1 check before swiping, topic boards, or the nationwide USA group chat.'
 date: 2026-10-01
-city: "Las Vegas"
-canonical: "https://youandinotai.com/cities/las-vegas/"
+city: 'Las Vegas'
+canonical: 'https://youandinotai.com/cities/las-vegas/'
 ---
 
 # Dating in Las Vegas without bots

@@ -25,7 +25,8 @@ export function maskValue(v, keepFirst = 4) {
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 
 // Field names that mean "the whole value is a secret" regardless of shape.
-const SECRET_KEY_RE = /(api[_-]?key|apikey|access[_-]?token|auth[_-]?token|bearer|secret|password|passwd|pwd|session[_-]?id|sessionid|connection[_-]?string|conn[_-]?str|founder[_-]?token)/i;
+const SECRET_KEY_RE =
+  /(api[_-]?key|apikey|access[_-]?token|auth[_-]?token|bearer|secret|password|passwd|pwd|session[_-]?id|sessionid|connection[_-]?string|conn[_-]?str|founder[_-]?token)/i;
 
 // Recognisable secret shapes inside free text, with the capture group that
 // holds the sensitive part (group 0 means "the whole match").
@@ -35,11 +36,17 @@ const PATTERNS = [
   // Common vendor key prefixes: Anthropic/OpenAI/Stripe (sk-…/sk_…), GitHub
   // (ghp_/gho_/ghu_/ghs_/ghr_), Slack (xox?-), Google (AIza…), AWS (AKIA…),
   // Square (sq0…).
-  { re: /\b(sk[-_][A-Za-z0-9_-]{10,}|gh[oprsu]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{12,}|sq0[a-z]{3}-[A-Za-z0-9_-]{10,})\b/g, group: 1 },
+  {
+    re: /\b(sk[-_][A-Za-z0-9_-]{10,}|gh[oprsu]_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[A-Za-z0-9_-]{20,}|AKIA[A-Z0-9]{12,}|sq0[a-z]{3}-[A-Za-z0-9_-]{10,})\b/g,
+    group: 1,
+  },
   // Connection-string credentials: proto://user:PASSWORD@host
   { re: /([a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^:@/\s]+:)([^@/\s]+)(@)/g, group: 2 },
   // key=value / token: "value" style pairs anywhere in prose or querystrings.
-  { re: /\b((?:api[_-]?key|access[_-]?token|auth[_-]?token|secret|password|passwd|pwd|session[_-]?id|sessionid)\s*[:=]\s*"?)([A-Za-z0-9\-_.]{4,})/gi, group: 2 },
+  {
+    re: /\b((?:api[_-]?key|access[_-]?token|auth[_-]?token|secret|password|passwd|pwd|session[_-]?id|sessionid)\s*[:=]\s*"?)([A-Za-z0-9\-_.]{4,})/gi,
+    group: 2,
+  },
 ];
 
 /** Redact recognisable secret shapes and non-Joshua emails inside a plain string. */

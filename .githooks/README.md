@@ -19,4 +19,3 @@ git config core.hooksPath .githooks
 - Common API token assignment patterns in staged diffs
 
 If a commit is blocked, remove the secret from staged content and use env/vault references instead.
-

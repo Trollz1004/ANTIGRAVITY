@@ -17,14 +17,14 @@ Direct evidence that the broker had spawned nothing: Paperclip's process had exa
 
 ## Root causes, one per connector
 
-| Connector | Transport | Root cause | State |
-|---|---|---|---|
-| `brain-mcp` | local stdio | Admin template registered with `tools: []` → empty catalog | **FIXED — 8 tools** |
-| `mission-mcp` | local stdio | Same, plus `HOME` never reached the child process | **FIXED — 11 tools** |
-| `antigravity-files` | local stdio | Same | **FIXED — 14 tools** |
-| `playwright` | local stdio | Same | **FIXED — 24 tools** |
-| `omniroute` | remote HTTP | Protocol mismatch, both directions (below) | **BLOCKED** |
-| `supabase` | remote HTTP | `OAuth credentials have expired and need to be reconnected.` | **BLOCKED — needs Joshua** |
+| Connector           | Transport   | Root cause                                                   | State                      |
+| ------------------- | ----------- | ------------------------------------------------------------ | -------------------------- |
+| `brain-mcp`         | local stdio | Admin template registered with `tools: []` → empty catalog   | **FIXED — 8 tools**        |
+| `mission-mcp`       | local stdio | Same, plus `HOME` never reached the child process            | **FIXED — 11 tools**       |
+| `antigravity-files` | local stdio | Same                                                         | **FIXED — 14 tools**       |
+| `playwright`        | local stdio | Same                                                         | **FIXED — 24 tools**       |
+| `omniroute`         | remote HTTP | Protocol mismatch, both directions (below)                   | **BLOCKED**                |
+| `supabase`          | remote HTTP | `OAuth credentials have expired and need to be reconnected.` | **BLOCKED — needs Joshua** |
 
 ### The stdio four — fixed
 
@@ -62,14 +62,14 @@ The fix belongs upstream — Paperclip performing an MCP handshake before `tools
 
 ## Judge lane state (Paperclip agents)
 
-| Lane | Adapter | Model | State | Evidence |
-|---|---|---|---|---|
-| Claude Judge | `claude_local` | `claude-opus-4-8` | **running** | 7 succeeded heartbeat runs, one in flight |
-| Codex Judge | `codex_local` | `gpt-5.6-sol` | idle | 10 succeeded |
-| Grok Judge / Grok Judge 2 | `grok_local` | `grok-4.6` | idle | no failures recorded |
-| Gemini Judge | `gemini_local` | `auto` | **error** | 12 consecutive failures, `adapter_failed` |
-| OpenCode | `opencode_local` | — | error | policy, not a fault (below) |
-| ox-alpha | hermes gateway | — | error | no inference provider configured |
+| Lane                      | Adapter          | Model             | State       | Evidence                                  |
+| ------------------------- | ---------------- | ----------------- | ----------- | ----------------------------------------- |
+| Claude Judge              | `claude_local`   | `claude-opus-4-8` | **running** | 7 succeeded heartbeat runs, one in flight |
+| Codex Judge               | `codex_local`    | `gpt-5.6-sol`     | idle        | 10 succeeded                              |
+| Grok Judge / Grok Judge 2 | `grok_local`     | `grok-4.6`        | idle        | no failures recorded                      |
+| Gemini Judge              | `gemini_local`   | `auto`            | **error**   | 12 consecutive failures, `adapter_failed` |
+| OpenCode                  | `opencode_local` | —                 | error       | policy, not a fault (below)               |
+| ox-alpha                  | hermes gateway   | —                 | error       | no inference provider configured          |
 
 **Gemini Judge — `The command line is too long.`** The `gemini_local` adapter runs non-interactively with `--prompt` rather than stdin, so the whole prompt goes on the command line and hits the Windows ~8191-character limit. This is the cause behind `ANT-144` and `ANT-149`. It is an adapter-side limit, not a credential or model problem.
 

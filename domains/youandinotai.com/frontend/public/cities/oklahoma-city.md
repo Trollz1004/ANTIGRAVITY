@@ -1,9 +1,9 @@
 ---
-title: "Dating in Oklahoma City without bots"
-description: "Dating in Oklahoma City without bots. YouAndINotAI requires one timed question and a $1 check before messaging, topic boards, or the USA group chat."
+title: 'Dating in Oklahoma City without bots'
+description: 'Dating in Oklahoma City without bots. YouAndINotAI requires one timed question and a $1 check before messaging, topic boards, or the USA group chat.'
 date: 2026-10-01
-city: "Oklahoma City"
-canonical: "https://youandinotai.com/cities/oklahoma-city/"
+city: 'Oklahoma City'
+canonical: 'https://youandinotai.com/cities/oklahoma-city/'
 ---
 
 # Dating in Oklahoma City without bots

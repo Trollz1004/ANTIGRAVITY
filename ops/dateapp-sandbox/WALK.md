@@ -36,6 +36,7 @@ The scripts never print the value, the answer from Square, or any id. Safety pro
    - ZIP / postal code: any valid 5-digit code, such as `94103`
 
    Square then sends you back to `http://127.0.0.1:3460/app/verify?status=success`. If Square refuses to redirect to a 127.0.0.1 address, the payment still completes; open that page by hand.
+
 5. **Get the sandbox payment event to the local backend.** Square only sends webhooks to a public HTTPS address, and a tunnel is not allowed here, so Square's own webhook delivery **cannot** reach 127.0.0.1. Instead, run:
 
    `powershell -NoProfile -File ops\dateapp-sandbox\replay-sandbox-payment.ps1`
@@ -43,6 +44,7 @@ The scripts never print the value, the answer from Square, or any id. Safety pro
    It reads the newest completed 1 dollar payment from Square's sandbox API (read only), wraps it in the same `payment.updated` event shape Square sends, signs it the way Square signs (base64 of HMAC-SHA256 over the webhook address plus the body) with the local key from the sandbox env file, and posts it to `http://127.0.0.1:8460/api/v1/webhooks/square-payment`. Signature checking stays on: a wrong or missing signature is rejected by the same backend code production runs. You should see `Backend reply: {"event_id":"…","processed":true,"duplicate":false}`. Add `-PaymentId <id>` to replay one specific payment.
 
    Plain truth: the payment itself is real Square sandbox data, and the signature check is the real check, but the signature is made with a local key, not by Square. A Square-made signature can only arrive at a public HTTPS address.
+
 6. **Account switches on.** When Square sends you back, the verify page tries `/api/v1/verify/confirm` a few times by itself. If you have not run step 5 yet it will report that the payment is not found; that is expected in this copy, because in production Square's webhook usually arrives within seconds. After step 5 says `processed: true`, refresh `http://127.0.0.1:3460/app/verify`. It should show verified with the gold tier. The confirm call only passes when both the human check and the payment are recorded.
 7. **Account B.** Open a private browser window (separate sign-in), and repeat steps 2 to 6 with a second email, such as `b@sandbox-walk.test`.
 8. **Two test accounts chat.** In each window, finish the profile at `/app/profile`, then like the other account in Discover at `/app`. When both have liked each other the match appears at `/app/matches`. Open it (it goes to `/app/chat/<match id>`) and send a message from A; it should appear in B's window, and B's reply should appear in A's.

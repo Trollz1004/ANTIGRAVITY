@@ -9,31 +9,33 @@ One command owns the whole T5500 stack. Never hand-start individual
 services before trying the House.
 
 ## Commands
+
 - **Bring-up + report (visible, prints once, never spams):**
- `C:\ANTIGRAVITY\FABLES-HOUSE.cmd`
+  `C:\ANTIGRAVITY\FABLES-HOUSE.cmd`
 - **Single validation pass (scripting/agents):**
- `powershell -NoProfile -ExecutionPolicy Bypass -File C:\ANTIGRAVITY\scripts\fables-house\FABLES-HOUSE.ps1 -Once`
+  `powershell -NoProfile -ExecutionPolicy Bypass -File C:\ANTIGRAVITY\scripts\fables-house\FABLES-HOUSE.ps1 -Once`
 - **Silent watchdog** (already installed in shell:startup as
- `fables-house-watchdog.cmd`): hidden process, heals every 60s, writes ONLY to
- `C:\ANTIGRAVITY\logs\fables-house.log`. NEVER create a visible/console
- watchdog — Joshua's hard rule: no terminal spam, no cursor theft.
+  `fables-house-watchdog.cmd`): hidden process, heals every 60s, writes ONLY to
+  `C:\ANTIGRAVITY\logs\fables-house.log`. NEVER create a visible/console
+  watchdog — Joshua's hard rule: no terminal spam, no cursor theft.
 
 ## The stages (validation-gated, in order)
-| Stage | Port | Probe | Heal source |
-|---|---|---|---|
-| PostgreSQL | 5432 | pg_isready | `%USERPROFILE%\pgsql16` (portable, data `pgsql16-data`) |
-| Redis 8 | 6379 | PING=PONG | `%USERPROFILE%\redis-win` |
-| OmniRoute | 20128 | port | npm-global `omniroute.cmd`, DATA_DIR `~\.omniroute\data` |
-| Mission OS (OPSis) | 3130 | `/api/mos-state.json` | canonical T5500 (`192.168.0.15:3130`) control board + `/marketing` |
-| Frontend | 3200 | 200 + `assets/index-` (prod bundle, never /@vite/client) | `domains/youandinotai.com/frontend` startup launcher |
-| Backend API | 8000 | health `"db_connected":true` | backend API launcher (loads vault env) |
-| Tunnel | — | PUBLIC https://youandinotai.com 200+bundle | cloudflared `t5500-main`, config `%USERPROFILE%\.cloudflared\config.yml` |
-| Legacy coordination port (retired) | 3917 | off by ruling | retired — do not start or probe |
-| Stack Health | 8787 | 200 | optional |
-| Ollama | 11434 | port | optional; installed and answering. Fail-safe path only, never the default route |
-| Hermes | 9119 / 8643 | port | optional. **Hermes owns 9119 / 8643** on T5500 — Alienware DreamOps Bridge uses 9133 |
-| OpenClaw | 18789 | port | optional; npm-global `openclaw.cmd` |
-| Shared `ai-memory` MCP | 49374 | HTTP/SSE | fleet memory service on `192.168.0.15:49374` |
+
+| Stage                              | Port        | Probe                                                    | Heal source                                                                          |
+| ---------------------------------- | ----------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| PostgreSQL                         | 5432        | pg_isready                                               | `%USERPROFILE%\pgsql16` (portable, data `pgsql16-data`)                              |
+| Redis 8                            | 6379        | PING=PONG                                                | `%USERPROFILE%\redis-win`                                                            |
+| OmniRoute                          | 20128       | port                                                     | npm-global `omniroute.cmd`, DATA_DIR `~\.omniroute\data`                             |
+| Mission OS (OPSis)                 | 3130        | `/api/mos-state.json`                                    | canonical T5500 (`192.168.0.15:3130`) control board + `/marketing`                   |
+| Frontend                           | 3200        | 200 + `assets/index-` (prod bundle, never /@vite/client) | `domains/youandinotai.com/frontend` startup launcher                                 |
+| Backend API                        | 8000        | health `"db_connected":true`                             | backend API launcher (loads vault env)                                               |
+| Tunnel                             | —           | PUBLIC https://youandinotai.com 200+bundle               | cloudflared `t5500-main`, config `%USERPROFILE%\.cloudflared\config.yml`             |
+| Legacy coordination port (retired) | 3917        | off by ruling                                            | retired — do not start or probe                                                      |
+| Stack Health                       | 8787        | 200                                                      | optional                                                                             |
+| Ollama                             | 11434       | port                                                     | optional; installed and answering. Fail-safe path only, never the default route      |
+| Hermes                             | 9119 / 8643 | port                                                     | optional. **Hermes owns 9119 / 8643** on T5500 — Alienware DreamOps Bridge uses 9133 |
+| OpenClaw                           | 18789       | port                                                     | optional; npm-global `openclaw.cmd`                                                  |
+| Shared `ai-memory` MCP             | 49374       | HTTP/SSE                                                 | fleet memory service on `192.168.0.15:49374`                                         |
 
 A required stage that fails is retried forever — the House never advances past
 a broken stage and never closes on error. Final check: public
@@ -49,11 +51,12 @@ official sign-in (`Opus 5.5` / `Fable`, `Gemini 4 Carbon`, `GPT-6 Astra`, `GPT-6
 or scheduled workers reporting to Mission OS (`:3130`).
 
 ## Rules
+
 - All service starts are `-WindowStyle Hidden`. Nothing may steal focus.
 - Secrets: the API launcher reads `%USERPROFILE%\.antigravity-vault\` at
- runtime. Never inline secrets into the House or any launcher.
+  runtime. Never inline secrets into the House or any launcher.
 - If you change a port or add a service, update the `$Stages` array AND this
- table in the same commit.
+  table in the same commit.
 
 ## Payments record
 
@@ -63,6 +66,7 @@ or scheduled workers reporting to Mission OS (`:3130`).
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

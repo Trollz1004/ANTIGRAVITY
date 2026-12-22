@@ -12,35 +12,31 @@
  *
  * CLI: node engine.js --way <id> [--state <dir>] [--inbox <dir>]
  */
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import { WAYS, BRAND_TAG } from "./data.js";
-import { pick } from "../dateapp-marketing-engine/rotation.js";
+import { WAYS, BRAND_TAG } from './data.js';
+import { pick } from '../dateapp-marketing-engine/rotation.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const DEFAULT_STATE_DIR = path.join(__dirname, "state");
-const DEFAULT_INBOX_DIR = path.join(__dirname, "..", "..", "ops", "marketing-inbox");
+const DEFAULT_STATE_DIR = path.join(__dirname, 'state');
+const DEFAULT_INBOX_DIR = path.join(__dirname, '..', '..', 'ops', 'marketing-inbox');
 
 const WINDOW = 6; // 3 picks x 2 days before reuse
 
-const OPENINGS = [
-  "Draft angle:",
-  "Working idea:",
-  "Test concept:",
-];
+const OPENINGS = ['Draft angle:', 'Working idea:', 'Test concept:'];
 
 const CLOSERS = [
-  "Human-first, no AI filler.",
-  "Real humans only — the product promise, in practice.",
-  "Ground it in a real city scene before posting.",
+  'Human-first, no AI filler.',
+  'Real humans only — the product promise, in practice.',
+  'Ground it in a real city scene before posting.',
 ];
 
 function loadState(file) {
   try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
   } catch {
     return { cursor: 0, recent: [] };
   }
@@ -48,7 +44,7 @@ function loadState(file) {
 
 function saveState(file, state) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(state, null, 2), "utf8");
+  fs.writeFileSync(file, JSON.stringify(state, null, 2), 'utf8');
 }
 
 /**
@@ -59,7 +55,7 @@ function saveState(file, state) {
 export function runWay(wayId, { inboxDir = DEFAULT_INBOX_DIR, stateDir = DEFAULT_STATE_DIR, now = new Date() } = {}) {
   const way = WAYS.find((w) => w.id === wayId);
   if (!way) {
-    throw new Error(`unknown way: ${wayId} (known: ${WAYS.map((w) => w.id).join(", ")})`);
+    throw new Error(`unknown way: ${wayId} (known: ${WAYS.map((w) => w.id).join(', ')})`);
   }
 
   const stateFile = path.join(stateDir, `${wayId}.json`);
@@ -79,39 +75,39 @@ export function runWay(wayId, { inboxDir = DEFAULT_INBOX_DIR, stateDir = DEFAULT
   const date = now.toISOString().slice(0, 10);
   const lines = [];
   lines.push(`# Paperclip Growth — ${way.name} (${date})`);
-  lines.push("");
+  lines.push('');
   lines.push(`**Drafted:** ${now.toISOString()} · **Status:** DRAFT — approval required, never publish directly`);
-  lines.push("");
-  lines.push("## Rotation");
-  lines.push("");
+  lines.push('');
+  lines.push('## Rotation');
+  lines.push('');
   lines.push(`- **Way:** ${way.id} — ${way.name}`);
   lines.push(`- **Platform:** ${way.platform}`);
   lines.push(`- **Brand tag:** ${BRAND_TAG}`);
-  lines.push(`- **Topics (${picked.length}/3):** ${picked.map((p) => p.title).join(" · ")}`);
-  lines.push("");
-  lines.push("## Variants");
-  lines.push("");
+  lines.push(`- **Topics (${picked.length}/3):** ${picked.map((p) => p.title).join(' · ')}`);
+  lines.push('');
+  lines.push('## Variants');
+  lines.push('');
 
   for (const v of variants) {
     lines.push(`### Variant ${v.variant}`);
-    lines.push("");
+    lines.push('');
     lines.push(v.text);
-    lines.push("");
-    lines.push(`Tags: ${v.tags.join(" ")}`);
-    lines.push("");
+    lines.push('');
+    lines.push(`Tags: ${v.tags.join(' ')}`);
+    lines.push('');
   }
 
-  lines.push("## Execution notes");
-  lines.push("");
-  lines.push("- Drafts only. Route through the marketing-inbox approval flow before any use.");
-  lines.push("- Faceless / animated / avatar formats are allowed; keep the human-first promise in the copy.");
-  lines.push("- Ground every piece in a real city singles scene or real dating behavior; no invented claims.");
-  lines.push("- Keep platform activity within the organic cap of 3 posts-or-comments/day/account/platform.");
-  lines.push("- X execution remains Grok-lane only and blocked until Grok cap clearance is evidenced.");
+  lines.push('## Execution notes');
+  lines.push('');
+  lines.push('- Drafts only. Route through the marketing-inbox approval flow before any use.');
+  lines.push('- Faceless / animated / avatar formats are allowed; keep the human-first promise in the copy.');
+  lines.push('- Ground every piece in a real city singles scene or real dating behavior; no invented claims.');
+  lines.push('- Keep platform activity within the organic cap of 3 posts-or-comments/day/account/platform.');
+  lines.push('- X execution remains Grok-lane only and blocked until Grok cap clearance is evidenced.');
 
   fs.mkdirSync(inboxDir, { recursive: true });
   const outFile = path.join(inboxDir, `${date}-paperclip-${way.id}-batch.md`);
-  fs.writeFileSync(outFile, lines.join("\n"), "utf8");
+  fs.writeFileSync(outFile, lines.join('\n'), 'utf8');
 
   return { outputs: [outFile], picked, variants };
 }
@@ -119,16 +115,18 @@ export function runWay(wayId, { inboxDir = DEFAULT_INBOX_DIR, stateDir = DEFAULT
 // CLI entry: node engine.js --way <id>
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  const wayIdx = args.indexOf("--way");
+  const wayIdx = args.indexOf('--way');
   const wayId = wayIdx >= 0 && args[wayIdx + 1] ? args[wayIdx + 1] : null;
   if (!wayId) {
-    console.error(`usage: node engine.js --way <id> [--state <dir>] [--inbox <dir>] (ways: ${WAYS.map((w) => w.id).join(", ")})`);
+    console.error(
+      `usage: node engine.js --way <id> [--state <dir>] [--inbox <dir>] (ways: ${WAYS.map((w) => w.id).join(', ')})`,
+    );
     process.exit(2);
   }
   const opts = {};
-  const stateIdx = args.indexOf("--state");
+  const stateIdx = args.indexOf('--state');
   if (stateIdx >= 0 && args[stateIdx + 1]) opts.stateDir = path.resolve(args[stateIdx + 1]);
-  const inboxIdx = args.indexOf("--inbox");
+  const inboxIdx = args.indexOf('--inbox');
   if (inboxIdx >= 0 && args[inboxIdx + 1]) opts.inboxDir = path.resolve(args[inboxIdx + 1]);
   const result = runWay(wayId, opts);
   console.log(`Paperclip ${wayId} batch written: ${result.outputs[0]}`);

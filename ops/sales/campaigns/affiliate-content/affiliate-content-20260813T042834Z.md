@@ -13,12 +13,14 @@
 If you have 10,000 subscribers paying $9.99/month, and 1% of your followers sign up (100 people), you're making $150 to $500 per month — every month — for as long as they stay subscribed.
 
 With 1 million followers at 1% conversion (10,000 subscribers):
+
 - Bronze tier (15%): $150,000/month
 - Platinum tier (50%): $500,000/month
 
 No other brand pays this. Pepsi's affiliate program caps at 5% one-time. Amazon is 1-10% one-time. This is RECURRING — you keep earning as long as they stay.
 
 **How to join:**
+
 1. Email joshlcoleman@gmail.com with subject 'AFFILIATE JOIN'
 2. Get your unique referral link
 3. Post it in your video description, TikTok caption, etc.
@@ -54,7 +56,7 @@ And yeah — I'm putting my link below. Get your affiliate ID, start earning."
 
 1/ YouAndINotAI pays 15-50% recurring commission on dating app subscriptions. No other brand on Earth pays this. Here's why...
 
-2/ Pepsi's affiliate program: 5% one-time. Amazon: 1-10% one-time. Shopify: $10-2000 one-time. 
+2/ Pepsi's affiliate program: 5% one-time. Amazon: 1-10% one-time. Shopify: $10-2000 one-time.
 
 3/ YouAndINotAI: 50% of EVERY recurring payment. Forever. $500K/month potential for 1M followers.
 

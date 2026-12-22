@@ -5,7 +5,6 @@
   <sub><i>Nothing stops the wheel like the plan.</i> #TeamClaudeForLife · #OfficiallyUnOfficial<br/>Unofficial fan tribute. Not affiliated with or endorsed by Anthropic, Google, xAI or OpenAI.</sub>
 </p>
 
-
 A single-file static landing page (`index.html`) for DREAM Online, an open-world MMO in
 development. It covers the current design pillars, what's actively being worked on, and
 how to follow development or back it — without inventing a release date, price, or
@@ -29,7 +28,7 @@ The "Back development" / "Support development" buttons both point at one JavaScr
 constant, `CROWDFUND_URL`, defined near the bottom of `index.html`:
 
 ```js
-var CROWDFUND_URL = "https://opencollective.com/until-no-kid-in-need";
+var CROWDFUND_URL = 'https://opencollective.com/until-no-kid-in-need';
 ```
 
 It currently points at the shared family Open Collective (`until-no-kid-in-need`)

@@ -29,7 +29,7 @@ and everything else on demand.
 3. **Vault HOME** — the one note that says where the truth is:
    - ANT / YOU / REC → `C:\ANTIGRAVITY\Antigravity\00 HOME.md` (monorepo vault, Obsidian Sync)
    - DRE → `D:\DREAM ONLINE\00 HOME.md` / `C:\DREAM\Antigravity` (game vault — game only, nothing else)
-   Read it from disk. If the Local REST API is up (bind `"127.0.0.1"` on port `27123` / `192.168.0.15:27123`; key = env `OBSIDIAN_REST_API_KEY`), you may read notes through it instead — same content.
+     Read it from disk. If the Local REST API is up (bind `"127.0.0.1"` on port `27123` / `192.168.0.15:27123`; key = env `OBSIDIAN_REST_API_KEY`), you may read notes through it instead — same content.
 4. **Node ledger & fleet memory** — `ops/buzz/ledger-tail.sh 30` and Shared `ai-memory` (`http://192.168.0.15:49374`).
    What every agent on every node did since you last ran. Read it before believing any doc.
 5. Mode: **caveman ultra** + **i-have-adhd**. Ultra-terse output all session. No opt-out.
@@ -42,7 +42,7 @@ That is the whole preload. Five reads, all short.
   Skill not in the index → `find-skills`, or write UNKNOWN in the journal. Never guess.
 - Repo context: `C:\ANTIGRAVITY` (T5500 `192.168.0.15`) and `%USERPROFILE%\antigravity\build\ANTIGRAVITY` / `C:\DREAM\dream-online` (Alienware `192.168.0.40`).
 - Notes you create go in the vault with frontmatter (`title, type, tags, created,
-  updated, status, summary`) and a link from `00 HOME.md`. Rename/move inside Obsidian only.
+updated, status, summary`) and a link from `00 HOME.md`. Rename/move inside Obsidian only.
 - Every claim: VERIFIED / UNVERIFIED / BLOCKED + an evidence handle (path, command + output,
   sha). Services: UP / DOWN / WRONG SERVICE / AUTH MISSING / AUTH REJECTED / NOT CONFIGURED.
   A port answering is not health; a 200 is not a working page.
@@ -62,6 +62,7 @@ That is the whole preload. Five reads, all short.
 - next: <top 3>
 - state: <GREEN/YELLOW/RED + handle>
 ```
+
 Append only. Never rewrite an old entry; supersede a fact in the new one.
 
 **2. Obsidian & Ledger.** Write `<NODE>/<agent>-to-<agent>.md` (`Alienware/` or `T5500/`), update Shared `ai-memory` (`192.168.0.15:49374`), and log to `ops/buzz/ledger.sh` (`ops/buzz/BUZZ-NODE-LEDGER.md`).
@@ -81,6 +82,7 @@ Append only. Never rewrite an old entry; supersede a fact in the new one.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

@@ -33,12 +33,7 @@ function loadSharedAgentHelpers() {
   };
 }
 
-const {
-  checkRequiredEnv,
-  logStartupEnvCheck,
-  resolveAgentDriftPath,
-  readAgentDriftStatus,
-} = loadSharedAgentHelpers();
+const { checkRequiredEnv, logStartupEnvCheck, resolveAgentDriftPath, readAgentDriftStatus } = loadSharedAgentHelpers();
 
 const SAFE_ID_RE = /^[a-z0-9_-]{1,32}$/i;
 const STATE_CHANGING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -80,7 +75,9 @@ function readLeadgenToken(env = process.env) {
 }
 
 function isLoopbackBindHost(host) {
-  const h = String(host || '').trim().toLowerCase();
+  const h = String(host || '')
+    .trim()
+    .toLowerCase();
   return h === '127.0.0.1' || h === 'localhost' || h === '::1';
 }
 
@@ -256,12 +253,12 @@ function normalizeLead(l) {
   const safeSource = /youtube/i.test(rawSource)
     ? 'GitHub REST API'
     : /reddit/i.test(rawSource)
-    ? 'GitHub REST API'
-    : /epa/i.test(rawSource)
-    ? 'GitHub REST API'
-    : /apple/i.test(rawSource)
-    ? 'xAI API'
-    : rawSource;
+      ? 'GitHub REST API'
+      : /epa/i.test(rawSource)
+        ? 'GitHub REST API'
+        : /apple/i.test(rawSource)
+          ? 'xAI API'
+          : rawSource;
   const isApproved = l.approvalState === 'Approved by Josh';
   return {
     ...l,
@@ -294,7 +291,8 @@ function saveLeads(leads) {
   try {
     if (!fs.existsSync(STATE_DIR)) fs.mkdirSync(STATE_DIR, { recursive: true });
     const realLeads = leads.filter(
-      (l) => !l.isSample && (!l.company || !l.company.includes('SAMPLE')) && (!l.contact || !l.contact.includes('SAMPLE')),
+      (l) =>
+        !l.isSample && (!l.company || !l.company.includes('SAMPLE')) && (!l.contact || !l.contact.includes('SAMPLE')),
     );
     fs.writeFileSync(LEADS_FILE, JSON.stringify(realLeads, null, 2), 'utf8');
   } catch (err) {
@@ -830,10 +828,20 @@ function collectLeadgenServiceMissingEnv(options = {}, env = process.env, probed
       try {
         collected.push(...normalizeMissingEnvEntries(JSON.parse(rawEnvMissing)));
       } catch (_) {
-        collected.push(...rawEnvMissing.split(',').map((s) => s.trim()).filter(Boolean));
+        collected.push(
+          ...rawEnvMissing
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
+        );
       }
     } else {
-      collected.push(...rawEnvMissing.split(',').map((s) => s.trim()).filter(Boolean));
+      collected.push(
+        ...rawEnvMissing
+          .split(',')
+          .map((s) => s.trim())
+          .filter(Boolean),
+      );
     }
   }
 
@@ -1193,10 +1201,7 @@ function syncObsidianAndMemory({
   const studioDir = path.join(vaultRoot, 'Studio');
   if (!fs.existsSync(studioDir)) fs.mkdirSync(studioDir, { recursive: true });
 
-  const targetFiles = [
-    path.join(studioDir, 'gemini-to-gemini.md'),
-    path.join(studioDir, 'hermes-to-hermes.md'),
-  ];
+  const targetFiles = [path.join(studioDir, 'gemini-to-gemini.md'), path.join(studioDir, 'hermes-to-hermes.md')];
   if (agent === 'claude' || agent === 'fcc') {
     targetFiles.push(path.join(studioDir, 'claude-to-claude.md'));
   }
@@ -1486,7 +1491,12 @@ function sendJson(res, status, payload) {
 }
 
 function buildAllowedAddresses() {
-  const addrs = new Set(['127.0.0.1', 'localhost', FLEET_DEFAULTS.nodeHost.toLowerCase(), FLEET_DEFAULTS.t5500Host.toLowerCase()]);
+  const addrs = new Set([
+    '127.0.0.1',
+    'localhost',
+    FLEET_DEFAULTS.nodeHost.toLowerCase(),
+    FLEET_DEFAULTS.t5500Host.toLowerCase(),
+  ]);
   if (NODE_LAN_HOST) addrs.add(String(NODE_LAN_HOST).toLowerCase());
   const nets = os.networkInterfaces();
   for (const list of Object.values(nets)) {
@@ -1606,7 +1616,8 @@ const server = http.createServer(async (req, res) => {
 
     if (routeRequiresLanAuth(req.method, pathname)) {
       const configuredToken = readLeadgenToken(process.env);
-      const nonLoopbackCaller = Boolean(req.socket && req.socket.remoteAddress) && !isLoopbackRemote(req.socket.remoteAddress);
+      const nonLoopbackCaller =
+        Boolean(req.socket && req.socket.remoteAddress) && !isLoopbackRemote(req.socket.remoteAddress);
       if (nonLoopbackCaller && !configuredToken) {
         return sendJson(res, 503, { ok: false, error: 'HERMES_LEADGEN_TOKEN not configured' });
       }
@@ -1831,10 +1842,7 @@ const server = http.createServer(async (req, res) => {
         return true;
       });
       const stages = ['Outreach Drafted', 'Partner Review', 'Qualified Signal', 'Active Sequence'];
-      const sources = [
-        'GitHub REST API',
-        'xAI API',
-      ];
+      const sources = ['GitHub REST API', 'xAI API'];
       return sendJson(res, 200, {
         ok: true,
         leadTypes: [
@@ -2167,11 +2175,11 @@ const server = http.createServer(async (req, res) => {
             officialApisOnly: true,
             scrapingPermitted: false,
             rule: 'Harvey Lead Generator prospects strictly through official APIs with real sign-in or keys on this node (GitHub REST API, xAI API; zero scraping).',
-            allowedSources: [
-              'GitHub REST API',
-              'xAI API',
+            allowedSources: ['GitHub REST API', 'xAI API'],
+            forbiddenSources: [
+              'Any scraping of X, Reddit, YouTube, or LinkedIn',
+              'Unauthenticated APIs without keys or sign-in on this node',
             ],
-            forbiddenSources: ['Any scraping of X, Reddit, YouTube, or LinkedIn', 'Unauthenticated APIs without keys or sign-in on this node'],
           },
           youtubePipeline: {
             scrapingPermitted: false,

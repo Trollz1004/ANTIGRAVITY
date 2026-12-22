@@ -40,7 +40,6 @@ with the same JSON. Decisions land in
 `mission-control-v5/server/data/marketing-queue.json`; producers read their
 verdicts there or via `GET /api/marketing/queue`.
 
-
 ## Submitting from an agent
 
 `services/dateapp-desk-mcp/` exposes this queue as MCP tools. Its `submit_draft`

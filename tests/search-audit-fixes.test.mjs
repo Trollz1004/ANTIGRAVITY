@@ -248,7 +248,11 @@ test('8. structured data: states only what page states (Web-only OS, 5 live offe
 
   const orAreas = readOr('service-areas.html');
   const areaFaqCard = getTags(orAreas, 'article').find((a) => a.id === 'card-faq');
-  assert.equal(areaFaqCard?.itemtype, undefined, 'service-areas.html should not duplicate FAQPage in microdata and JSON-LD');
+  assert.equal(
+    areaFaqCard?.itemtype,
+    undefined,
+    'service-areas.html should not duplicate FAQPage in microdata and JSON-LD',
+  );
   const [areasLd] = jsonLdBlocks(orAreas);
   const rcNode = areasLd['@graph'].find((n) => n['@type'] === 'RecyclingCenter');
   assert.equal(rcNode.url, 'https://onlinerecycle.net/');

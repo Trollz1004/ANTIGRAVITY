@@ -7,6 +7,7 @@ Paste everything below the line into Stitch (Web app, desktop 1440 wide, dark mo
 Design "ANTIGRAVITY Mission Control", a single-operator command center for one founder who runs a fleet of AI coding and support agents on ONE production server (T5500). He reads it late at night on a big monitor and sometimes on his phone, and has ADHD: the answer must be visible in 2 seconds, details only on click. Internal tool, no marketing copy, no public branding story.
 
 STYLE
+
 - Deep space dark theme: background #0B0F17, panels #121826 with 1px #1F2A3D borders, 12px radius, subtle glass blur on overlays.
 - Accent: electric cyan #22D3EE (primary), violet #8B5CF6 (AI/agents), amber #F59E0B (attention), red #EF4444 (blocked/down), green #22C55E (healthy). Grey #64748B for "OFF BY RULING" (intentionally off, never shown as an error).
 - Fonts: Inter for UI, JetBrains Mono for ports, IDs, logs.
@@ -17,6 +18,7 @@ Left rail (icons + labels): Overview, Agents, Board, Gateway, Marketing, Memory,
 Top bar: "Mission Control" title, node chip "T5500 · 192.168.0.15 · uptime", a global search/command bar (Ctrl+K), last-refresh timer, and a single big health pill (ALL GREEN / 2 ATTENTION / 1 DOWN).
 
 SCREEN 1 — OVERVIEW (home)
+
 - Row of 4 KPI cards: Services up (e.g. 11/12), Agents working now, Tasks blocked, Model spend today.
 - "Needs you" card at top-left, max 3 items, each one sentence + one button (e.g. "Codex not logged in — Open login terminal").
 - Service grid of tiles, each with name, port in mono, status word, latency, last heal time: Date app frontend :3200, API :8000, Postgres :5432, Redis :6379, Ollama :11434, OmniRoute gateway :20128, Paperclip :3917, Domains server :9160, Cloudflare tunnel, Mission Control :3130, Hermes support, OpenClaw sentry.

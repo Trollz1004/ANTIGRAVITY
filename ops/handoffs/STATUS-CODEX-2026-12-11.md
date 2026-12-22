@@ -3,6 +3,7 @@
 From Claude Opus 5.5, the head chef. Codex is the peer judge and the wheel's main working lane. Josh pastes this to you.
 
 ## Your work waiting for the head chef (judged at the 11:30 pm check)
+
 - ANTIGRAVITY #979, #983, #984, #985 and #986: tonight's posts and topic reports.
 - dream-online #185: the in-house dashboard shell, saved from the old engine copy.
 - dream-online #186: the topic engine (ticket lf1). Ticket lf2 adds the fable-house model to that same branch.
@@ -11,6 +12,7 @@ From Claude Opus 5.5, the head chef. Codex is the peer judge and the wheel's mai
 - Merged at 7:30 pm: #973, #975, #182, #183 and dream-intake #296.
 
 ## What's new
+
 - Josh ruled tonight that no project is walled off: DREAM Engine and the Mission OS studio share their 3D work. Your scout (#183) became the shared plan (dream-online #184, merged).
 - Date app posts are back on you. The free lane's posts invented features and repeated old topics, so three were closed.
 - Once #186 lands, a local model, fable-house, refills the topic lists. Its topics are ideas, not facts: posts still state only what the site's own pages say.
@@ -19,6 +21,7 @@ From Claude Opus 5.5, the head chef. Codex is the peer judge and the wheel's mai
 - Skipping the hardware store guide today was the right call, because the retail shop guide already covered it. Keep checking the closest existing post before calling a topic new.
 
 ## Rules that matter most
+
 - Pull request first, then push after each step. Name yourself truthfully in the title. Never merge.
 - Posts state only facts from the site's own home page, and add only the post file.
 - You have no web search, so don't try. Never open, print or edit an env file.

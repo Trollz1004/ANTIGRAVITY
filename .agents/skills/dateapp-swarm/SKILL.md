@@ -9,23 +9,23 @@ description: Use when running the YouAndINotAI launch swarm (GUI, payments, grow
 
 See `.agents/subagents/SUMMON.md` and `.agents/subagents/registry.json`.
 
-| Lane | Sub-agent id | Pack |
+| Lane     | Sub-agent id       | Pack                                  |
 | -------- | ------------------ | ------------------------------------- |
-| GUI | `dateapp-gui` | `.agents/subagents/dateapp-gui/` |
+| GUI      | `dateapp-gui`      | `.agents/subagents/dateapp-gui/`      |
 | Payments | `dateapp-payments` | `.agents/subagents/dateapp-payments/` |
-| Growth | `dateapp-growth` | `.agents/subagents/dateapp-growth/` |
-| Ops | `dateapp-ops` | `.agents/subagents/dateapp-ops/` |
+| Growth   | `dateapp-growth`   | `.agents/subagents/dateapp-growth/`   |
+| Ops      | `dateapp-ops`      | `.agents/subagents/dateapp-ops/`      |
 
 Each pack has the required 7 files: SOUL, HEARTBEAT, TOOLS, SKILLS, AGENT, MEMORY, SKILL.
 
 ## Skill trees (still load per lane)
 
-| Agent | Skills dir |
+| Agent    | Skills dir                               |
 | -------- | ---------------------------------------- |
-| GUI | `.agents/skills/dateapp-gui-agent/` |
+| GUI      | `.agents/skills/dateapp-gui-agent/`      |
 | Payments | `.agents/skills/dateapp-payments-agent/` |
-| Growth | `.agents/skills/dateapp-growth-agent/` |
-| Ops | `.agents/skills/dateapp-ops-agent/` |
+| Growth   | `.agents/skills/dateapp-growth-agent/`   |
+| Ops      | `.agents/skills/dateapp-ops-agent/`      |
 
 ## Protocol
 
@@ -47,6 +47,7 @@ Hermes + OpenClaw only. No extra standing agents.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

@@ -1,4 +1,3 @@
-
 import React, { useState, useCallback } from 'react';
 import { getGeminiAssistance } from '../services/geminiService';
 import { GroundingChunk } from '../types';
@@ -14,36 +13,42 @@ const GeminiHelperStep: React.FC = () => {
     setQuery(event.target.value);
   };
 
-  const handleSubmit = useCallback(async (event: React.FormEvent) => {
-    event.preventDefault();
-    if (!query.trim()) {
-      setError("Please enter a question.");
-      return;
-    }
+  const handleSubmit = useCallback(
+    async (event: React.FormEvent) => {
+      event.preventDefault();
+      if (!query.trim()) {
+        setError('Please enter a question.');
+        return;
+      }
 
-    setIsLoading(true);
-    setError(null);
-    setResponse(null);
-    setSources(undefined);
+      setIsLoading(true);
+      setError(null);
+      setResponse(null);
+      setSources(undefined);
 
-    try {
-      const result = await getGeminiAssistance(query);
-      setResponse(result.text);
-      setSources(result.sources);
-    } catch (e: any) {
-      setError(e.message || "An unexpected error occurred.");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [query]);
+      try {
+        const result = await getGeminiAssistance(query);
+        setResponse(result.text);
+        setSources(result.sources);
+      } catch (e: any) {
+        setError(e.message || 'An unexpected error occurred.');
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [query],
+  );
 
   return (
     <div>
       <p className="mb-4 text-lg">
-        Have specific questions about setting up your NAS or web server for <strong>OnlineRecycle.Net</strong>? Or encountered an issue not covered? Ask our AI assistant for guidance!
+        Have specific questions about setting up your NAS or web server for <strong>OnlineRecycle.Net</strong>? Or
+        encountered an issue not covered? Ask our AI assistant for guidance!
       </p>
       <p className="mb-6 text-sm text-slate-600">
-        This tool uses Google's Gemini model to provide helpful information. Please be specific with your questions for the best results. For example: "How do I check Apache error logs on Ubuntu?" or "What are common reasons for a 500 internal server error?"
+        This tool uses Google's Gemini model to provide helpful information. Please be specific with your questions for
+        the best results. For example: "How do I check Apache error logs on Ubuntu?" or "What are common reasons for a
+        500 internal server error?"
       </p>
 
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -68,9 +73,18 @@ const GeminiHelperStep: React.FC = () => {
         >
           {isLoading ? (
             <>
-              <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <svg
+                className="animate-spin -ml-1 mr-3 h-5 w-5 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                <path
+                  className="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                ></path>
               </svg>
               Asking AI...
             </>
@@ -82,15 +96,17 @@ const GeminiHelperStep: React.FC = () => {
 
       {error && (
         <div className="mt-6 p-4 bg-red-50 border-l-4 border-red-400 text-red-700 rounded-md">
-          <p><strong>Error:</strong> {error}</p>
+          <p>
+            <strong>Error:</strong> {error}
+          </p>
         </div>
       )}
 
       {response && (
         <div className="mt-8 p-6 bg-slate-50 rounded-lg shadow">
           <h3 className="text-xl font-semibold text-emerald-700 mb-3">AI Assistant's Response:</h3>
-          <div 
-            className="prose prose-emerald max-w-none prose-sm" 
+          <div
+            className="prose prose-emerald max-w-none prose-sm"
             dangerouslySetInnerHTML={{ __html: response.replace(/\n/g, '<br />') }} // Basic formatting for newlines
           />
           {sources && sources.length > 0 && (
@@ -99,7 +115,12 @@ const GeminiHelperStep: React.FC = () => {
               <ul className="list-disc list-inside space-y-1">
                 {sources.map((source, index) => (
                   <li key={index} className="text-sm">
-                    <a href={source.web.uri} target="_blank" rel="noopener noreferrer" className="text-emerald-600 hover:text-emerald-700 hover:underline">
+                    <a
+                      href={source.web.uri}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-emerald-600 hover:text-emerald-700 hover:underline"
+                    >
                       {source.web.title || source.web.uri}
                     </a>
                   </li>
@@ -109,11 +130,14 @@ const GeminiHelperStep: React.FC = () => {
           )}
         </div>
       )}
-       {!process.env.API_KEY && (
-         <div className="mt-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-700 rounded-md">
-           <p><strong>Note:</strong> The Gemini API key is not configured in this environment. AI assistance is currently unavailable. Please ensure the <code>API_KEY</code> environment variable is set.</p>
-         </div>
-       )}
+      {!process.env.API_KEY && (
+        <div className="mt-6 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-700 rounded-md">
+          <p>
+            <strong>Note:</strong> The Gemini API key is not configured in this environment. AI assistance is currently
+            unavailable. Please ensure the <code>API_KEY</code> environment variable is set.
+          </p>
+        </div>
+      )}
     </div>
   );
 };

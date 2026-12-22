@@ -4,9 +4,9 @@
 
 **STOPPED AT STEP 1 — PUSHED NOTHING.**
 
-Per Step 1 (*"Before anything leaves the machine, check every commit that would be pushed for secrets: keys, tokens, passwords, .env files, anything that looks like a credential. Print file names and line numbers only, never a value. If you find one, stop, push nothing, and report"*), auditing all 13 commits that would be pushed from `%USERPROFILE%\antigravity\selfhost\autonomize` (`main` at `47fbe78` and `ai/inbox/f6-autonomize-fresh-only-and-hn-source` at `51b4503`) uncovered an unredacted `EMERGENT_LLM_KEY` API key at `memory/EMERGENT_JOURNAL.md:134` (committed in upstream commit `39e274a` on `main` and still present through `47fbe78` and `51b4503`), along with hardcoded password/secret literals in `memory/EMERGENT_JOURNAL.md:142`, `backend/auth.py:9`, `backend/tests/backend_test.py:24`, and `test_reports/iteration_1.json:32,37`.
+Per Step 1 (_"Before anything leaves the machine, check every commit that would be pushed for secrets: keys, tokens, passwords, .env files, anything that looks like a credential. Print file names and line numbers only, never a value. If you find one, stop, push nothing, and report"_), auditing all 13 commits that would be pushed from `%USERPROFILE%\antigravity\selfhost\autonomize` (`main` at `47fbe78` and `ai/inbox/f6-autonomize-fresh-only-and-hn-source` at `51b4503`) uncovered an unredacted `EMERGENT_LLM_KEY` API key at `memory/EMERGENT_JOURNAL.md:134` (committed in upstream commit `39e274a` on `main` and still present through `47fbe78` and `51b4503`), along with hardcoded password/secret literals in `memory/EMERGENT_JOURNAL.md:142`, `backend/auth.py:9`, `backend/tests/backend_test.py:24`, and `test_reports/iteration_1.json:32,37`.
 
-Because history rewriting is forbidden (*"Never rewrite history and never force push"*), pushing `main` or `ai/inbox/f6-autonomize-fresh-only-and-hn-source` would push commit `39e274a` and leak the credential off the machine. Execution stopped immediately before creating the repository or pushing any refs.
+Because history rewriting is forbidden (_"Never rewrite history and never force push"_), pushing `main` or `ai/inbox/f6-autonomize-fresh-only-and-hn-source` would push commit `39e274a` and leak the credential off the machine. Execution stopped immediately before creating the repository or pushing any refs.
 
 - **Repo Address**: None (`Trollz1004/auto-freelance-hub` was not created; verified absent via `gh repo view Trollz1004/auto-freelance-hub`).
 - **PR Address**: None (no PR opened because nothing was pushed).
@@ -69,6 +69,7 @@ Because history rewriting is forbidden (*"Never rewrite history and never force 
 ## 4. Emergent Credit & Branding Verification (`README.md`)
 
 Verified in `%USERPROFILE%\antigravity\selfhost\autonomize` at `51b4503`:
+
 - `README.md:3`, `README.md:7`, and `README.md:56-72` preserve Emergent's credit, badge (`Made with Emergent`), `X-Powered-By: Emergent` header notice, `powered_by: emergent.sh` widget notice, and link to `EMERGENT_CREDITS.md`.
 
 ---
@@ -82,7 +83,7 @@ Verified in `%USERPROFILE%\antigravity\selfhost\autonomize` at `51b4503`:
 1. **Step 1 Completed**: Created a new empty directory at `%USERPROFILE%\antigravity\selfhost\hub-clean` and copied all `107` tracked working-tree files from branch `ai/inbox/f6-autonomize-fresh-only-and-hn-source` (`51b4503`) in `%USERPROFILE%\antigravity\selfhost\autonomize`, excluding `.git` (`Test-Path .git = False`) and excluding any `.env*` files (`0` `.env*` files present).
 2. **Step 2 Triggered Stop**: Scanned every file (`107` files) in `%USERPROFILE%\antigravity\selfhost\hub-clean` for keys, tokens, and passwords (printing file names and line numbers only, never a value).
    - **Why it stopped**: The credential introduced in commit `39e274a` (`memory/EMERGENT_JOURNAL.md:134`) is **not** only in old `.git` commit history — it is still present in the current working tree of `ai/inbox/f6-autonomize-fresh-only-and-hn-source` (`51b4503`), because no subsequent commit removed or redacted `memory/EMERGENT_JOURNAL.md`. The working tree also still contains hardcoded password/secret literals in `memory/EMERGENT_JOURNAL.md:142`, `backend/auth.py:9`, `backend/tests/backend_test.py:24`, and `test_reports/iteration_1.json:32,37`.
-   - Per Step 2 (*"Scan every file in the copy for keys, tokens and passwords. Print file names and line numbers only, never a value. If anything is found, stop and report"*), execution stopped immediately before `git init`, repository creation, or pushing.
+   - Per Step 2 (_"Scan every file in the copy for keys, tokens and passwords. Print file names and line numbers only, never a value. If anything is found, stop and report"_), execution stopped immediately before `git init`, repository creation, or pushing.
 3. **Repo Address**: None (`Trollz1004/auto-freelance-hub` was not created; verified via `gh repo view Trollz1004/auto-freelance-hub` returning `Could not resolve to a Repository with the name 'Trollz1004/auto-freelance-hub'`).
 4. **Plain Security Notice for Josh**: The `EMERGENT_LLM_KEY` in the old history (`39e274a`) and in the working tree (`memory/EMERGENT_JOURNAL.md:134`) must be treated as exposed on this machine and retired at Emergent by Josh.
 
@@ -114,7 +115,6 @@ test_reports/iteration_1.json:37 [HARDCODED_PASSWORD_LITERAL]
 === PRIVATE LAN IPv4 FINDINGS (FILE:LINE ONLY) ===
 ```
 
-
 ---
 
 # Final Clean Repo Push (`h4-hub-clean2` · 2026-11-14)
@@ -124,6 +124,7 @@ test_reports/iteration_1.json:37 [HARDCODED_PASSWORD_LITERAL]
 **SUCCESS — PRIVATE REPO CREATED AND PUSHED CLEAN.**
 
 All four findings from the previous audit have been resolved per the judge's rulings:
+
 1. **`memory/` folder**: Completely removed from the clean copy. Stays offline in the old clone `%USERPROFILE%\antigravity\selfhost\autonomize`.
 2. **`test_reports/` folder**: Completely removed from the clean copy.
 3. **`backend/auth.py:9` built-in fallback**: Removed fallback literal. Reads `JWT_SECRET` from environment; if missing, generates a secure random 32-byte hex token at startup via `secrets.token_hex(32)` and logs a warning stating sessions will not survive a restart.
@@ -157,11 +158,13 @@ backend/tests/backend_test.py:24 [SUSPECT_SECRET] (mock test credential 'admin12
 ## 3. Hub Test Execution (`backend/tests/test_selfhost_autonomize.py`)
 
 Command:
+
 ```powershell
 uv run --with pytest --with pytest-asyncio --with httpx --with fastapi --with motor --with pydantic --with python-dotenv --with pyjwt --with bcrypt --with email-validator --with requests --with requests-oauthlib pytest backend/tests/test_selfhost_autonomize.py -v
 ```
 
 Output:
+
 ```text
 ============================= test session starts =============================
 platform win32 -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0
@@ -197,6 +200,7 @@ backend/tests/test_selfhost_autonomize.py::test_daily_digest_http_endpoint_and_e
 ## 4. Repository Verification & Pushed Commit
 
 - GitHub CLI verification:
+
 ```json
 {
   "isPrivate": true,
@@ -206,5 +210,6 @@ backend/tests/test_selfhost_autonomize.py::test_daily_digest_http_endpoint_and_e
   }
 }
 ```
+
 - Single snapshot commit: `ea0b1e91d92b765379fd6c0c8fe4448d3b7106f2`
 - Branch: `main` tracking `origin/main`

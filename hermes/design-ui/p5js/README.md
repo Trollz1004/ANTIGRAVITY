@@ -10,25 +10,25 @@ The output is real interactive art. Not tutorial exercises. Generative systems, 
 
 ## Modes
 
-| Mode | Input | Output |
-|------|-------|--------|
-| **Generative art** | Seed / parameters | Procedural visual composition |
-| **Data visualization** | Dataset / API | Interactive charts, custom data displays |
-| **Interactive experience** | None (user drives) | Mouse/keyboard/touch-driven sketch |
-| **Animation / motion graphics** | Timeline / storyboard | Timed sequences, kinetic typography |
-| **3D scene** | Concept description | WebGL geometry, lighting, shaders |
-| **Image processing** | Image file(s) | Pixel manipulation, filters, pointillism |
-| **Audio-reactive** | Audio file / mic | Sound-driven generative visuals |
+| Mode                            | Input                 | Output                                   |
+| ------------------------------- | --------------------- | ---------------------------------------- |
+| **Generative art**              | Seed / parameters     | Procedural visual composition            |
+| **Data visualization**          | Dataset / API         | Interactive charts, custom data displays |
+| **Interactive experience**      | None (user drives)    | Mouse/keyboard/touch-driven sketch       |
+| **Animation / motion graphics** | Timeline / storyboard | Timed sequences, kinetic typography      |
+| **3D scene**                    | Concept description   | WebGL geometry, lighting, shaders        |
+| **Image processing**            | Image file(s)         | Pixel manipulation, filters, pointillism |
+| **Audio-reactive**              | Audio file / mic      | Sound-driven generative visuals          |
 
 ## Export Formats
 
-| Format | Method |
-|--------|--------|
-| **HTML** | Self-contained file, opens in any browser |
-| **PNG** | `saveCanvas()` — press 's' to capture |
-| **GIF** | `saveGif()` — press 'g' to capture |
-| **MP4** | Frame sequence + ffmpeg via `scripts/render.sh` |
-| **SVG** | p5.js-svg renderer for vector output |
+| Format   | Method                                          |
+| -------- | ----------------------------------------------- |
+| **HTML** | Self-contained file, opens in any browser       |
+| **PNG**  | `saveCanvas()` — press 's' to capture           |
+| **GIF**  | `saveGif()` — press 'g' to capture              |
+| **MP4**  | Frame sequence + ffmpeg via `scripts/render.sh` |
+| **SVG**  | p5.js-svg renderer for vector output            |
 
 ## Prerequisites
 

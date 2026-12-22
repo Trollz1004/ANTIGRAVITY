@@ -104,7 +104,16 @@ export function pctEncode(s) {
  * scripts/seo/post.mjs's oauth1Header so the wizard and the publisher
  * sign identically.
  */
-export function oauth1Header({ method, url, bodyParams = {}, consumerKey, consumerSecret, token, tokenSecret, oauthParams: extraOauthParams = {} }) {
+export function oauth1Header({
+  method,
+  url,
+  bodyParams = {},
+  consumerKey,
+  consumerSecret,
+  token,
+  tokenSecret,
+  oauthParams: extraOauthParams = {},
+}) {
   const oauthParams = {
     oauth_consumer_key: consumerKey,
     oauth_nonce: randomBytes(16).toString('hex'),
@@ -123,10 +132,13 @@ export function oauth1Header({ method, url, bodyParams = {}, consumerKey, consum
   const signingKey = `${pctEncode(consumerSecret)}&${pctEncode(tokenSecret || '')}`;
   const signature = createHmac('sha1', signingKey).update(baseString).digest('base64');
   const headerParams = { ...oauthParams, oauth_signature: signature };
-  return 'OAuth ' + Object.keys(headerParams)
-    .sort()
-    .map((k) => `${pctEncode(k)}="${pctEncode(headerParams[k])}"`)
-    .join(', ');
+  return (
+    'OAuth ' +
+    Object.keys(headerParams)
+      .sort()
+      .map((k) => `${pctEncode(k)}="${pctEncode(headerParams[k])}"`)
+      .join(', ')
+  );
 }
 
 /**
@@ -152,7 +164,13 @@ export function buildEnvUpdate(existingText, values) {
 }
 
 /** Write the Tumblr keys into .env without ever printing `values`. */
-export function writeTumblrEnv({ envPath = ENV_PATH, values, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function writeTumblrEnv({
+  envPath = ENV_PATH,
+  values,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   const existing = exists(envPath) ? readFile(envPath, 'utf8') : '';
   const updated = buildEnvUpdate(existing, values);
   writeFile(envPath, updated, 'utf8');
@@ -160,17 +178,28 @@ export function writeTumblrEnv({ envPath = ENV_PATH, values, readFile = readFile
 
 /** Filter every trigger line matching `kind` out of a TRIGGERS.jsonl text. Pure. */
 export function removeTriggerLines(text, kind) {
-  return String(text || '')
-    .split(/\r?\n/)
-    .filter((line) => {
-      if (!line.trim()) return false;
-      try { return JSON.parse(line).kind !== kind; } catch { return true; }
-    })
-    .join('\n') + (String(text || '').trim() ? '\n' : '');
+  return (
+    String(text || '')
+      .split(/\r?\n/)
+      .filter((line) => {
+        if (!line.trim()) return false;
+        try {
+          return JSON.parse(line).kind !== kind;
+        } catch {
+          return true;
+        }
+      })
+      .join('\n') + (String(text || '').trim() ? '\n' : '')
+  );
 }
 
 /** Clear the tumblr setup trigger if present. */
-export function clearTumblrSetupTrigger({ triggersPath = TRIGGERS_PATH, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function clearTumblrSetupTrigger({
+  triggersPath = TRIGGERS_PATH,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   if (!exists(triggersPath)) return { cleared: false };
   const text = readFile(triggersPath, 'utf8');
   const updated = removeTriggerLines(text, 'tumblr_api_setup_needed');
@@ -195,7 +224,13 @@ export function parseOAuth1Response(text) {
  * fetch and a callback URL (passed as oauth_callback in the form-encoded
  * body, per OAuth1 1.0a three-legged flow).
  */
-export async function fetchRequestToken({ consumerKey, consumerSecret, callbackUrl, fetchFn = fetch, url = REQUEST_TOKEN_URL } = {}) {
+export async function fetchRequestToken({
+  consumerKey,
+  consumerSecret,
+  callbackUrl,
+  fetchFn = fetch,
+  url = REQUEST_TOKEN_URL,
+} = {}) {
   if (!consumerKey || !consumerSecret || !callbackUrl) {
     return { ok: false, error: 'missing consumerKey, consumerSecret, or callbackUrl' };
   }
@@ -203,8 +238,12 @@ export async function fetchRequestToken({ consumerKey, consumerSecret, callbackU
   const headers = {
     'content-type': 'application/x-www-form-urlencoded',
     Authorization: oauth1Header({
-      method: 'POST', url, bodyParams: { oauth_callback: callbackUrl },
-      consumerKey, consumerSecret, tokenSecret: '',
+      method: 'POST',
+      url,
+      bodyParams: { oauth_callback: callbackUrl },
+      consumerKey,
+      consumerSecret,
+      tokenSecret: '',
     }),
   };
   try {
@@ -215,7 +254,12 @@ export async function fetchRequestToken({ consumerKey, consumerSecret, callbackU
     if (!parsed.oauth_token || !parsed.oauth_token_secret) {
       return { ok: false, error: 'response missing oauth_token/oauth_token_secret: ' + text.slice(0, 200) };
     }
-    return { ok: true, oauthToken: parsed.oauth_token, oauthTokenSecret: parsed.oauth_token_secret, callbackConfirmed: parsed.oauth_callback_confirmed };
+    return {
+      ok: true,
+      oauthToken: parsed.oauth_token,
+      oauthTokenSecret: parsed.oauth_token_secret,
+      callbackConfirmed: parsed.oauth_callback_confirmed,
+    };
   } catch (e) {
     return { ok: false, error: String((e && e.message) || e) };
   }
@@ -242,16 +286,32 @@ export function parseCallback(requestUrl, port = DEFAULT_CALLBACK_PORT) {
  * token pair. Pure-ish. The oauth_verifier goes in the form-encoded body,
  * per OAuth1 1.0a three-legged flow.
  */
-export async function fetchAccessToken({ consumerKey, consumerSecret, oauthToken, oauthTokenSecret, oauthVerifier, fetchFn = fetch, url = ACCESS_TOKEN_URL } = {}) {
+export async function fetchAccessToken({
+  consumerKey,
+  consumerSecret,
+  oauthToken,
+  oauthTokenSecret,
+  oauthVerifier,
+  fetchFn = fetch,
+  url = ACCESS_TOKEN_URL,
+} = {}) {
   if (!consumerKey || !consumerSecret || !oauthToken || !oauthTokenSecret || !oauthVerifier) {
-    return { ok: false, error: 'missing one of: consumerKey, consumerSecret, oauthToken, oauthTokenSecret, oauthVerifier' };
+    return {
+      ok: false,
+      error: 'missing one of: consumerKey, consumerSecret, oauthToken, oauthTokenSecret, oauthVerifier',
+    };
   }
   const body = new URLSearchParams({ oauth_verifier: oauthVerifier }).toString();
   const headers = {
     'content-type': 'application/x-www-form-urlencoded',
     Authorization: oauth1Header({
-      method: 'POST', url, bodyParams: { oauth_verifier: oauthVerifier },
-      consumerKey, consumerSecret, token: oauthToken, tokenSecret: oauthTokenSecret,
+      method: 'POST',
+      url,
+      bodyParams: { oauth_verifier: oauthVerifier },
+      consumerKey,
+      consumerSecret,
+      token: oauthToken,
+      tokenSecret: oauthTokenSecret,
     }),
   };
   try {
@@ -272,23 +332,37 @@ export async function fetchAccessToken({ consumerKey, consumerSecret, oauthToken
  * Phase 4: fetch /v2/user/info with the permanent token pair, return the
  * list of blogs (each has { uuid, name, url, title }). Pure-ish.
  */
-export async function fetchUserInfo({ consumerKey, consumerSecret, oauthToken, oauthTokenSecret, fetchFn = fetch, url = USER_INFO_URL } = {}) {
+export async function fetchUserInfo({
+  consumerKey,
+  consumerSecret,
+  oauthToken,
+  oauthTokenSecret,
+  fetchFn = fetch,
+  url = USER_INFO_URL,
+} = {}) {
   if (!consumerKey || !consumerSecret || !oauthToken || !oauthTokenSecret) {
     return { ok: false, error: 'missing one of: consumerKey, consumerSecret, oauthToken, oauthTokenSecret' };
   }
   const headers = {
     Authorization: oauth1Header({
-      method: 'GET', url, bodyParams: {},
-      consumerKey, consumerSecret, token: oauthToken, tokenSecret: oauthTokenSecret,
+      method: 'GET',
+      url,
+      bodyParams: {},
+      consumerKey,
+      consumerSecret,
+      token: oauthToken,
+      tokenSecret: oauthTokenSecret,
     }),
   };
   try {
     const res = await fetchFn(url, { method: 'GET', headers });
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) return { ok: false, error: `tumblr returned HTTP ${res.status}: ${JSON.stringify(body).slice(0, 200)}` };
-    const blogs = body && body.response && body.response.user && Array.isArray(body.response.user.blogs)
-      ? body.response.user.blogs.map((b) => ({ uuid: b.uuid, name: b.name, url: b.url, title: b.title }))
-      : [];
+    if (!res.ok)
+      return { ok: false, error: `tumblr returned HTTP ${res.status}: ${JSON.stringify(body).slice(0, 200)}` };
+    const blogs =
+      body && body.response && body.response.user && Array.isArray(body.response.user.blogs)
+        ? body.response.user.blogs.map((b) => ({ uuid: b.uuid, name: b.name, url: b.url, title: b.title }))
+        : [];
     return { ok: true, blogs, count: blogs.length };
   } catch (e) {
     return { ok: false, error: String((e && e.message) || e) };
@@ -297,11 +371,14 @@ export async function fetchUserInfo({ consumerKey, consumerSecret, oauthToken, o
 
 function openBrowser(url) {
   try {
-    if (process.platform === 'win32') spawn('cmd', ['/c', 'start', '""', url], { shell: false, stdio: 'ignore', detached: true });
+    if (process.platform === 'win32')
+      spawn('cmd', ['/c', 'start', '""', url], { shell: false, stdio: 'ignore', detached: true });
     else if (process.platform === 'darwin') spawn('open', [url], { stdio: 'ignore', detached: true });
     else spawn('xdg-open', [url], { stdio: 'ignore', detached: true });
   } catch (e) {
-    console.log('[tumblr-setup] could not auto-open a browser (' + String((e && e.message) || e) + ') — open this URL manually:');
+    console.log(
+      '[tumblr-setup] could not auto-open a browser (' + String((e && e.message) || e) + ') — open this URL manually:',
+    );
     console.log(url);
   }
 }
@@ -312,14 +389,19 @@ function waitForCallback({ port = DEFAULT_CALLBACK_PORT, timeoutMs = 5 * 60 * 10
     const server = createServer((req, res) => {
       const parsed = parseCallback(req.url, port);
       res.writeHead(200, { 'content-type': 'text/html' });
-      res.end('<html><body><h3>You can close this tab.</h3><p>drift tumblr-setup received the callback.</p></body></html>');
+      res.end(
+        '<html><body><h3>You can close this tab.</h3><p>drift tumblr-setup received the callback.</p></body></html>',
+      );
       clearTimeout(timer);
       server.close();
       if (parsed.error) rejectPromise(new Error('Tumblr denied consent: ' + parsed.error));
       else if (!parsed.oauthVerifier) rejectPromise(new Error('callback had no oauth_verifier'));
       else resolvePromise(parsed);
     });
-    const timer = setTimeout(() => { server.close(); rejectPromise(new Error('timed out waiting for the Tumblr consent callback')); }, timeoutMs);
+    const timer = setTimeout(() => {
+      server.close();
+      rejectPromise(new Error('timed out waiting for the Tumblr consent callback'));
+    }, timeoutMs);
     server.listen(port);
   });
 }
@@ -395,22 +477,26 @@ async function main() {
       return;
     }
     if (!info.blogs.length) {
-      console.error('[tumblr-setup] token is valid but you have no Tumblr blogs. Create one at https://www.tumblr.com/new first.');
+      console.error(
+        '[tumblr-setup] token is valid but you have no Tumblr blogs. Create one at https://www.tumblr.com/new first.',
+      );
       console.error('[tumblr-setup] NO value was written to .env.');
       process.exitCode = 1;
       return;
     }
     blogId = info.blogs[0].uuid;
-    console.log(`[tumblr-setup] picked first blog: "${info.blogs[0].title || info.blogs[0].name || blogId}" (${info.count} total).`);
+    console.log(
+      `[tumblr-setup] picked first blog: "${info.blogs[0].title || info.blogs[0].name || blogId}" (${info.count} total).`,
+    );
   }
 
   writeTumblrEnv({
     values: {
-      'SEO_ANT_TUMBLR_CONSUMER_KEY': args.consumerKey,
-      'SEO_ANT_TUMBLR_CONSUMER_SECRET': args.consumerSecret,
-      'SEO_ANT_TUMBLR_TOKEN': accTok.oauthToken,
-      'SEO_ANT_TUMBLR_TOKEN_SECRET': accTok.oauthTokenSecret,
-      'SEO_ANT_TUMBLR_BLOG_ID': blogId,
+      SEO_ANT_TUMBLR_CONSUMER_KEY: args.consumerKey,
+      SEO_ANT_TUMBLR_CONSUMER_SECRET: args.consumerSecret,
+      SEO_ANT_TUMBLR_TOKEN: accTok.oauthToken,
+      SEO_ANT_TUMBLR_TOKEN_SECRET: accTok.oauthTokenSecret,
+      SEO_ANT_TUMBLR_BLOG_ID: blogId,
     },
   });
   const cleared = clearTumblrSetupTrigger();
@@ -420,5 +506,8 @@ async function main() {
 
 const isMain = process.argv[1] && /tumblr-setup\.mjs$/.test(process.argv[1].replace(/\\/g, '/'));
 if (isMain) {
-  main().catch((e) => { console.error('[tumblr-setup] ' + String((e && e.message) || e)); process.exitCode = 1; });
+  main().catch((e) => {
+    console.error('[tumblr-setup] ' + String((e && e.message) || e));
+    process.exitCode = 1;
+  });
 }

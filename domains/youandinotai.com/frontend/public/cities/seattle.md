@@ -1,9 +1,9 @@
 ---
-title: "Dating in Seattle without bots"
-description: "Dating in Seattle without bots. Complete one timed question and a $1 check on YouAndINotAI to unlock messaging, topic boards, and the USA group chat."
+title: 'Dating in Seattle without bots'
+description: 'Dating in Seattle without bots. Complete one timed question and a $1 check on YouAndINotAI to unlock messaging, topic boards, and the USA group chat.'
 date: 2026-10-01
-city: "Seattle"
-canonical: "https://youandinotai.com/cities/seattle/"
+city: 'Seattle'
+canonical: 'https://youandinotai.com/cities/seattle/'
 ---
 
 # Dating in Seattle without bots

@@ -40,7 +40,11 @@ function enrichPendingRows() {
   values.forEach((row, index) => {
     const sourceUrl = String(row[map['Source URL'] - 1] || '').trim();
     const extractionStatus = String(row[map['Extraction Status'] - 1] || '').trim();
-    if (sourceUrl && ['Not run', 'HTTP or access error', 'No structured data found'].includes(extractionStatus) && rows.length < MAX_ROWS_PER_RUN) {
+    if (
+      sourceUrl &&
+      ['Not run', 'HTTP or access error', 'No structured data found'].includes(extractionStatus) &&
+      rows.length < MAX_ROWS_PER_RUN
+    ) {
       rows.push(index + 2);
     }
   });
@@ -59,7 +63,7 @@ function enrichRows_(sheet, rowNumbers) {
   let enriched = 0;
   const errors = [];
 
-  limitedRows.forEach(rowNumber => {
+  limitedRows.forEach((rowNumber) => {
     const row = sheet.getRange(rowNumber, 1, 1, sheet.getLastColumn()).getValues()[0];
     const url = String(row[map['Source URL'] - 1] || '').trim();
     if (!url) {
@@ -116,9 +120,9 @@ function fetchProductMetadata_(url) {
     followRedirects: true,
     muteHttpExceptions: true,
     headers: {
-      'Accept': 'text/html,application/xhtml+xml',
-      'User-Agent': 'CrosslistingReviewSheet/1.0 (metadata extraction)'
-    }
+      Accept: 'text/html,application/xhtml+xml',
+      'User-Agent': 'CrosslistingReviewSheet/1.0 (metadata extraction)',
+    },
   });
   const status = response.getResponseCode();
   if (status < 200 || status >= 400) throw new Error(`Source returned HTTP ${status}`);
@@ -137,8 +141,15 @@ function fetchProductMetadata_(url) {
     mpn: cleanText_(jsonLd.mpn),
     gtin: cleanText_(firstNonEmpty_(jsonLd.gtin, jsonLd.gtin12, jsonLd.gtin13, jsonLd.gtin14, jsonLd.gtin8)),
     images: images,
-    sourcePrice: normalizeValue_(jsonLd.offers && (jsonLd.offers.price || (Array.isArray(jsonLd.offers) && jsonLd.offers[0] && jsonLd.offers[0].price))),
-    currency: normalizeValue_(jsonLd.offers && (jsonLd.offers.priceCurrency || (Array.isArray(jsonLd.offers) && jsonLd.offers[0] && jsonLd.offers[0].priceCurrency)))
+    sourcePrice: normalizeValue_(
+      jsonLd.offers &&
+        (jsonLd.offers.price || (Array.isArray(jsonLd.offers) && jsonLd.offers[0] && jsonLd.offers[0].price)),
+    ),
+    currency: normalizeValue_(
+      jsonLd.offers &&
+        (jsonLd.offers.priceCurrency ||
+          (Array.isArray(jsonLd.offers) && jsonLd.offers[0] && jsonLd.offers[0].priceCurrency)),
+    ),
   };
 }
 
@@ -169,7 +180,7 @@ function extractJsonLdProducts_(html) {
 function collectProducts_(node, products) {
   if (!node) return;
   if (Array.isArray(node)) {
-    node.forEach(item => collectProducts_(item, products));
+    node.forEach((item) => collectProducts_(item, products));
     return;
   }
   if (typeof node !== 'object') return;
@@ -185,8 +196,10 @@ function chooseBestProduct_(products) {
 }
 
 function scoreProduct_(product) {
-  return ['name', 'description', 'image', 'brand', 'sku', 'mpn', 'gtin', 'offers']
-    .reduce((score, key) => score + (product[key] ? 1 : 0), 0);
+  return ['name', 'description', 'image', 'brand', 'sku', 'mpn', 'gtin', 'offers'].reduce(
+    (score, key) => score + (product[key] ? 1 : 0),
+    0,
+  );
 }
 
 function extractOpenGraph_(html) {
@@ -214,16 +227,26 @@ function metaDescription_(html) {
 }
 
 function buildReferenceNote_(product, url) {
-  const price = product.sourcePrice ? `Source metadata price: ${product.sourcePrice}${product.currency ? ' ' + product.currency : ''}; verify independently before setting a listing price.` : '';
-  return [`Source reviewed: ${url}`, price, 'Extracted fields require accuracy, rights, category, condition, and policy review before approval.'].filter(Boolean).join('\n');
+  const price = product.sourcePrice
+    ? `Source metadata price: ${product.sourcePrice}${product.currency ? ' ' + product.currency : ''}; verify independently before setting a listing price.`
+    : '';
+  return [
+    `Source reviewed: ${url}`,
+    price,
+    'Extracted fields require accuracy, rights, category, condition, and policy review before approval.',
+  ]
+    .filter(Boolean)
+    .join('\n');
 }
 
 function getColumnMap_(sheet) {
   const headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
   const map = {};
-  headers.forEach((header, index) => map[String(header).trim()] = index + 1);
+  headers.forEach((header, index) => (map[String(header).trim()] = index + 1));
   const required = ['Source URL', 'Review Status', 'Extraction Status', 'Last Extracted', 'Review Notes'];
-  required.forEach(name => { if (!map[name]) throw new Error(`Required column "${name}" is missing.`); });
+  required.forEach((name) => {
+    if (!map[name]) throw new Error(`Required column "${name}" is missing.`);
+  });
   return map;
 }
 
@@ -263,7 +286,9 @@ function firstNonEmpty_() {
 }
 
 function cleanText_(value) {
-  return String(value || '').replace(/\s+/g, ' ').trim();
+  return String(value || '')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
 
 function unique_(values) {
@@ -275,9 +300,16 @@ function isHttpUrl_(value) {
 }
 
 function decodeHtml_(value) {
-  return String(value || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  return String(value || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>');
 }
 
 function safeError_(error) {
-  return String(error && error.message ? error.message : error).replace(/[\r\n]+/g, ' ').slice(0, 220);
+  return String(error && error.message ? error.message : error)
+    .replace(/[\r\n]+/g, ' ')
+    .slice(0, 220);
 }

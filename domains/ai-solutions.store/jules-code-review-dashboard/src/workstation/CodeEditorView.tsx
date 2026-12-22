@@ -1,15 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Code2,
-  Play,
-  Copy,
-  Check,
-  FileCode,
-  FolderTree,
-  GitBranch,
-  ShieldCheck,
-  Save,
-} from 'lucide-react';
+import { Code2, Play, Copy, Check, FileCode, FolderTree, GitBranch, ShieldCheck, Save } from 'lucide-react';
 import { JulesCodeCheck } from './JulesCodeCheck';
 
 interface CodeEditorViewProps {
@@ -18,11 +8,7 @@ interface CodeEditorViewProps {
   onExecuteCode: (code: string) => void;
 }
 
-export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
-  activeCode,
-  onChangeCode,
-  onExecuteCode,
-}) => {
+export const CodeEditorView: React.FC<CodeEditorViewProps> = ({ activeCode, onChangeCode, onExecuteCode }) => {
   const [activeFile, setActiveFile] = useState('stripe-handler.ts');
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -129,10 +115,7 @@ export const CodeEditorView: React.FC<CodeEditorViewProps> = ({
 
       {/* Bottom Jules Check Bar in Editor */}
       <div className="border-t border-[#1e293b] bg-[#090e1a] p-3">
-        <JulesCodeCheck
-          codeSnippet={activeCode}
-          onCodePatched={(fixed) => onChangeCode(fixed)}
-        />
+        <JulesCodeCheck codeSnippet={activeCode} onCodePatched={(fixed) => onChangeCode(fixed)} />
       </div>
     </div>
   );

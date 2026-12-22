@@ -1,9 +1,9 @@
 ---
-title: "Dating in Phoenix without bots"
-description: "Dating in Phoenix without bots on YouAndINotAI. Pass one timed question and a $1 check to unlock messaging, discovery, and the USA group chat."
+title: 'Dating in Phoenix without bots'
+description: 'Dating in Phoenix without bots on YouAndINotAI. Pass one timed question and a $1 check to unlock messaging, discovery, and the USA group chat.'
 date: 2026-10-01
-city: "Phoenix"
-canonical: "https://youandinotai.com/cities/phoenix/"
+city: 'Phoenix'
+canonical: 'https://youandinotai.com/cities/phoenix/'
 ---
 
 # Dating in Phoenix without bots

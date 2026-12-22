@@ -2,13 +2,13 @@
 
 ## Pricing
 
-| Field | Value |
-|---|---|
-| SKU | `news-droid-pro-monthly` |
-| Amount | 9.99 |
-| Currency | USD |
-| Billing frequency | Monthly, auto-renew |
-| Payment processor | Stripe (only) |
+| Field             | Value                    |
+| ----------------- | ------------------------ |
+| SKU               | `news-droid-pro-monthly` |
+| Amount            | 9.99                     |
+| Currency          | USD                      |
+| Billing frequency | Monthly, auto-renew      |
+| Payment processor | Stripe (only)            |
 
 ## Tiers
 

@@ -20,8 +20,7 @@ export function saveLicense(record: LicenseRecord): void {
 
 export function generateLicenseKey(tier: 'pro' | 'enterprise'): string {
   const prefix = tier === 'enterprise' ? 'OPUS-ENT' : 'OPUS-PRO';
-  const segment = () =>
-    Math.random().toString(36).substring(2, 6).toUpperCase();
+  const segment = () => Math.random().toString(36).substring(2, 6).toUpperCase();
   return `${prefix}-${segment()}-${segment()}-${segment()}`;
 }
 
@@ -36,7 +35,7 @@ export interface StripeCheckoutPayload {
 }
 
 export async function processStripeSubscription(
-  payload: StripeCheckoutPayload
+  payload: StripeCheckoutPayload,
 ): Promise<{ success: boolean; license: LicenseRecord; message: string }> {
   // Simulate Stripe network API call with latency
   await new Promise((resolve) => setTimeout(resolve, 1400));
@@ -86,11 +85,7 @@ export function verifyLicenseKey(keyToTest: string): {
   }
 
   // Also accept standard format patterns for valid demo / offline testing
-  if (
-    trimmed.startsWith('OPUS-PRO-') ||
-    trimmed.startsWith('OPUS-ENT-') ||
-    trimmed === 'OPUS-FOUNDER-PASS'
-  ) {
+  if (trimmed.startsWith('OPUS-PRO-') || trimmed.startsWith('OPUS-ENT-') || trimmed === 'OPUS-FOUNDER-PASS') {
     const syntheticLicense: LicenseRecord = {
       key: trimmed,
       tier: trimmed.includes('ENT') ? 'enterprise' : 'pro',
@@ -123,10 +118,9 @@ export async function runJulesCodeCheck(code: string): Promise<JulesScanResult> 
   const lower = code.toLowerCase();
 
   // Rule 1: API Key / Secret Leakage
-  const hasHardcodedSecret =
-    /('sk-[a-zA-Z0-9_-]{20,}'|"sk-[a-zA-Z0-9_-]{20,}"|api_key\s*=\s*['"][^'"]{8,}['"])/i.test(
-      code
-    );
+  const hasHardcodedSecret = /('sk-[a-zA-Z0-9_-]{20,}'|"sk-[a-zA-Z0-9_-]{20,}"|api_key\s*=\s*['"][^'"]{8,}['"])/i.test(
+    code,
+  );
   rules.push({
     id: 'SEC-001',
     category: 'leakage',
@@ -139,8 +133,7 @@ export async function runJulesCodeCheck(code: string): Promise<JulesScanResult> 
   });
 
   // Rule 2: SQL Injection / Unsanitized Query
-  const hasRawSqlConcatenation =
-    /(SELECT\s+.*FROM|INSERT\s+INTO|UPDATE\s+.*SET).*\+.*['"]/i.test(code);
+  const hasRawSqlConcatenation = /(SELECT\s+.*FROM|INSERT\s+INTO|UPDATE\s+.*SET).*\+.*['"]/i.test(code);
   rules.push({
     id: 'SEC-002',
     category: 'security',
@@ -153,8 +146,7 @@ export async function runJulesCodeCheck(code: string): Promise<JulesScanResult> 
   });
 
   // Rule 3: eval / dangerous function execution
-  const hasEvalOrDangerous =
-    /\b(eval\(|new Function\(|innerHTML\s*=)/i.test(code);
+  const hasEvalOrDangerous = /\b(eval\(|new Function\(|innerHTML\s*=)/i.test(code);
   rules.push({
     id: 'SEC-003',
     category: 'security',
@@ -167,8 +159,7 @@ export async function runJulesCodeCheck(code: string): Promise<JulesScanResult> 
   });
 
   // Rule 4: Memory Leak & Event Listener Cleanup
-  const hasUnclearedListener =
-    /addEventListener/.test(code) && !/removeEventListener/.test(code);
+  const hasUnclearedListener = /addEventListener/.test(code) && !/removeEventListener/.test(code);
   rules.push({
     id: 'PERF-001',
     category: 'performance',
@@ -182,9 +173,7 @@ export async function runJulesCodeCheck(code: string): Promise<JulesScanResult> 
 
   // Rule 5: Error Handling & Promise Rejection
   const hasAsyncWithoutCatch =
-    /async\s+function|async\s*\(/.test(code) &&
-    !/try\s*{/.test(code) &&
-    !/\.catch\(/.test(code);
+    /async\s+function|async\s*\(/.test(code) && !/try\s*{/.test(code) && !/\.catch\(/.test(code);
   rules.push({
     id: 'REL-001',
     category: 'reliability',
@@ -210,7 +199,6 @@ export async function runJulesCodeCheck(code: string): Promise<JulesScanResult> 
       status === 'approved'
         ? 'Jules Verified: Code is secure, performant, and ready for production deployment.'
         : 'Jules Advisory: Security and reliability advisories require remediation before deployment.',
-    verifiedBadge:
-      status === 'approved' ? 'Jules Verified: Secure & Performant' : undefined,
+    verifiedBadge: status === 'approved' ? 'Jules Verified: Secure & Performant' : undefined,
   };
 }

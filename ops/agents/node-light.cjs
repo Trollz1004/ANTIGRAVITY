@@ -90,9 +90,7 @@ function readAgentDriftStatus(driftPathOrOptions = '', envArg = process.env) {
  * Build consistent `/health` env + drift + nodeLight payload from in-memory env keys and `agent-drift.json`.
  */
 function buildHealthEnvLight({ manifestDir, env = process.env, driftPath = '' } = {}) {
-  const envCheck = manifestDir
-    ? checkRequiredEnv(manifestDir, env)
-    : { missingEnv: [] };
+  const envCheck = manifestDir ? checkRequiredEnv(manifestDir, env) : { missingEnv: [] };
   const missingEnv = Array.isArray(envCheck.missingEnv) ? envCheck.missingEnv : [];
   const drift = readAgentDriftStatus(driftPath, env);
   const driftedFiles = drift.driftedFiles;

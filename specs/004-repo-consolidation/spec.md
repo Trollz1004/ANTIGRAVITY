@@ -10,7 +10,7 @@
 Trollz1004/ANTIGRAVITY; one folder for JARVIS Mission Control, one folder for
 domains and their files, nothing extra.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Fold satellite repos into ANTIGRAVITY with history intact (Priority: P1)
 
@@ -129,7 +129,7 @@ not this task).
   not repoint them, since retargeting is part 2's job once the archive
   decision is made.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -197,7 +197,7 @@ not this task).
 - **Domain folder**: `domains/<domain-name>/`, the single home for a
   customer-facing site's code and/or its status documentation.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

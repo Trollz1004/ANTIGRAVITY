@@ -19,7 +19,7 @@ import {
   loadChannelsConfig,
   assertNaturalFemaleVoice,
   createHarmonicReferenceWav,
-  runSelfTests as runTtsSelfTests
+  runSelfTests as runTtsSelfTests,
 } from './gemini_female_voice_tts.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -79,7 +79,7 @@ export function probeMediaDurationSeconds(filePath) {
   const probe = spawnSync(
     'ffprobe',
     ['-v', 'error', '-show_entries', 'format=duration', '-of', 'default=noprint_wrappers=1:nokey=1', filePath],
-    { encoding: 'utf8' }
+    { encoding: 'utf8' },
   );
 
   if (probe.status === 0 && probe.stdout) {
@@ -105,7 +105,7 @@ export function probeMediaDurationSeconds(filePath) {
  */
 export function validateShortsDuration(
   durationSeconds,
-  { strictTargetCap = true, config = loadChannelsConfig() } = {}
+  { strictTargetCap = true, config = loadChannelsConfig() } = {},
 ) {
   const gate = config.shorts_algorithm_gate || {};
   const minTarget = gate.min_target_duration_seconds ?? 45.0;
@@ -118,13 +118,13 @@ export function validateShortsDuration(
 
   if (durationSeconds > hardCeiling) {
     throw new Error(
-      `SHORTS_ALGORITHM_CEILING_EXCEEDED: ${durationSeconds}s exceeds the hard YouTube Shorts ceiling of ${hardCeiling}s (would spill into 60s+ long-form shelf).`
+      `SHORTS_ALGORITHM_CEILING_EXCEEDED: ${durationSeconds}s exceeds the hard YouTube Shorts ceiling of ${hardCeiling}s (would spill into 60s+ long-form shelf).`,
     );
   }
 
   if (strictTargetCap && durationSeconds > maxTarget) {
     throw new Error(
-      `SHORTS_TARGET_CAP_EXCEEDED: ${durationSeconds}s exceeds the safe target cap of ${maxTarget}s (hard ceiling ${hardCeiling}s). Trim audio/video before publishing.`
+      `SHORTS_TARGET_CAP_EXCEEDED: ${durationSeconds}s exceeds the safe target cap of ${maxTarget}s (hard ceiling ${hardCeiling}s). Trim audio/video before publishing.`,
     );
   }
 
@@ -134,7 +134,7 @@ export function validateShortsDuration(
     withinTargetWindow: durationSeconds >= minTarget && durationSeconds <= maxTarget,
     minTargetSeconds: minTarget,
     maxTargetSeconds: maxTarget,
-    hardCeilingSeconds: hardCeiling
+    hardCeilingSeconds: hardCeiling,
   };
 }
 
@@ -159,12 +159,12 @@ export function validateChannelPackage({
   durationSeconds,
   voiceEngine = 'gemini-2.5-flash-preview-tts',
   voiceName = 'Aoede',
-  config = loadChannelsConfig()
+  config = loadChannelsConfig(),
 }) {
   const channel = (config.channels || []).find((c) => c.id === channelId);
   if (!channel) {
     throw new Error(
-      `UNKNOWN_CHANNEL_ID: "${channelId}". Valid channels: ${(config.channels || []).map((c) => c.id).join(', ')}`
+      `UNKNOWN_CHANNEL_ID: "${channelId}". Valid channels: ${(config.channels || []).map((c) => c.id).join(', ')}`,
     );
   }
 
@@ -173,42 +173,40 @@ export function validateChannelPackage({
   // 1. No Paperclip rule
   if (/paperclip/i.test(combinedCopy)) {
     throw new Error(
-      'FORBIDDEN_PAPERCLIP_REFERENCE: Paperclip references are permanently banned. Google Gemini (GM #1) is Marketing Lead.'
+      'FORBIDDEN_PAPERCLIP_REFERENCE: Paperclip references are permanently banned. Google Gemini (GM #1) is Marketing Lead.',
     );
   }
 
   // 2. 100% In-House AI Engine truth check (never claim built in Unreal or Godot for DREAM-Engine)
   if (/built in unreal|powered by unreal|built in godot|powered by godot/i.test(combinedCopy)) {
     throw new Error(
-      'FORBIDDEN_ENGINE_MISREPRESENTATION: DREAM Online runs on the 100% in-house AI-built DREAM-Engine (zero Unreal Engine, zero Godot).'
+      'FORBIDDEN_ENGINE_MISREPRESENTATION: DREAM Online runs on the 100% in-house AI-built DREAM-Engine (zero Unreal Engine, zero Godot).',
     );
   }
 
   // 3. 16-bit circle-voxel rule (cylinders/circles, never square Minecraft blocks)
   if (/square minecraft block/i.test(combinedCopy)) {
     throw new Error(
-      'FORBIDDEN_VOXEL_GEOMETRY_CLAIM: RETRO_16BIT_CIRCLES uses 16-bit cylindrical/circle-voxels, never square Minecraft blocks.'
+      'FORBIDDEN_VOXEL_GEOMETRY_CLAIM: RETRO_16BIT_CIRCLES uses 16-bit cylindrical/circle-voxels, never square Minecraft blocks.',
     );
   }
 
   // 4. Built with Google Gemini attribution check
   if (!/Built with Google Gemini/i.test(combinedCopy)) {
-    throw new Error(
-      'MISSING_GEMINI_ATTRIBUTION: Public package must proudly include "Built with Google Gemini".'
-    );
+    throw new Error('MISSING_GEMINI_ATTRIBUTION: Public package must proudly include "Built with Google Gemini".');
   }
 
   // 5. Natural female voice validation (blocks pyttsx3, espeak, sapi, sam, robotic-default)
   const voiceValidation = assertNaturalFemaleVoice({
     engine: voiceEngine,
     voiceName,
-    config
+    config,
   });
 
   // 6. Hard Shorts duration gate (<= 58.5s target / <= 59.0s ceiling)
   const durationValidation = validateShortsDuration(durationSeconds, {
     strictTargetCap: true,
-    config
+    config,
   });
 
   return {
@@ -217,7 +215,7 @@ export function validateChannelPackage({
     channelName: channel.name,
     marketingLead: config.governance.marketing_lead,
     voice: voiceValidation,
-    duration: durationValidation
+    duration: durationValidation,
   };
 }
 
@@ -236,13 +234,13 @@ export function validateChannelPackage({
 export function evaluateOpsisStreamGate(stateOverride = {}, config = loadChannelsConfig()) {
   const gateConfig = {
     ...(config.opsis_24x7_stream_gate || {}),
-    ...stateOverride
+    ...stateOverride,
   };
 
   const hasVerifiedAiFunding = Boolean(
     gateConfig.public_dao_wallet_tracking ||
-      gateConfig.onlinerecycle_ai_intake_verified ||
-      gateConfig.dream_online_mtx_verified
+    gateConfig.onlinerecycle_ai_intake_verified ||
+    gateConfig.dream_online_mtx_verified,
   );
 
   if (!hasVerifiedAiFunding) {
@@ -255,9 +253,9 @@ export function evaluateOpsisStreamGate(stateOverride = {}, config = loadChannel
       verifiedSources: {
         public_dao_wallet_tracking: Boolean(gateConfig.public_dao_wallet_tracking),
         onlinerecycle_ai_intake_verified: Boolean(gateConfig.onlinerecycle_ai_intake_verified),
-        dream_online_mtx_verified: Boolean(gateConfig.dream_online_mtx_verified)
+        dream_online_mtx_verified: Boolean(gateConfig.dream_online_mtx_verified),
       },
-      policy: gateConfig.verification_policy
+      policy: gateConfig.verification_policy,
     };
   }
 
@@ -267,9 +265,9 @@ export function evaluateOpsisStreamGate(stateOverride = {}, config = loadChannel
     verifiedSources: {
       public_dao_wallet_tracking: Boolean(gateConfig.public_dao_wallet_tracking),
       onlinerecycle_ai_intake_verified: Boolean(gateConfig.onlinerecycle_ai_intake_verified),
-      dream_online_mtx_verified: Boolean(gateConfig.dream_online_mtx_verified)
+      dream_online_mtx_verified: Boolean(gateConfig.dream_online_mtx_verified),
     },
-    policy: gateConfig.verification_policy
+    policy: gateConfig.verification_policy,
   };
 }
 
@@ -302,12 +300,12 @@ export async function runSelfTests() {
     assert.throws(
       () => validateShortsDuration(probedOver60, { config }),
       /SHORTS_ALGORITHM_CEILING_EXCEEDED/,
-      '60.2s Short must be blocked by <= 59.0s ceiling'
+      '60.2s Short must be blocked by <= 59.0s ceiling',
     );
     assert.throws(
       () => validateShortsDuration(58.8, { strictTargetCap: true, config }),
       /SHORTS_TARGET_CAP_EXCEEDED/,
-      '58.8s Short must be blocked by <= 58.5s target cap'
+      '58.8s Short must be blocked by <= 58.5s target cap',
     );
   } finally {
     fs.rmSync(tmpDir, { recursive: true, force: true });
@@ -317,12 +315,14 @@ export async function runSelfTests() {
   const validPkg = validateChannelPackage({
     channelId: 'dream-online-mmorpg',
     title: 'Day Dream to Nightmare to 16-Bit Circle-Craft! | Built with Google Gemini',
-    description: '100% AI-built in-house DREAM-Engine evolving into RETRO_16BIT_CIRCLES cylindrical circle-voxels. Built with Google Gemini.',
-    scriptText: 'Watch the world morph in real time from high-craft 3D Day Dream into Nightmare Crisis and 16-bit circle-craft.',
+    description:
+      '100% AI-built in-house DREAM-Engine evolving into RETRO_16BIT_CIRCLES cylindrical circle-voxels. Built with Google Gemini.',
+    scriptText:
+      'Watch the world morph in real time from high-craft 3D Day Dream into Nightmare Crisis and 16-bit circle-craft.',
     durationSeconds: 54.0,
     voiceEngine: 'gemini-2.5-flash-preview-tts',
     voiceName: 'Aoede',
-    config
+    config,
   });
   assert.equal(validPkg.ok, true);
   assert.equal(validPkg.voice.voiceName, 'Aoede');
@@ -337,29 +337,20 @@ export async function runSelfTests() {
         scriptText: 'Test script',
         durationSeconds: 50.0,
         voiceName: 'Kore',
-        config
+        config,
       }),
-    /FORBIDDEN_PAPERCLIP_REFERENCE/
+    /FORBIDDEN_PAPERCLIP_REFERENCE/,
   );
 
   // 6. Verify 24/7 OPSis / Jarvis stream honesty gate
   const defaultGate = evaluateOpsisStreamGate({}, config);
   assert.equal(defaultGate.allowed, false);
 
-  const personalEbayOnlyGate = evaluateOpsisStreamGate(
-    { founder_personal_ebay_donation_only: true },
-    config
-  );
+  const personalEbayOnlyGate = evaluateOpsisStreamGate({ founder_personal_ebay_donation_only: true }, config);
   assert.equal(personalEbayOnlyGate.allowed, false);
-  assert.equal(
-    personalEbayOnlyGate.reason,
-    'FOUNDER_PERSONAL_EBAY_DONATIONS_NOT_COUNTED_AS_AI_FUNDING'
-  );
+  assert.equal(personalEbayOnlyGate.reason, 'FOUNDER_PERSONAL_EBAY_DONATIONS_NOT_COUNTED_AS_AI_FUNDING');
 
-  const verifiedDaoGate = evaluateOpsisStreamGate(
-    { public_dao_wallet_tracking: true },
-    config
-  );
+  const verifiedDaoGate = evaluateOpsisStreamGate({ public_dao_wallet_tracking: true }, config);
   assert.equal(verifiedDaoGate.allowed, true);
   assert.equal(verifiedDaoGate.reason, 'VERIFIED_AI_FUNDING_ACTIVE');
 
@@ -369,7 +360,7 @@ export async function runSelfTests() {
     channelsValidated: config.channels.map((c) => c.id),
     maxDurationTargetSeconds: config.shorts_algorithm_gate.max_duration_seconds,
     hardCeilingSeconds: config.shorts_algorithm_gate.hard_algorithm_ceiling_seconds,
-    opsis24x7GateDefaultAllowed: defaultGate.allowed
+    opsis24x7GateDefaultAllowed: defaultGate.allowed,
   };
 }
 

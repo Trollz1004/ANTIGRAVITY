@@ -9,9 +9,14 @@ export function ollamaLineToEvent(line) {
   const t = String(line || '').trim();
   if (!t) return null;
   let j;
-  try { j = JSON.parse(t); } catch { return null; }
+  try {
+    j = JSON.parse(t);
+  } catch {
+    return null;
+  }
   if (j.error) return { type: 'error', message: String(j.error) };
-  if (j.done) return { type: 'result', ok: true, model: j.model || '', tokens: j.eval_count, durationNs: j.total_duration };
+  if (j.done)
+    return { type: 'result', ok: true, model: j.model || '', tokens: j.eval_count, durationNs: j.total_duration };
   const text = (j.message && j.message.content) || j.response || '';
   return { type: 'delta', text };
 }
@@ -35,10 +40,19 @@ export function pickOllamaModel({ requested = '', configured = '', tags = [] } =
   return local[0] || '';
 }
 
-export async function streamOllamaChat({ base = 'http://127.0.0.1:11434', model, messages, fetch: fetchImpl = globalThis.fetch, onEvent = () => {}, signal } = {}) {
+export async function streamOllamaChat({
+  base = 'http://127.0.0.1:11434',
+  model,
+  messages,
+  fetch: fetchImpl = globalThis.fetch,
+  onEvent = () => {},
+  signal,
+} = {}) {
   const r = await fetchImpl(base.replace(/\/$/, '') + '/api/chat', {
-    method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ model, messages, stream: true }), signal,
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ model, messages, stream: true }),
+    signal,
   });
   if (!r.ok) throw new Error(`ollama ${r.status}`);
   let buf = '';
@@ -48,14 +62,26 @@ export async function streamOllamaChat({ base = 'http://127.0.0.1:11434', model,
   const handle = (line) => {
     const ev = ollamaLineToEvent(line);
     if (!ev) return;
-    if (ev.type === 'delta') { if (!ev.text) return; text += ev.text; onEvent(ev); return; }
-    if (ev.type === 'result') { usedModel = ev.model || usedModel; onEvent({ ...ev, text, model: usedModel }); return; }
+    if (ev.type === 'delta') {
+      if (!ev.text) return;
+      text += ev.text;
+      onEvent(ev);
+      return;
+    }
+    if (ev.type === 'result') {
+      usedModel = ev.model || usedModel;
+      onEvent({ ...ev, text, model: usedModel });
+      return;
+    }
     onEvent(ev);
   };
   for await (const chunk of r.body) {
     buf += typeof chunk === 'string' ? chunk : decoder.decode(chunk, { stream: true });
     let nl;
-    while ((nl = buf.indexOf('\n')) >= 0) { handle(buf.slice(0, nl)); buf = buf.slice(nl + 1); }
+    while ((nl = buf.indexOf('\n')) >= 0) {
+      handle(buf.slice(0, nl));
+      buf = buf.slice(nl + 1);
+    }
   }
   if (buf.trim()) handle(buf);
   return { text, model: usedModel };

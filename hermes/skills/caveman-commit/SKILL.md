@@ -10,6 +10,7 @@ Write commit messages terse and exact. Conventional Commits format. No fluff. Wh
 ## Rules
 
 **Subject line:**
+
 - `<type>(<scope>): <imperative summary>` — `<scope>` optional
 - Types: `feat`, `fix`, `refactor`, `perf`, `docs`, `test`, `chore`, `build`, `ci`, `style`, `revert`
 - Imperative mood: "add", "fix", "remove" — not "added", "adds", "adding"
@@ -18,13 +19,15 @@ Write commit messages terse and exact. Conventional Commits format. No fluff. Wh
 - Match project convention for capitalization after the colon
 
 **Body (only if needed):**
+
 - Skip entirely when subject is self-explanatory
-- Add body only for: non-obvious *why*, breaking changes, migration notes, linked issues
+- Add body only for: non-obvious _why_, breaking changes, migration notes, linked issues
 - Wrap at 72 chars
 - Bullets `-` not `*`
 - Reference issues/PRs at end: `Closes #42`, `Refs #17`
 
 **What NEVER goes in:**
+
 - "This commit does X", "I", "we", "now", "currently" — the diff says what
 - "As requested by..." — use Co-authored-by trailer
 - "Generated with Claude Code" or any AI attribution — unless the user's own rule requires an `Assisted-by`/AI-attribution trailer, then add it as a trailer
@@ -34,8 +37,10 @@ Write commit messages terse and exact. Conventional Commits format. No fluff. Wh
 ## Examples
 
 Diff: new endpoint for user profile with body explaining the why
+
 - ❌ "feat: add a new endpoint to get user profile information from the database"
 - ✅
+
   ```
   feat(api): add GET /users/:id/profile
 
@@ -46,7 +51,9 @@ Diff: new endpoint for user profile with body explaining the why
   ```
 
 Diff: breaking API change
+
 - ✅
+
   ```
   feat(api)!: rename /v1/orders to /v1/checkout
 
@@ -61,10 +68,12 @@ Always include body for: breaking changes, security fixes, data migrations, anyt
 ## Boundaries
 
 Only generates the commit message. Does not run `git commit`, does not stage files, does not amend. Output the message as a code block ready to paste. "stop caveman-commit" or "normal mode": revert to verbose commit style.
+
 - House rules: `docs/house/HOUSE-MOTION-RULE.md` and `docs/standards/AGENT-STANDARD.md`. Read before any design, site, dashboard or header job. Pointers only; do not restate rules here.
 - Current beats existing: fetch and pull main first; origin main wins over clone, cache, journal and definition file; a clone that cannot fast-forward stops and reports (`ops/handoffs/FABLE-HANDOFFS-2026-11-06.md` section 0).
 
 <!-- TROLLZ1004-SPINE:START -->
+
 - `Repo: ANTIGRAVITY | Fleet: Alienware (192.168.0.40, workshop) & T5500 (192.168.0.15, front-of-house) | GitHub: Trollz1004 (ops/fleet/fleet-map.json).`
 - `Spine: Trollz1004/dream-online docs/house/SPINE.md (pointers: ADDRESS-DOCTRINE.md, NODES.md, PIPELINE.md, TRUSTED-MODELS.md, THE-HOUSE.md).`
 - `Address doctrine: use 192.168.0.40 and 192.168.0.15 from ops/fleet/fleet-map.json; never use loopback reach URLs; Postgres (port 5432), Redis (port 6379), and Obsidian REST (port 27123) bind "127.0.0.1" on their own machine only.`

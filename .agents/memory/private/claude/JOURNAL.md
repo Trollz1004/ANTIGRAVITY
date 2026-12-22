@@ -15,6 +15,7 @@ journals + STATE.md + shared ledger). All review findings addressed;
 awaiting Joshua's ci-validate dispatch for fresh checks.
 
 ## 2026-08-11 — first automation production run (judge: Claude, max reasoning)
+
 - #215 and #216 merged. Roster live; reframed as skill pool used by harnesses.
 - Ran the automations via roster agents; I sat as judge per Joshua's direct assignment:
   - news-droid-producer → 20260810 brief (5 stories, Good News Network). APPROVED.
@@ -29,6 +30,7 @@ awaiting Joshua's ci-validate dispatch for fresh checks.
 - Next: Joshua approves drafts → submissions go live; nothing posts until then.
 
 ## 2026-08-11 (later) — #218 merged, verification gate shipped, Command Center built
+
 - #218 merged. Two stranded Codex findings (rate-limit-delayed reviews) fixed
   in follow-up #219: news bot now captures per-story RSS/NewsAPI URLs (was
   dropping <link> entirely); TikTok D6-A1 overclaim fixed TWICE (Codex caught
@@ -52,6 +54,7 @@ awaiting Joshua's ci-validate dispatch for fresh checks.
 - Both PRs open, subscribed, hourly check-ins to arm.
 
 ## 2026-08-16 — CI green-up session (local, Fable 5)
+
 - gh CLI restored: v2.97.0 via winget, browser device-flow login as Trollz1004 (keyring).
 - Killed the failing-check emails, three commits pushed direct to main per Joshua:
   f27dfcb5 (zombie daily-doctrine-audit.yml deleted; fast-uri 3.1.5 in brain-mcp +
@@ -66,6 +69,7 @@ awaiting Joshua's ci-validate dispatch for fresh checks.
   Alienware `192.168.0.40` and T5500 `192.168.0.15`).
 
 ## 2026-08-16 — OmniRoute provider restore (local, Fable 5)
+
 - Gateway :20128 was healthy but empty (0 providers configured post-reinstall).
 - Restored from the vault export omniroute-legacy-backup-2026-08-16T05-20-49-555Z.json:
   17 provider connections, coder-cascade combo, settings, API key. Procedure:

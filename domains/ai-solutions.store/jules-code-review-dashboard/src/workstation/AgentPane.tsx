@@ -1,16 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Cpu,
-  Copy,
-  Check,
-  ChevronDown,
-  Terminal,
-  Code2,
-  Sparkles,
-  ArrowUpRight,
-  Send,
-  Loader2,
-} from 'lucide-react';
+import { Cpu, Copy, Check, ChevronDown, Terminal, Code2, Sparkles, ArrowUpRight, Send, Loader2 } from 'lucide-react';
 import { AIProvider, ChatMessage } from '../types';
 import { PROVIDERS } from '../data/products';
 import { JulesCodeCheck } from './JulesCodeCheck';
@@ -40,8 +29,7 @@ export const AgentPane: React.FC<AgentPaneProps> = ({
   const [inputVal, setInputVal] = useState('');
   const [copiedCodeId, setCopiedCodeId] = useState<string | null>(null);
 
-  const currentProviderObj =
-    PROVIDERS.find((p) => p.id === provider) || PROVIDERS[0];
+  const currentProviderObj = PROVIDERS.find((p) => p.id === provider) || PROVIDERS[0];
   const isAlpha = paneId === 'alpha';
 
   const handleCopy = (id: string, code: string) => {
@@ -67,14 +55,8 @@ export const AgentPane: React.FC<AgentPaneProps> = ({
             onClick={() => setDropdownOpen(!dropdownOpen)}
             className="flex items-center gap-2 rounded-lg border border-[#2a3a52] bg-[#111827] px-2.5 py-1 text-xs font-semibold text-white hover:border-[#00d4ff] transition-all"
           >
-            <div
-              className="h-2 w-2 rounded-full"
-              style={{ backgroundColor: currentProviderObj.color }}
-            />
-            <span
-              className="font-mono text-xs uppercase"
-              style={{ color: isAlpha ? '#d97706' : '#00d4ff' }}
-            >
+            <div className="h-2 w-2 rounded-full" style={{ backgroundColor: currentProviderObj.color }} />
+            <span className="font-mono text-xs uppercase" style={{ color: isAlpha ? '#d97706' : '#00d4ff' }}>
               {name}:
             </span>
             <span>{currentProviderObj.name}</span>
@@ -101,10 +83,7 @@ export const AgentPane: React.FC<AgentPaneProps> = ({
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <div
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: p.color }}
-                    />
+                    <div className="h-2 w-2 rounded-full" style={{ backgroundColor: p.color }} />
                     <div className="text-left">
                       <div>{p.name}</div>
                       <div className="text-[10px] text-[#64748b]">{p.model}</div>
@@ -137,20 +116,13 @@ export const AgentPane: React.FC<AgentPaneProps> = ({
         {messages.map((msg) => {
           const isUser = msg.role === 'user';
           return (
-            <div
-              key={msg.id}
-              className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
-            >
+            <div key={msg.id} className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}>
               {/* Role Header */}
               <div className="flex items-center gap-2 text-[10px] font-mono text-[#64748b] mb-1">
                 <span
                   className="font-bold uppercase"
                   style={{
-                    color: isUser
-                      ? '#38bdf8'
-                      : isAlpha
-                      ? '#d97706'
-                      : '#00d4ff',
+                    color: isUser ? '#38bdf8' : isAlpha ? '#d97706' : '#00d4ff',
                   }}
                 >
                   {isUser ? 'You' : `${name} (${msg.provider || currentProviderObj.name})`}
@@ -172,14 +144,10 @@ export const AgentPane: React.FC<AgentPaneProps> = ({
                 {msg.codeSnippet && (
                   <div className="mt-3 overflow-hidden rounded-lg border border-[#2a3a52] bg-[#050913]">
                     <div className="flex items-center justify-between border-b border-[#1e293b] bg-[#0c1424] px-3 py-1.5 text-[11px] font-mono text-[#64748b]">
-                      <span className="text-[#38bdf8]">
-                        {msg.codeLanguage || 'typescript'}
-                      </span>
+                      <span className="text-[#38bdf8]">{msg.codeLanguage || 'typescript'}</span>
                       <div className="flex items-center gap-2">
                         <button
-                          onClick={() =>
-                            handleCopy(msg.id, msg.codeSnippet || '')
-                          }
+                          onClick={() => handleCopy(msg.id, msg.codeSnippet || '')}
                           className="flex items-center gap-1 hover:text-white transition-colors"
                         >
                           {copiedCodeId === msg.id ? (
@@ -195,9 +163,7 @@ export const AgentPane: React.FC<AgentPaneProps> = ({
                           )}
                         </button>
                         <button
-                          onClick={() =>
-                            onInsertCodeToEditor(msg.codeSnippet || '')
-                          }
+                          onClick={() => onInsertCodeToEditor(msg.codeSnippet || '')}
                           className="flex items-center gap-1 text-[#00d4ff] hover:underline"
                         >
                           <ArrowUpRight className="h-3 w-3" />
@@ -227,10 +193,7 @@ export const AgentPane: React.FC<AgentPaneProps> = ({
       </div>
 
       {/* Pane Bottom Input */}
-      <form
-        onSubmit={handleSend}
-        className="border-t border-[#1e293b] bg-[#0a0f1a] p-2 flex items-center gap-2"
-      >
+      <form onSubmit={handleSend} className="border-t border-[#1e293b] bg-[#0a0f1a] p-2 flex items-center gap-2">
         <input
           type="text"
           value={inputVal}

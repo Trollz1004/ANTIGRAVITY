@@ -22,9 +22,9 @@ export const GovernancePage: React.FC = () => (
 
     <Section id="viewpoints" title="Independent viewpoints">
       <p>
-        Each change is looked at from more than one angle before it lands: the automated test suite, a scope check
-        over every word the avatar can say, and review of the pull request. When an AI model reviews a change, its
-        review is one input to a human decision, never the decision.
+        Each change is looked at from more than one angle before it lands: the automated test suite, a scope check over
+        every word the avatar can say, and review of the pull request. When an AI model reviews a change, its review is
+        one input to a human decision, never the decision.
       </p>
     </Section>
 

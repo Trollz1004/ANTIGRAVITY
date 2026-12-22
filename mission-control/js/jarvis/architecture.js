@@ -5,8 +5,11 @@
  */
 function escapeHtml(s) {
   return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 export function loadArchitecture() {
@@ -20,7 +23,10 @@ function initArchitecture() {
   let loaded = false;
   document.querySelectorAll('.nav-tab').forEach((tab) => {
     tab.addEventListener('click', () => {
-      if (tab.dataset && tab.dataset.tab === 'architecture' && !loaded) { loaded = true; loadArchitecture(); }
+      if (tab.dataset && tab.dataset.tab === 'architecture' && !loaded) {
+        loaded = true;
+        loadArchitecture();
+      }
     });
   });
 }

@@ -7,10 +7,7 @@ interface PricingSectionProps {
   onLaunchWorkstation: () => void;
 }
 
-export const PricingSection: React.FC<PricingSectionProps> = ({
-  onOpenCheckout,
-  onLaunchWorkstation,
-}) => {
+export const PricingSection: React.FC<PricingSectionProps> = ({ onOpenCheckout, onLaunchWorkstation }) => {
   return (
     <section id="pricing" className="py-24 bg-[#0a0f1a] relative border-t border-[#1e293b]">
       {/* Background glow behind Pro */}
@@ -28,8 +25,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             Choose your engine. Scale your output.
           </h2>
           <p className="mt-4 text-base sm:text-lg text-[#94a3b8]">
-            Bring your own API keys for zero markup, or use our pooled enterprise proxy
-            for instant turn-key orchestration across all frontier models.
+            Bring your own API keys for zero markup, or use our pooled enterprise proxy for instant turn-key
+            orchestration across all frontier models.
           </p>
         </div>
 
@@ -64,17 +61,11 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                     )}
                   </div>
 
-                  <p className="mt-3 text-sm text-[#94a3b8] min-h-[40px]">
-                    {tier.description}
-                  </p>
+                  <p className="mt-3 text-sm text-[#94a3b8] min-h-[40px]">{tier.description}</p>
 
                   <div className="mt-6 flex items-baseline gap-1">
-                    <span className="text-4xl sm:text-5xl font-extrabold text-white">
-                      {tier.price}
-                    </span>
-                    <span className="text-sm font-medium text-[#64748b]">
-                      {tier.period}
-                    </span>
+                    <span className="text-4xl sm:text-5xl font-extrabold text-white">{tier.price}</span>
+                    <span className="text-sm font-medium text-[#64748b]">{tier.period}</span>
                   </div>
 
                   {/* Feature list */}
@@ -86,16 +77,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                       <div key={feat} className="flex items-start gap-3">
                         <div
                           className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                            isPro
-                              ? 'bg-[#00d4ff]/20 text-[#00d4ff]'
-                              : 'bg-[#2a3a52] text-[#94a3b8]'
+                            isPro ? 'bg-[#00d4ff]/20 text-[#00d4ff]' : 'bg-[#2a3a52] text-[#94a3b8]'
                           }`}
                         >
                           <Check className="h-2.5 w-2.5 stroke-[3]" />
                         </div>
-                        <span className="text-xs sm:text-sm text-[#cbd5e1] leading-tight">
-                          {feat}
-                        </span>
+                        <span className="text-xs sm:text-sm text-[#cbd5e1] leading-tight">{feat}</span>
                       </div>
                     ))}
                   </div>
@@ -131,8 +118,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                     {tier.id === 'starter'
                       ? 'No card required • Unlimited local Ollama'
                       : isPro
-                      ? 'Secure Stripe payment • Instant license key'
-                      : 'Team seats • Dedicated private proxy'}
+                        ? 'Secure Stripe payment • Instant license key'
+                        : 'Team seats • Dedicated private proxy'}
                   </div>
                 </div>
               </div>

@@ -52,7 +52,7 @@ export const SETUP_STEPS = [
   '                           --username <wpcom-email> --password <24-char-app-password> \\',
   '                           [--site <host-or-site-id>]',
   '',
-  '  The wizard uses WordPress.com\'s documented OAuth2 password grant to',
+  "  The wizard uses WordPress.com's documented OAuth2 password grant to",
   '  exchange your app credentials for an access_token, validates the',
   '  token against the sites you own (or the --site you passed), and',
   '  writes SEO_ANT_WORDPRESS_TOKEN + SEO_ANT_WORDPRESS_SITE into .env.',
@@ -109,7 +109,13 @@ export function buildEnvUpdate(existingText, values) {
 }
 
 /** Write the WordPress keys into .env without ever printing `values`. */
-export function writeWordpressEnv({ envPath = ENV_PATH, values, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function writeWordpressEnv({
+  envPath = ENV_PATH,
+  values,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   const existing = exists(envPath) ? readFile(envPath, 'utf8') : '';
   const updated = buildEnvUpdate(existing, values);
   writeFile(envPath, updated, 'utf8');
@@ -117,17 +123,28 @@ export function writeWordpressEnv({ envPath = ENV_PATH, values, readFile = readF
 
 /** Filter every trigger line matching `kind` out of a TRIGGERS.jsonl text. Pure. */
 export function removeTriggerLines(text, kind) {
-  return String(text || '')
-    .split(/\r?\n/)
-    .filter((line) => {
-      if (!line.trim()) return false;
-      try { return JSON.parse(line).kind !== kind; } catch { return true; }
-    })
-    .join('\n') + (String(text || '').trim() ? '\n' : '');
+  return (
+    String(text || '')
+      .split(/\r?\n/)
+      .filter((line) => {
+        if (!line.trim()) return false;
+        try {
+          return JSON.parse(line).kind !== kind;
+        } catch {
+          return true;
+        }
+      })
+      .join('\n') + (String(text || '').trim() ? '\n' : '')
+  );
 }
 
 /** Clear the wordpress setup trigger if present. */
-export function clearWordpressSetupTrigger({ triggersPath = TRIGGERS_PATH, readFile = readFileSync, writeFile = writeFileSync, exists = existsSync } = {}) {
+export function clearWordpressSetupTrigger({
+  triggersPath = TRIGGERS_PATH,
+  readFile = readFileSync,
+  writeFile = writeFileSync,
+  exists = existsSync,
+} = {}) {
   if (!exists(triggersPath)) return { cleared: false };
   const text = readFile(triggersPath, 'utf8');
   const updated = removeTriggerLines(text, 'wordpress_api_setup_needed');
@@ -140,7 +157,14 @@ export function clearWordpressSetupTrigger({ triggersPath = TRIGGERS_PATH, readF
  * Exchange credentials for an OAuth2 access token via the password grant.
  * Pure-ish; takes an injected fetch.
  */
-export async function exchangeForToken({ clientId, clientSecret, username, password, fetchFn = fetch, url = WP_TOKEN_URL } = {}) {
+export async function exchangeForToken({
+  clientId,
+  clientSecret,
+  username,
+  password,
+  fetchFn = fetch,
+  url = WP_TOKEN_URL,
+} = {}) {
   if (!clientId || !clientSecret || !username || !password) {
     return { ok: false, error: 'missing one of: clientId, clientSecret, username, password' };
   }
@@ -208,14 +232,18 @@ async function main() {
   });
   if (!tok.ok) {
     console.error('[wordpress-setup] token exchange failed: ' + tok.error);
-    console.error('[wordpress-setup] NO value was written to .env. Check your client_id / client_secret / app-password and retry.');
+    console.error(
+      '[wordpress-setup] NO value was written to .env. Check your client_id / client_secret / app-password and retry.',
+    );
     process.exitCode = 1;
     return;
   }
   const siteGuess = args.site || tok.blogId;
   if (!siteGuess) {
     console.error('[wordpress-setup] token succeeded but no site/--site was provided and the response had no blog_id.');
-    console.error('[wordpress-setup] re-run with --site <host> (e.g. youandinotai.wordpress.com) or --site <numeric-id>.');
+    console.error(
+      '[wordpress-setup] re-run with --site <host> (e.g. youandinotai.wordpress.com) or --site <numeric-id>.',
+    );
     process.exitCode = 1;
     return;
   }
@@ -233,11 +261,18 @@ async function main() {
     },
   });
   const cleared = clearWordpressSetupTrigger();
-  console.log(`[wordpress-setup] token validated against site "${v.name || siteGuess}". ${TOKEN_ENV_KEY} + ${SITE_ENV_KEY} written to .env (values not shown).`);
-  console.log('[wordpress-setup] setup trigger ' + (cleared.cleared ? 'cleared.' : 'was not present (nothing to clear).'));
+  console.log(
+    `[wordpress-setup] token validated against site "${v.name || siteGuess}". ${TOKEN_ENV_KEY} + ${SITE_ENV_KEY} written to .env (values not shown).`,
+  );
+  console.log(
+    '[wordpress-setup] setup trigger ' + (cleared.cleared ? 'cleared.' : 'was not present (nothing to clear).'),
+  );
 }
 
 const isMain = process.argv[1] && /wordpress-setup\.mjs$/.test(process.argv[1].replace(/\\/g, '/'));
 if (isMain) {
-  main().catch((e) => { console.error('[wordpress-setup] ' + String((e && e.message) || e)); process.exitCode = 1; });
+  main().catch((e) => {
+    console.error('[wordpress-setup] ' + String((e && e.message) || e));
+    process.exitCode = 1;
+  });
 }
