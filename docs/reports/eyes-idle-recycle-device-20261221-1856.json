@@ -1,0 +1,23 @@
+{
+  "route": "/#accepted",
+  "selector": "#card-gear-computing",
+  "pageErrors": [],
+  "scrollsSideways": false,
+  "desktopPicture": "docs/reports/eyes-idle-recycle-device-20261221-1856-DESKTOP.png",
+  "desktopBox": {
+    "x": 732,
+    "y": 6824.34375,
+    "width": 620,
+    "height": 845.53125
+  },
+  "desktopScrollsSideways": false,
+  "visibleText": "04.1 / COMPUTING, MOBILE & STORAGE SECURITY\nSTOP 04 / 06 · DEVICES\nEQUIPMENT WE ACCEPT & MEDIA SECURITY\n\nFrom single household laptops to multi-pallet office cleanouts, we process computing, networking, and peripheral hardware with strict storage media separation.\n\nCOMPUTING & SERVERS\nPCs, Laptops & Rack Gear\n\nDesktop towers, workstations, MacBooks, notebooks, rackmount servers, NAS units, motherboards, GPUs, RAM, and processors.\n\nMOBILE & OFFICE\nPhones, Tablets & Peripherals\n\nSmartphones, tablets, enterprise switches, routers, firewalls, monitors, docking stations, printers, cables, and UPS battery backups.\n\nSTORAGE SECURITY\nSSD / HDD Wipe & Destruction\n\nSolid-state and magnetic drives are separated at intake for multi-pass erasure or physical destruction before any chassis refurbishment.\n\nFLIP FOR SPEC CHECKLIST\nSchedule a Drop-Off",
+  "phonePicture": "docs/reports/eyes-idle-recycle-device-20261221-1856-PHONE.png",
+  "phoneBox": {
+    "x": 14,
+    "y": 4803.703125,
+    "width": 384,
+    "height": 1001.09375
+  },
+  "phoneScrollsSideways": false
+}
