@@ -26,6 +26,6 @@ Never send money, gift cards, wire transfers, or crypto to anyone you met online
 
 Scam call centers depend on creating thousands of free profiles every day so they can cast a wide net. [YouAndINotAI stops bulk account creation](https://youandinotai.com) by requiring every member to pass a short timed question and a one-time $1 Bot-Shield check via Square checkout before they can swipe, message, or post.
 
-That one-dollar gate makes mass spam unprofitable while keeping access simple for real daters. Verified members can also talk openly in [the national USA group chat](https://youandinotai.com/app/usa) and read safety guidance on [the YouAndINotAI support and safety page](https://youandinotai.com/support).
+The check is a real payment before a member can chat, so mass fake accounts cost money. Verified members can also talk openly in [the national USA group chat](https://youandinotai.com/app/usa) and read safety guidance on [the YouAndINotAI support and safety page](https://youandinotai.com/support).
 
 Participation on YouAndINotAI requires every member to be an adult 18 years or older.
