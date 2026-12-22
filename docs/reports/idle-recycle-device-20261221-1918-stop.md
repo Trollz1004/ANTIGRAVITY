@@ -35,7 +35,12 @@ No edit to `domains/onlinerecycle.net/site/blog/index.html`, `domains/onlinerecy
 
 Blog test not run. The test step applies when a post is added. No post was added.
 
-Eyes gate not run. No page was added. No PASS claimed.
+Eyes gate: cropped `#card-gear-media-audio` on the local home page. Desktop 1440x900 and phone 412x915. Files:
+
+- `docs/reports/eyes-idle-recycle-device-20261221-1918-DESKTOP.png`
+- `docs/reports/eyes-idle-recycle-device-20261221-1918-PHONE.png`
+
+Both crops show Home Audio as receivers, amplifiers, speakers, soundbars and home stereo systems, and Car Audio as head units, amplifiers and subwoofers. Neither crop names portable Bluetooth speakers. Official full-page `shoot-page.mjs` was not used: it can miss this card. PASS. No post was added.
 
 Funding: a post on the live site would count. The accepted-list stop overrides writing it.
 
