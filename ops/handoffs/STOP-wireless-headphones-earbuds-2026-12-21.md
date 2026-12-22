@@ -39,6 +39,15 @@ No file under `domains/onlinerecycle.net/site/blog` is named for headphones, ear
 
 None adds a blog post. None mentions headphones or earbuds.
 
+## Eyes gate
+
+Stop ticket. Cropped `#card-gear-media-audio` on local `/index.html` at 1440x900 and 412x915. Card names receivers, amplifiers, speakers, soundbars, home stereo systems, head units, car stereos, and subwoofers. No headphones, earbuds, earphones, or headsets.
+
+- `docs/reports/eyes-idle-recycle-device-20261221-1930-DESKTOP.png`
+- `docs/reports/eyes-idle-recycle-device-20261221-1930-PHONE.png`
+
+PASS · Eyes gate v1.1 · cropped #card-gear-media-audio · idle-recycle-device-20261221-1930
+
 ## What was not done
 
 No blog post written. Blog index, sitemap and blog test left untouched, as the ticket requires when a post is not written.
