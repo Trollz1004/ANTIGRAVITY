@@ -6,7 +6,7 @@
  *   POST /api/v1/events/{id}/rsvp
  *
  * GPS is opt-in per session — nothing is stored or background-tracked.
- * Geo filtering is done client-side using the geolocation lib's bounding box helpers.
+ * Location does not filter the event list.
  */
 
 import { useState, useEffect, useCallback } from 'react';
@@ -220,7 +220,7 @@ export default function MeetupsDiscovery() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-300">
-                Enable location to find meetups nearby
+                All meetups are shown regardless of location
               </p>
               <p className="text-xs text-gray-500 mt-0.5">
                 GPS is opt-in. Never stored or tracked.
@@ -284,7 +284,7 @@ export default function MeetupsDiscovery() {
         <div className="text-center py-16 space-y-3">
           <p className="text-4xl">🌏</p>
           <p className="text-gray-400">
-            No meetups found{coords ? ' in this area' : ''}.
+            No meetups found.
           </p>
           <p className="text-gray-600 text-sm">
             Be the first to organize something!

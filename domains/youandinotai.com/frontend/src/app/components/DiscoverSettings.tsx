@@ -91,7 +91,7 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
             </div>
 
             <div className="p-6 space-y-8">
-              {/* â”€â”€â”€ Show Me (Gender Preferences) â”€â”€â”€ */}
+              {/* ─── Show Me (Gender Preferences) ─── */}
               <div>
                 <span className="text-sm font-bold text-white block mb-3">
                   Show Me
@@ -131,7 +131,7 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
                 </div>
               </div>
 
-              {/* â”€â”€â”€ Sexuality â”€â”€â”€ */}
+              {/* ─── Sexuality ─── */}
               <div>
                 <span className="text-sm font-bold text-white block mb-1">
                   My Sexuality
