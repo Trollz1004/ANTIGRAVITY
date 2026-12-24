@@ -27,7 +27,7 @@ Paying upfront means you can stand up and leave whenever you decide.
 Agreeing on a duration in advance removes awkwardness when wrapping up.
 
 1. State your time window before finalizing the date.
-2. Suggest meeting for thirty to forty-five minutes.
+2. Tell your date up front that you can stay for 30 to 45 minutes.
 3. Schedule an errand or appointment right after the date.
 4. Mention that errand when you sit down.
 5. Stand up and say goodbye when the agreed time arrives.
@@ -60,4 +60,4 @@ Clear boundaries keep dating straightforward and respectful.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
+Use YouAndINotAI messages to agree on a short visit before you meet. Members receive a Verified Human badge after a one dollar check. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
