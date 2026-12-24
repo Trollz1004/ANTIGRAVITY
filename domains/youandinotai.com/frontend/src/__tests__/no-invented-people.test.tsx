@@ -50,7 +50,7 @@ describe('No invented people in date app feed', () => {
     vi.clearAllMocks();
   });
 
-  it('renders a plain empty state saying "no one new is nearby yet" when the feed is empty, with zero invented profiles', async () => {
+  it('renders a plain empty state saying "No one new to show yet" when the feed is empty, with zero invented profiles', async () => {
     vi.mocked(api.get).mockResolvedValueOnce([]);
 
     const { container } = render(
@@ -60,12 +60,11 @@ describe('No invented people in date app feed', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/no one new is nearby yet/i)).toBeTruthy();
+      expect(screen.getByText(/No one new to show yet/i)).toBeTruthy();
     });
 
-    expect(container.textContent).toContain(
-      'Check back soon as more verified members join your area.'
-    );
+    expect(screen.getByText('Check back soon.')).toBeTruthy();
+    expect(container.textContent).not.toMatch(/nearby|join your area/i);
     assertNoInventedProfiles(container);
   });
 
@@ -102,7 +101,7 @@ describe('No invented people in date app feed', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/no one new is nearby yet/i)).toBeTruthy();
+      expect(screen.getByText(/No one new to show yet/i)).toBeTruthy();
     });
 
     assertNoInventedProfiles(container);
