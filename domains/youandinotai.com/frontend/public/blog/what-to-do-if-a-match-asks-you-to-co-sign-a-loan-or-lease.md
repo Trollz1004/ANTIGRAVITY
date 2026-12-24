@@ -40,9 +40,9 @@ Taking direct action protects your finances when a match asks you to sign credit
 2. Never share your Social Security number, financial records, or pay stubs with an online match.
 3. Stop talking to the individual if they demand financial favors or become aggressive.
 4. Keep all message screenshots and lease documents as evidence.
-5. Use platform tools to block and report the profile.
+5. Use the app to report the co-signing request and block the match.
 6. File a report with the Federal Trade Commission at ReportFraud.ftc.gov if you provided personal information or signed agreements.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+If a match keeps asking you to co-sign, you can block them and report the request from your account. [Join YouAndINotAI](https://youandinotai.com/register).

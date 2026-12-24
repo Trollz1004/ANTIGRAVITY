@@ -30,8 +30,8 @@ Taking clear steps protects your money and ends unwanted pressure.
 2. Decline requests to wire money, send gift card codes, or transfer cryptocurrency.
 3. Do not purchase tickets on behalf of a person you have not met in real life.
 4. Stop communicating if the match creates drama, guilt, or urgent deadlines around travel funds.
-5. Use platform tools to block and report the profile.
+5. Report the request for travel money and block the account.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+You can discuss a visit in member messages and decline to pay the fare. Report a match who keeps pressing for money. [Join YouAndINotAI](https://youandinotai.com/register).

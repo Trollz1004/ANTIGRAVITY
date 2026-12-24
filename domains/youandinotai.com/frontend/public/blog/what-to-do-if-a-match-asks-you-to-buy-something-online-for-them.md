@@ -32,7 +32,7 @@ Direct steps protect your money and identity from online shopping schemes.
 3. Never ship online orders to an address provided by an online contact.
 4. Never forward packages, shipping labels, or order confirmation numbers.
 5. Stop chatting immediately if the person pressures you or acts offended.
-6. Use platform tools to block and report the profile.
+6. Report the purchase request in the app and block the sender.
 
 ## Signs that a purchase request is fraudulent
 
@@ -46,4 +46,4 @@ Certain behaviors signal that an online match is trying to exploit you.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+When a conversation turns into a shopping request, you can block the sender and report the message. [Join YouAndINotAI](https://youandinotai.com/register).

@@ -24,7 +24,7 @@ People ask for your social media handles immediately for several reasons.
 
 You can protect your privacy with simple boundaries.
 
-1. Keep your conversation inside the dating app while you get to know each other.
+1. Get to know each other in the app before exchanging social handles.
 2. Tell the match politely that you prefer to keep social media private until you meet in person.
 3. Notice how the person reacts to your boundary.
 4. Refuse to provide your Instagram, Facebook, LinkedIn, TikTok, or Snapchat handle.
@@ -43,4 +43,4 @@ Watch for suspicious patterns when chatting with a new contact.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+You can get to know a match through YouAndINotAI messages without sharing your social media handles. [Join YouAndINotAI](https://youandinotai.com/register).

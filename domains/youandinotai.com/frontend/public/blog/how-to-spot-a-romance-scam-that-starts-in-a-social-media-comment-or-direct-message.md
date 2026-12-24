@@ -48,8 +48,8 @@ Follow clear steps to stay secure when messaging online.
 2. Do not accept direct message requests from accounts you do not know.
 3. Conduct a reverse image search on profile pictures to see where else they appear online.
 4. Never send money, gift cards, bank details, or cryptocurrency to an online contact.
-5. Report suspicious accounts directly to the social media platform. You can report fraud attempts to the Federal Trade Commission at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov).
+5. Report suspicious accounts directly to the social media platform. You can report fraud attempts to the Federal Trade Commission at [the FTC fraud reporting site](https://reportfraud.ftc.gov).
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+You can meet people on topic boards and continue the conversation in member messages without moving to social media. [Join YouAndINotAI](https://youandinotai.com/register).
