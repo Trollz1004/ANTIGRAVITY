@@ -445,7 +445,7 @@ describe('UsaChat (/app/usa)', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('no one new is nearby yet.')).toBeTruthy();
+      expect(screen.getByText('No one new to show yet.')).toBeTruthy();
     });
 
     const joinLink = screen.getByRole('link', {
