@@ -26,7 +26,7 @@ Scammers sometimes seek further access to your financial accounts or personal cr
 
 1. Change passwords for email, banking, and dating profiles.
 2. Check your bank and credit card accounts for unauthorized transactions.
-3. File a report with the Federal Trade Commission at ReportFraud.ftc.gov.
+3. Use ReportFraud.ftc.gov to tell the Federal Trade Commission how you sent the money.
 4. Submit a fraud report to the FBI Internet Crime Complaint Center at ic3.gov.
 5. Notify local police to create an official crime report.
 
@@ -41,4 +41,4 @@ People who lose money to fraud can become targets for secondary schemes known as
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
+After contacting your payment provider, report the account that asked for money on YouAndINotAI. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
