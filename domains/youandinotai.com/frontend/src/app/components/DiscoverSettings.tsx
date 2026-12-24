@@ -23,13 +23,11 @@ interface DiscoverSettingsProps {
 export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
   const [selectedSexuality, setSelectedSexuality] = useState<string[]>([]);
 
-  const toggleChip = (
-    value: string,
-    list: string[],
-    setter: (v: string[]) => void
-  ) => {
-    setter(
-      list.includes(value) ? list.filter(v => v !== value) : [...list, value]
+  const toggleSexuality = (value: string) => {
+    setSelectedSexuality(current =>
+      current.includes(value)
+        ? current.filter(item => item !== value)
+        : [...current, value]
     );
   };
 
@@ -84,7 +82,7 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
                   My Sexuality
                 </span>
                 <span className="text-sm text-gray-300 block mb-3">
-                  Selections are temporary and don?t affect your feed.
+                  Selections are temporary and do not affect your feed.
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {SEXUALITIES.map(s => {
@@ -93,9 +91,7 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
                       <button
                         key={s}
                         aria-pressed={active}
-                        onClick={() =>
-                          toggleChip(s, selectedSexuality, setSelectedSexuality)
-                        }
+                        onClick={() => toggleSexuality(s)}
                         className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 ${
                           active
                             ? 'text-white shadow-[0_0_12px_rgba(139,92,246,0.3)]'
