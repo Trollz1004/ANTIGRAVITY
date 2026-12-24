@@ -52,4 +52,4 @@ When a match refuses to respect your boundaries, take direct action to protect y
 
 ## How YouAndINotAI protects member accounts
 
-Members earn a Verified Human badge after a one dollar check. The platform provides messaging, topic boards, member events, discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can create an account on the [member sign-up page](https://youandinotai.com/register).
+Members earn a Verified Human badge after a one dollar check. If a match keeps pressing for personal details, you can block and report them on YouAndINotAI. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can create an account on the [member sign-up page](https://youandinotai.com/register).

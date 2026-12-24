@@ -38,7 +38,7 @@ Take straightforward actions to protect your phone number and personal informati
 2. Do not click links contained in unsolicited text messages.
 3. Block the telephone number on your device using built-in phone settings.
 4. Forward suspicious spam text messages to 7726 (SPAM) to notify your mobile carrier.
-5. Report the fraudulent text message to the Federal Trade Commission at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov).
+5. Report the fraudulent text message to the Federal Trade Commission at [the FTC fraud reporting page](https://reportfraud.ftc.gov).
 
 ## Warning signs that an accidental text is a scam
 
@@ -52,4 +52,4 @@ Look for specific patterns that reveal an organized fraud attempt.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
+You can keep a conversation in YouAndINotAI messages without sharing your phone number. Members receive a Verified Human badge after a one dollar check. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
