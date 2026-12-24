@@ -48,8 +48,8 @@ Take clear steps to protect your personal boundaries and financial accounts.
 2. Refuse requests to send money: Never send cash, cryptocurrency, wire transfers, or gift cards to someone you have not met in person.
 3. Check profile images: Run a reverse image search on photographs provided by your contact to see where else they appear online.
 4. Do not click unknown links: Avoid downloading unofficial game clients, mobile files, or cryptocurrency applications suggested by online contacts.
-5. Report suspicious accounts: Use the built-in reporting tools on the game or forum to alert moderators. You can also report fraud attempts to the Federal Trade Commission at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov).
+5. Report suspicious accounts: Use the built-in reporting tools on the game or forum to alert moderators. You can also report fraud attempts to the Federal Trade Commission at [the FTC fraud reporting site](https://reportfraud.ftc.gov).
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+If someone you met in a game asks for money on YouAndINotAI, you can block and report the account. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
