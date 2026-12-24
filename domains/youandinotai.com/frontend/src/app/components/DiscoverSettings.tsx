@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { X, Sliders, Eye, EyeOff, MapPin } from 'lucide-react';
+import { X, Sliders } from 'lucide-react';
 
 const PREFERENCES = [
   'Women',
@@ -34,8 +34,6 @@ interface DiscoverSettingsProps {
 }
 
 export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
-  const [distance, setDistance] = useState(50);
-  const [ghostMode, setGhostMode] = useState(false);
   const [selectedPrefs, setSelectedPrefs] = useState<string[]>(['Everyone']);
   const [selectedSexuality, setSelectedSexuality] = useState<string[]>([]);
 
@@ -93,39 +91,7 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
             </div>
 
             <div className="p-6 space-y-8">
-              {/* ─── Distance ─── */}
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    <MapPin size={14} className="text-amber-400" />
-                    <span className="text-sm font-bold text-white">
-                      Max Distance
-                    </span>
-                  </div>
-                  <span className="text-sm font-black text-amber-400">
-                    {distance} mi
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={1}
-                  max={200}
-                  value={distance}
-                  onChange={e => setDistance(Number(e.target.value))}
-                  className="w-full h-1.5 rounded-full appearance-none cursor-pointer"
-                  style={{
-                    background: `linear-gradient(to right, rgb(236,72,153) 0%, rgb(168,85,247) ${
-                      (distance / 200) * 100
-                    }%, rgba(255,255,255,0.08) ${(distance / 200) * 100}%)`,
-                  }}
-                />
-                <div className="flex justify-between text-[10px] text-gray-600 mt-1.5 font-medium">
-                  <span>1 mi</span>
-                  <span>200 mi</span>
-                </div>
-              </div>
-
-              {/* ─── Show Me (Gender Preferences) ─── */}
+              {/* â”€â”€â”€ Show Me (Gender Preferences) â”€â”€â”€ */}
               <div>
                 <span className="text-sm font-bold text-white block mb-3">
                   Show Me
@@ -165,7 +131,7 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
                 </div>
               </div>
 
-              {/* ─── Sexuality ─── */}
+              {/* â”€â”€â”€ Sexuality â”€â”€â”€ */}
               <div>
                 <span className="text-sm font-bold text-white block mb-1">
                   My Sexuality
@@ -206,49 +172,6 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
                     );
                   })}
                 </div>
-              </div>
-
-              {/* ─── Ghost Mode ─── */}
-              <div
-                className="flex items-center justify-between p-4 rounded-xl"
-                style={{
-                  background: ghostMode
-                    ? 'rgba(139,92,246,0.08)'
-                    : 'rgba(255,255,255,0.03)',
-                  border: `1px solid ${
-                    ghostMode
-                      ? 'rgba(139,92,246,0.2)'
-                      : 'rgba(255,255,255,0.06)'
-                  }`,
-                }}
-              >
-                <div className="flex items-center gap-3">
-                  {ghostMode ? (
-                    <EyeOff size={18} className="text-yellow-400" />
-                  ) : (
-                    <Eye size={18} className="text-gray-400" />
-                  )}
-                  <div>
-                    <span className="text-sm font-bold text-white block">
-                      Incognito Mode
-                    </span>
-                    <span className="text-[11px] text-gray-500">
-                      Only visible to people you like
-                    </span>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setGhostMode(!ghostMode)}
-                  className={`w-12 h-7 rounded-full transition-all duration-300 relative ${
-                    ghostMode ? 'bg-yellow-600' : 'bg-white/10'
-                  }`}
-                >
-                  <div
-                    className={`w-5 h-5 bg-white rounded-full absolute top-1 transition-all duration-300 shadow-md ${
-                      ghostMode ? 'left-6' : 'left-1'
-                    }`}
-                  />
-                </button>
               </div>
 
               {/* Save */}
