@@ -2,19 +2,6 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Sliders } from 'lucide-react';
 
-const PREFERENCES = [
-  'Women',
-  'Men',
-  'Non-binary',
-  'Genderqueer',
-  'Genderfluid',
-  'Agender',
-  'Two-Spirit',
-  'Transgender',
-  'Intersex',
-  'Everyone',
-];
-
 const SEXUALITIES = [
   'Straight',
   'Gay',
@@ -34,7 +21,6 @@ interface DiscoverSettingsProps {
 }
 
 export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
-  const [selectedPrefs, setSelectedPrefs] = useState<string[]>(['Everyone']);
   const [selectedSexuality, setSelectedSexuality] = useState<string[]>([]);
 
   const toggleChip = (
@@ -83,6 +69,7 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
                 </h2>
               </div>
               <button
+                aria-label="Close settings"
                 onClick={onClose}
                 className="p-2 hover:bg-white/5 rounded-xl transition-colors"
               >
@@ -91,53 +78,13 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
             </div>
 
             <div className="p-6 space-y-8">
-              {/* ─── Show Me (Gender Preferences) ─── */}
-              <div>
-                <span className="text-sm font-bold text-white block mb-3">
-                  Show Me
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {PREFERENCES.map(pref => {
-                    const active = selectedPrefs.includes(pref);
-                    return (
-                      <button
-                        key={pref}
-                        onClick={() =>
-                          toggleChip(pref, selectedPrefs, setSelectedPrefs)
-                        }
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all duration-200 ${
-                          active
-                            ? 'text-white shadow-[0_0_12px_rgba(236,72,153,0.3)]'
-                            : 'text-gray-400 hover:text-white border border-white/10 hover:border-white/20'
-                        }`}
-                        style={
-                          active
-                            ? {
-                                background:
-                                  'linear-gradient(135deg, rgba(236,72,153,0.6), rgba(234,179,8,0.6))',
-                                border: '1px solid rgba(236,72,153,0.4)',
-                                color: '#ffffff',
-                              }
-                            : {
-                                background: 'rgba(255,255,255,0.03)',
-                                color: '#9ca3af',
-                              }
-                        }
-                      >
-                        {pref}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* ─── Sexuality ─── */}
               <div>
                 <span className="text-sm font-bold text-white block mb-1">
                   My Sexuality
                 </span>
-                <span className="text-[11px] text-gray-500 block mb-3">
-                  Select all that apply. Visible only to you.
+                <span className="text-sm text-gray-300 block mb-3">
+                  Selections are temporary and don?t affect your feed.
                 </span>
                 <div className="flex flex-wrap gap-2">
                   {SEXUALITIES.map(s => {
@@ -145,6 +92,7 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
                     return (
                       <button
                         key={s}
+                        aria-pressed={active}
                         onClick={() =>
                           toggleChip(s, selectedSexuality, setSelectedSexuality)
                         }
@@ -173,19 +121,6 @@ export function DiscoverSettings({ open, onClose }: DiscoverSettingsProps) {
                   })}
                 </div>
               </div>
-
-              {/* Save */}
-              <button
-                onClick={onClose}
-                className="w-full py-3.5 rounded-xl font-bold text-white text-sm transition-all hover:scale-[1.02] active:scale-[0.98]"
-                style={{
-                  background:
-                    'linear-gradient(135deg, rgb(236,72,153), rgb(168,85,247))',
-                  boxShadow: '0 0 20px rgba(236,72,153,0.3)',
-                }}
-              >
-                Save Preferences
-              </button>
             </div>
           </motion.div>
         </>

@@ -349,10 +349,10 @@ export function Discover() {
               </p>
               <div className="mt-4 grid gap-2 text-xs font-bold text-stone-400/80 uppercase tracking-wider">
                 <span>
-                  â€¢ {activeProfile.verificationLevel || 'Verification visible'}
+                  • {activeProfile.verificationLevel || 'Verification visible'}
                 </span>
                 <span>
-                  â€¢{' '}
+                  •{' '}
                   {activeProfile.availability ||
                     'Availability can be shared before a plan'}
                 </span>
