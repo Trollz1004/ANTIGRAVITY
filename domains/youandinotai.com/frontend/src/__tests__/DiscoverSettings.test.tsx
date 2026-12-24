@@ -7,7 +7,9 @@ it('omits unsupported Discover filters and save actions', () => {
   render(<DiscoverSettings open onClose={onClose} />);
 
   expect.soft(screen.queryByText('Show Me')).toBeNull();
-  expect.soft(screen.queryByRole('button', { name: 'Save Preferences' })).toBeNull();
+  expect.soft(
+    screen.queryByRole('button', { name: 'Save Preferences' })
+  ).toBeNull();
   expect(screen.getByText('My Sexuality')).toBeTruthy();
   expect.soft(screen.queryByText(/incognito/i)).toBeNull();
   expect.soft(screen.queryByText(/only visible to people you like/i)).toBeNull();

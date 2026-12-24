@@ -163,10 +163,10 @@ export function Discover() {
             Discover
           </div>
           <h2 className="text-4xl md:text-5xl font-black tracking-tight mb-4">
-            no one new is nearby yet.
+            No one new to show yet.
           </h2>
           <p className="text-white/60 text-lg mx-auto max-w-sm mb-8 leading-relaxed">
-            Check back soon as more verified members join your area.
+            Check back soon.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-4">
             <motion.button
@@ -349,10 +349,10 @@ export function Discover() {
               </p>
               <div className="mt-4 grid gap-2 text-xs font-bold text-stone-400/80 uppercase tracking-wider">
                 <span>
-                  • {activeProfile.verificationLevel || 'Verification visible'}
+                  â€¢ {activeProfile.verificationLevel || 'Verification visible'}
                 </span>
                 <span>
-                  •{' '}
+                  â€¢{' '}
                   {activeProfile.availability ||
                     'Availability can be shared before a plan'}
                 </span>
