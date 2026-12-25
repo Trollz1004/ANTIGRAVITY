@@ -1,6 +1,6 @@
 ---
 title: 'When to block a match and when to report them'
-description: 'Block a dating match to stop seeing them, and report them when they broke a rule. How to choose, and what to do on youandinotai.com.'
+description: 'When to block a dating match, when to report a rule violation, and how to do both on YouAndINotAI.'
 date: 2026-12-10
 keyword: 'when to block a match and when to report them'
 canonical: 'https://youandinotai.com/blog/when-to-block-a-match-and-when-to-report-them/'
@@ -64,8 +64,4 @@ If yes, report it, and block as well. If no, and you only want quiet, block and 
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+If something happened in person, see [how to report an incident on a date](https://youandinotai.com/blog/how-to-report-what-happened-on-a-date-to-a-dating-app/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

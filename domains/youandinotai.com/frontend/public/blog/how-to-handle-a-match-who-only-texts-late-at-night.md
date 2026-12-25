@@ -40,7 +40,7 @@ Some fake profiles and scam accounts message late at night on purpose. People ar
 3. They ask for money, gift cards, or help with a sudden emergency.
 4. They refuse a short daytime call or public meetup.
 
-If a match asks for money or sends you to another site, stop replying. Use the app's block and report tools. You can also report what happened at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
+If a match asks for money or sends you to another site, stop replying. Use the app's block and report tools. You can also report what happened at [the FTC fraud reporting site](https://reportfraud.ftc.gov/).
 
 ## Decide when to stop replying
 
@@ -52,10 +52,6 @@ Give it a few days after you set your daytime hours.
 
 You are looking for someone who fits into your real life, not just your late-night hours.
 
-## Where this sits on youandinotai.com
+## On YouAndINotAI
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+You can [set texting expectations](https://youandinotai.com/blog/how-to-set-texting-expectations-with-a-match-who-messages-all-day/) before the next late-night message. YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

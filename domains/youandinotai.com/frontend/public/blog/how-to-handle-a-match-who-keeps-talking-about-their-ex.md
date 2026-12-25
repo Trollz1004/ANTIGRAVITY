@@ -15,14 +15,14 @@ You matched. The chat was easy. Then the ex showed up. One mention is normal. Pe
 Do not hint. Do not wait for them to notice. Say the thing.
 
 1. "I like hearing about your life, and the ex keeps coming up. Can we leave them out of this for a bit?"
-2. Say it in the chat or at the table, not in a long message you send the next morning. They cannot fix what you only mention after you have gone quiet.
+2. Bring it up when they mention their ex, in chat or at the table. They cannot fix what you only mention after you have gone quiet.
 3. Say it once. Repeating it turns one request into a debate about the ex instead of a date.
 
 A good answer is short. "Sorry, you are right," and the next story is about something else. That person wanted to talk to you and got stuck. Let it go.
 
 ## What their answer tells you
 
-1. They drop it and stay on you. Take that as a good sign. Everyone slips once. What they do after you ask is the part that counts.
+1. They change the subject and ask about you. Take that as a good sign. Everyone slips once. What they do after you ask is the part that counts.
 2. They apologize, then bring the ex back ten minutes later. They heard you. They went back anyway. You now know who gets the airtime.
 3. They get defensive. "I am just explaining." "You asked about my past." "My ex was crazy." None of those answers change the subject. They ask you to sit through more of it.
 4. They say the breakup was recent and they are not over it. Believe them. That is useful information, and it is kinder to both of you to hear it early.
@@ -40,11 +40,11 @@ If the ex comes back, you do not owe a second speech. You already made the reque
 1. They keep returning to the ex after you asked them to stop.
 2. They ask you to weigh in on the breakup, or to agree that the ex was wrong.
 3. They compare you to the ex, out loud, more than once.
-4. They get annoyed that you noticed.
+4. They snap at you for bringing up how often they mention their ex.
 
 Be polite and end it. "I am going to stop here. I hope you work it out." You do not need a speech and you do not need their agreement. You already spent the time.
 
-If you are sitting across from them, stand up and leave. Pay for what you ordered, or split it, and go. Do not stay to finish a drink out of politeness. The rest of your evening is yours.
+If the date is still going, you can leave now. Pay for what you ordered, or split it, and go. Do not stay to finish a drink out of politeness. The rest of your evening is yours.
 
 ## When the ex story is hiding something worse
 
@@ -54,12 +54,8 @@ Talking about an ex is a habit. An ex story that comes with a request can be a s
 2. They say the ex has them in debt, and they ask you to send money, a gift card, or a wire to help them get clear.
 3. They use the ex to push you off the app. "My ex is on here, so message me somewhere else." Then the requests start.
 
-Stop replying. Block them and report the profile. If they asked you for money, you can report it at ReportFraud.ftc.gov.
+If the story about their ex turns into a request for cash, stop replying, block them and report the profile. If they asked you for money, you can report it at ReportFraud.ftc.gov.
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+For a better way to bring up an ex, see [how to talk about past relationships](https://youandinotai.com/blog/how-to-talk-about-past-relationships-with-a-new-match/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

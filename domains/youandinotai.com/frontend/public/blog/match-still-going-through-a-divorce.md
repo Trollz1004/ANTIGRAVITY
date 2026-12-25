@@ -65,14 +65,10 @@ Grief and a long divorce make people easy to rush. Treat these the same way you 
 
 Report it in the app. You can also report a scam at ReportFraud.ftc.gov.
 
-## What youandinotai.com gives you while you sort it out
+## What YouAndINotAI gives you while you sort it out
 
-youandinotai.com has messaging, topic boards, and member events. A member can get a Verified Human badge after a one dollar check. It has discovery, block and report, and 30-day deletion.
+For a way to start that discussion, read [how to talk about past relationships with a new match](https://youandinotai.com/blog/how-to-talk-about-past-relationships-with-a-new-match/). YouAndINotAI has messaging, topic boards, and member events. A member can get a Verified Human badge after a one dollar check. It has discovery, block and report, and 30-day deletion.
 
-Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
+Founder plans cost $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
-None of that decides the divorce question for you. It gives you a way to talk, a way to step back, and a way to leave.
-
-Sign up: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+None of that decides the divorce question for you. It gives you a way to talk, a way to step back, and a way to leave. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

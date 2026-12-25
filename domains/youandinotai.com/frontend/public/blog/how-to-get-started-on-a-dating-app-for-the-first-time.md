@@ -42,8 +42,8 @@ Basic habits help you spot trouble early and stay in control.
 2. Watch out for matches who push you to leave the app right away or ask for personal codes.
 3. Meet in a busy public place during the day for your first meeting. See [how to move from chatting to a first meeting](https://youandinotai.com/blog/how-to-move-from-chatting-to-a-first-meeting/).
 4. Arrange your own ride to and from the meeting, and tell a friend where you are going.
-5. If someone tries to scam you, stop replying and report them at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
+5. If someone tries to scam you, stop replying and report them at [the FTC fraud reporting site](https://reportfraud.ftc.gov/).
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
+On YouAndINotAI, you can start with a message or join a discussion on the topic boards. You can also browse member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
