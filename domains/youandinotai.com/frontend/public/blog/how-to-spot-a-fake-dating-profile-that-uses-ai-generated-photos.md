@@ -42,7 +42,7 @@ Taking simple steps protects your time and emotional energy.
 1. Propose a short live video chat before continuing deep personal conversations.
 2. Ask the match to send a picture making a specific hand gesture.
 3. Run a reverse image search to check if the face appears across multiple online profiles.
-4. Keep all messages inside the dating application where moderation tools exist.
+4. Stay in the app so you can report a suspicious profile.
 5. Decline all requests to send money, gift cards, wire transfers, or cryptocurrency.
 6. Block and report any account that refuses a live video call or requests financial assistance.
 
@@ -50,4 +50,4 @@ Genuine matches welcome a quick video greeting to confirm they are real.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+The Verified Human badge reflects a one dollar check. It does not tell you how a profile photo was made. [Join YouAndINotAI](https://youandinotai.com/register).

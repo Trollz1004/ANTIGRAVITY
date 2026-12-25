@@ -54,9 +54,9 @@ Taking action early stops fraudulent behavior and protects your personal informa
 2. Never send cash, checks, wire transfers, gift cards, or cryptocurrency.
 3. Run a reverse image search on the profile photos to see where else the pictures appear online.
 4. Discuss the conversation with a trusted friend, family member, or financial advisor.
-5. File a report with the Federal Trade Commission at ReportFraud.ftc.gov.
+5. Tell the Federal Trade Commission what happened through ReportFraud.ftc.gov.
 6. Use the dating site tools to block and report the profile.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+If someone you met on a topic board starts asking for money in private messages, you can report them and end contact. [Join YouAndINotAI](https://youandinotai.com/register).

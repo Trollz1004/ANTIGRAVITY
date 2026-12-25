@@ -48,8 +48,8 @@ Take clear steps when evaluating connections on professional platforms.
 2. Never send money, cryptocurrency, wire transfers, or gift cards to someone met online.
 3. Verify profile details by searching stated company directories and running reverse image searches on profile pictures.
 4. Decline investment advice and links received from online contacts.
-5. Block and report suspicious profiles using platform tools. Report fraud to the Federal Trade Commission at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov) and the Federal Bureau of Investigation at [IC3.gov](https://www.ic3.gov).
+5. Block and report suspicious profiles using platform tools. Report fraud to the Federal Trade Commission at [the FTC fraud reporting site](https://reportfraud.ftc.gov) and the Federal Bureau of Investigation at [the Internet Crime Complaint Center](https://www.ic3.gov).
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+The one dollar check for a Verified Human badge cannot confirm the job title on a networking profile. [Join YouAndINotAI](https://youandinotai.com/register).

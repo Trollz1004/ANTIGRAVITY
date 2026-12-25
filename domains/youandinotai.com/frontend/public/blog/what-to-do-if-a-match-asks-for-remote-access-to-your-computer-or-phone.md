@@ -31,8 +31,8 @@ Taking fast and decisive action stops unauthorized access and protects your pers
 3. Disconnect your computer or phone from Wi-Fi and mobile networks immediately if a connection began.
 4. Uninstall unfamiliar remote-support applications and run a full security scan on your system.
 5. Change passwords for your email and financial accounts using a separate uncompromised device.
-6. Use platform tools to block and report the profile.
+6. Block the match and report the request for remote access.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+YouAndINotAI lets you message a match without giving them access to your phone or computer. [Join YouAndINotAI](https://youandinotai.com/register).
