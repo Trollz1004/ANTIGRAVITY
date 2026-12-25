@@ -36,6 +36,5 @@ None of these need your password. A real person can share a screen, send a link 
 
 YouAndINotAI offers messaging, topic boards, and member events. A member gets a Verified Human badge after a one dollar check. The site also offers discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
-Sign up at https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+Adults 18 and over can [create an account](https://youandinotai.com/register).
+Read more about [securing your account with two-step verification](/blog/how-to-keep-your-dating-app-account-secure-with-two-step-verification/).

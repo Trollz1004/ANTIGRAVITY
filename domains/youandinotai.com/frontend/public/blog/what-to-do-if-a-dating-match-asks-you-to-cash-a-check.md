@@ -39,4 +39,4 @@ Taking clear steps protects your bank account and alerts platform operators to s
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Account registration is open on the [sign-up page](https://youandinotai.com/register).
+You can report a request to cash a check and block the sender on YouAndINotAI. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. [Sign up here](https://youandinotai.com/register).

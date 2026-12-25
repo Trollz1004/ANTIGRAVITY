@@ -1,6 +1,6 @@
 ---
 title: 'What to do if a match says you won a prize or lottery and must pay a fee to claim it'
-description: 'Learn what to do if an online dating match says you won a prize or lottery and must pay a fee to claim it, what an FTC page says about prize scams, and YouAndINotAI account features.'
+description: 'A match says you won a prize or lottery. Learn why a fee to claim your winnings is a warning sign and how to respond.'
 date: 2026-12-01
 keyword: 'what to do if a match says you won a prize or lottery and must pay a fee to claim it'
 canonical: 'https://youandinotai.com/blog/what-to-do-if-a-match-says-you-won-a-prize-or-lottery-and-must-pay-a-fee/'
@@ -41,10 +41,10 @@ The page was published by the Federal Trade Commission. Its title is Fake Prize,
 4. Ask yourself if you entered anything. If you did not, there is nothing to claim.
 5. Save the messages and any screenshots in case you need them for a report.
 6. Stop replying to the match.
-7. Use the block and report tools on the app where you matched.
+7. Report the prize message and block the profile where you matched.
 8. Report it to the FTC at ReportFraud.ftc.gov.
 9. If you already paid, tell your bank or the payment service you used and include that in your report.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+YouAndINotAI lets you flag a prize pitch by reporting the profile and block the sender. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. [Create an account](https://youandinotai.com/register).

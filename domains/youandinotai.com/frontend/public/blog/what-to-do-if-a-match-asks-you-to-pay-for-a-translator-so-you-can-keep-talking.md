@@ -1,6 +1,6 @@
 ---
 title: 'What to do if a match asks you to pay for a translator so you can keep talking'
-description: 'Learn what to do if an online dating match asks you to pay for a translator so you can keep talking, how the request can sound, steps to take, and YouAndINotAI account features.'
+description: 'A dating match says you need to pay a translator to keep talking. Learn how to respond and what to do if they keep pushing.'
 date: 2026-12-03
 keyword: 'what to do if a match asks you to pay for a translator so you can keep talking'
 canonical: 'https://youandinotai.com/blog/what-to-do-if-a-match-asks-you-to-pay-for-a-translator-so-you-can-keep-talking/'
@@ -12,7 +12,7 @@ A match says the two of you cannot understand each other. Then the match asks yo
 
 ## How the translator request can sound
 
-The request can come in a few forms.
+Here are ways a match might ask you to cover translation costs.
 
 1. The match says their English is too weak and a paid translator is the only way to keep talking.
 2. The match sends a link to a translation service and asks you to sign up and pay for it.
@@ -28,28 +28,28 @@ Treat a request to pay a stranger so you can keep chatting as a warning sign.
 
 1. Do not pay for the translator, the service, the app, or any fee tied to it.
 2. Do not click a payment link the match sends you.
-3. Do not send cash, wire transfers, cryptocurrency, payment app transfers, or store or prepaid cards.
+3. Avoid paying translation fees by cash, wire, cryptocurrency, payment app, store card or prepaid card.
 4. Do not share bank, card, or ID details with the match or with any site they name.
 5. Say no one time in plain words. For example: "I will not pay for a translator to talk to someone I have not met."
 6. Suggest a free way to talk, such as short simple messages or a live video call. If the money request keeps coming, step back.
-7. Talk to a friend or family member before you decide anything.
-8. Save the messages and screenshots in case you need them for a report.
-9. Stop replying if the match pushes you, makes you feel guilty, or gets angry.
-10. Use the block and report tools on the app where you matched.
+7. Ask a friend or relative what they think of the translation offer before deciding.
+8. Keep copies of the translation messages and screenshots for your report.
+9. End the chat if the match uses anger or guilt to push you into paying.
+10. Block the sender and report the translation fee request in the app.
 11. If you already sent money or entered a card, contact your bank or the payment service you used right away. Then report it at ReportFraud.ftc.gov.
 
 ## Questions to ask yourself
 
-Slow the story down with a few plain questions.
+Before you agree to a translation fee, ask yourself these questions.
 
-1. Have I met this person in person or on a live video call?
+1. Have we spoken on live video or met face to face?
 2. Did the match bring up money before we had a real conversation?
 3. Why does talking require a paid service instead of simple words?
 4. Does the match get upset when I say no to the payment?
 5. Did the match ask me to keep the payment quiet?
 
-If the answers worry you, stop sending money and stop sharing personal details.
+If those answers concern you, share no more personal details and make no further payments.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+On YouAndINotAI, you can report a member who insists you pay for translation and block further messages. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. [Create an account](https://youandinotai.com/register). Read more about [protecting your money while dating online](/blog/how-to-protect-your-money-when-dating-online/).

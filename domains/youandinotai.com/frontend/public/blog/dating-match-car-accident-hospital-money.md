@@ -1,6 +1,6 @@
 ---
 title: "What to do if a dating match says they were in a car accident and need money for the hospital"
-description: "A match you have never met asks for money after a car accident. Do not send it. Here is what to do instead, and what youandinotai.com offers."
+description: "A match you have never met asks for money after a car accident. Here is how to respond without paying their hospital bill."
 date: 2026-12-02
 keyword: "dating match car accident hospital money"
 canonical: "https://youandinotai.com/blog/dating-match-car-accident-hospital-money/"
@@ -31,12 +31,11 @@ The first messages are warm and fast. They want to leave the app quickly. Then s
 
 A person who cares about you does not need you to pay a stranger's bill on day three. You can care about someone and still not pay.
 
-## What youandinotai.com offers
+## What YouAndINotAI offers
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A Verified Human badge comes after a one dollar check. You can block and report a profile. Account deletion takes 30 days. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
+YouAndINotAI has messaging, topic boards, member events, and discovery. A Verified Human badge comes after a one dollar check. You can block and report a profile. Account deletion takes 30 days. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
 None of that stops a real person from asking you for money. The block and report tools are there for when one does.
 
-Sign up: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+Adults 18 and over can [create an account](https://youandinotai.com/register).
+Read more about [protecting your money while dating online](/blog/how-to-protect-your-money-when-dating-online/).

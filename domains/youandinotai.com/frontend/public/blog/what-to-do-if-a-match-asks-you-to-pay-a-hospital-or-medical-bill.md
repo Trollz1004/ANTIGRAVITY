@@ -51,7 +51,7 @@ Take clear, direct steps as soon as a match asks for hospital or medical money.
 4. Keep your bank account numbers, credit card numbers, identification photos, and Social Security number private.
 5. Save screenshots of the dating profile, chat messages, invoice photos, phone numbers, and payment handles.
 6. Stop all contact if the match keeps asking, lowers the dollar amount, or brings a supposed doctor into the chat.
-7. Use block and report on the dating app so the account can be reviewed.
+7. Report the hospital bill request in the dating app and block the match.
 
 ## What to do if you already paid
 

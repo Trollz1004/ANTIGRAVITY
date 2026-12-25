@@ -1,6 +1,6 @@
 ---
 title: "What to do if a match asks you to send money through a payment app"
-description: "A match who asks you to send money through a payment app is asking a stranger for money that may be hard to get back. Here is what to do, and what youandinotai.com gives you: messaging, topic boards, member events, a Verified Human badge after a one dollar check, discovery, block and report, 30-day deletion, and Founder prices."
+description: "Money sent through a payment app may be hard to recover. Learn what to do when a dating match asks for a transfer."
 date: 2026-12-03
 keyword: "dating app match asks for money on a payment app"
 canonical: "https://youandinotai.com/blog/match-asks-you-to-send-money-through-a-payment-app/"
@@ -22,20 +22,21 @@ The same ask shows up in reverse. The match sends you money through a payment ap
 
 1. Do not send the money. Not through the payment app, and not any other way.
 2. Do not install an app because the match told you to. Do not hand over a code, a password, or a one-time number from any app.
-3. Do not move the chat to text, email, or another app because they asked. Keep it where you can block and report.
-4. Stop replying. Block the match. Report the profile on the app you are using.
+3. Keep the payment request in the dating app so you can block and report the sender. Decline requests to switch to text, email or another app.
+4. End the conversation, block the match and report the payment request in the app.
 5. If you already sent the money, open the payment app and report the payment there, then call your bank. If money arrived and they told you to pass it on, do not touch it and call your bank first.
 
 None of this needs a long talk with the match. A real person does not need money from you through a payment app.
 
-## What youandinotai.com gives you
+## What YouAndINotAI gives you
 
-youandinotai.com has messaging, topic boards, and member events. It has discovery, so you choose who you talk to. It has block and report, so you can end a chat and flag the profile. It deletes your account data on request within 30 days.
+You can message people on YouAndINotAI, join topic boards and attend member events. It has discovery, so you choose who you talk to. It has block and report, so you can end a chat and flag the profile. It deletes your account data on request within 30 days.
 
-A Verified Human badge comes after a one dollar check. The check is one dollar, once.
+Members get a Verified Human badge after a one-time, one dollar check.
 
-Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
+Founder membership costs $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
 [Sign up](/register?src=blog-payment-app)
 
-youandinotai.com is for adults 18 and over.
+YouAndINotAI is for adults 18 and over.
+Read more about [what to do after sending money to a scammer](/blog/what-to-do-if-you-already-sent-money-to-a-scammer/).

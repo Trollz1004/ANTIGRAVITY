@@ -54,10 +54,9 @@ You talked. They have not. That can be shyness, and it can be a gap.
 
 ## A place to start that talk
 
-youandinotai.com has messaging, topic boards, and member events. A member can get a Verified Human badge after a one dollar check. The app has discovery, and it has block and report, and it has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
+YouAndINotAI has messaging, topic boards, and member events. A member can get a Verified Human badge after a one dollar check. The app has discovery, and it has block and report, and it has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
 A badge shows a person passed a one dollar check. It does not tell you how they treat an ex, or whether they are free to date. The questions above are still yours to ask.
 
-Sign up at https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+Adults 18 and over can [create an account](https://youandinotai.com/register).
+Read more about [online dating conversation tips](/blog/online-dating-conversation-tips/).

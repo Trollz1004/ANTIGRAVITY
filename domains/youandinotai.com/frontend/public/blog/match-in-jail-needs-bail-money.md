@@ -34,12 +34,11 @@ None of that is something you should act on. If someone you care about were real
 
 The story is built to make you feel cruel for hesitating. Bail sounds urgent. A lawyer sounds official. The person may have spent days being kind to you first, so refusing feels like abandoning them. That feeling is the point of the story. Kindness in a chat is not proof that the person, the arrest, or the lawyer is real.
 
-## On youandinotai.com
+## On YouAndINotAI
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can earn a Verified Human badge after a one dollar check. You can block and report a member, and you can delete your account with 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
+YouAndINotAI has messaging, topic boards, member events, and discovery. A member can earn a Verified Human badge after a one dollar check. You can block and report a member, and you can delete your account with 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
 None of that checks whether a story about jail is true. The one dollar check shows a person passed a check. It does not show their messages are honest. If a member asks you for bail money or lawyer money, do not send it. Block and report them.
 
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+Adults 18 and over can [create an account](https://youandinotai.com/register).
+For other requests like the bail story, see the [warning signs of a romance scam](/blog/romance-scam-warning-signs/).

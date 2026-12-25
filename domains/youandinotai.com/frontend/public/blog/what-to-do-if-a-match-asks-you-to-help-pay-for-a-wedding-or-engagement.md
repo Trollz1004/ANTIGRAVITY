@@ -1,6 +1,6 @@
 ---
 title: 'What to do if a match asks you to help pay for a wedding or engagement'
-description: 'Learn what to do if an online dating match asks you to help pay for a wedding or engagement, how the request can sound, steps to take, and YouAndINotAI account features.'
+description: 'A dating match wants help paying for a wedding or engagement. Learn how to recognize the request and respond without sending money.'
 date: 2026-12-01
 keyword: 'what to do if a match asks you to help pay for a wedding or engagement'
 canonical: 'https://youandinotai.com/blog/what-to-do-if-a-match-asks-you-to-help-pay-for-a-wedding-or-engagement/'
@@ -51,4 +51,4 @@ If the answers worry you, stop sending money and stop sharing personal details.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+If a match keeps asking for wedding money, you can block and report them on YouAndINotAI. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. [Create an account](https://youandinotai.com/register). Read more about [protecting your money while dating online](/blog/how-to-protect-your-money-when-dating-online/).

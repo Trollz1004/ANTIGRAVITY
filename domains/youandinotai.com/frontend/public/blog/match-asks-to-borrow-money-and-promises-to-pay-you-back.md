@@ -1,6 +1,6 @@
 ---
 title: "What to do if a match asks to borrow money and promises to pay you back"
-description: "A match who asks to borrow money and promises to pay you back is asking a stranger for a loan. The promise does not change the ask. Here is what to do, and what youandinotai.com gives you: messaging, topic boards, member events, a Verified Human badge after a one dollar check, discovery, block and report, 30-day deletion, and Founder prices."
+description: "A dating match asks for a loan and promises to pay you back. Learn how to decline and report the request."
 date: 2026-12-03
 keyword: "dating app match asks to borrow money and promises to pay it back"
 canonical: "https://youandinotai.com/blog/match-asks-to-borrow-money-and-promises-to-pay-you-back/"
@@ -29,9 +29,9 @@ Watch the second ask. The first amount is small. Once you send it, the next mess
 
 None of this needs a long talk with the match. A person you have not met does not need a loan from you.
 
-## What youandinotai.com gives you
+## What YouAndINotAI gives you
 
-youandinotai.com has messaging, topic boards, and member events. It has discovery, so you choose who you talk to. It has block and report, so you can end a chat and flag the profile. It deletes your account data on request within 30 days.
+YouAndINotAI has messaging, topic boards, and member events. It has discovery, so you choose who you talk to. It has block and report, so you can end a chat and flag the profile. It deletes your account data on request within 30 days.
 
 A Verified Human badge comes after a one dollar check. The check is one dollar, once.
 
@@ -39,4 +39,5 @@ Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months
 
 [Sign up](/register?src=blog-borrow-money)
 
-youandinotai.com is for adults 18 and over.
+YouAndINotAI is for adults 18 and over.
+Read more about [protecting your money while dating online](/blog/how-to-protect-your-money-when-dating-online/).
