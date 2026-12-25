@@ -32,4 +32,4 @@ Keep your goodbye short. Thank them for their time and wish them well. If someon
 
 ## Meeting people on YouAndINotAI
 
-You can use discovery and topic boards to find people who share your interests, and messaging to talk things through before you meet. [Sign up for YouAndINotAI](https://youandinotai.com/register).
+If your values do not line up, see [how to end a conversation kindly](https://youandinotai.com/blog/how-to-end-a-conversation-kindly-when-you-are-not-interested/). On YouAndINotAI, you can use discovery and topic boards to find people who share your interests, and messaging to talk things through before you meet. [Sign up for YouAndINotAI](https://youandinotai.com/register).
