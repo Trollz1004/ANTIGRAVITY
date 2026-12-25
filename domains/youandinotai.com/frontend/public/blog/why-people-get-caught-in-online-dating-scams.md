@@ -30,4 +30,4 @@ Maybe you already offered to help. Now you feel awkward backing out. You can cha
 
 Tell them you have decided against paying. If you suspect a scam, stop replying. If you paid, see [what to do if you already sent money to a scammer](https://youandinotai.com/blog/what-to-do-if-you-already-sent-money-to-a-scammer/).
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register).
+[Create your YouAndINotAI account](https://youandinotai.com/register).

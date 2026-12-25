@@ -1,6 +1,6 @@
 ---
 title: 'How to date someone who has kids'
-description: 'How to date someone who has kids: take the pace they set, keep their children out of the early dates, and tell a real family schedule from a story that asks for money.'
+description: 'Dating someone who has kids? Let them set the pace, keep early dates separate from family time and watch for requests for money.'
 date: 2026-12-10
 keyword: 'how to date someone who has kids'
 canonical: 'https://youandinotai.com/blog/how-to-date-someone-who-has-kids/'
@@ -46,7 +46,7 @@ A real parent can describe their week in plain, boring words. The description st
 
 1. The free hours they named last week are close to the free hours they have this week.
 2. They can say they have kids without turning every chat into a story about the kids.
-3. They can meet during the hours they said they were free, at least once.
+3. At least once, they meet you during the time they said they had free.
 4. When a plan changes, they say so before the time, and they name a reason that matches the life they already described.
 
 Be careful with the opposite. The children appear in the story only when you ask to meet. Their ages change from one month to the next. They can message at any hour but can never meet. A family that rearranges itself around every plan is not a schedule.
@@ -61,10 +61,6 @@ A child is not a bill you pay. Stop and read the message again if the family sto
 
 Stop replying. Use the app's block and report. You can also report what happened at ReportFraud.ftc.gov.
 
-## Where this sits on youandinotai.com
+## On YouAndINotAI
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+For the other side of the conversation, read about [dating from a single parent's perspective](/blog/dating-as-a-single-parent/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

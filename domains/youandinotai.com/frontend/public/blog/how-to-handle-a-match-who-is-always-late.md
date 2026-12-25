@@ -55,10 +55,6 @@ A person who is late does not need your money to finish the trip. Stop replying.
 
 You got dressed and you showed up. That part was yours and it still counts. Eat the meal, take the walk, or go home and do the one thing you were going to skip. Then decide once, while you remember how the waiting felt. If they come back on time next time, you will know your answer. If they come back late again, you will know that one too.
 
-## Where this sits on youandinotai.com
+## On YouAndINotAI
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+If they start calling off dates, see how to handle [last-minute cancellations](/blog/what-to-do-when-a-match-cancels-a-first-date-at-the-last-minute/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

@@ -81,10 +81,6 @@ Read the timing before you celebrate the yes.
 
 A decision about dating does not cost money. Stop replying, and use the app's block and report. You can also report what happened at ReportFraud.ftc.gov.
 
-## Where this sits on youandinotai.com
+## On YouAndINotAI
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+If they want you off the app right away, read about [pressure to delete your profile](/blog/how-to-handle-a-match-who-asks-you-to-delete-your-dating-profile-after-one-date/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

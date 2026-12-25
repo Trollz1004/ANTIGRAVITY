@@ -38,7 +38,7 @@ The first meeting should be easy to leave.
 
 1. Meet in a public place, in daylight, in a city you know.
 2. Tell one person you trust the place, the time, and when you will text them after.
-3. Arrange your own way there and your own way home.
+3. Plan both legs of the trip yourself, including the ride home.
 4. Do not hand over your home address to plan the trip. A hotel lobby or a cafe does the job.
 
 If they cancel the visit twice, stop planning a third. Keep talking only if you still want to, and only with a new date they set.
@@ -54,10 +54,6 @@ Some profiles stay far away on purpose. The distance is what makes the ask work.
 
 You do not owe a bus ticket to someone you have never met. Stop there. Use the app's block and report. If you sent money, report it at ReportFraud.ftc.gov.
 
-## Where this sits on youandinotai.com
+## On YouAndINotAI
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+If they invite you to their home, start by [choosing a public meeting place](/blog/how-to-handle-a-match-who-asks-to-meet-at-their-home-for-a-first-date/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

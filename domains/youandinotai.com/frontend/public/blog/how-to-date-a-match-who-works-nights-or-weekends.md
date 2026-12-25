@@ -67,10 +67,6 @@ A job pays the person who does it. It does not send invoices to someone they mat
 
 Their hours are unusual, and yours do not have to bend all the way to match. Keep the plans you already have with friends, and keep one evening a week that is yours. A match who respects a night shift will also respect your Tuesday plans. If the only version of dating on offer is you waiting by the phone until they wake up, that is the answer, and you can stop waiting.
 
-## Where this sits on youandinotai.com
+## On YouAndINotAI
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+If travel complicates your schedules, see our guide to [making plans across two cities](/blog/what-to-do-when-a-match-lives-in-another-city/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

@@ -61,10 +61,6 @@ Read what else happened before you blame the drinks.
 
 A person who is only kind when you go along is not a person to meet again. Use the app's block and report. If they took money from you, or the night was part of a scam, you can also report it at ReportFraud.ftc.gov.
 
-## Where this sits on youandinotai.com
+## On YouAndINotAI
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+For a different kind of outing, consider [planning a date without alcohol](/blog/how-to-plan-a-first-date-if-you-do-not-drink-alcohol/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

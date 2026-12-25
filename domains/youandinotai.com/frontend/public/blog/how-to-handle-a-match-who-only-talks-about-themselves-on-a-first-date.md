@@ -50,12 +50,8 @@ Do not write a long message explaining what they did wrong. They were there. The
 
 If you want a second date with someone who passed the test, say so in one line the next day. If you do not, say nothing more. One evening of listening is enough data.
 
-If the person you met asks you for money, gift cards, or a loan, that is no longer a bad date. Stop replying and report the profile. You can report the scam at ReportFraud.ftc.gov.
+If your date asks for a loan, cash or gift cards, stop replying and report the profile. You can report the scam at ReportFraud.ftc.gov.
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+Another clue is [how a date treats restaurant staff](/blog/how-to-handle-a-match-who-is-rude-to-restaurant-staff-on-a-first-date/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).
