@@ -53,4 +53,4 @@ menu and offer to change the reservation. Ask if they have a place in mind.
 Once you agree on a spot, move on to the fun part. Ask which song they hope
 the guitarist plays.
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register)
+[Sign up for YouAndINotAI](https://youandinotai.com/register) to message verified adults and pick a dinner spot that works for both of you.

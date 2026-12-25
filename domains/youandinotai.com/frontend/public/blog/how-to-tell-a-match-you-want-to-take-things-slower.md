@@ -40,9 +40,7 @@ You never owe anyone your time or your private information.
 
 1. Repeat your boundary once without apologizing.
 2. Stop replying if they continue to push past your limit.
-3. Use block and report if they harass you or ask for money.
-4. Report suspected scams to [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
+3. Block and report the profile in the app if they harass you or ask for money.
+4. Report suspected romance fraud at [the FTC fraud reporting site](https://reportfraud.ftc.gov/).
 
-Members get the Bot-Shield badge after passing the $1 human check.
-
-You can join on the [member sign-up page](https://youandinotai.com/register).
+On YouAndINotAI, members earn the Verified Human badge after passing the one dollar Bot-Shield check, and adults 18 and over can join on the [member sign-up page](https://youandinotai.com/register).
