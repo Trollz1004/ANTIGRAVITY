@@ -45,8 +45,4 @@ Plenty of ordinary life involves signing things. None of it arrives through a da
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+If the document looks like part of a scam, see [how to report the account](https://youandinotai.com/blog/how-to-report-a-scam-account-on-a-dating-app/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

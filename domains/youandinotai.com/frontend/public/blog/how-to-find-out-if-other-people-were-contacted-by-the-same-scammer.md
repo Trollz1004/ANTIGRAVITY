@@ -40,4 +40,4 @@ Let your friend file their own report. Keep their name and screenshots out of yo
 
 YouAndINotAI has messaging, topic boards, member events and discovery. You can block and report a profile.
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register)
+See [what to do after reporting a fake profile](https://youandinotai.com/blog/what-to-do-after-you-report-a-fake-profile/). [Sign up for YouAndINotAI](https://youandinotai.com/register)

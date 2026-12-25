@@ -1,6 +1,6 @@
 ---
 title: 'How to date while caring for an aging parent'
-description: 'Practical advice on how to date while caring for an aging parent: what to share on your profile, how to plan around caregiving duties, and how to spot a match who respects your time.'
+description: 'How to date while caring for an aging parent, plan around caregiving duties, and spot a match who respects your time.'
 date: 2026-12-14
 keyword: 'how to date while caring for an aging parent'
 canonical: 'https://youandinotai.com/blog/how-to-date-while-caring-for-an-aging-parent/'
@@ -51,8 +51,8 @@ Caregivers can be tired and stretched thin, which makes it easy to miss red flag
 
 ## If something goes wrong
 
-If a match ignores your boundaries or pressures you for private details, use the app's block and report tools. If someone asks you for money, threatens you, or turns out to be using a fake identity, report it at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
+If a match ignores your boundaries or pressures you for private details, use the app's block and report tools. If someone asks you for money, threatens you, or turns out to be using a fake identity, report it at [the FTC fraud reporting site](https://reportfraud.ftc.gov/).
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
+Use YouAndINotAI messaging to suggest a time that fits your caregiving schedule. You can also browse member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).

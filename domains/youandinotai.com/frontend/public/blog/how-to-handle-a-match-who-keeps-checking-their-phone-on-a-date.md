@@ -42,7 +42,7 @@ If the phone comes back out, you do not owe a second speech. You already made th
 1. They keep checking it after you asked them to stop.
 2. They answer messages mid-sentence, more than once.
 3. They will not say who it is, and they turn the screen away when you look over.
-4. They get annoyed that you noticed.
+4. They get annoyed when you mention the phone.
 
 Stand up, be polite, and leave. "I am going to head out. Thank you for meeting me." You do not need a speech and you do not need their agreement. You already spent the time getting there.
 
@@ -56,12 +56,8 @@ A phone habit is rude. A phone habit with a story attached can be a scam.
 2. They text someone the whole time and will not tell you who. Then they ask you to move the chat off the app, or to send money, a gift card, or a wire.
 3. They hold the phone so you never see the screen, and they push to leave with you before you have decided you want to.
 
-Stop replying. Block them and report the profile. If they asked you for money, you can report it at ReportFraud.ftc.gov.
+End the chat, block the person and report their profile. If they asked you for money, you can report it at ReportFraud.ftc.gov.
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+If the phone stays out, you can [end the date politely](https://youandinotai.com/blog/how-to-end-a-first-date-politely-when-there-is-no-spark/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

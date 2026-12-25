@@ -45,7 +45,7 @@ Do not debate your boundaries or explain yourself twice.
 1. Stop replying to financial questions.
 2. Never send money, gift cards, or account details to someone you met online.
 3. Use the platform's block and report tools if the match pressures you or asks for money.
-4. If you spot a scam attempt or lose money, report it at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
+4. If you spot a scam attempt or lose money, report it at [the FTC fraud reporting site](https://reportfraud.ftc.gov/).
 
 For more steps on keeping your finances separate from online chats, see [how to protect your money when dating online](https://youandinotai.com/blog/how-to-protect-your-money-when-dating-online/).
 

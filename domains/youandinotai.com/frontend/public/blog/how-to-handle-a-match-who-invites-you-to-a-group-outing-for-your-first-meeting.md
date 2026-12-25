@@ -1,6 +1,6 @@
 ---
 title: 'How to handle a match who invites you to a group outing for your first meeting'
-description: 'What to do when a dating match invites you to a group outing for your first meeting: ask who is coming, say no to a room full of strangers, and block and report if money comes up.'
+description: 'A match invited you to a group outing for your first meeting. Find out who is coming and how to suggest a smaller gathering.'
 date: 2026-12-10
 keyword: 'how to handle a match who invites you to a group outing for your first meeting'
 canonical: 'https://youandinotai.com/blog/how-to-handle-a-match-who-invites-you-to-a-group-outing-for-your-first-meeting/'
@@ -91,8 +91,4 @@ If they punish you for declining, that is your answer about them. Insults, guilt
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+If a group outing sounds overwhelming, suggest one of these [low-key first dates](https://youandinotai.com/blog/first-date-ideas-that-keep-it-easy/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

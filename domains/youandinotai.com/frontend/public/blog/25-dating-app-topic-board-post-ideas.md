@@ -56,4 +56,6 @@ Keep exact locations and work schedules out of your post. You can tell a good st
 
 If someone says they head straight for the cookbooks, ask about the last recipe they tried. Share how yours turned out, even if the bread came out flat. Leave space for other people to join in.
 
+For more ways to keep a thread going, try these [conversation tips](https://youandinotai.com/blog/online-dating-conversation-tips/).
+
 [Sign up for YouAndINotAI](https://youandinotai.com/register) to join the topic boards.

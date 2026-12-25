@@ -37,6 +37,8 @@ If support explains how to report a profile, but you already tried those steps, 
 
 You can stop replying to the match now. You do not need to keep the chat going to collect more proof.
 
+If you suspect fraud, see [how to report a scam account](https://youandinotai.com/blog/how-to-report-a-scam-account-on-a-dating-app/).
+
 ## On YouAndINotAI
 
 You can block and report a match on YouAndINotAI. [Sign up for YouAndINotAI](https://youandinotai.com/register).

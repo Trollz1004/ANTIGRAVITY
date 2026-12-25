@@ -37,8 +37,8 @@ Once you match with someone, you can share a little more context without giving 
 2. Mention your general industry if it connects to a shared hobby or interest.
 3. Ask your match what they enjoy about their own daily routine.
 4. If someone pushes for your exact employer or work address right away, treat it as a warning sign. See [how to handle a match who asks too many personal questions](https://youandinotai.com/blog/how-to-handle-a-match-who-asks-too-many-personal-questions/).
-5. Report any account that asks for money, gift cards, or financial favors, and report scams at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
+5. Report any account that asks for money, gift cards, or financial favors, and report scams at [the FTC fraud reporting site](https://reportfraud.ftc.gov/).
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
+On YouAndINotAI, you can describe your work in messages without naming your employer. You can also browse member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).

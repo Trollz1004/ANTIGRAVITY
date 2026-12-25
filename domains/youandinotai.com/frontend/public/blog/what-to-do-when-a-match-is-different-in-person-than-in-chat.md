@@ -1,6 +1,6 @@
 ---
 title: 'What to do when a match is different in person than in chat'
-description: 'What to do when a dating match is different in person than in chat: check the photos, decide whether to stay, leave if the person is not who they claimed, and block and report.'
+description: 'If a match seems different in person, check the photos, decide whether to stay, and report a fake profile.'
 date: 2026-12-10
 keyword: 'what to do when a match is different in person than in chat'
 canonical: 'https://youandinotai.com/blog/what-to-do-when-a-match-is-different-in-person-than-in-chat/'
@@ -42,7 +42,7 @@ This is not shyness and it is not a bad camera. The account showed you one perso
 
 1. You can leave right away. You agreed to meet a specific person. That person is not here. No explanation is required.
 2. Do not move somewhere else with them. No walk, no car, no second place, no "my friend is nearby, come say hello."
-3. Do not hand over your phone, your bag, or a drink you did not watch being poured.
+3. Keep your phone and bag with you. Skip any drink you did not see poured.
 4. Pay only for what you ordered. Do not let them add anything, and do not let them pay for you and then ask you to pay them back.
 5. Text the friend who knows where you are. Tell them you are leaving.
 
@@ -80,8 +80,4 @@ A short check before you agree to meet saves you the trip.
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+Before meeting again, [check whether the profile looks real](https://youandinotai.com/blog/how-to-tell-if-a-dating-profile-is-real/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

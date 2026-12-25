@@ -1,6 +1,6 @@
 ---
 title: 'How to handle a match who wants to bring a friend to the first date'
-description: 'What to do when a dating match wants to bring one friend to the first date: ask who the friend is, offer coffee for two, and block and report if money comes up.'
+description: 'What to ask when a match wants to bring a friend to your first date, how to suggest coffee for two, and when to report a money request.'
 date: 2026-12-10
 keyword: 'how to handle a match who wants to bring a friend to the first date'
 canonical: 'https://youandinotai.com/blog/how-to-handle-a-match-who-wants-to-bring-a-friend-to-the-first-date/'
@@ -14,7 +14,7 @@ You were going to sit across from one person and see how you felt. Now there is 
 
 ## Ask who the friend is
 
-Reply with questions, not a yes.
+Ask about the friend before you agree.
 
 1. What is the friend's name?
 2. How do you know them?
@@ -87,8 +87,4 @@ Nothing is lost. Offer one new plan: a short meeting, in a public place, just th
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+Whether you meet alone or with friends, [plan a date you can leave easily](https://youandinotai.com/blog/how-to-plan-a-first-date-you-can-leave-easily/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

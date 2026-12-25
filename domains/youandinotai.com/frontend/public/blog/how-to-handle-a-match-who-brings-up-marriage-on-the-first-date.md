@@ -38,6 +38,8 @@ Think back to the rest of dinner. What would you like to hear more about? If you
 
 If marriage matters to one of you and the other has ruled it out, take that answer seriously. You can part kindly without trying to change each other's mind.
 
+If you feel pressed for an answer, look for [signs a match is rushing the relationship](https://youandinotai.com/blog/how-to-tell-if-a-match-is-rushing-the-relationship/).
+
 ## YouAndINotAI
 
 YouAndINotAI offers messaging, topic boards, and member events. [Sign up](https://youandinotai.com/register).
