@@ -65,10 +65,6 @@ Stop replying and use the app's block and report when any of these show up.
 
 A request for your live location can also be one step in a larger script. The tracking is how someone confirms you are real, and the next message is about money. If money comes into it, report what happened at ReportFraud.ftc.gov as well.
 
-## Where this sits on youandinotai.com
+## On YouAndINotAI
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+For more control over what a match sees, review [dating profile privacy settings](/blog/how-to-set-the-privacy-settings-on-your-dating-profile/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

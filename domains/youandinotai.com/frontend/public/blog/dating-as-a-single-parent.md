@@ -1,6 +1,6 @@
 ---
 title: 'Dating as a single parent'
-description: 'Practical advice on dating as a single parent: when to mention your children, how to pace a new relationship, and how to handle a match who pushes for details about your kids.'
+description: 'Dating as a single parent? Learn when to mention your children and what to say if a match pushes for details about them.'
 date: 2026-12-09
 keyword: 'dating as a single parent'
 canonical: 'https://youandinotai.com/blog/dating-as-a-single-parent/'
@@ -70,4 +70,6 @@ If a match will not respect a boundary, use the app's block and report. If someo
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
+Related guide: [Dating someone who has children](/blog/how-to-date-someone-who-has-kids/).
+
+YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Join through the [member sign-up page](https://youandinotai.com/register).

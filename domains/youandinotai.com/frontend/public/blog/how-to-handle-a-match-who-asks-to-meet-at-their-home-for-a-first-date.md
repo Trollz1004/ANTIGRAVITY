@@ -1,6 +1,6 @@
 ---
 title: 'How to handle a match who asks to meet at their home for a first date'
-description: 'A plain way to handle a match who wants the first date at their home: keep the first meeting public, watch how they take the answer, and leave the chat if they push.'
+description: 'If a match wants a first date at their home, suggest a public place. See how they respond and leave the chat if they push.'
 date: 2026-12-10
 keyword: 'how to handle a match who asks to meet at their home for a first date'
 canonical: 'https://youandinotai.com/blog/how-to-handle-a-match-who-asks-to-meet-at-their-home-for-a-first-date/'
@@ -58,8 +58,4 @@ If money comes up, stop replying and report the profile. You can report the scam
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+If you need a public place to suggest, browse these [alcohol-free first date ideas](/blog/how-to-plan-a-first-date-if-you-do-not-drink-alcohol/). YouAndINotAI has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

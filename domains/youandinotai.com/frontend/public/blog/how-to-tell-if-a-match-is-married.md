@@ -47,10 +47,8 @@ If they already took money, gift cards, or account access from you, report it at
 
 ## A place that starts with a real person
 
-youandinotai.com has messaging, topic boards, and member events. A member can get a Verified Human badge after a one dollar check. The app has discovery, and it has block and report, and it has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
+You can message a match on YouAndINotAI, join topic boards and attend member events. A member can get a Verified Human badge after a one dollar check. The app has discovery, and it has block and report, and it has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
-A badge shows a person passed a one dollar check. It does not show that they are single. The questions above are still yours to ask.
+A badge shows a person passed a one dollar check. It does not show that they are single. The questions above are still yours to ask. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).
 
-Sign up at https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+Related guide: [How to check a dating profile](/blog/how-to-tell-if-a-dating-profile-is-real/).
