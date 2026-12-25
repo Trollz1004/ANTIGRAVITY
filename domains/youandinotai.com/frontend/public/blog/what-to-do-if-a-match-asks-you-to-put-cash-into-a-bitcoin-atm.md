@@ -49,7 +49,7 @@ Take direct action the moment a match mentions a bitcoin ATM or cryptocurrency k
 3. Do not scan a QR code sent by someone you have never met in person.
 4. If you are already standing at a machine and the kiosk operator calls to warn you that your transaction matches fraud, stop or cancel right away.
 5. Save screenshots of the profile, messages, phone numbers, email addresses, and any QR code images the match sent.
-6. Use block and report inside the dating app so the account can be reviewed.
+6. Block the match and report the Bitcoin ATM instructions in the app.
 
 ## What to do if you already put cash into a bitcoin ATM
 

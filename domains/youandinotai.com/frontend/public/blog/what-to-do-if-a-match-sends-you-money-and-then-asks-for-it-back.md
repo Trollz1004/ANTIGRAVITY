@@ -26,7 +26,7 @@ A genuine match handles their own finances and does not send unrequested funds t
 
 Returning funds sent by an unknown contact creates serious financial and legal problems.
 
-1. Deposited checks can bounce weeks later, leaving you responsible for the negative balance and bank fees.
+1. A check can bounce weeks after you deposit it. You may owe the bank fees and have to cover the shortfall.
 2. Financial institutions reverse fraudulent deposits, while any payment you sent back remains permanent.
 3. Moving funds for an unknown person can involve you in illegal money mule operations.
 4. Banks can freeze your personal accounts or terminate services due to suspicious transaction activity.
@@ -41,8 +41,8 @@ Clear steps help protect your accounts when an online contact sends unrequested 
 3. Contact your bank or payment platform directly to report the unsolicited transaction.
 4. Allow the financial institution to resolve the transaction through official reversal processes.
 5. Keep records and screenshots of the messages and transfer requests.
-6. Use platform safety tools to block and report the profile.
+6. Report the refund request in the app and block the sender.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+On YouAndINotAI, you can block a match who pressures you to return money and report their profile. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. [Join YouAndINotAI](https://youandinotai.com/register).

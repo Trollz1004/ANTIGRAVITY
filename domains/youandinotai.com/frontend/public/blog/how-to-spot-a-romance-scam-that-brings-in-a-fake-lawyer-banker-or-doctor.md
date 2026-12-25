@@ -45,12 +45,11 @@ You met none of these people. You reached them only because the match handed you
 7. If you already paid or shared account details, contact your bank or card company and tell them what happened. Ask what they can stop or reverse.
 8. Report what happened at ReportFraud.ftc.gov.
 
-## What youandinotai.com offers
+## What YouAndINotAI offers
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A Verified Human badge comes after a one dollar check. You can block and report a profile. Account deletion takes 30 days. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
+On YouAndINotAI, you can find members through discovery, send messages and join topic boards and member events. A Verified Human badge comes after a one dollar check. You can block and report a profile. Account deletion takes 30 days. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
-None of that stops a real person from asking you for money. The block and report tools are there for when one does.
+A real person can still ask you to pay a supposed lawyer, banker or doctor. You can block and report the sender.
 
-Sign up: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+Adults 18 and over can [create an account](https://youandinotai.com/register).
+Read more about [warning signs of a romance scam](/blog/romance-scam-warning-signs/).

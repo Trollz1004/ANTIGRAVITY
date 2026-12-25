@@ -43,8 +43,8 @@ Keep your reply short and stop the request at the start.
 4. Do not share card numbers, bank details, or a photo of your ID to help with a form.
 5. Save screenshots of the profile, the messages, and any payment handle.
 6. End the chat if the match keeps asking or changes the amount.
-7. Use block and report inside the dating app so the account can be reviewed.
-8. File a report on the [Federal Trade Commission fraud reporting website](https://reportfraud.ftc.gov/).
+7. Use the dating app to report the request for help with bills and block the sender.
+8. Report the request for bill money on the [Federal Trade Commission fraud reporting website](https://reportfraud.ftc.gov/).
 
 ## If you already paid a rent or utility bill for a match
 
@@ -52,9 +52,9 @@ Move quickly to limit the loss.
 
 1. Contact your bank, your card issuer, or the payment app and ask whether the charge or transfer can be stopped or disputed.
 2. Send no further money, even if the match or someone claiming to be the landlord says one more payment will fix it.
-3. Keep every receipt, account handle, phone number, and chat screenshot.
+3. Save the chat screenshots along with receipts, phone numbers and account handles.
 4. Report what happened to the Federal Trade Commission, then block the account on the app.
 
 ## Features and pricing on YouAndINotAI
 
-On YouAndINotAI, members get discovery, messaging, topic boards, and member events. Members can get a Verified Human badge after a one dollar check. Account tools include block and report and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Visit the [YouAndINotAI sign-up page](https://youandinotai.com/register) to join.
+If a match keeps asking for rent or utility money, you can block and report their profile on YouAndINotAI. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. [Join YouAndINotAI](https://youandinotai.com/register).

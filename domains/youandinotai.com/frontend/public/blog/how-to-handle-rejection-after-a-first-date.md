@@ -46,8 +46,7 @@ Keep your plans and your personal details inside the app until you trust someone
 
 ## A place built for real people
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
+On YouAndINotAI, members can use discovery, exchange messages and join topic boards and events. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
 
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+Adults 18 and over can [create an account](https://youandinotai.com/register).
+For the other side of that conversation, read about [ending a conversation kindly](/blog/how-to-end-a-conversation-kindly-when-you-are-not-interested/).

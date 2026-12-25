@@ -1,6 +1,6 @@
 ---
 title: 'What to do if a match sends you a screenshot of a big investment profit'
-description: 'Learn what to do if a dating match sends you a screenshot of a big investment profit, why an image proves nothing, the warning signs, and YouAndINotAI account features.'
+description: 'A screenshot of investment profits proves little. Learn what to watch for when a dating match sends one and asks you to invest.'
 date: 2026-12-01
 keyword: 'what to do if a match sends you a screenshot of a big investment profit'
 canonical: 'https://youandinotai.com/blog/what-to-do-if-a-match-sends-you-a-screenshot-of-a-big-investment-profit/'
@@ -51,8 +51,8 @@ Act today.
 1. Call your bank or card company and tell them what happened.
 2. Keep every receipt, wallet address, and message.
 3. Send no more money, even for a fee that is said to free your funds.
-4. Report it at ReportFraud.ftc.gov.
+4. Report the investment pitch at ReportFraud.ftc.gov.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [sign-up page](https://youandinotai.com/register).
+You can use YouAndINotAI to report an investment pitch and block the person who sent it. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. [Sign up here](https://youandinotai.com/register). Read more about [warning signs of a romance scam](/blog/romance-scam-warning-signs/).
