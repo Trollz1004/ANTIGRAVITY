@@ -49,4 +49,4 @@ Ending on schedule shows respect for your match's workday and your own.
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
+For tips on following up once you are back at your desk, read [what to text after a first date](https://youandinotai.com/blog/what-to-text-after-a-first-date/). YouAndINotAI messaging makes it simple to pick a midday spot and confirm start and end times before you meet. Members earn a Verified Human badge after a one dollar check and have access to discovery, topic boards, member events, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months on the [member sign-up page](https://youandinotai.com/register).

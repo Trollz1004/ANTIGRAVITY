@@ -36,4 +36,4 @@ Take their plans seriously and leave the timing to them. Ask yourself whether yo
 
 If the answer is no, [end the conversation kindly](https://youandinotai.com/blog/how-to-end-a-conversation-kindly-when-you-are-not-interested/). Thank them for being open with you. Tell them you want a partner who does neither. Leave out the advice on quitting.
 
-[Sign up for youandinotai.com](https://youandinotai.com/register)
+[Create a YouAndINotAI account](https://youandinotai.com/register) to chat with verified adults and state your smoke-free preferences upfront.
