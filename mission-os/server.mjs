@@ -1499,8 +1499,11 @@ ${message}
 function writeGuardDenial(res, sec, statusCode, pathname, opts = {}) {
   const req = opts.req || null;
   if (statusCode === 401 && req && isBrowserPageRequest(req, pathname)) {
+    // 200 on purpose: Chromium treats a 401 document as an opaque-origin error page, so the unlock
+    // form's POST arrives with "Origin: null" instead of the real same-origin value. No protected
+    // content is sent here, only the unlock form.
     const html = lanLoginPage({ next: lanNextPath(req.url || pathname) });
-    res.writeHead(401, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     return res.end(String(req.method || 'GET').toUpperCase() === 'HEAD' ? undefined : html);
   }
   const error =

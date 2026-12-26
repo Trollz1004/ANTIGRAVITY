@@ -321,12 +321,14 @@ test('LAN browser unlock: one token form sets an HttpOnly session cookie, then p
     'content-type': 'application/x-www-form-urlencoded',
   };
   try {
-    // A LAN page load without a session gets the unlock form, never the token.
+    // A LAN page load without a session gets the unlock form (status 200 so the browser keeps the
+    // real origin for the form POST; a 401 document posts with Origin: null), never the token.
     const page = await invokeMissionHandler({ url: '/', remoteAddress: lan, headers: { accept: 'text/html' } });
-    assert.equal(page.statusCode, 401);
+    assert.equal(page.statusCode, 200);
     assert.match(String(page.headers['Content-Type'] || ''), /text\/html/);
     assert.match(String(page.body), /action="\/lan-login"/);
     assert.equal(String(page.body).includes(token), false);
+    assert.equal(page.headers['Set-Cookie'], undefined);
 
     // API calls without a session keep the JSON 401 guard, and non-browser callers still get JSON.
     const apiNoCookie = await invokeMissionHandler({
