@@ -105,17 +105,19 @@ test('origin and Host guards stay strict; home LAN callers skip the token on pag
     403
   );
 
-  // Machine routes (/api/v1/*, /v1/*) still require the token header, even from the home LAN.
+  // Machine routes (/api/v1/*, /v1/*) also open for the home LAN with no token; a supplied wrong
+  // token header is still refused.
   const lanMachine = (headers, url = '/api/v1/status') =>
     req({ host: '192.168.0.15:3130', ...headers }, 'GET', '192.168.0.40', url);
-  assert.equal(ops.guardRequest(lanMachine({}), 3130, { env: tokenEnv }), 401);
+  assert.equal(ops.guardRequest(lanMachine({}), 3130, { env: tokenEnv }), 0);
+  assert.equal(ops.guardRequest(lanMachine({}), 3130, { env: {} }), 0);
   assert.equal(ops.guardRequest(lanMachine({ 'x-mission-os-token': 'wrong-token' }), 3130, { env: tokenEnv }), 401);
   assert.equal(
     ops.guardRequest(lanMachine({ 'x-mission-os-token': 'super-secret-mission-os-token-2026' }), 3130, { env: tokenEnv }),
     0
   );
-  assert.equal(ops.guardRequest(lanMachine({}, '/v1/models'), 3130, { env: tokenEnv, requireToken: true }), 401);
-  assert.equal(ops.guardRequest(lanMachine({}, '/v1/models'), 3130, { env: {}, requireToken: true }), 503);
+  assert.equal(ops.guardRequest(lanMachine({}, '/v1/models'), 3130, { env: tokenEnv, requireToken: true }), 0);
+  assert.equal(ops.guardRequest(lanMachine({}, '/v1/models'), 3130, { env: {}, requireToken: true }), 0);
 
   // A supplied token header is still verified; a wrong one is refused.
   assert.equal(
@@ -143,8 +145,8 @@ test('origin and Host guards stay strict; home LAN callers skip the token on pag
     0
   );
 
-  // Callers outside the home LAN (even with an allowed Host) still need the token.
-  const outside = (headers) => req({ host: '192.168.0.15:3130', ...headers }, 'GET', '203.0.113.9');
+  // Callers outside the home LAN (even with an allowed Host) still need the token on every route.
+  const outside = (headers, url = '/api/wheel') => req({ host: '192.168.0.15:3130', ...headers }, 'GET', '203.0.113.9', url);
   assert.equal(ops.guardRequest(outside({}), 3130, { env: tokenEnv }), 401);
   assert.equal(ops.guardRequest(outside({ 'x-mission-os-token': 'wrong-token' }), 3130, { env: tokenEnv }), 401);
   assert.equal(
@@ -152,6 +154,14 @@ test('origin and Host guards stay strict; home LAN callers skip the token on pag
     0
   );
   assert.equal(ops.guardRequest(outside({}), 3130, { env: {} }), 503);
+  assert.equal(ops.guardRequest(outside({}, '/api/v1/status'), 3130, { env: tokenEnv }), 401);
+  assert.equal(ops.guardRequest(outside({}, '/api/v1/status'), 3130, { env: {} }), 503);
+  assert.equal(ops.guardRequest(outside({}, '/v1/models'), 3130, { env: tokenEnv, requireToken: true }), 401);
+  assert.equal(ops.guardRequest(outside({}, '/v1/models'), 3130, { env: {}, requireToken: true }), 503);
+  assert.equal(
+    ops.guardRequest(outside({ 'x-mission-os-token': 'super-secret-mission-os-token-2026' }, '/v1/models'), 3130, { env: tokenEnv, requireToken: true }),
+    0
+  );
 
   // Loopback callers on /api/v1/* and other routes succeed without 503/401 when no token is configured
   assert.equal(
@@ -237,67 +247,4 @@ test('all read views return sourced envelopes with no invented activity', async 
     assert.ok(v.source, view);
     assert.ok(Array.isArray(v.items), view);
   }
-});
-
-test('browser session cookie is an HMAC of the token and gives an allowed-Host caller outside the home LAN page/UI access, never /api/v1, /v1 or cross-origin writes', () => {
-  const env = { MISSION_OS_TOKEN: 'browser-session-token-for-tests' };
-  const value = ops.lanSessionValue({ env });
-  assert.equal(typeof value, 'string');
-  assert.ok(value.length >= 32);
-  assert.equal(value.includes('browser-session-token-for-tests'), false);
-  assert.notEqual(ops.lanSessionValue({ env: { MISSION_OS_TOKEN: 'other-token' } }), value);
-  assert.equal(ops.lanSessionValue({ env: {} }), '');
-
-  const cookieHeader = `${ops.LAN_SESSION_COOKIE}=${value}`;
-  const setCookie = ops.lanSessionSetCookie({ env });
-  assert.match(setCookie, /^mos_lan_session=/);
-  assert.match(setCookie, /HttpOnly/);
-  assert.match(setCookie, /SameSite=Strict/);
-  assert.match(setCookie, /Path=\//);
-  assert.equal(setCookie.includes('browser-session-token-for-tests'), false);
-  assert.equal(ops.hasLanSession({ headers: { cookie: `a=b; ${cookieHeader}; c=d` } }, { env }), true);
-  assert.equal(ops.hasLanSession({ headers: { cookie: `${ops.LAN_SESSION_COOKIE}=wrong` } }, { env }), false);
-  assert.equal(ops.hasLanSession({ headers: { cookie: cookieHeader } }, { env: {} }), false);
-
-  // A caller outside the home LAN (even with an allowed Host) needs the cookie or the token.
-  const req = (headers, method = 'GET', remoteAddress = '203.0.113.9', url = '/') => ({
-    headers,
-    method,
-    url,
-    socket: { remoteAddress },
-  });
-  const lanHeaders = { host: '192.168.0.15:3130', cookie: cookieHeader };
-
-  // With the cookie, page and UI requests pass without a token header.
-  assert.equal(ops.guardRequest(req(lanHeaders), 3130, { env }), 0);
-  // No cookie, a wrong cookie, or a rotated token stays refused.
-  assert.equal(ops.guardRequest(req({ host: '192.168.0.15:3130' }), 3130, { env }), 401);
-  assert.equal(ops.guardRequest(req({ host: '192.168.0.15:3130', cookie: `${ops.LAN_SESSION_COOKIE}=wrong` }), 3130, { env }), 401);
-  assert.equal(ops.guardRequest(req(lanHeaders), 3130, { env: { MISSION_OS_TOKEN: 'rotated-token' } }), 401);
-  // Machine routes still require the token header itself.
-  assert.equal(ops.guardRequest(req(lanHeaders, 'GET', '203.0.113.9', '/api/v1/status'), 3130, { env }), 401);
-  assert.equal(
-    ops.guardRequest(
-      req(
-        { host: '192.168.0.15:3130', cookie: cookieHeader, 'x-mission-os-token': 'browser-session-token-for-tests' },
-        'GET',
-        '203.0.113.9',
-        '/api/v1/status'
-      ),
-      3130,
-      { env }
-    ),
-    0
-  );
-  assert.equal(ops.guardRequest(req(lanHeaders, 'GET', '203.0.113.9', '/v1/models'), 3130, { env, requireToken: true }), 401);
-  // Same-origin JSON writes pass with the cookie; a missing or foreign Origin and non-JSON are refused.
-  const write = (headers) => req({ ...lanHeaders, ...headers }, 'POST', '203.0.113.9', '/api/live/support/draft');
-  assert.equal(ops.guardRequest(write({ origin: 'http://192.168.0.15:3130', 'content-type': 'application/json' }), 3130, { env }), 0);
-  assert.equal(ops.guardRequest(write({ 'content-type': 'application/json' }), 3130, { env }), 403);
-  assert.equal(ops.guardRequest(write({ origin: 'https://evil.example', 'content-type': 'application/json' }), 3130, { env }), 403);
-  assert.equal(ops.guardRequest(write({ origin: 'http://192.168.0.15:3130', 'content-type': 'text/plain' }), 3130, { env }), 415);
-  // No token configured: the cookie can never be minted or accepted.
-  assert.equal(ops.guardRequest(req(lanHeaders), 3130, { env: {} }), 503);
-  // Home LAN callers do not need the cookie at all.
-  assert.equal(ops.guardRequest(req({ host: '192.168.0.15:3130' }, 'GET', '192.168.0.40'), 3130, { env }), 0);
 });

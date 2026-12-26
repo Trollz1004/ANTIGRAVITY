@@ -17,9 +17,11 @@ Every JSON response carries `"apiVersion": "v1"` and `"ok": true | false` with `
 
 ## 2. Authentication & Network Guard
 
-- **Required request header:** Every `/api/v1/*` request must include one of:
+- **Required request header (outside the home LAN):** Every `/api/v1/*` request from outside the operator's home LAN must include one of:
   - `X-Mission-OS-Token: <token>`
   - `Authorization: Bearer <token>`
+
+  Loopback and home LAN callers (private IPv4: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) need no token header. A supplied but wrong token header is still refused.
 - **Verification:** The T5500 server reads `MISSION_OS_TOKEN` from its environment by variable name, never logs or echoes the value, and compares the supplied token in constant time (`crypto.timingSafeEqual` on equal-length UTF-8 byte buffers).
 - **Missing or invalid token (`401 Unauthorized`):**
   ```json
@@ -38,7 +40,7 @@ Every JSON response carries `"apiVersion": "v1"` and `"ok": true | false` with `
   }
   ```
 - **Network guard:** The T5500 host firewall allowlist restricts inbound TCP `:3130` to the fleet node addresses listed in `ops/fleet/fleet-map.json`.
-- **Browser pages on the home LAN:** Callers from the operator's home LAN (private IPv4: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) open the Mission OS pages and their `/api/*` JSON calls with no token header and no login. The Host check, the `Origin` check and the JSON `Content-Type` check on writes still apply. `/api/v1/*`, `/v1/*` and callers outside the home LAN still require the token header. Any other allowed-Host caller that reaches a page without a token sees the `/lan-login` form instead (served with status 200 and `Referrer-Policy: same-origin` so the browser sends the real `Origin` on the unlock POST; protected pages keep `Referrer-Policy: no-referrer`). One correct token entry sets an `HttpOnly`, `SameSite=Strict` cookie named `mos_lan_session`. Its value is an HMAC of the token, never the token, and it lasts 7 days. Rotating the token invalidates every old cookie.
+- **Home LAN access:** Callers from the operator's home LAN (private IPv4: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) use the Mission OS pages, their `/api/*` JSON calls, `/api/v1/*` and `/v1/*` with no token header and no login. Still enforced for every caller: the Host allowlist (loopback plus the fleet node addresses from `ops/fleet/fleet-map.json`; tunnel hostnames and wildcards stay refused), the same-origin `Origin` check, the `sec-fetch-site: cross-site` refusal, and the JSON `Content-Type` check on writes. Callers outside the home LAN still need the token header, and a supplied but wrong token header is refused.
 
 ---
 

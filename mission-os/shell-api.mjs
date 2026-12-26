@@ -8,7 +8,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { getServiceUrl } from '../ops/fleet/fleet-map.mjs';
-import { isLoopbackAddress, readMissionOsToken, verifyMissionOsToken } from './ops-backend.mjs';
+import { isHomeLanAddress, isLoopbackAddress, readMissionOsToken, verifyMissionOsToken } from './ops-backend.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = process.env.MISSION_OS_ROOT || path.resolve(HERE, '..');
@@ -347,8 +347,12 @@ export function createShellApi({
 
   async function handleRequest(req, res, { urlObj, secHeaders = {}, readBody }) {
     const expectedToken = readMissionOsToken({ env });
-    const isLoopback = isLoopbackAddress(req?.socket?.remoteAddress);
-    if (expectedToken || !isLoopback) {
+    const remoteAddress = req?.socket?.remoteAddress;
+    const isLoopback = isLoopbackAddress(remoteAddress);
+    // Home LAN callers (private IPv4) use /api/v1/* with no token, the same as loopback. Callers
+    // outside the home LAN still need the token; the main guard already refused a supplied wrong one.
+    const isHomeLan = !isLoopback && isHomeLanAddress(remoteAddress);
+    if (!isHomeLan && (expectedToken || !isLoopback)) {
       const auth = verifyMissionOsToken(req, { env });
       if (!auth.ok) {
         return writeV1Error(res, secHeaders, auth.status, auth.error);
