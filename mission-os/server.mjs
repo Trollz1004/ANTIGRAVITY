@@ -15,7 +15,6 @@ import {
   allowedHostNames,
   guardRequest,
   isLoopbackAddress,
-  readMissionOsToken,
   readOps,
   openBrowser,
   envelope,
@@ -99,42 +98,28 @@ export function missionOsStartupLine({ host = HOST, port = PORT, localNode = LOC
   return `mission-agent-os on http://${host}:${port} (${where})`;
 }
 
-function isLoopbackBindHost(host) {
-  const h = String(host || '')
-    .trim()
-    .toLowerCase();
-  return h === '127.0.0.1' || h === 'localhost' || h === '::1';
-}
-
-export function resolveMissionOsBind({ env = process.env, port = PORT, warn = console.warn } = {}) {
-  const token = String(env?.MISSION_OS_TOKEN || env?.FLEET_SHARED_TOKEN || '').trim();
+/**
+ * Bind address for Mission OS. It always binds the LAN any-address (0.0.0.0 from the fleet map),
+ * with or without a token, so the home LAN can use it. An explicit MISSION_OS_HOST overrides it
+ * for local runs and tests.
+ */
+export function resolveMissionOsBind({ env = process.env } = {}) {
   const explicit = String(env?.MISSION_OS_HOST || '').trim();
-  if (explicit) {
-    if (!token && !isLoopbackBindHost(explicit)) {
-      throw new Error(
-        `[mission-os] Refusing to bind ${explicit} on port ${port} without MISSION_OS_TOKEN or FLEET_SHARED_TOKEN configured.`,
-      );
-    }
-    return explicit;
-  }
-  if (!token) {
-    warn?.(`[mission-os] WARNING: MISSION_OS_TOKEN is not set; binding 127.0.0.1 on port ${port} (this machine only).`);
-    return '127.0.0.1';
-  }
+  if (explicit) return explicit;
   return getBindHost('mission-os');
 }
 
 export const HOST = resolveMissionOsBind({ env: process.env, port: PORT });
 
 /**
- * True only when callers on the LAN can use this copy: it listens beyond loopback (the any-address
- * or its own node address), a token is configured for LAN callers, and its Host guard accepts its
- * own node address. /health reports this as lanReady next to fleetNode, and the T5500 keepalive
- * stops its own copy only for a copy on the placed node that says both (ops/t5500/keepalive.ps1).
+ * True only when callers on the home LAN can use this copy: it listens beyond loopback (the
+ * any-address or its own node address) and its Host guard accepts its own node address. Home LAN
+ * callers need no token, so a token is not part of this check. /health reports this as lanReady
+ * next to fleetNode, and the T5500 keepalive stops its own copy only for a copy on the placed node
+ * that says both (ops/t5500/keepalive.ps1).
  */
 export function missionOsLanReady({
   bindHost = HOST,
-  env = process.env,
   localNode = LOCAL_NODE,
   allowedHosts = null,
 } = {}) {
@@ -146,7 +131,7 @@ export function missionOsLanReady({
     .trim()
     .toLowerCase();
   const listensOnLan = bind === '0.0.0.0' || bind === '::' || bind === ip;
-  if (!listensOnLan || !readMissionOsToken({ env })) return false;
+  if (!listensOnLan) return false;
   // allowedHostNames() is the Host guard's own list: loopback plus the fleet map node addresses.
   const hosts = Array.isArray(allowedHosts) ? allowedHosts : allowedHostNames();
   return hosts.includes(ip);
@@ -1230,10 +1215,6 @@ export function renderNodeLightsSection(nodeStatus) {
       </div>
       ${hasSimulated ? '<span class="d1-sim-badge">SIMULATED RED-SERVICE STATE (TEST VISUAL PROOF)</span>' : `<span class="d1-checked-at">Checked ${esc(nodeStatus?.checkedAt || 'now')}</span>`}
     </div>
-    <div class="d1-auth-bar">
-      <label for="d1-session-token" class="d1-label">Session access token</label>
-      <input id="d1-session-token" type="password" autocomplete="off" class="d1-token-input" data-token-input placeholder="Enter session access token">
-    </div>
     <div class="d1-lights-row">${buttonsHtml}</div>
     ${panelsHtml}
   </section>`;
@@ -1275,13 +1256,11 @@ code{color:#bae6fd;font-size:15px}
 .d1-eyebrow{display:inline-block;color:#fde047;font-weight:800;font-size:15px;letter-spacing:0.08em;margin-right:10px}
 .d1-bar-desc,.d1-checked-at,.d1-sub-note{color:#e4e4e7;font-size:15px}
 .d1-sim-badge{background:#451a03;color:#fde047;border:1px solid #fde047;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700}
-.d1-auth-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
-.d1-token-input{background:#09090b;color:#fafafa;border:1px solid #a1a1aa;border-radius:6px;padding:8px 12px;font:15px/1.4 Inter,Segoe UI,sans-serif;min-width:260px}
 .d1-lights-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .d1-light-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#18181b;color:#fafafa;border:2px solid #52525b;border-radius:10px;padding:14px 18px;cursor:pointer;font:inherit}
 .d1-light-btn.is-green{border-color:#22c55e}
 .d1-light-btn.is-red{border-color:#f87171;background:#1f1315}
-.d1-light-btn:focus-visible,.d1-fix-btn:focus-visible,.d1-token-input:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+.d1-light-btn:focus-visible,.d1-fix-btn:focus-visible{outline:3px solid #fde047;outline-offset:2px}
 .d1-lamp{width:20px;height:20px;border-radius:999px;flex:0 0 20px;display:inline-block}
 .d1-lamp.green{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,0.28)}
 .d1-lamp.red{background:#ef4444;box-shadow:0 0 0 4px rgba(248,113,113,0.35);border:2px solid #fecaca}
@@ -1321,14 +1300,6 @@ ${renderNodeLightsSection(nodeStatus)}
 </main>
 <script>
 (() => {
-  const tokenInput = document.getElementById('d1-session-token');
-  const saved = sessionStorage.getItem('mission_os_token') || '';
-  if (tokenInput) {
-    if (saved) tokenInput.value = saved;
-    tokenInput.addEventListener('input', () => {
-      sessionStorage.setItem('mission_os_token', tokenInput.value.trim());
-    });
-  }
   document.querySelectorAll('[data-node-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const nodeId = btn.getAttribute('data-node-toggle');
@@ -1344,12 +1315,10 @@ ${renderNodeLightsSection(nodeStatus)}
       const serviceId = btn.getAttribute('data-fix-service') || '';
       const reason = btn.getAttribute('data-fix-reason') || '';
       const lastError = btn.getAttribute('data-fix-error') || '';
-      const token = (tokenInput && tokenInput.value.trim()) || sessionStorage.getItem('mission_os_token') || '';
       const fb = document.getElementById('d1-feedback-' + node);
       if (fb) fb.textContent = 'Queueing fix task...';
       try {
         const headers = { 'Content-Type': 'application/json' };
-        if (token) headers['X-Mission-OS-Token'] = token;
         const res = await fetch('/api/v1/watchdog/fix-task', {
           method: 'POST',
           headers,
@@ -1360,7 +1329,6 @@ ${renderNodeLightsSection(nodeStatus)}
           if (fb) fb.textContent = 'Fix task queued: ' + data.taskId + ' (lane ' + data.lane + ')';
         } else {
           if (fb) fb.textContent = 'Could not queue fix task: ' + (data.error || ('HTTP ' + res.status));
-          if (res.status === 401 && tokenInput) tokenInput.focus();
         }
       } catch (err) {
         if (fb) fb.textContent = 'Network error queueing fix task.';
@@ -1485,7 +1453,7 @@ export function createMissionHandler({
                 // The node this copy runs on and whether LAN callers can use it. The T5500 keepalive
                 // needs both to match before it stops its own copy.
                 fleetNode: localNode?.id || null,
-                lanReady: missionOsLanReady({ bindHost, env, localNode }),
+                lanReady: missionOsLanReady({ bindHost, localNode }),
               }),
         );
       }

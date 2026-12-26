@@ -57,18 +57,14 @@ test('dispatch never bypasses permissions or passes user input into cmd', () => 
   assert.doesNotMatch(source, /spawn\(isCmd \? 'cmd.exe'/);
 });
 
-test('resolveMissionOsBind binds 127.0.0.1 with warning when token is unset, fails closed on explicit LAN bind without token, and binds 0.0.0.0 with token', () => {
-  const warnings = [];
-  const noTokenHost = resolveMissionOsBind({ env: {}, port: 3130, warn: (msg) => warnings.push(msg) });
-  assert.equal(noTokenHost, '127.0.0.1');
-  assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /MISSION_OS_TOKEN/);
-  assert.doesNotMatch(warnings[0], /127\.0\.0\.1:\d+/);
-
-  assert.throws(() => resolveMissionOsBind({ env: { MISSION_OS_HOST: '0.0.0.0' }, port: 3130, warn: () => {} }));
-  assert.throws(() => resolveMissionOsBind({ env: { MISSION_OS_HOST: '192.168.0.15' }, port: 3130, warn: () => {} }));
-  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_TOKEN: 'tok' }, port: 3130, warn: () => {} }), '0.0.0.0');
-  assert.equal(resolveMissionOsBind({ env: { FLEET_SHARED_TOKEN: 'tok' }, port: 3130, warn: () => {} }), '0.0.0.0');
+test('resolveMissionOsBind always binds 0.0.0.0 by default, with or without a token, and honors an explicit MISSION_OS_HOST override', () => {
+  assert.equal(resolveMissionOsBind({ env: {} }), '0.0.0.0');
+  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_TOKEN: '' } }), '0.0.0.0');
+  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_TOKEN: 'tok' } }), '0.0.0.0');
+  assert.equal(resolveMissionOsBind({ env: { FLEET_SHARED_TOKEN: 'tok' } }), '0.0.0.0');
+  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_HOST: '0.0.0.0' } }), '0.0.0.0');
+  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_HOST: '127.0.0.1' } }), '127.0.0.1');
+  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_HOST: '192.168.0.15' } }), '192.168.0.15');
 
   assert.ok(['127.0.0.1', '0.0.0.0'].includes(HOST));
   assert.equal(PORT, 3130);

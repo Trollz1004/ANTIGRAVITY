@@ -948,9 +948,11 @@ test('D1 Node Lights /live HTML renders dark-only carbon-fiber WCAG AAA UI with 
     assert.match(liveRes.rawBody, /Connection refused/);
     assert.match(liveRes.rawBody, /Write Fix Task/);
     assert.match(liveRes.rawBody, /\/api\/v1\/watchdog\/fix-task/);
-    assert.match(liveRes.rawBody, /type="password"/);
-    assert.match(liveRes.rawBody, /Session access token/);
-    assert.match(liveRes.rawBody, /sessionStorage/);
+    // The session token field is hidden from /live: the home LAN needs no token.
+    assert.doesNotMatch(liveRes.rawBody, /d1-session-token/);
+    assert.doesNotMatch(liveRes.rawBody, /Session access token/);
+    assert.doesNotMatch(liveRes.rawBody, /type="password"/);
+    assert.doesNotMatch(liveRes.rawBody, /X-Mission-OS-Token/);
     assert.ok(!liveRes.rawBody.includes('MISSION_OS_TOKEN'), '/live HTML must not contain raw env setting name');
     assert.ok(!liveRes.rawBody.includes('[REDACTED_SETTING]'), '/live UI copy must not trigger env setting redaction');
     assert.ok(!liveRes.rawBody.includes(token), '/live HTML must never echo live token value');

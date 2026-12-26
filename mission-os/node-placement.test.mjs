@@ -146,14 +146,17 @@ test('/health names the fleet node this copy runs on and whether LAN callers can
   assert.equal(ready.body.lanReady, true);
   assert.equal(JSON.stringify(ready.body).includes(tok), false, '/health never shows the token');
 
-  // No token: Mission OS binds 127.0.0.1 and refuses LAN callers, so it is not LAN-ready.
-  const noToken = await health({ env: {}, bindHost: LOOPBACK, localNode: STUDIO_NODE });
-  assert.equal(noToken.body.fleetNode, 'studio-4070ti');
-  assert.equal(noToken.body.lanReady, false);
+  // A token is not needed for the home LAN: 0.0.0.0 is LAN-ready with no token set.
+  const noTokenLan = await health({ env: {}, bindHost: '0.0.0.0', localNode: STUDIO_NODE });
+  assert.equal(noTokenLan.body.fleetNode, 'studio-4070ti');
+  assert.equal(noTokenLan.body.lanReady, true);
 
-  // A token with an explicit loopback bind is still not LAN-ready.
+  // An explicit loopback bind is still not LAN-ready, with or without a token.
   const loopbackBind = await health({ env: { MISSION_OS_TOKEN: tok }, bindHost: LOOPBACK, localNode: STUDIO_NODE });
   assert.equal(loopbackBind.body.lanReady, false);
+  const loopbackNoToken = await health({ env: {}, bindHost: LOOPBACK, localNode: STUDIO_NODE });
+  assert.equal(loopbackNoToken.body.fleetNode, 'studio-4070ti');
+  assert.equal(loopbackNoToken.body.lanReady, false);
 
   // The T5500 names itself, so a fleet map that points back at it is never mistaken for STUDIO.
   const t5500Node = { id: 't5500', name: 'T5500', ip: '192.168.0.15', host: '192.168.0.15' };
@@ -166,14 +169,14 @@ test('/health names the fleet node this copy runs on and whether LAN callers can
   assert.equal(offFleet.body.lanReady, false);
 });
 
-test('missionOsLanReady needs a LAN bind, a token, and a Host guard that accepts the node address', () => {
+test('missionOsLanReady needs a LAN bind and a Host guard that accepts the node address; no token is required', () => {
   const { missionOsLanReady } = serverModule;
   assert.equal(typeof missionOsLanReady, 'function', 'server.mjs must export missionOsLanReady');
   const env = { FLEET_SHARED_TOKEN: 'tok' };
   assert.equal(missionOsLanReady({ bindHost: '0.0.0.0', env, localNode: STUDIO_NODE }), true);
+  assert.equal(missionOsLanReady({ bindHost: '0.0.0.0', env: {}, localNode: STUDIO_NODE }), true, 'a home LAN bind needs no token');
   assert.equal(missionOsLanReady({ bindHost: STUDIO_IP, env, localNode: STUDIO_NODE }), true, 'its own node address serves the LAN too');
   assert.equal(missionOsLanReady({ bindHost: LOOPBACK, env, localNode: STUDIO_NODE }), false);
-  assert.equal(missionOsLanReady({ bindHost: '0.0.0.0', env: {}, localNode: STUDIO_NODE }), false);
   assert.equal(missionOsLanReady({ bindHost: '0.0.0.0', env, localNode: null }), false);
   // A Host guard built from a fleet map without STUDIO-4070TI refuses 192.168.0.74, so that copy is not LAN-ready.
   const withoutStudio = [LOOPBACK, 'localhost', '192.168.0.15', '192.168.0.40'];
