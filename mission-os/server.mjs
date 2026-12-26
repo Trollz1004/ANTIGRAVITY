@@ -109,7 +109,7 @@ export function resolveMissionOsBind({ env = process.env } = {}) {
   return getBindHost('mission-os');
 }
 
-export const HOST = resolveMissionOsBind({ env: process.env, port: PORT });
+export const HOST = resolveMissionOsBind({ env: process.env });
 
 /**
  * True only when callers on the home LAN can use this copy: it listens beyond loopback (the

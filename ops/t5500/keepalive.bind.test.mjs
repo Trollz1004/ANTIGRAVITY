@@ -215,16 +215,13 @@ test('keepalive.ps1 mission-control and social-command-center stages: mission-os
   delete process.env.MISSION_OS_TOKEN;
   delete process.env.FLEET_SHARED_TOKEN;
   try {
-    // Direct node mission-os\server.mjs launch (MISSION_OS_HOST unset)
-    assert.equal(resolveMissionOsBind({ env: {}, port: 3130, warn: () => {} }), '127.0.0.1');
+    // Direct node mission-os\server.mjs launch (MISSION_OS_HOST unset): binds the LAN any-address even with no token.
+    assert.equal(resolveMissionOsBind({ env: {} }), '0.0.0.0');
 
-    // Scheduled task / scripts/start-mission-control.ps1 launch (MISSION_OS_HOST=127.0.0.1 when token missing)
+    // scripts/start-mission-control.ps1 no longer pins MISSION_OS_HOST to loopback when the token is missing.
     const startMcSrc = fs.readFileSync(START_MISSION_CONTROL_PS1, 'utf8');
-    assert.match(startMcSrc, /\$env:MISSION_OS_HOST\s*=\s*\$loopback/);
-    assert.equal(
-      resolveMissionOsBind({ env: { MISSION_OS_HOST: '127.0.0.1' }, port: 3130, warn: () => {} }),
-      '127.0.0.1',
-    );
+    assert.doesNotMatch(startMcSrc, /\$env:MISSION_OS_HOST\s*=/);
+    assert.equal(resolveMissionOsBind({ env: { MISSION_OS_HOST: '127.0.0.1' } }), '127.0.0.1');
 
     // Both keepalive probes on loopback port 3130 pass without token
     const mosState = await invokeMissionLoopback('/api/mos-state.json');

@@ -32,9 +32,10 @@ foreach ($c in $candidates) { if (Test-Path $c) { $entry = $c; break } }
 if (-not $entry) { L "missing mission-control entry"; exit 1 }
 
 $loopback = '127.0.0.1'
+# Mission OS binds the fleet map's 0.0.0.0 with or without a token, so MISSION_OS_HOST is left unset.
+# The legacy mission-control entry keeps its loopback pin when no token is set.
 $guardToken = [string](@($env:MISSION_OS_TOKEN, $env:FLEET_SHARED_TOKEN) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -First 1)
 if ([string]::IsNullOrWhiteSpace($guardToken)) {
-  $env:MISSION_OS_HOST = $loopback
   $env:MISSION_CONTROL_HOST = $loopback
 }
 $env:MISSION_OS_PORT = [string]$Port

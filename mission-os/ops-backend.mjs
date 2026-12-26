@@ -37,9 +37,9 @@ export function isLoopbackAddress(remoteAddress) {
 
 /**
  * True for private home-LAN IPv4 addresses (10/8, 172.16/12, 192.168/16). Mission OS treats
- * callers from these addresses as the operator's own home network: pages and /api/* routes
- * answer without a token header or login. Machine routes (/api/v1/*, /v1/*) still require the
- * token, and callers outside these ranges always need it.
+ * callers from these addresses as the operator's own home network: pages, /api/*, /api/v1/* and
+ * /v1/* routes answer without a token header or login. Callers outside these ranges still need
+ * the token, and any supplied token header is still verified.
  */
 export function isHomeLanAddress(remoteAddress) {
   const remote = String(remoteAddress || '').trim();

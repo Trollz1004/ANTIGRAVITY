@@ -21,7 +21,7 @@ Every JSON response carries `"apiVersion": "v1"` and `"ok": true | false` with `
   - `X-Mission-OS-Token: <token>`
   - `Authorization: Bearer <token>`
 
-  Loopback and home LAN callers (private IPv4: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) need no token header. A supplied but wrong token header is still refused.
+  Home LAN callers (private IPv4: `10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`) need no token header on any route. Loopback callers (`127.0.0.1`, `::1`, `::ffff:127.0.0.1`) need no token header for pages and `/api/*`; a loopback `/api/v1/*` or `/v1/*` request still needs the token when one is configured. A supplied but wrong token header is still refused.
 - **Verification:** The T5500 server reads `MISSION_OS_TOKEN` from its environment by variable name, never logs or echoes the value, and compares the supplied token in constant time (`crypto.timingSafeEqual` on equal-length UTF-8 byte buffers).
 - **Missing or invalid token (`401 Unauthorized`):**
   ```json
