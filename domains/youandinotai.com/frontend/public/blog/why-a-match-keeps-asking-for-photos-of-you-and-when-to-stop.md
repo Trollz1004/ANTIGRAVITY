@@ -34,8 +34,8 @@ If they send you a photo you never asked for, you owe them nothing in return. Th
 
 If they threaten to share a photo, save the messages and the profile name. Stop replying. Block and report the account. Ask someone you trust to sit with you while you do it.
 
-## On youandinotai.com
+## On YouAndINotAI
 
-You can message other members, block them and report them.
+To guard the pictures you already share publicly, read [how to protect your dating profile photos](https://youandinotai.com/blog/how-to-protect-your-dating-profile-photos-from-being-copied-by-scammers/). On YouAndINotAI, members can message other adults, block accounts, and report harassment after a one dollar human check.
 
-Create an account: https://youandinotai.com/register
+Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

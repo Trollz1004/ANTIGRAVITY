@@ -50,7 +50,7 @@ How a match reacts to your preference tells you a lot. Watch for these warning s
 3. They refuse to keep talking unless you switch to another messaging app.
 4. They ask for money, gift cards, or personal details once they get you on the phone.
 
-If a match pressures you or asks for money, stop replying, block the account, and report it on the app. If someone tries to scam you, you can also report it at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
+If a match pressures you or asks for money, stop replying, block the account, and report it on the app. If someone tries to scam you, you can also report it at [the FTC fraud reporting site](https://reportfraud.ftc.gov/).
 
 Members get the Bot-Shield badge after passing the $1 human check.
 

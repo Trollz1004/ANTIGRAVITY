@@ -37,7 +37,7 @@ Say it once in a calm voice. If they keep pitching after you say no, stand up an
 
 Never hand over cash, a card, a bank login, or personal details on a first date. Do not scan a QR code or install an app they ask you to download at the table.
 
-If they ask you to invest in their business, read [what to do if a match asks you to invest in their business](/blog/what-to-do-if-a-match-asks-you-to-invest-in-their-business/) for more steps. If you already paid or shared account details, contact your bank right away and report the incident at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
+If they ask you to invest in their business, read [what to do if a match asks you to invest in their business](/blog/what-to-do-if-a-match-asks-you-to-invest-in-their-business/) for more steps. If you already paid or shared account details, contact your bank right away and report the incident at [the FTC fraud reporting site](https://reportfraud.ftc.gov/).
 
 ## Leave safely and report the profile
 
@@ -45,8 +45,4 @@ Pay for your own drink or meal if you want a clean exit, or ask the server for a
 
 Once you are home, block the person and report their profile on the app so they cannot use it to pitch other members. If you want a gentler script for ending a date early, see [how to end a first date politely when there is no spark](/blog/how-to-end-a-first-date-politely-when-there-is-no-spark/).
 
-On youandinotai.com, members can earn a Verified Human badge after a one dollar check.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+On YouAndINotAI, members earn a Verified Human badge after a one dollar check and can block or report profiles that misuse chats for sales pitches. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

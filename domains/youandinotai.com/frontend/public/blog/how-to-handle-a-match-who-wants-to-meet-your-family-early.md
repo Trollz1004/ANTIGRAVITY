@@ -42,4 +42,4 @@ Think about who you would enjoy spending time with together. If your dad and you
 
 Agree with your date on how you will introduce them. If you are still figuring out what to call each other, first names work fine.
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register)
+[Sign up for YouAndINotAI](https://youandinotai.com/register) to chat and plan dates at your own pace with verified adults.

@@ -39,7 +39,7 @@ Ask a local victim services office about groups for people who have lost money t
 3. What rules do members follow about sharing what they hear?
 4. How do I report unwanted private messages?
 
-Keep bank records and private chats out of the group. If someone contacts you privately and asks for a fee to recover your money, stop replying.
+Keep bank records and private chats out of the group. If someone contacts you privately and asks for a fee to recover your money, stop replying and read [what to do about recovery scam offers](https://youandinotai.com/blog/what-to-do-if-someone-offers-to-recover-money-you-lost-to-a-romance-scam/).
 
 ## When you feel ready to date again
 

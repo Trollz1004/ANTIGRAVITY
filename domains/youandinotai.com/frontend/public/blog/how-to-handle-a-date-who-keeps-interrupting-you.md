@@ -38,8 +38,8 @@ If they talk over you again right after you asked them to stop, that is a habit,
 
 If you are ready to leave, keep it simple and polite.
 
-Thanks for meeting up tonight. I am going to head out now.
+"Thank you for meeting me tonight, I am going to call it an early evening and head home."
 
 Ask for your check, say goodnight, and head home. On YouAndINotAI, every member passes a one dollar check for a Verified Human badge, and you can block or report someone in the app if they cross a line.
 
-[Sign up for YouAndINotAI](/register)
+For more polite exit lines, read [how to end a first date politely when there is no spark](https://youandinotai.com/blog/how-to-end-a-first-date-politely-when-there-is-no-spark/), or [sign up for YouAndINotAI](https://youandinotai.com/register) to meet verified adults.

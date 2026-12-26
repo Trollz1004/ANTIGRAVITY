@@ -38,4 +38,4 @@ You might find that a different meeting spot settles it. If you want different t
 
 Confirm the meeting spot and whether a pet is coming. If your dog sitter cancels, ask about another day before you show up with a leash in hand.
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register).
+If you both bring dogs along, see [how to plan a first date at a dog park](https://youandinotai.com/blog/how-to-plan-a-first-date-at-a-dog-park-when-you-both-have-dogs/), or [sign up for YouAndINotAI](https://youandinotai.com/register) to chat with verified adults.

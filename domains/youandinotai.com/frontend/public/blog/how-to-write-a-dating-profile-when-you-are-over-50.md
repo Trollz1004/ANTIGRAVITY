@@ -34,4 +34,4 @@ Think about retirement, too. If you plan to spend part of the year elsewhere, wo
 
 Could you suggest a plan based on what you just read? If all you have is a love of music, add the kind of show you would leave the house for. End by asking what band your reader would go see again.
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register)
+For extra privacy checks on your bio details, see [how to update your dating profile at 50 to avoid scams](https://youandinotai.com/blog/how-to-update-your-dating-profile-at-50-to-avoid-scams/), or [register on YouAndINotAI](https://youandinotai.com/register) to connect with adults 18 and over.

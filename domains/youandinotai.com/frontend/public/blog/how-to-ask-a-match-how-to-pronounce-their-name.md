@@ -30,4 +30,6 @@ Thank them for the correction. Say the name again with the change they showed yo
 
 If you’ve been saying it wrong for a few dates, a short apology is enough. Next time you greet them, use their name the way they taught you.
 
+If your mind goes blank at the table, see [what to do if you forget your date's name](https://youandinotai.com/blog/what-to-do-when-you-forget-your-dates-name-halfway-through-dinner/).
+
 [Sign up for YouAndINotAI](https://youandinotai.com/register).
