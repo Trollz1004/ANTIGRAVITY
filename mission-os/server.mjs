@@ -3,7 +3,7 @@
 // 16 Stitch screens at /screens/<name>/, a read-only state feed at /api/mos-state.json,
 // official OAuth/CLI/ACP/A2A bridge probes at /api/bridges, live JARVIS dispatch at /api/jarvis/dispatch,
 // and the local OpenAI-compatible Gemini 4 (agy OAuth) bridge at /v1/models and /v1/chat/completions.
-// Binds 0.0.0.0:3130 (MISSION_OS_HOST default from ops/fleet/fleet-map.json) with Host/Origin + MISSION_OS_TOKEN guard. No secrets leave this process.
+// Binds 0.0.0.0:3130 (MISSION_OS_HOST default from ops/fleet/fleet-map.json). Home LAN callers (private IPv4) use it with no token; callers outside the home LAN need MISSION_OS_TOKEN. Host, Origin and JSON write checks apply to all. No secrets leave this process.
 import http from 'node:http';
 import fs from 'node:fs';
 import net from 'node:net';
@@ -14,10 +14,7 @@ import { execFile, spawn } from 'node:child_process';
 import {
   allowedHostNames,
   guardRequest,
-  hasLanSession,
   isLoopbackAddress,
-  lanSessionSetCookie,
-  readMissionOsToken,
   readOps,
   openBrowser,
   envelope,
@@ -101,42 +98,28 @@ export function missionOsStartupLine({ host = HOST, port = PORT, localNode = LOC
   return `mission-agent-os on http://${host}:${port} (${where})`;
 }
 
-function isLoopbackBindHost(host) {
-  const h = String(host || '')
-    .trim()
-    .toLowerCase();
-  return h === '127.0.0.1' || h === 'localhost' || h === '::1';
-}
-
-export function resolveMissionOsBind({ env = process.env, port = PORT, warn = console.warn } = {}) {
-  const token = String(env?.MISSION_OS_TOKEN || env?.FLEET_SHARED_TOKEN || '').trim();
+/**
+ * Bind address for Mission OS. It always binds the LAN any-address (0.0.0.0 from the fleet map),
+ * with or without a token, so the home LAN can use it. An explicit MISSION_OS_HOST overrides it
+ * for local runs and tests.
+ */
+export function resolveMissionOsBind({ env = process.env } = {}) {
   const explicit = String(env?.MISSION_OS_HOST || '').trim();
-  if (explicit) {
-    if (!token && !isLoopbackBindHost(explicit)) {
-      throw new Error(
-        `[mission-os] Refusing to bind ${explicit} on port ${port} without MISSION_OS_TOKEN or FLEET_SHARED_TOKEN configured.`,
-      );
-    }
-    return explicit;
-  }
-  if (!token) {
-    warn?.(`[mission-os] WARNING: MISSION_OS_TOKEN is not set; binding 127.0.0.1 on port ${port} (this machine only).`);
-    return '127.0.0.1';
-  }
+  if (explicit) return explicit;
   return getBindHost('mission-os');
 }
 
-export const HOST = resolveMissionOsBind({ env: process.env, port: PORT });
+export const HOST = resolveMissionOsBind({ env: process.env });
 
 /**
- * True only when callers on the LAN can use this copy: it listens beyond loopback (the any-address
- * or its own node address), a token is configured for LAN callers, and its Host guard accepts its
- * own node address. /health reports this as lanReady next to fleetNode, and the T5500 keepalive
- * stops its own copy only for a copy on the placed node that says both (ops/t5500/keepalive.ps1).
+ * True only when callers on the home LAN can use this copy: it listens beyond loopback (the
+ * any-address or its own node address) and its Host guard accepts its own node address. Home LAN
+ * callers need no token, so a token is not part of this check. /health reports this as lanReady
+ * next to fleetNode, and the T5500 keepalive stops its own copy only for a copy on the placed node
+ * that says both (ops/t5500/keepalive.ps1).
  */
 export function missionOsLanReady({
   bindHost = HOST,
-  env = process.env,
   localNode = LOCAL_NODE,
   allowedHosts = null,
 } = {}) {
@@ -148,7 +131,7 @@ export function missionOsLanReady({
     .trim()
     .toLowerCase();
   const listensOnLan = bind === '0.0.0.0' || bind === '::' || bind === ip;
-  if (!listensOnLan || !readMissionOsToken({ env })) return false;
+  if (!listensOnLan) return false;
   // allowedHostNames() is the Host guard's own list: loopback plus the fleet map node addresses.
   const hosts = Array.isArray(allowedHosts) ? allowedHosts : allowedHostNames();
   return hosts.includes(ip);
@@ -1232,10 +1215,6 @@ export function renderNodeLightsSection(nodeStatus) {
       </div>
       ${hasSimulated ? '<span class="d1-sim-badge">SIMULATED RED-SERVICE STATE (TEST VISUAL PROOF)</span>' : `<span class="d1-checked-at">Checked ${esc(nodeStatus?.checkedAt || 'now')}</span>`}
     </div>
-    <div class="d1-auth-bar">
-      <label for="d1-session-token" class="d1-label">Session access token</label>
-      <input id="d1-session-token" type="password" autocomplete="off" class="d1-token-input" data-token-input placeholder="Enter session access token">
-    </div>
     <div class="d1-lights-row">${buttonsHtml}</div>
     ${panelsHtml}
   </section>`;
@@ -1277,13 +1256,11 @@ code{color:#bae6fd;font-size:15px}
 .d1-eyebrow{display:inline-block;color:#fde047;font-weight:800;font-size:15px;letter-spacing:0.08em;margin-right:10px}
 .d1-bar-desc,.d1-checked-at,.d1-sub-note{color:#e4e4e7;font-size:15px}
 .d1-sim-badge{background:#451a03;color:#fde047;border:1px solid #fde047;padding:4px 12px;border-radius:999px;font-size:14px;font-weight:700}
-.d1-auth-bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:14px}
-.d1-token-input{background:#09090b;color:#fafafa;border:1px solid #a1a1aa;border-radius:6px;padding:8px 12px;font:15px/1.4 Inter,Segoe UI,sans-serif;min-width:260px}
 .d1-lights-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .d1-light-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#18181b;color:#fafafa;border:2px solid #52525b;border-radius:10px;padding:14px 18px;cursor:pointer;font:inherit}
 .d1-light-btn.is-green{border-color:#22c55e}
 .d1-light-btn.is-red{border-color:#f87171;background:#1f1315}
-.d1-light-btn:focus-visible,.d1-fix-btn:focus-visible,.d1-token-input:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+.d1-light-btn:focus-visible,.d1-fix-btn:focus-visible{outline:3px solid #fde047;outline-offset:2px}
 .d1-lamp{width:20px;height:20px;border-radius:999px;flex:0 0 20px;display:inline-block}
 .d1-lamp.green{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,0.28)}
 .d1-lamp.red{background:#ef4444;box-shadow:0 0 0 4px rgba(248,113,113,0.35);border:2px solid #fecaca}
@@ -1323,14 +1300,6 @@ ${renderNodeLightsSection(nodeStatus)}
 </main>
 <script>
 (() => {
-  const tokenInput = document.getElementById('d1-session-token');
-  const saved = sessionStorage.getItem('mission_os_token') || '';
-  if (tokenInput) {
-    if (saved) tokenInput.value = saved;
-    tokenInput.addEventListener('input', () => {
-      sessionStorage.setItem('mission_os_token', tokenInput.value.trim());
-    });
-  }
   document.querySelectorAll('[data-node-toggle]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const nodeId = btn.getAttribute('data-node-toggle');
@@ -1346,12 +1315,10 @@ ${renderNodeLightsSection(nodeStatus)}
       const serviceId = btn.getAttribute('data-fix-service') || '';
       const reason = btn.getAttribute('data-fix-reason') || '';
       const lastError = btn.getAttribute('data-fix-error') || '';
-      const token = (tokenInput && tokenInput.value.trim()) || sessionStorage.getItem('mission_os_token') || '';
       const fb = document.getElementById('d1-feedback-' + node);
       if (fb) fb.textContent = 'Queueing fix task...';
       try {
         const headers = { 'Content-Type': 'application/json' };
-        if (token) headers['X-Mission-OS-Token'] = token;
         const res = await fetch('/api/v1/watchdog/fix-task', {
           method: 'POST',
           headers,
@@ -1362,7 +1329,6 @@ ${renderNodeLightsSection(nodeStatus)}
           if (fb) fb.textContent = 'Fix task queued: ' + data.taskId + ' (lane ' + data.lane + ')';
         } else {
           if (fb) fb.textContent = 'Could not queue fix task: ' + (data.error || ('HTTP ' + res.status));
-          if (res.status === 401 && tokenInput) tokenInput.focus();
         }
       } catch (err) {
         if (fb) fb.textContent = 'Network error queueing fix task.';
@@ -1420,92 +1386,7 @@ async function readJsonBody(req, maxBytes = 65536) {
 
 export { isLoopbackAddress };
 
-async function readBodyText(req, maxBytes = 4096) {
-  let bytes = 0;
-  const chunks = [];
-  for await (const chunk of req) {
-    bytes += chunk.length;
-    if (bytes > maxBytes) {
-      const error = new Error('Request body too large');
-      error.status = 413;
-      throw error;
-    }
-    chunks.push(chunk);
-  }
-  return Buffer.concat(chunks).toString('utf8');
-}
-
-/** Same-site relative path only: never an open redirect, never the login page itself. */
-function lanNextPath(raw, fallback = '/') {
-  const value = String(raw || '').trim();
-  if (!value || value.length > 512) return fallback;
-  if (!value.startsWith('/') || value.startsWith('//')) return fallback;
-  if (value.includes('\\') || /[\u0000-\u001f\u007f]/.test(value)) return fallback;
-  if (/^\/lan-login(?:[/?#]|$)/.test(value)) return fallback;
-  return value;
-}
-
-function isBrowserPageRequest(req, pathname) {
-  const method = String(req?.method || 'GET').toUpperCase();
-  if (!['GET', 'HEAD'].includes(method)) return false;
-  if (!pathname || pathname === '/api' || pathname.startsWith('/api/') || pathname === '/v1' || pathname.startsWith('/v1/')) {
-    return false;
-  }
-  return String(req?.headers?.accept || '')
-    .toLowerCase()
-    .includes('text/html');
-}
-
-function lanLoginPage({ next = '/', error = '' } = {}) {
-  const message = error ? `<p class="mos-login-error" role="alert">${esc(error)}</p>` : '';
-  return `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Mission OS · Unlock</title>
-<style>
-:root{color-scheme:dark}
-body{margin:0;min-height:100vh;display:grid;place-items:center;background-color:#09090b;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#09090b 0%,#111115 100%);color:#fafafa;font-family:"Segoe UI",Inter,sans-serif;font-size:17px;line-height:1.6}
-main{width:min(420px,calc(100vw - 32px));box-sizing:border-box;background:#141418;border:1px solid #3f3f46;border-radius:14px;padding:28px 26px}
-h1{color:#fde047;font-size:24px;margin:0 0 6px}
-p{margin:0 0 16px;color:#e4e4e7}
-label{display:block;font-weight:700;margin-bottom:6px}
-input[type=password]{width:100%;box-sizing:border-box;background:#09090b;color:#fafafa;border:1px solid #a1a1aa;border-radius:8px;padding:11px 12px;font-family:inherit;font-size:16px;line-height:1.4}
-button{margin-top:14px;width:100%;background:#fde047;color:#09090b;border:0;border-radius:8px;padding:12px 14px;font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid #fde047;outline-offset:2px}
-.mos-login-error{color:#fecaca;font-weight:700}
-.mos-login-note{color:#a1a1aa;font-size:14px;margin:14px 0 0}
-</style>
-</head>
-<body>
-<main>
-<h1>Mission OS</h1>
-<p>Enter the access token once. This browser then keeps a private session cookie for 7 days.</p>
-${message}
-<form method="post" action="/lan-login">
-<input type="hidden" name="next" value="${esc(next)}">
-<label for="lan-token">Access token</label>
-<input id="lan-token" name="token" type="password" autocomplete="current-password" autofocus required>
-<button type="submit">Unlock Mission OS</button>
-</form>
-<p class="mos-login-note">Home network only. The token stays on this server.</p>
-</main>
-</body>
-</html>`;
-}
-
-function writeGuardDenial(res, sec, statusCode, pathname, opts = {}) {
-  const req = opts.req || null;
-  if (statusCode === 401 && req && isBrowserPageRequest(req, pathname)) {
-    // 200 on purpose: Chromium treats a 401 document as an opaque-origin error page, so the unlock
-    // form's POST arrives with "Origin: null" instead of the real same-origin value. No protected
-    // content is sent here, only the unlock form.
-    const html = lanLoginPage({ next: lanNextPath(req.url || pathname) });
-    res.writeHead(200, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end(String(req.method || 'GET').toUpperCase() === 'HEAD' ? undefined : html);
-  }
+function writeGuardDenial(res, sec, statusCode, pathname) {
   const error =
     statusCode === 503
       ? 'MISSION_OS_TOKEN not configured'
@@ -1556,56 +1437,6 @@ export function createMissionHandler({
       const localCaller = isLoopbackAddress(req.socket?.remoteAddress);
       const effectivePort = Number(req.socket?.localPort) || PORT;
 
-      // Browser unlock for the LAN pages: the operator enters the token once here. The server sets an
-      // HttpOnly, SameSite=Strict session cookie (an HMAC of the token, never the token). Page loads
-      // and the UI's same-origin fetches then pass the guard without a token header. Host, Origin,
-      // JSON-write checks, /api/v1/* and /v1/* keep requiring the token header as before.
-      if (u.pathname === '/lan-login') {
-        const deny = (code, error) => {
-          res.writeHead(code, { ...sec, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
-          return res.end(JSON.stringify({ ok: false, error }));
-        };
-        const host = String(req.headers?.host || '')
-          .trim()
-          .toLowerCase();
-        const allowedHosts = allowedHostNames().map((h) => `${h}:${effectivePort}`);
-        if (!allowedHosts.includes(host)) return deny(403, 'Forbidden: valid Host required');
-        if (req.headers?.['sec-fetch-site'] === 'cross-site') return deny(403, 'Forbidden: cross-site request');
-        const origin = typeof req.headers?.origin === 'string' ? req.headers.origin.trim().toLowerCase() : '';
-        if (origin && origin !== `http://${host}`) return deny(403, 'Forbidden: same-origin required');
-        const method = String(req.method || 'GET').toUpperCase();
-        if (method === 'GET' || method === 'HEAD') {
-          const next = lanNextPath(u.searchParams.get('next') || '/');
-          if (hasLanSession(req, { env })) {
-            res.writeHead(303, { ...sec, Location: next, 'Cache-Control': 'no-store' });
-            return res.end();
-          }
-          const html = lanLoginPage({ next });
-          res.writeHead(200, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-          return res.end(method === 'HEAD' ? undefined : html);
-        }
-        if (method !== 'POST') return deny(405, 'Method not allowed');
-        if (!origin || origin !== `http://${host}`) return deny(403, 'Forbidden: same-origin required');
-        if (!/^application\/x-www-form-urlencoded(?:;|$)/i.test(String(req.headers?.['content-type'] || ''))) {
-          return deny(415, 'Content-Type must be application/x-www-form-urlencoded');
-        }
-        const form = new URLSearchParams(await readBodyText(req, 4096));
-        const next = lanNextPath(form.get('next') || '/');
-        const token = String(form.get('token') || '').trim();
-        const tokenRes = token ? verifyMissionOsToken({ headers: { 'x-mission-os-token': token } }, { env }) : { ok: false, status: 401 };
-        if (!tokenRes.ok) {
-          const code = tokenRes.status === 503 ? 503 : 401;
-          const html = lanLoginPage({
-            next,
-            error: code === 503 ? 'This server has no access token set.' : 'That token did not match. Try again.',
-          });
-          res.writeHead(code, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
-          return res.end(html);
-        }
-        res.writeHead(303, { ...sec, Location: next, 'Set-Cookie': lanSessionSetCookie({ env }), 'Cache-Control': 'no-store' });
-        return res.end();
-      }
-
       if (u.pathname === '/health' && (req.method === 'GET' || req.method === 'HEAD')) {
         const envLight = getMissionOsEnvDriftLight({ manifestDir: HERE, env });
         res.writeHead(200, { ...sec, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -1622,15 +1453,15 @@ export function createMissionHandler({
                 // The node this copy runs on and whether LAN callers can use it. The T5500 keepalive
                 // needs both to match before it stops its own copy.
                 fleetNode: localNode?.id || null,
-                lanReady: missionOsLanReady({ bindHost, env, localNode }),
+                lanReady: missionOsLanReady({ bindHost, localNode }),
               }),
         );
       }
 
       safeRes = wrapStreamSafeResponse(res, { env });
 
-      // OpenAI-compatible Gemini 4 (agy OAuth) bridge: local callers allowed on valid Host;
-      // non-loopback LAN callers require valid MISSION_OS_TOKEN.
+      // OpenAI-compatible Gemini 4 (agy OAuth) bridge: local and home LAN callers allowed on valid
+      // Host; callers outside the home LAN require valid MISSION_OS_TOKEN.
       if (u.pathname === '/v1/models' || u.pathname === '/v1/chat/completions') {
         if (!localCaller) {
           const lanDenied = guardRequest(req, effectivePort, { env, repoRoot: ROOT, requireToken: true });
@@ -1675,7 +1506,7 @@ export function createMissionHandler({
 
       const denied = guardRequest(req, effectivePort, { env, repoRoot: ROOT });
       if (denied) {
-        return writeGuardDenial(safeRes, sec, denied, u.pathname, { req });
+        return writeGuardDenial(safeRes, sec, denied, u.pathname);
       }
 
       // A write to anything the marketing plans are built from makes the cached answer out of date.

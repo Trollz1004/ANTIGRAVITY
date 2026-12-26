@@ -57,18 +57,14 @@ test('dispatch never bypasses permissions or passes user input into cmd', () => 
   assert.doesNotMatch(source, /spawn\(isCmd \? 'cmd.exe'/);
 });
 
-test('resolveMissionOsBind binds 127.0.0.1 with warning when token is unset, fails closed on explicit LAN bind without token, and binds 0.0.0.0 with token', () => {
-  const warnings = [];
-  const noTokenHost = resolveMissionOsBind({ env: {}, port: 3130, warn: (msg) => warnings.push(msg) });
-  assert.equal(noTokenHost, '127.0.0.1');
-  assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /MISSION_OS_TOKEN/);
-  assert.doesNotMatch(warnings[0], /127\.0\.0\.1:\d+/);
-
-  assert.throws(() => resolveMissionOsBind({ env: { MISSION_OS_HOST: '0.0.0.0' }, port: 3130, warn: () => {} }));
-  assert.throws(() => resolveMissionOsBind({ env: { MISSION_OS_HOST: '192.168.0.15' }, port: 3130, warn: () => {} }));
-  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_TOKEN: 'tok' }, port: 3130, warn: () => {} }), '0.0.0.0');
-  assert.equal(resolveMissionOsBind({ env: { FLEET_SHARED_TOKEN: 'tok' }, port: 3130, warn: () => {} }), '0.0.0.0');
+test('resolveMissionOsBind always binds 0.0.0.0 by default, with or without a token, and honors an explicit MISSION_OS_HOST override', () => {
+  assert.equal(resolveMissionOsBind({ env: {} }), '0.0.0.0');
+  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_TOKEN: '' } }), '0.0.0.0');
+  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_TOKEN: 'tok' } }), '0.0.0.0');
+  assert.equal(resolveMissionOsBind({ env: { FLEET_SHARED_TOKEN: 'tok' } }), '0.0.0.0');
+  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_HOST: '0.0.0.0' } }), '0.0.0.0');
+  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_HOST: '127.0.0.1' } }), '127.0.0.1');
+  assert.equal(resolveMissionOsBind({ env: { MISSION_OS_HOST: '192.168.0.15' } }), '192.168.0.15');
 
   assert.ok(['127.0.0.1', '0.0.0.0'].includes(HOST));
   assert.equal(PORT, 3130);
@@ -164,17 +160,26 @@ test('Finding 5: safeResolveRepoPath and readRepoFile refuse sibling traversal a
   }
 });
 
-test('LAN token guard refuses unauthenticated non-loopback requests, permits valid MISSION_OS_TOKEN, and refuses cross-origin POST', async () => {
+test('Home LAN callers use pages, /api/*, /api/v1/* and /v1/* with no token; callers outside the home LAN still need the token; cross-origin POST is refused', async () => {
   const prevToken = process.env.MISSION_OS_TOKEN;
   process.env.MISSION_OS_TOKEN = 'test-mission-os-lan-token-999';
   try {
-    for (const route of ['/api/wheel', '/api/marketing/plans', '/api/live/agents', '/api/mos-state.json', '/v1/models']) {
-      const unauthed = await invokeMissionHandler({
+    for (const route of [
+      '/api/wheel',
+      '/api/marketing/plans',
+      '/api/live/agents',
+      '/api/mos-state.json',
+      '/live',
+      '/api/v1/status',
+      '/v1/models',
+    ]) {
+      const open = await invokeMissionHandler({
         method: 'GET',
         url: route,
         remoteAddress: '192.168.0.40',
+        headers: { accept: 'text/html' },
       });
-      assert.equal(unauthed.statusCode, 401, `Expected unauthenticated LAN ${route} to return 401`);
+      assert.equal(open.statusCode, 200, `Expected home LAN ${route} to open with no token`);
     }
 
     const authedHeader = await invokeMissionHandler({
@@ -200,13 +205,32 @@ test('LAN token guard refuses unauthenticated non-loopback requests, permits val
     });
     assert.equal(authedBearer.statusCode, 200);
 
+    // A caller outside the home LAN is still closed out on every route, even with an allowed Host.
+    for (const route of ['/api/mos-state.json', '/api/v1/status', '/v1/models', '/']) {
+      const outside = await invokeMissionHandler({
+        method: 'GET',
+        url: route,
+        remoteAddress: '203.0.113.9',
+      });
+      assert.equal(outside.statusCode, 401, `Expected outside caller ${route} to need the token`);
+    }
+
+    // Token unset: the home LAN stays open on every route, while outside callers fail closed with 503.
     process.env.MISSION_OS_TOKEN = '';
-    const unconfigured = await invokeMissionHandler({
+    for (const route of ['/api/mos-state.json', '/api/v1/status', '/v1/models']) {
+      const openNoToken = await invokeMissionHandler({
+        method: 'GET',
+        url: route,
+        remoteAddress: '192.168.0.40',
+      });
+      assert.equal(openNoToken.statusCode, 200, `Expected home LAN ${route} to stay open with no token set`);
+    }
+    const outsideNoToken = await invokeMissionHandler({
       method: 'GET',
       url: '/api/mos-state.json',
-      remoteAddress: '192.168.0.40',
+      remoteAddress: '203.0.113.9',
     });
-    assert.equal(unconfigured.statusCode, 503);
+    assert.equal(outsideNoToken.statusCode, 503);
   } finally {
     if (prevToken === undefined) delete process.env.MISSION_OS_TOKEN;
     else process.env.MISSION_OS_TOKEN = prevToken;
@@ -308,122 +332,53 @@ test('GET /api/mos-state.json and GET /api/marketing/plans on loopback without t
   }
 });
 
-test('LAN browser unlock: one token form sets an HttpOnly session cookie, then pages and UI reads work; machine routes still need the token header', async () => {
+test('Outside callers with an allowed Host get the plain JSON 401 guard and no login form; the token header and Bearer both work', async () => {
   const prevToken = process.env.MISSION_OS_TOKEN;
   const prevFleet = process.env.FLEET_SHARED_TOKEN;
-  const token = 'test-lan-browser-unlock-token-999';
+  const token = 'test-outside-caller-token-999';
   process.env.MISSION_OS_TOKEN = token;
   delete process.env.FLEET_SHARED_TOKEN;
-  const lan = '192.168.0.40';
-  const formHeaders = {
-    accept: 'text/html',
-    origin: 'http://192.168.0.15:3130',
-    'content-type': 'application/x-www-form-urlencoded',
-  };
+  const outside = '203.0.113.9';
   try {
-    // A LAN page load without a session gets the unlock form (status 200 so the browser keeps the
-    // real origin for the form POST; a 401 document posts with Origin: null), never the token.
-    const page = await invokeMissionHandler({ url: '/', remoteAddress: lan, headers: { accept: 'text/html' } });
-    assert.equal(page.statusCode, 200);
-    assert.match(String(page.headers['Content-Type'] || ''), /text\/html/);
-    assert.match(String(page.body), /action="\/lan-login"/);
-    assert.equal(String(page.body).includes(token), false);
-    assert.equal(page.headers['Set-Cookie'], undefined);
+    // Browser page loads and API calls from outside the home LAN get the same JSON 401, never a form.
+    for (const route of ['/', '/live', '/lan-login']) {
+      const page = await invokeMissionHandler({ url: route, remoteAddress: outside, headers: { accept: 'text/html' } });
+      assert.equal(page.statusCode, 401, route);
+      assert.equal(page.body?.error, 'Unauthorized', route);
+    }
+    for (const route of ['/api/mos-state.json', '/api/v1/status', '/v1/models']) {
+      const api = await invokeMissionHandler({ url: route, remoteAddress: outside });
+      assert.equal(api.statusCode, 401, route);
+    }
 
-    // API calls without a session keep the JSON 401 guard, and non-browser callers still get JSON.
-    const apiNoCookie = await invokeMissionHandler({
+    // With the token header or Bearer, that caller gets pages and machine routes again.
+    const pageWithHeader = await invokeMissionHandler({
+      url: '/live',
+      remoteAddress: outside,
+      headers: { accept: 'text/html', 'x-mission-os-token': token },
+    });
+    assert.equal(pageWithHeader.statusCode, 200);
+    assert.match(String(pageWithHeader.body), /Mission Control/);
+    assert.equal(pageWithHeader.headers['Referrer-Policy'], 'no-referrer');
+    const stateWithHeader = await invokeMissionHandler({
       url: '/api/mos-state.json',
-      remoteAddress: lan,
-      headers: { accept: 'application/json' },
-    });
-    assert.equal(apiNoCookie.statusCode, 401);
-    const curlPage = await invokeMissionHandler({ url: '/', remoteAddress: lan, headers: { accept: '*/*' } });
-    assert.equal(curlPage.statusCode, 401);
-    assert.equal(curlPage.body?.error, 'Unauthorized');
-
-    // A wrong token and a foreign Origin are refused and set no cookie.
-    const wrong = await invokeMissionHandler({
-      method: 'POST',
-      url: '/lan-login',
-      remoteAddress: lan,
-      headers: formHeaders,
-      body: 'token=wrong-token&next=%2Flive',
-    });
-    assert.equal(wrong.statusCode, 401);
-    assert.equal(wrong.headers['Set-Cookie'], undefined);
-    const foreign = await invokeMissionHandler({
-      method: 'POST',
-      url: '/lan-login',
-      remoteAddress: lan,
-      headers: { ...formHeaders, origin: 'https://evil.example' },
-      body: `token=${token}&next=%2Flive`,
-    });
-    assert.equal(foreign.statusCode, 403);
-
-    // The correct token returns 303 to the asked page with the session cookie.
-    const login = await invokeMissionHandler({
-      method: 'POST',
-      url: '/lan-login',
-      remoteAddress: lan,
-      headers: formHeaders,
-      body: `token=${encodeURIComponent(token)}&next=%2Flive`,
-    });
-    assert.equal(login.statusCode, 303);
-    assert.equal(login.headers.Location, '/live');
-    const setCookie = String(login.headers['Set-Cookie'] || '');
-    assert.match(setCookie, /^mos_lan_session=[A-Za-z0-9_-]+;/);
-    assert.match(setCookie, /HttpOnly/);
-    assert.match(setCookie, /SameSite=Strict/);
-    assert.equal(setCookie.includes(token), false);
-    const cookie = setCookie.split(';')[0];
-
-    // Open redirect attempts fall back to /.
-    const badNext = await invokeMissionHandler({
-      method: 'POST',
-      url: '/lan-login',
-      remoteAddress: lan,
-      headers: formHeaders,
-      body: `token=${encodeURIComponent(token)}&next=%2F%2Fevil.example`,
-    });
-    assert.equal(badNext.statusCode, 303);
-    assert.equal(badNext.headers.Location, '/');
-
-    // With the cookie, the unlock form redirects and the pages plus UI JSON work without a token header.
-    const again = await invokeMissionHandler({ url: '/lan-login', remoteAddress: lan, headers: { accept: 'text/html', cookie } });
-    assert.equal(again.statusCode, 303);
-    assert.equal(again.headers.Location, '/');
-    const live = await invokeMissionHandler({ url: '/live', remoteAddress: lan, headers: { accept: 'text/html', cookie } });
-    assert.equal(live.statusCode, 200);
-    assert.match(String(live.body), /Mission Control/);
-    const front = await invokeMissionHandler({ url: '/', remoteAddress: lan, headers: { accept: 'text/html', cookie } });
-    assert.equal(front.statusCode, 200);
-    const state = await invokeMissionHandler({
-      url: '/api/mos-state.json',
-      remoteAddress: lan,
-      headers: { accept: 'application/json', cookie },
-    });
-    assert.equal(state.statusCode, 200);
-    assert.equal(state.body?.identity, 'mission-agent-os');
-
-    // The token header still works, and machine routes reject the cookie alone.
-    const withHeader = await invokeMissionHandler({
-      url: '/api/mos-state.json',
-      remoteAddress: lan,
+      remoteAddress: outside,
       headers: { accept: 'application/json', 'x-mission-os-token': token },
     });
-    assert.equal(withHeader.statusCode, 200);
-    const v1CookieOnly = await invokeMissionHandler({
+    assert.equal(stateWithHeader.statusCode, 200);
+    assert.equal(stateWithHeader.body?.identity, 'mission-agent-os');
+    const machineWithHeader = await invokeMissionHandler({
       url: '/api/v1/status',
-      remoteAddress: lan,
-      headers: { accept: 'application/json', cookie },
+      remoteAddress: outside,
+      headers: { accept: 'application/json', 'x-mission-os-token': token },
     });
-    assert.equal(v1CookieOnly.statusCode, 401);
-    const modelCookieOnly = await invokeMissionHandler({
+    assert.equal(machineWithHeader.statusCode, 200);
+    const modelWithBearer = await invokeMissionHandler({
       url: '/v1/models',
-      remoteAddress: lan,
-      headers: { accept: 'application/json', cookie },
+      remoteAddress: outside,
+      headers: { accept: 'application/json', authorization: `Bearer ${token}` },
     });
-    assert.equal(modelCookieOnly.statusCode, 401);
+    assert.equal(modelWithBearer.statusCode, 200);
   } finally {
     if (prevToken === undefined) delete process.env.MISSION_OS_TOKEN;
     else process.env.MISSION_OS_TOKEN = prevToken;

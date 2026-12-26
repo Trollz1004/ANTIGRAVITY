@@ -151,7 +151,7 @@ test('shell-api source has zero retired nodes, zero .env reads, zero sha256 toke
   assert.doesNotMatch(src, /\.fable-kitchen[\\/]+inbox/i);
 });
 
-test('ORDER-FIXUPS / A2 loopback rule: no token allows loopback /api/v1/* while LAN returns 503; configured token enforces auth on both', async () => {
+test('ORDER-FIXUPS / A2 auth rule: loopback and the home LAN use /api/v1/* with no token; callers outside the home LAN still need it', async () => {
   const tmp = makeTempDir();
   try {
     let missionToken = '';
@@ -206,60 +206,112 @@ test('ORDER-FIXUPS / A2 loopback rule: no token allows loopback /api/v1/* while 
     assert.equal(loopbackChat.body.ok, true);
     assert.equal(loopbackChat.body.node, 't5500');
 
-    // 2. Unset tokens + non-loopback (192.168.0.40) -> 503 (env setting name scrubbed by stream-safe wrapper)
-    const lan503 = await invokeHandler(handler, {
+    // 2. Unset tokens + home LAN (192.168.0.40) -> 200; a caller outside the home LAN -> 503
+    const homeLanNoToken = await invokeHandler(handler, {
       method: 'GET',
       url: '/api/v1/status',
       remoteAddress: '192.168.0.40',
       headers: { host: '192.168.0.15:3130' },
     });
-    assert.equal(lan503.statusCode, 503);
-    assert.equal(lan503.body.ok, false);
-    assert.equal(lan503.body.apiVersion, 'v1');
-    assert.match(lan503.body.error, /not configured/i);
-    assert.ok(!lan503.rawBody.includes('MISSION_OS_TOKEN'), '503 HTTP response must not leak raw env setting name');
+    assert.equal(homeLanNoToken.statusCode, 200);
+    assert.equal(homeLanNoToken.body.ok, true);
 
-    // 3. Configure MISSION_OS_TOKEN -> both loopback and LAN require valid token
+    // A home LAN write with the real Origin and JSON passes with no token; the write checks still hold.
+    const homeLanWrite = await invokeHandler(handler, {
+      method: 'POST',
+      url: '/api/v1/chat/send',
+      remoteAddress: '192.168.0.40',
+      headers: {
+        host: '192.168.0.15:3130',
+        origin: 'http://192.168.0.15:3130',
+        'content-type': 'application/json',
+      },
+      body: { message: 'Home LAN write check', repo: 'Trollz1004/ANTIGRAVITY', node: 't5500' },
+    });
+    assert.equal(homeLanWrite.statusCode, 202);
+    assert.equal(homeLanWrite.body.ok, true);
+    const homeLanNoOrigin = await invokeHandler(handler, {
+      method: 'POST',
+      url: '/api/v1/chat/send',
+      remoteAddress: '192.168.0.40',
+      headers: { host: '192.168.0.15:3130', 'content-type': 'application/json' },
+      body: { message: 'Home LAN write check', repo: 'Trollz1004/ANTIGRAVITY', node: 't5500' },
+    });
+    assert.equal(homeLanNoOrigin.statusCode, 403);
+
+    const outside503 = await invokeHandler(handler, {
+      method: 'GET',
+      url: '/api/v1/status',
+      remoteAddress: '203.0.113.9',
+      headers: { host: '192.168.0.15:3130' },
+    });
+    assert.equal(outside503.statusCode, 503);
+    assert.equal(outside503.body.ok, false);
+    assert.equal(outside503.body.apiVersion, 'v1');
+    assert.match(outside503.body.error, /not configured/i);
+    assert.ok(!outside503.rawBody.includes('MISSION_OS_TOKEN'), '503 HTTP response must not leak raw env setting name');
+
+    // 3. Configure MISSION_OS_TOKEN -> loopback needs the token; the home LAN does not
     missionToken = 'mission-v1-secret-token';
-    for (const remoteAddress of ['127.0.0.1', '192.168.0.40']) {
-      const host = remoteAddress === '127.0.0.1' ? '127.0.0.1:3130' : '192.168.0.15:3130';
-      const missing = await invokeHandler(handler, {
-        method: 'GET',
-        url: '/api/v1/status',
-        remoteAddress,
-        headers: { host },
-      });
-      assert.equal(missing.statusCode, 401);
-      assert.deepEqual(missing.body, { ok: false, apiVersion: 'v1', error: 'Unauthorized' });
+    const loopbackHost = '127.0.0.1:3130';
+    const missing = await invokeHandler(handler, {
+      method: 'GET',
+      url: '/api/v1/status',
+      remoteAddress: '127.0.0.1',
+      headers: { host: loopbackHost },
+    });
+    assert.equal(missing.statusCode, 401);
+    assert.deepEqual(missing.body, { ok: false, apiVersion: 'v1', error: 'Unauthorized' });
+    const wrongLoopback = await invokeHandler(handler, {
+      method: 'GET',
+      url: '/api/v1/status',
+      remoteAddress: '127.0.0.1',
+      headers: { host: loopbackHost, 'x-mission-os-token': 'wrong-token' },
+    });
+    assert.equal(wrongLoopback.statusCode, 401);
+    const okLoopbackHeader = await invokeHandler(handler, {
+      method: 'GET',
+      url: '/api/v1/status',
+      remoteAddress: '127.0.0.1',
+      headers: { host: loopbackHost, 'x-mission-os-token': missionToken },
+    });
+    assert.equal(okLoopbackHeader.statusCode, 200);
+    assert.equal(okLoopbackHeader.body.ok, true);
 
-      const wrong = await invokeHandler(handler, {
-        method: 'GET',
-        url: '/api/v1/status',
-        remoteAddress,
-        headers: { host, 'x-mission-os-token': 'wrong-token' },
-      });
-      assert.equal(wrong.statusCode, 401);
+    const lanHost = '192.168.0.15:3130';
+    const lanOpen = await invokeHandler(handler, {
+      method: 'GET',
+      url: '/api/v1/status',
+      remoteAddress: '192.168.0.40',
+      headers: { host: lanHost },
+    });
+    assert.equal(lanOpen.statusCode, 200);
+    assert.equal(lanOpen.body.ok, true);
+    const lanWrong = await invokeHandler(handler, {
+      method: 'GET',
+      url: '/api/v1/status',
+      remoteAddress: '192.168.0.40',
+      headers: { host: lanHost, 'x-mission-os-token': 'wrong-token' },
+    });
+    assert.equal(lanWrong.statusCode, 401);
+    const okHeader = await invokeHandler(handler, {
+      method: 'GET',
+      url: '/api/v1/status',
+      remoteAddress: '192.168.0.40',
+      headers: { host: lanHost, 'x-mission-os-token': missionToken },
+    });
+    assert.equal(okHeader.statusCode, 200);
+    assert.equal(okHeader.body.ok, true);
+    const okBearer = await invokeHandler(handler, {
+      method: 'GET',
+      url: '/api/v1/status',
+      remoteAddress: '192.168.0.40',
+      headers: { host: lanHost, authorization: `Bearer ${missionToken}` },
+    });
+    assert.equal(okBearer.statusCode, 200);
+    assert.equal(okBearer.body.ok, true);
 
-      const okHeader = await invokeHandler(handler, {
-        method: 'GET',
-        url: '/api/v1/status',
-        remoteAddress,
-        headers: { host, 'x-mission-os-token': missionToken },
-      });
-      assert.equal(okHeader.statusCode, 200);
-      assert.equal(okHeader.body.ok, true);
-
-      const okBearer = await invokeHandler(handler, {
-        method: 'GET',
-        url: '/api/v1/status',
-        remoteAddress,
-        headers: { host, authorization: `Bearer ${missionToken}` },
-      });
-      assert.equal(okBearer.statusCode, 200);
-      assert.equal(okBearer.body.ok, true);
-    }
-
-    // 4. Configure only FLEET_SHARED_TOKEN + Alienware Host header -> enforced and accepted
+    // 4. Configure only FLEET_SHARED_TOKEN + Alienware Host header -> loopback blocked, home LAN open, token accepted
     missionToken = '';
     fleetToken = 'fleet-shared-v1-token';
     const loopbackBlocked = await invokeHandler(handler, {
@@ -269,6 +321,15 @@ test('ORDER-FIXUPS / A2 loopback rule: no token allows loopback /api/v1/* while 
       headers: { host: '127.0.0.1:3130' },
     });
     assert.equal(loopbackBlocked.statusCode, 401);
+
+    const alienwareOpen = await invokeHandler(handler, {
+      method: 'GET',
+      url: '/api/v1/status',
+      remoteAddress: '192.168.0.40',
+      headers: { host: '192.168.0.40:3130' },
+    });
+    assert.equal(alienwareOpen.statusCode, 200);
+    assert.equal(alienwareOpen.body.ok, true);
 
     const alienwareHostOk = await invokeHandler(handler, {
       method: 'GET',
@@ -887,9 +948,11 @@ test('D1 Node Lights /live HTML renders dark-only carbon-fiber WCAG AAA UI with 
     assert.match(liveRes.rawBody, /Connection refused/);
     assert.match(liveRes.rawBody, /Write Fix Task/);
     assert.match(liveRes.rawBody, /\/api\/v1\/watchdog\/fix-task/);
-    assert.match(liveRes.rawBody, /type="password"/);
-    assert.match(liveRes.rawBody, /Session access token/);
-    assert.match(liveRes.rawBody, /sessionStorage/);
+    // The session token field is hidden from /live: the home LAN needs no token.
+    assert.doesNotMatch(liveRes.rawBody, /d1-session-token/);
+    assert.doesNotMatch(liveRes.rawBody, /Session access token/);
+    assert.doesNotMatch(liveRes.rawBody, /type="password"/);
+    assert.doesNotMatch(liveRes.rawBody, /X-Mission-OS-Token/);
     assert.ok(!liveRes.rawBody.includes('MISSION_OS_TOKEN'), '/live HTML must not contain raw env setting name');
     assert.ok(!liveRes.rawBody.includes('[REDACTED_SETTING]'), '/live UI copy must not trigger env setting redaction');
     assert.ok(!liveRes.rawBody.includes(token), '/live HTML must never echo live token value');

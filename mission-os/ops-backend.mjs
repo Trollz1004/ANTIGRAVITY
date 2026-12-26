@@ -35,6 +35,23 @@ export function isLoopbackAddress(remoteAddress) {
   return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(remote);
 }
 
+/**
+ * True for private home-LAN IPv4 addresses (10/8, 172.16/12, 192.168/16). Mission OS treats
+ * callers from these addresses as the operator's own home network: pages, /api/*, /api/v1/* and
+ * /v1/* routes answer without a token header or login. Callers outside these ranges still need
+ * the token, and any supplied token header is still verified.
+ */
+export function isHomeLanAddress(remoteAddress) {
+  const remote = String(remoteAddress || '').trim();
+  const v4 = remote.toLowerCase().startsWith('::ffff:') ? remote.slice(7) : remote;
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(v4);
+  if (!m) return false;
+  if ([m[1], m[2], m[3], m[4]].some((x) => Number(x) > 255)) return false;
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+}
+
 function constantTimeEqualSecret(expected, candidate) {
   const a = Buffer.from(String(expected || ''), 'utf8');
   const b = Buffer.from(String(candidate || ''), 'utf8');
@@ -74,44 +91,6 @@ export function verifyMissionOsToken(req, opts = {}) {
   return { ok: true, status: 0, error: null };
 }
 
-export const LAN_SESSION_COOKIE = 'mos_lan_session';
-export const LAN_SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
-
-/**
- * Browser session for LAN operators. After the operator enters the access token once at /lan-login,
- * the server sets this cookie. Its value is an HMAC of the configured token, so the cookie never
- * carries the token and a changed token invalidates every old cookie. It is accepted only for
- * same-origin page and UI requests; machine routes (/api/v1/*, /v1/*) still need the token header.
- */
-export function lanSessionValue({ env = process.env } = {}) {
-  const token = readMissionOsToken({ env });
-  if (!token) return '';
-  return crypto.createHmac('sha256', token).update('mission-os-lan-browser-session-v1').digest('base64url');
-}
-
-export function readCookie(headers = {}, name = LAN_SESSION_COOKIE) {
-  const raw = String(headers?.cookie || '');
-  for (const part of raw.split(';')) {
-    const item = part.trim();
-    const eq = item.indexOf('=');
-    if (eq > 0 && item.slice(0, eq) === name) return item.slice(eq + 1).trim();
-  }
-  return '';
-}
-
-export function hasLanSession(req, opts = {}) {
-  const expected = lanSessionValue(opts);
-  if (!expected) return false;
-  const candidate = readCookie(req?.headers || {});
-  return Boolean(candidate) && constantTimeEqualSecret(expected, candidate);
-}
-
-export function lanSessionSetCookie({ env = process.env } = {}) {
-  const value = lanSessionValue({ env });
-  if (!value) return '';
-  return `${LAN_SESSION_COOKIE}=${value}; Path=/; Max-Age=${LAN_SESSION_MAX_AGE_SECONDS}; HttpOnly; SameSite=Strict`;
-}
-
 export function guardRequest(req, port, opts = {}) {
   const headers = req?.headers || {};
   const host = String(headers.host || '')
@@ -126,18 +105,19 @@ export function guardRequest(req, port, opts = {}) {
 
   const remoteAddress = req?.socket?.remoteAddress;
   const isNonLoopback = Boolean(remoteAddress) && !isLoopbackAddress(remoteAddress);
+  const isHomeLan = isNonLoopback && isHomeLanAddress(remoteAddress);
   const hasTokenHeader = Boolean(extractMissionOsToken(headers));
   const rawPath = String(req?.url || '').split('?')[0];
   const isApiV1 = rawPath === '/api/v1' || rawPath.startsWith('/api/v1/');
   const expected = readMissionOsToken(opts);
-  // A valid browser session cookie stands in for the token header on same-origin page and UI
-  // requests from the LAN. /api/v1/* machine routes and the /v1 model bridge keep requiring the
-  // token header itself (requireToken / isApiV1 below). Same-origin write checks still run below.
-  const browserSession = !opts.requireToken && !isApiV1 && hasLanSession(req, opts);
+  // The operator's own home LAN (private IPv4) uses every route with no token header and no login:
+  // pages, /api/*, /api/v1/* and /v1/*. Callers outside the home LAN still need the token, and any
+  // supplied token header is still verified. Same-origin write checks still run below for every
+  // caller, so a home LAN write must carry the real Origin and a JSON Content-Type.
   const needsToken =
-    (isNonLoopback && !browserSession) ||
-    Boolean(opts.requireToken) ||
-    (Boolean(expected) && (hasTokenHeader || isApiV1));
+    (isNonLoopback && !isHomeLan) ||
+    (Boolean(opts.requireToken) && !isHomeLan) ||
+    (Boolean(expected) && (hasTokenHeader || (isApiV1 && !isHomeLan)));
 
   const method = String(req?.method || 'GET').toUpperCase();
   if (needsToken) {
