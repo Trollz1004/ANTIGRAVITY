@@ -184,3 +184,63 @@ test('all read views return sourced envelopes with no invented activity', async 
     assert.ok(Array.isArray(v.items), view);
   }
 });
+
+test('LAN browser session cookie is an HMAC of the token and passes only same-origin page/UI requests, never /api/v1, /v1 or cross-origin writes', () => {
+  const env = { MISSION_OS_TOKEN: 'browser-session-token-for-tests' };
+  const value = ops.lanSessionValue({ env });
+  assert.equal(typeof value, 'string');
+  assert.ok(value.length >= 32);
+  assert.equal(value.includes('browser-session-token-for-tests'), false);
+  assert.notEqual(ops.lanSessionValue({ env: { MISSION_OS_TOKEN: 'other-token' } }), value);
+  assert.equal(ops.lanSessionValue({ env: {} }), '');
+
+  const cookieHeader = `${ops.LAN_SESSION_COOKIE}=${value}`;
+  const setCookie = ops.lanSessionSetCookie({ env });
+  assert.match(setCookie, /^mos_lan_session=/);
+  assert.match(setCookie, /HttpOnly/);
+  assert.match(setCookie, /SameSite=Strict/);
+  assert.match(setCookie, /Path=\//);
+  assert.equal(setCookie.includes('browser-session-token-for-tests'), false);
+  assert.equal(ops.hasLanSession({ headers: { cookie: `a=b; ${cookieHeader}; c=d` } }, { env }), true);
+  assert.equal(ops.hasLanSession({ headers: { cookie: `${ops.LAN_SESSION_COOKIE}=wrong` } }, { env }), false);
+  assert.equal(ops.hasLanSession({ headers: { cookie: cookieHeader } }, { env: {} }), false);
+
+  const req = (headers, method = 'GET', remoteAddress = '192.168.0.40', url = '/') => ({
+    headers,
+    method,
+    url,
+    socket: { remoteAddress },
+  });
+  const lanHeaders = { host: '192.168.0.15:3130', cookie: cookieHeader };
+
+  // A LAN page read with the cookie passes without a token header.
+  assert.equal(ops.guardRequest(req(lanHeaders), 3130, { env }), 0);
+  // No cookie, a wrong cookie, or a rotated token stays refused.
+  assert.equal(ops.guardRequest(req({ host: '192.168.0.15:3130' }), 3130, { env }), 401);
+  assert.equal(ops.guardRequest(req({ host: '192.168.0.15:3130', cookie: `${ops.LAN_SESSION_COOKIE}=wrong` }), 3130, { env }), 401);
+  assert.equal(ops.guardRequest(req(lanHeaders), 3130, { env: { MISSION_OS_TOKEN: 'rotated-token' } }), 401);
+  // Machine routes still require the token header itself.
+  assert.equal(ops.guardRequest(req(lanHeaders, 'GET', '192.168.0.40', '/api/v1/status'), 3130, { env }), 401);
+  assert.equal(
+    ops.guardRequest(
+      req(
+        { host: '192.168.0.15:3130', cookie: cookieHeader, 'x-mission-os-token': 'browser-session-token-for-tests' },
+        'GET',
+        '192.168.0.40',
+        '/api/v1/status'
+      ),
+      3130,
+      { env }
+    ),
+    0
+  );
+  assert.equal(ops.guardRequest(req(lanHeaders, 'GET', '192.168.0.40', '/v1/models'), 3130, { env, requireToken: true }), 401);
+  // Same-origin JSON writes pass with the cookie; a missing or foreign Origin and non-JSON are refused.
+  const write = (headers) => req({ ...lanHeaders, ...headers }, 'POST', '192.168.0.40', '/api/live/support/draft');
+  assert.equal(ops.guardRequest(write({ origin: 'http://192.168.0.15:3130', 'content-type': 'application/json' }), 3130, { env }), 0);
+  assert.equal(ops.guardRequest(write({ 'content-type': 'application/json' }), 3130, { env }), 403);
+  assert.equal(ops.guardRequest(write({ origin: 'https://evil.example', 'content-type': 'application/json' }), 3130, { env }), 403);
+  assert.equal(ops.guardRequest(write({ origin: 'http://192.168.0.15:3130', 'content-type': 'text/plain' }), 3130, { env }), 415);
+  // No token configured: the cookie can never be minted or accepted.
+  assert.equal(ops.guardRequest(req(lanHeaders), 3130, { env: {} }), 503);
+});

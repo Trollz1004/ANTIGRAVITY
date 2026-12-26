@@ -74,6 +74,44 @@ export function verifyMissionOsToken(req, opts = {}) {
   return { ok: true, status: 0, error: null };
 }
 
+export const LAN_SESSION_COOKIE = 'mos_lan_session';
+export const LAN_SESSION_MAX_AGE_SECONDS = 7 * 24 * 60 * 60;
+
+/**
+ * Browser session for LAN operators. After the operator enters the access token once at /lan-login,
+ * the server sets this cookie. Its value is an HMAC of the configured token, so the cookie never
+ * carries the token and a changed token invalidates every old cookie. It is accepted only for
+ * same-origin page and UI requests; machine routes (/api/v1/*, /v1/*) still need the token header.
+ */
+export function lanSessionValue({ env = process.env } = {}) {
+  const token = readMissionOsToken({ env });
+  if (!token) return '';
+  return crypto.createHmac('sha256', token).update('mission-os-lan-browser-session-v1').digest('base64url');
+}
+
+export function readCookie(headers = {}, name = LAN_SESSION_COOKIE) {
+  const raw = String(headers?.cookie || '');
+  for (const part of raw.split(';')) {
+    const item = part.trim();
+    const eq = item.indexOf('=');
+    if (eq > 0 && item.slice(0, eq) === name) return item.slice(eq + 1).trim();
+  }
+  return '';
+}
+
+export function hasLanSession(req, opts = {}) {
+  const expected = lanSessionValue(opts);
+  if (!expected) return false;
+  const candidate = readCookie(req?.headers || {});
+  return Boolean(candidate) && constantTimeEqualSecret(expected, candidate);
+}
+
+export function lanSessionSetCookie({ env = process.env } = {}) {
+  const value = lanSessionValue({ env });
+  if (!value) return '';
+  return `${LAN_SESSION_COOKIE}=${value}; Path=/; Max-Age=${LAN_SESSION_MAX_AGE_SECONDS}; HttpOnly; SameSite=Strict`;
+}
+
 export function guardRequest(req, port, opts = {}) {
   const headers = req?.headers || {};
   const host = String(headers.host || '')
@@ -92,7 +130,14 @@ export function guardRequest(req, port, opts = {}) {
   const rawPath = String(req?.url || '').split('?')[0];
   const isApiV1 = rawPath === '/api/v1' || rawPath.startsWith('/api/v1/');
   const expected = readMissionOsToken(opts);
-  const needsToken = isNonLoopback || Boolean(opts.requireToken) || (Boolean(expected) && (hasTokenHeader || isApiV1));
+  // A valid browser session cookie stands in for the token header on same-origin page and UI
+  // requests from the LAN. /api/v1/* machine routes and the /v1 model bridge keep requiring the
+  // token header itself (requireToken / isApiV1 below). Same-origin write checks still run below.
+  const browserSession = !opts.requireToken && !isApiV1 && hasLanSession(req, opts);
+  const needsToken =
+    (isNonLoopback && !browserSession) ||
+    Boolean(opts.requireToken) ||
+    (Boolean(expected) && (hasTokenHeader || isApiV1));
 
   const method = String(req?.method || 'GET').toUpperCase();
   if (needsToken) {

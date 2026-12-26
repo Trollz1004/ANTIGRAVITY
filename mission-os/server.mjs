@@ -14,11 +14,14 @@ import { execFile, spawn } from 'node:child_process';
 import {
   allowedHostNames,
   guardRequest,
+  hasLanSession,
   isLoopbackAddress,
+  lanSessionSetCookie,
   readMissionOsToken,
   readOps,
   openBrowser,
   envelope,
+  verifyMissionOsToken,
 } from './ops-backend.mjs';
 import {
   getBindHost,
@@ -1417,7 +1420,89 @@ async function readJsonBody(req, maxBytes = 65536) {
 
 export { isLoopbackAddress };
 
-function writeGuardDenial(res, sec, statusCode, pathname) {
+async function readBodyText(req, maxBytes = 4096) {
+  let bytes = 0;
+  const chunks = [];
+  for await (const chunk of req) {
+    bytes += chunk.length;
+    if (bytes > maxBytes) {
+      const error = new Error('Request body too large');
+      error.status = 413;
+      throw error;
+    }
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+/** Same-site relative path only: never an open redirect, never the login page itself. */
+function lanNextPath(raw, fallback = '/') {
+  const value = String(raw || '').trim();
+  if (!value || value.length > 512) return fallback;
+  if (!value.startsWith('/') || value.startsWith('//')) return fallback;
+  if (value.includes('\\') || /[\u0000-\u001f\u007f]/.test(value)) return fallback;
+  if (/^\/lan-login(?:[/?#]|$)/.test(value)) return fallback;
+  return value;
+}
+
+function isBrowserPageRequest(req, pathname) {
+  const method = String(req?.method || 'GET').toUpperCase();
+  if (!['GET', 'HEAD'].includes(method)) return false;
+  if (!pathname || pathname === '/api' || pathname.startsWith('/api/') || pathname === '/v1' || pathname.startsWith('/v1/')) {
+    return false;
+  }
+  return String(req?.headers?.accept || '')
+    .toLowerCase()
+    .includes('text/html');
+}
+
+function lanLoginPage({ next = '/', error = '' } = {}) {
+  const message = error ? `<p class="mos-login-error" role="alert">${esc(error)}</p>` : '';
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Mission OS · Unlock</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background-color:#09090b;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,0.03) 0 2px,transparent 2px 8px),linear-gradient(180deg,#09090b 0%,#111115 100%);color:#fafafa;font-family:"Segoe UI",Inter,sans-serif;font-size:17px;line-height:1.6}
+main{width:min(420px,calc(100vw - 32px));box-sizing:border-box;background:#141418;border:1px solid #3f3f46;border-radius:14px;padding:28px 26px}
+h1{color:#fde047;font-size:24px;margin:0 0 6px}
+p{margin:0 0 16px;color:#e4e4e7}
+label{display:block;font-weight:700;margin-bottom:6px}
+input[type=password]{width:100%;box-sizing:border-box;background:#09090b;color:#fafafa;border:1px solid #a1a1aa;border-radius:8px;padding:11px 12px;font-family:inherit;font-size:16px;line-height:1.4}
+button{margin-top:14px;width:100%;background:#fde047;color:#09090b;border:0;border-radius:8px;padding:12px 14px;font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #fde047;outline-offset:2px}
+.mos-login-error{color:#fecaca;font-weight:700}
+.mos-login-note{color:#a1a1aa;font-size:14px;margin:14px 0 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Mission OS</h1>
+<p>Enter the access token once. This browser then keeps a private session cookie for 7 days.</p>
+${message}
+<form method="post" action="/lan-login">
+<input type="hidden" name="next" value="${esc(next)}">
+<label for="lan-token">Access token</label>
+<input id="lan-token" name="token" type="password" autocomplete="current-password" autofocus required>
+<button type="submit">Unlock Mission OS</button>
+</form>
+<p class="mos-login-note">Home network only. The token stays on this server.</p>
+</main>
+</body>
+</html>`;
+}
+
+function writeGuardDenial(res, sec, statusCode, pathname, opts = {}) {
+  const req = opts.req || null;
+  if (statusCode === 401 && req && isBrowserPageRequest(req, pathname)) {
+    const html = lanLoginPage({ next: lanNextPath(req.url || pathname) });
+    res.writeHead(401, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(String(req.method || 'GET').toUpperCase() === 'HEAD' ? undefined : html);
+  }
   const error =
     statusCode === 503
       ? 'MISSION_OS_TOKEN not configured'
@@ -1467,6 +1552,56 @@ export function createMissionHandler({
       const u = new URL(req.url, 'http://x');
       const localCaller = isLoopbackAddress(req.socket?.remoteAddress);
       const effectivePort = Number(req.socket?.localPort) || PORT;
+
+      // Browser unlock for the LAN pages: the operator enters the token once here. The server sets an
+      // HttpOnly, SameSite=Strict session cookie (an HMAC of the token, never the token). Page loads
+      // and the UI's same-origin fetches then pass the guard without a token header. Host, Origin,
+      // JSON-write checks, /api/v1/* and /v1/* keep requiring the token header as before.
+      if (u.pathname === '/lan-login') {
+        const deny = (code, error) => {
+          res.writeHead(code, { ...sec, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+          return res.end(JSON.stringify({ ok: false, error }));
+        };
+        const host = String(req.headers?.host || '')
+          .trim()
+          .toLowerCase();
+        const allowedHosts = allowedHostNames().map((h) => `${h}:${effectivePort}`);
+        if (!allowedHosts.includes(host)) return deny(403, 'Forbidden: valid Host required');
+        if (req.headers?.['sec-fetch-site'] === 'cross-site') return deny(403, 'Forbidden: cross-site request');
+        const origin = typeof req.headers?.origin === 'string' ? req.headers.origin.trim().toLowerCase() : '';
+        if (origin && origin !== `http://${host}`) return deny(403, 'Forbidden: same-origin required');
+        const method = String(req.method || 'GET').toUpperCase();
+        if (method === 'GET' || method === 'HEAD') {
+          const next = lanNextPath(u.searchParams.get('next') || '/');
+          if (hasLanSession(req, { env })) {
+            res.writeHead(303, { ...sec, Location: next, 'Cache-Control': 'no-store' });
+            return res.end();
+          }
+          const html = lanLoginPage({ next });
+          res.writeHead(200, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+          return res.end(method === 'HEAD' ? undefined : html);
+        }
+        if (method !== 'POST') return deny(405, 'Method not allowed');
+        if (!origin || origin !== `http://${host}`) return deny(403, 'Forbidden: same-origin required');
+        if (!/^application\/x-www-form-urlencoded(?:;|$)/i.test(String(req.headers?.['content-type'] || ''))) {
+          return deny(415, 'Content-Type must be application/x-www-form-urlencoded');
+        }
+        const form = new URLSearchParams(await readBodyText(req, 4096));
+        const next = lanNextPath(form.get('next') || '/');
+        const token = String(form.get('token') || '').trim();
+        const tokenRes = token ? verifyMissionOsToken({ headers: { 'x-mission-os-token': token } }, { env }) : { ok: false, status: 401 };
+        if (!tokenRes.ok) {
+          const code = tokenRes.status === 503 ? 503 : 401;
+          const html = lanLoginPage({
+            next,
+            error: code === 503 ? 'This server has no access token set.' : 'That token did not match. Try again.',
+          });
+          res.writeHead(code, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+          return res.end(html);
+        }
+        res.writeHead(303, { ...sec, Location: next, 'Set-Cookie': lanSessionSetCookie({ env }), 'Cache-Control': 'no-store' });
+        return res.end();
+      }
 
       if (u.pathname === '/health' && (req.method === 'GET' || req.method === 'HEAD')) {
         const envLight = getMissionOsEnvDriftLight({ manifestDir: HERE, env });
@@ -1537,7 +1672,7 @@ export function createMissionHandler({
 
       const denied = guardRequest(req, effectivePort, { env, repoRoot: ROOT });
       if (denied) {
-        return writeGuardDenial(safeRes, sec, denied, u.pathname);
+        return writeGuardDenial(safeRes, sec, denied, u.pathname, { req });
       }
 
       // A write to anything the marketing plans are built from makes the cached answer out of date.
