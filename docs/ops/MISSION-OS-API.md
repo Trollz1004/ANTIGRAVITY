@@ -38,6 +38,7 @@ Every JSON response carries `"apiVersion": "v1"` and `"ok": true | false` with `
   }
   ```
 - **Network guard:** The T5500 host firewall allowlist restricts inbound TCP `:3130` to the fleet node addresses listed in `ops/fleet/fleet-map.json`.
+- **Browser pages on the LAN:** A browser that opens the Mission OS pages on the node address (for example `http://<node-address>:3130/`) sees the `/lan-login` form instead of a bare 401. One correct token entry sets an `HttpOnly`, `SameSite=Strict` cookie named `mos_lan_session`. Its value is an HMAC of the token, never the token, and it lasts 7 days. Page loads and the UI's same-origin JSON calls then pass the guard without a token header. Same-origin `Origin` and JSON `Content-Type` checks still apply to writes, and `/api/v1/*` and `/v1/*` still require the token header itself. Rotating the token invalidates every old cookie.
 
 ---
 
