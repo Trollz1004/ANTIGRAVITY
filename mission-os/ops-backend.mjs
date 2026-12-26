@@ -35,6 +35,23 @@ export function isLoopbackAddress(remoteAddress) {
   return ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(remote);
 }
 
+/**
+ * True for private home-LAN IPv4 addresses (10/8, 172.16/12, 192.168/16). Mission OS treats
+ * callers from these addresses as the operator's own home network: pages and /api/* routes
+ * answer without a token header or login. Machine routes (/api/v1/*, /v1/*) still require the
+ * token, and callers outside these ranges always need it.
+ */
+export function isHomeLanAddress(remoteAddress) {
+  const remote = String(remoteAddress || '').trim();
+  const v4 = remote.toLowerCase().startsWith('::ffff:') ? remote.slice(7) : remote;
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(v4);
+  if (!m) return false;
+  if ([m[1], m[2], m[3], m[4]].some((x) => Number(x) > 255)) return false;
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
+}
+
 function constantTimeEqualSecret(expected, candidate) {
   const a = Buffer.from(String(expected || ''), 'utf8');
   const b = Buffer.from(String(candidate || ''), 'utf8');
@@ -126,16 +143,19 @@ export function guardRequest(req, port, opts = {}) {
 
   const remoteAddress = req?.socket?.remoteAddress;
   const isNonLoopback = Boolean(remoteAddress) && !isLoopbackAddress(remoteAddress);
+  const isHomeLan = isNonLoopback && isHomeLanAddress(remoteAddress);
   const hasTokenHeader = Boolean(extractMissionOsToken(headers));
   const rawPath = String(req?.url || '').split('?')[0];
   const isApiV1 = rawPath === '/api/v1' || rawPath.startsWith('/api/v1/');
   const expected = readMissionOsToken(opts);
-  // A valid browser session cookie stands in for the token header on same-origin page and UI
-  // requests from the LAN. /api/v1/* machine routes and the /v1 model bridge keep requiring the
-  // token header itself (requireToken / isApiV1 below). Same-origin write checks still run below.
+  // The operator's own home LAN (private IPv4) uses the pages and /api/* routes with no token
+  // header and no login. /api/v1/* machine routes, the /v1 model bridge (requireToken) and every
+  // caller outside the home LAN keep requiring the token. A valid browser session cookie still
+  // stands in for the token header on same-origin page and UI requests. Same-origin write checks
+  // still run below for every caller.
   const browserSession = !opts.requireToken && !isApiV1 && hasLanSession(req, opts);
   const needsToken =
-    (isNonLoopback && !browserSession) ||
+    (isNonLoopback && !isHomeLan && !browserSession) ||
     Boolean(opts.requireToken) ||
     (Boolean(expected) && (hasTokenHeader || isApiV1));
 

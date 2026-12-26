@@ -1499,11 +1499,17 @@ ${message}
 function writeGuardDenial(res, sec, statusCode, pathname, opts = {}) {
   const req = opts.req || null;
   if (statusCode === 401 && req && isBrowserPageRequest(req, pathname)) {
-    // 200 on purpose: Chromium treats a 401 document as an opaque-origin error page, so the unlock
-    // form's POST arrives with "Origin: null" instead of the real same-origin value. No protected
-    // content is sent here, only the unlock form.
+    // 200 and same-origin referrer on purpose: Chromium sends "Origin: null" on a form POST from a
+    // 401 error document or from any document served with Referrer-Policy: no-referrer, and the
+    // same-origin guard would refuse the unlock POST. No protected content is sent here, only the
+    // unlock form. Protected pages keep Referrer-Policy: no-referrer.
     const html = lanLoginPage({ next: lanNextPath(req.url || pathname) });
-    res.writeHead(200, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+    res.writeHead(200, {
+      ...sec,
+      'Referrer-Policy': 'same-origin',
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+    });
     return res.end(String(req.method || 'GET').toUpperCase() === 'HEAD' ? undefined : html);
   }
   const error =
@@ -1556,10 +1562,11 @@ export function createMissionHandler({
       const localCaller = isLoopbackAddress(req.socket?.remoteAddress);
       const effectivePort = Number(req.socket?.localPort) || PORT;
 
-      // Browser unlock for the LAN pages: the operator enters the token once here. The server sets an
-      // HttpOnly, SameSite=Strict session cookie (an HMAC of the token, never the token). Page loads
-      // and the UI's same-origin fetches then pass the guard without a token header. Host, Origin,
-      // JSON-write checks, /api/v1/* and /v1/* keep requiring the token header as before.
+      // Browser unlock fallback: home LAN callers (private IPv4) already pass the guard for pages
+      // and /api/* with no token and no login. This form is the way in for any other caller whose
+      // Host is allowed: one token entry sets an HttpOnly, SameSite=Strict session cookie (an HMAC
+      // of the token, never the token). Host, Origin, JSON-write checks, /api/v1/* and /v1/* keep
+      // requiring the token header.
       if (u.pathname === '/lan-login') {
         const deny = (code, error) => {
           res.writeHead(code, { ...sec, 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -1581,7 +1588,12 @@ export function createMissionHandler({
             return res.end();
           }
           const html = lanLoginPage({ next });
-          res.writeHead(200, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.writeHead(200, {
+            ...sec,
+            'Referrer-Policy': 'same-origin',
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
           return res.end(method === 'HEAD' ? undefined : html);
         }
         if (method !== 'POST') return deny(405, 'Method not allowed');
@@ -1599,7 +1611,12 @@ export function createMissionHandler({
             next,
             error: code === 503 ? 'This server has no access token set.' : 'That token did not match. Try again.',
           });
-          res.writeHead(code, { ...sec, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+          res.writeHead(code, {
+            ...sec,
+            'Referrer-Policy': 'same-origin',
+            'Content-Type': 'text/html; charset=utf-8',
+            'Cache-Control': 'no-store',
+          });
           return res.end(html);
         }
         res.writeHead(303, { ...sec, Location: next, 'Set-Cookie': lanSessionSetCookie({ env }), 'Cache-Control': 'no-store' });

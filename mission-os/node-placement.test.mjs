@@ -79,17 +79,25 @@ test('Host guard accepts loopback and every fleet node address from the fleet ma
   assert.equal(ops.guardRequest(guardReq({ host: `${STUDIO_IP}:9999` }), 3130, { env: {} }), 403);
 });
 
-test('LAN callers to the STUDIO-4070TI address need the token exactly as before', () => {
+test('Home LAN callers to the STUDIO-4070TI address open pages with no token; outside callers still need it', () => {
   const tok = 'studio-lan-token-for-tests-only';
-  const lan = (headers) => guardReq({ host: `${STUDIO_IP}:3130`, ...headers }, 'GET', '192.168.0.15', '/live');
-  assert.equal(ops.guardRequest(lan({}), 3130, { env: {} }), 503);
-  assert.equal(ops.guardRequest(lan({}), 3130, { env: { FLEET_SHARED_TOKEN: tok } }), 401);
-  assert.equal(ops.guardRequest(lan({ 'x-mission-os-token': 'wrong' }), 3130, { env: { FLEET_SHARED_TOKEN: tok } }), 401);
-  assert.equal(ops.guardRequest(lan({ 'x-mission-os-token': tok }), 3130, { env: { FLEET_SHARED_TOKEN: tok } }), 0);
+  const env = { FLEET_SHARED_TOKEN: tok };
+  const at = (headers, remoteAddress = '192.168.0.15') =>
+    guardReq({ host: `${STUDIO_IP}:3130`, ...headers }, 'GET', remoteAddress, '/live');
+  // A page request from the home LAN (T5500 or Alienware) needs no token, with or without one configured.
+  assert.equal(ops.guardRequest(at({}), 3130, { env: {} }), 0);
+  assert.equal(ops.guardRequest(at({}), 3130, { env }), 0);
+  assert.equal(ops.guardRequest(at({}, '192.168.0.40'), 3130, { env }), 0);
+  // A supplied token header is still verified, and a foreign Origin is still refused.
+  assert.equal(ops.guardRequest(at({ 'x-mission-os-token': 'wrong' }), 3130, { env }), 401);
+  assert.equal(ops.guardRequest(at({ 'x-mission-os-token': tok }), 3130, { env }), 0);
   assert.equal(
-    ops.guardRequest(lan({ 'x-mission-os-token': tok, origin: 'https://evil.example' }), 3130, { env: { MISSION_OS_TOKEN: tok } }),
+    ops.guardRequest(at({ 'x-mission-os-token': tok, origin: 'https://evil.example' }), 3130, { env: { MISSION_OS_TOKEN: tok } }),
     403,
   );
+  // Callers outside the home LAN still need the token.
+  assert.equal(ops.guardRequest(at({}, '203.0.113.9'), 3130, { env }), 401);
+  assert.equal(ops.guardRequest(at({ 'x-mission-os-token': tok }, '203.0.113.9'), 3130, { env }), 0);
 });
 
 test('the local /v1 bridge Host check accepts the STUDIO-4070TI address and refuses tunnel hostnames', async () => {

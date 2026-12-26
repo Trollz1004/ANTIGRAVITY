@@ -284,18 +284,19 @@ test('endpoint: a failed rebuild keeps serving the last good body and the server
   assert.ok(errors.includes('rebuild exploded'));
 });
 
-test('endpoint: the guard still applies, and a write invalidates the cached answer', async () => {
+test('endpoint: outside callers still need the token, home LAN callers do not, and a write invalidates the cached answer', async () => {
   const { handler, builds } = plansHandler({}, { MISSION_OS_TOKEN: 'a-token-long-enough-1234' });
-  const denied = await invoke(handler, { remoteAddress: '192.168.0.99', headers: { host: '192.168.0.15:3130' } });
-  assert.notEqual(denied.statusCode, 200);
+  const denied = await invoke(handler, { remoteAddress: '203.0.113.9', headers: { host: '192.168.0.15:3130' } });
+  assert.equal(denied.statusCode, 401);
   assert.equal(builds(), 0, 'a refused caller never triggers a build');
+  const homeLan = await invoke(handler, { remoteAddress: '192.168.0.99', headers: { host: '192.168.0.15:3130' } });
+  assert.equal(homeLan.statusCode, 200);
+  assert.equal(builds(), 1);
   const allowed = await invoke(handler, {
     remoteAddress: '192.168.0.99',
     headers: { host: '192.168.0.15:3130', 'x-mission-os-token': 'a-token-long-enough-1234' },
   });
   assert.equal(allowed.statusCode, 200);
-  assert.equal(builds(), 1);
-  await invoke(handler);
   assert.equal(builds(), 1);
   const write = await invoke(handler, {
     method: 'POST',
