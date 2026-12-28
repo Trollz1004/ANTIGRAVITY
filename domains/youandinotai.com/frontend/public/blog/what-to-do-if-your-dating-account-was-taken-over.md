@@ -42,4 +42,4 @@ Check plans for upcoming dates, too. If someone changed the meeting place, ask y
 
 Check your photos, bio and contact details. Remove anything someone else added. Look for details that were made public without your permission.
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register)
+If you need account recovery help on YouAndINotAI, visit the [member support page](https://youandinotai.com/support) or [create a new 18+ account](https://youandinotai.com/register).

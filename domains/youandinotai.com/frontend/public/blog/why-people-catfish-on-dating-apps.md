@@ -28,4 +28,4 @@ Pay attention to what they ask of you now. Do they give you room to think? Or do
 
 Yes. You can miss those late conversations and still end contact. If you want to say goodbye, tell them the false photos changed your mind about meeting. You can also stop replying, block the account and report the impersonation.
 
-When you feel ready to meet someone new, [sign up for YouAndINotAI](https://youandinotai.com/register).
+When you feel ready to meet someone new, read [what to do if you think you have been catfished](https://youandinotai.com/blog/what-to-do-if-you-think-youve-been-catfished/) or [sign up for YouAndINotAI](https://youandinotai.com/register) to chat with verified adults.

@@ -40,6 +40,6 @@ If the conversation was going well before the interruption, help your date pick 
 
 ## Meet people on YouAndINotAI
 
-YouAndINotAI has discovery, messaging, topic boards, and member events.
+On YouAndINotAI, members use discovery, messaging, topic boards, and member events after a one dollar human check.
 
-[Create an account](https://youandinotai.com/register)
+Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register) to meet verified matches.

@@ -56,4 +56,4 @@ them when you can check back.
 If your match offers to call instead, decide whether you feel up to talking. You
 can be glad they asked and still take the afternoon to yourself.
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register)
+For venue ideas that make seating and entry easier, read [how to pick a first date spot with step-free access](https://youandinotai.com/blog/how-to-pick-a-first-date-spot-with-step-free-access/), or [create a YouAndINotAI account](https://youandinotai.com/register) to plan dates with verified adults.

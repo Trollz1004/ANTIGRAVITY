@@ -48,4 +48,4 @@ Feeling physically comfortable makes it much easier to have a natural conversati
 
 ## Account features on YouAndINotAI
 
-YouAndINotAI provides messaging, topic boards, and member events. Members receive a Verified Human badge after a one dollar check. Available features include discovery, block and report, and 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. You can join on the [member sign-up page](https://youandinotai.com/register).
+For more low-pressure venue picks, browse [first date ideas that keep it easy](https://youandinotai.com/blog/first-date-ideas-that-keep-it-easy/). On YouAndINotAI, you can coordinate indoor or evening plans through messaging and browse member events. Members receive a Verified Human badge after a one dollar check, with discovery, block and report, and 30-day deletion included. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months, and adults 18 and over can join on the [member sign-up page](https://youandinotai.com/register).

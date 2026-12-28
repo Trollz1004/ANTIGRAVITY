@@ -34,4 +34,4 @@ If you had fun but feel worn out from translating, say both things. Explain that
 
 You can also put the phone away and decide [what to text after a first date](/blog/what-to-text-after-a-first-date/) once you get home. Read the translation before you send it. If you suggested a day, check that the day is still there.
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register).
+[Sign up for YouAndINotAI](https://youandinotai.com/register) to message verified adults and plan your first coffee date at an easy pace.
