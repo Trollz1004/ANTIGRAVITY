@@ -283,9 +283,7 @@ export default function MeetupsDiscovery() {
       ) : filteredEvents.length === 0 ? (
         <div className="text-center py-16 space-y-3">
           <p className="text-4xl">🌏</p>
-          <p className="text-gray-400">
-            No meetups found.
-          </p>
+          <p className="text-gray-400">No meetups found.</p>
           <p className="text-gray-600 text-sm">
             Be the first to organize something!
           </p>
