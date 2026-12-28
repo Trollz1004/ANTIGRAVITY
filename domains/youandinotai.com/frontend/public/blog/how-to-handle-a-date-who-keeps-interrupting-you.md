@@ -42,4 +42,4 @@ If you are ready to leave, keep it simple and polite.
 
 Ask for your check, say goodnight, and head home. On YouAndINotAI, every member passes a one dollar check for a Verified Human badge, and you can block or report someone in the app if they cross a line.
 
-For more polite exit lines, read [how to end a first date politely when there is no spark](https://youandinotai.com/blog/how-to-end-a-first-date-politely-when-there-is-no-spark/), or [sign up for YouAndINotAI](https://youandinotai.com/register) to meet verified adults.
+For more polite exit lines, read [how to end a first date politely when there is no spark](https://youandinotai.com/blog/how-to-end-a-first-date-politely-when-there-is-no-spark/), or [sign up for YouAndINotAI](https://youandinotai.com/register) to meet adults who passed the one dollar human check.

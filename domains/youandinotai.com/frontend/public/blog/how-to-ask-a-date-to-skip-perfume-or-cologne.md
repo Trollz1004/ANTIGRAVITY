@@ -50,4 +50,4 @@ heavy hairspray before you head out.
 If you already sprayed something on your coat, wear a different jacket. Taking
 a minute to check makes the whole date more comfortable for both of you.
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register) to message verified adults and share your date preferences ahead of time.
+[Sign up for YouAndINotAI](https://youandinotai.com/register) to message adults who passed the one dollar human check and share your date preferences ahead of time.

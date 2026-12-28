@@ -42,4 +42,4 @@ If the conversation was going well before the interruption, help your date pick 
 
 On YouAndINotAI, members use discovery, messaging, topic boards, and member events after a one dollar human check.
 
-Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register) to meet verified matches.
+Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register) to meet other members who passed the check.
