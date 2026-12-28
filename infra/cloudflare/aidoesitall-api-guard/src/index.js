@@ -32,7 +32,7 @@ export default {
           'This hostname is not an active public customer API. Use the authenticated workspace or the live public product sites instead.',
         workspace: 'https://mcp.youandinotai.com',
         gateway: 'https://dashboard.aidoesitall.website',
-        public_sites: ['https://youandinotai.com', 'https://onlinerecycle.org', 'https://ai-solutions.store'],
+        public_sites: ['https://youandinotai.com', 'https://onlinerecycle.org'],
         timestamp: new Date().toISOString(),
       },
       200,

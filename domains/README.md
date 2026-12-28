@@ -14,19 +14,18 @@ and retires the surviving `apps/landing` shell.
 
 **onlinerecycle.net** (`domains/onlinerecycle.net/`) is the Central Florida
 electronics recycling app, folded in with full history from
-`Trollz1004/OnlineRecycle`. As of the last live check (2026-09-03), the domain
-itself is broken: `https://` refuses the connection and `http://` only serves
-an IONOS parking page, so the real storefront customers use today is
-`onlinerecycle.square.site`, not this domain. State: **off-node / DNS broken**.
+`Trollz1004/OnlineRecycle`. The domain answered over HTTPS on 2026-12-28.
+State: **live**.
 
-**ai-solutions.store** (`domains/ai-solutions.store/`) is the live digital
-products and automation marketplace, on Cloudflare with working HTTPS. It
-folds in three source repos with history: `ai-solutions` at the folder root
+**ai-solutions.store** (`domains/ai-solutions.store/`) was the digital
+products and automation marketplace. Joshua calls it an old domain, and it did
+not answer on 2026-12-28, so nothing should link to it. The folder stays as a
+record. It folds in three source repos with history: `ai-solutions` at the folder root
 (blog, revenue-catalog), `Ai` at `Ai/` (a large historical mirror of doctrine,
 briefings, and archived node content — not a placeholder), and the Jules
 code-review dashboard at `jules-code-review-dashboard/`. Its former
 `crosslisting-os/` subfolder moved to `mission-control/crosslisting-os` in
-this same pass; a pointer README is left where it was. State: **live**.
+this same pass; a pointer README is left where it was. State: **retired**.
 
 **untilnokidinneed.com** (`domains/untilnokidinneed.com/`) is a static
 landing page, moved here from `apps/landing/untilnokidinneed`. Per
@@ -43,9 +42,7 @@ rule applied. The operator cockpit from the same handoff is local-only at
 
 **dream-online.net** (`domains/dream-online.net/`) is the DREAM Online game's
 static landing page, moved here from `apps/landing/dream-online`. The domain
-itself currently resolves only to an IONOS parking page (no HTTPS); the
-landing page in this folder is not yet what the domain serves. State: **code
-present / DNS not yet live**.
+answered over HTTPS on 2026-12-28. State: **live**.
 
 **youandinotai.com** (`domains/youandinotai.com/`) is the You and I, not AI
 dating app. Its code moved here in part 2 of the consolidation, 2026-09-17:

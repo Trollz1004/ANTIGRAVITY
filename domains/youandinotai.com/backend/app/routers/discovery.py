@@ -89,7 +89,7 @@ async def get_discover_feed(
             intent=None,
             availability=None,
             compatibility=None,
-            verificationLevel="Selfie verified" if p.verified else None,
+            verificationLevel="Bot-Shield passed" if p.verified else None,
         )
         for p in profiles
     ]
@@ -133,7 +133,7 @@ async def get_discover_preview(
             intent=None,
             availability=None,
             compatibility=None,
-            verificationLevel="Selfie verified" if p.verified else None,
+            verificationLevel="Bot-Shield passed" if p.verified else None,
         )
         for p in profiles
     ]
