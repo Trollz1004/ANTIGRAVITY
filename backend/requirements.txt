@@ -2,6 +2,8 @@
 # longer installed and named emergentintegrations. That name on PyPI has carried
 # malware (MAL-2026-2702). The real package comes from Emergent's own index and the
 # code loads it only when an Emergent model is called, so it is not listed here.
+# Without it those chat and image routes return an error. To use them, install it from
+# the index named in Emergent's own docs, never from PyPI.
 fastapi==0.170.1
 httpx==0.29.0
 motor==3.7.1
