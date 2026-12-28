@@ -2260,10 +2260,6 @@
   },
   {
    "fact": "loopback-address",
-   "file": "scripts/funding_loop.py"
-  },
-  {
-   "fact": "loopback-address",
    "file": "scripts/hermes-dashboard-start.cmd"
   },
   {

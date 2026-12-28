@@ -345,11 +345,11 @@ export function Discover() {
               </div>
               <p className="mt-3 text-sm font-medium leading-relaxed text-white/90">
                 {activeProfile.compatibility ||
-                  'Verified profile with overlapping interests and active dating intent.'}
+                  'This member passed the Bot-Shield check.'}
               </p>
               <div className="mt-4 grid gap-2 text-xs font-bold text-stone-400/80 uppercase tracking-wider">
                 <span>
-                  • {activeProfile.verificationLevel || 'Verification visible'}
+                  • {activeProfile.verificationLevel || 'Bot-Shield passed'}
                 </span>
                 <span>
                   •{' '}

@@ -12,8 +12,8 @@ and `infra/cloudflare/aidoesitall-api-guard/`:
 
 - **Apex and `www`** are on Cloudflare (nameserver pair `april`/`keenan`,
   the same pair as `ai-solutions.store`) and **VERIFIED** live: HTTP 302 to
-  `https://www.ai-solutions.store/`. This is working as intended, not a
-  misconfiguration.
+  `https://www.ai-solutions.store/`. That target is a retired
+  domain that did not answer on 2026-12-28, so the redirect now leads nowhere.
 - **`api.aidoesitall.website`** is routed to a Cloudflare Worker
   (`infra/cloudflare/aidoesitall-api-guard`, `wrangler.jsonc` route
   `api.aidoesitall.website/*`).

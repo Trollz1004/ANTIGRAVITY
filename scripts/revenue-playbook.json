@@ -1,12 +1,12 @@
 {
   "_comment": "Daily revenue-asset playbook for the ANTIGRAVITY-RevenueTasks routine. assign-revenue-tasks.ps1 posts the day's entries to Mission Control (:3151); the swarm produces files; the materializer commits them to mission-control-output/. Rules: every prompt is self-contained (workers see ONLY the brief), truthful (no invented metrics, no fake customer claims), business-only framing, Square only. Deliverables MUST be emitted as File: blocks so they land in the repo instead of dying as chat text.",
-  "doctrine": "HARD RULES for this task: (1) TRUTH ONLY — never invent statistics, customer names, integrations, or results; never state or imply a customer count, revenue, or user numbers; the only outside payments to date are three $1.00 charges (two from a friend who was asked to be the first customer, one from a buyer Joshua does not know), and none is ever cited as demand. Describe what the product actually does: human verification for dating (phone + selfie checks), video chat, Square checkout. (2) Business-product framing only — no fundraising language, no third-party-benefit promises. (3) Square is the only payment processor — never mention Stripe. (4) Every deliverable must be a complete file emitted exactly as:  File: `relative/path.ext`  followed by a fenced code block with the FULL contents. Prose outside fences is not saved. Relative paths only.",
+  "doctrine": "HARD RULES for this task: (1) TRUTH ONLY — never invent statistics, customer names, integrations, or results; never state or imply a customer count, revenue, or user numbers; the only outside payments to date are three $1.00 charges (two from a friend who was asked to be the first customer, one from a buyer Joshua does not know), and none is ever cited as demand. Describe what the product actually does: a timed math question that bots tend to fail plus a one-time $1 Square charge before a member can browse, match or message, and block and report on every profile; it does not check a name, photo or age, so never say it does. (2) Business-product framing only — no fundraising language, no third-party-benefit promises. (3) Square is the only payment processor — never mention Stripe. (4) Every deliverable must be a complete file emitted exactly as:  File: `relative/path.ext`  followed by a fenced code block with the FULL contents. Prose outside fences is not saved. Relative paths only.",
   "days": {
     "Monday": [
       {
         "title": "B2B outreach drafts — dating platform founders",
         "agent": "hermes",
-        "prompt": "Write 5 distinct cold-outreach email drafts aimed at founders of small/mid dating apps and communities, pitching YouAndINotAI's human-verification approach (phone + selfie verification, video chat, bot-free positioning, youandinotai.com). Each email: subject line, under 140 words, one concrete call to action, personalization slot {{name}}/{{app}}. Vary the angle across the 5 (bot complaints, trust badge, chargeback reduction as a QUESTION not a claim, partnership, white-label). Output as File: outreach/dating-founders-batch.md"
+        "prompt": "Write 5 distinct cold-outreach email drafts aimed at founders of small/mid dating apps and communities, pitching YouAndINotAI's Bot-Shield approach (a timed math question plus a one-time $1 charge before anyone can browse, match or message; it does not check a name, photo or age; youandinotai.com). Each email: subject line, under 140 words, one concrete call to action, personalization slot {{name}}/{{app}}. Vary the angle across the 5 (bot complaints, trust badge, chargeback reduction as a QUESTION not a claim, partnership, white-label). Output as File: outreach/dating-founders-batch.md"
       },
       {
         "title": "Directory submission copy — 2 platforms",
@@ -47,7 +47,7 @@
       {
         "title": "Objection-handling FAQ",
         "agent": "hermes",
-        "prompt": "Write a 10-question FAQ handling the real objections to paying for a small new dating platform (empty-network problem, why pay, privacy of selfie verification, refunds, data handling). Answer honestly — the network is small and early adopters are joining a new community; never invent user counts. Output as File: content/site/objections-faq.md"
+        "prompt": "Write a 10-question FAQ handling the real objections to paying for a small new dating platform (empty-network problem, why pay, what the $1 Bot-Shield check does and does not prove, refunds, data handling). Answer honestly — the network is small and early adopters are joining a new community; never invent user counts. Output as File: content/site/objections-faq.md"
       }
     ],
     "Friday": [
