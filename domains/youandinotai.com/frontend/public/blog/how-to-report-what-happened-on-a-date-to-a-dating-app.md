@@ -49,4 +49,4 @@ If you want to block the person, you can do that without sending a final message
 
 Read more about [when to block a match and when to report them](/blog/when-to-block-a-match-and-when-to-report-them/).
 
-[Sign up for YouAndINotAI](https://youandinotai.com/register)
+You can also visit the [YouAndINotAI member support guide](https://youandinotai.com/support) or [create an 18+ account](https://youandinotai.com/register) to use built-in block and report tools.

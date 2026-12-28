@@ -45,12 +45,8 @@ A real match usually knows where they stand, even if they are still thinking it 
 2. They refuse to answer at all while pushing to get personal fast.
 3. They turn a talk about family plans into a request for money, gift cards, or help with a bill.
 
-If a match asks you for money, stop replying and use block and report. You can also report what happened at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
+If a match asks you for money, stop replying and use block and report. You can also report what happened at [the FTC fraud reporting site](https://reportfraud.ftc.gov/).
 
-## Where this sits on youandinotai.com
+## Where this sits on YouAndINotAI
 
-youandinotai.com has messaging, topic boards, member events, and discovery. A member can block and report anyone. A Verified Human badge comes after a one dollar check. It also has 30-day deletion. Founder prices are $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months.
-
-Create an account: https://youandinotai.com/register
-
-youandinotai.com is for adults 18 and over.
+If you or your match already raise children, read [how to date someone who has kids](https://youandinotai.com/blog/how-to-date-someone-who-has-kids/). On YouAndINotAI, members use messaging, topic boards, member events, and discovery after a one dollar check for the Verified Human badge. Every member can block and report profiles or use 30-day deletion, with Founder prices at $14.99 a month, $39.99 for 3 months, and $99.99 for 12 months. Adults 18 and over can [create a YouAndINotAI account](https://youandinotai.com/register).

@@ -38,7 +38,7 @@ Already blocked them? Leave the block in place. Write down what you remember whi
 
 ## Report the threat without reopening the chat
 
-Tell local police about the threat. Point out any place or time the sender named. Use the app to [report the scam account](/blog/how-to-report-a-scam-account-on-a-dating-app/) and block it. You can also report the scam to the Federal Trade Commission at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
+Tell local police about the threat. Point out any place or time the sender named. Use the app to [report the scam account](/blog/how-to-report-a-scam-account-on-a-dating-app/) and block it. You can also report the scam to the Federal Trade Commission at [the FTC fraud reporting site](https://reportfraud.ftc.gov/).
 
 If another account picks up where the first left off, save the new message. Include the earlier report number if you have one. Report and block the new account without answering.
 
@@ -46,4 +46,4 @@ If another account picks up where the first left off, save the new message. Incl
 
 YouAndINotAI offers messaging, topic boards and member events. You can block and report a member.
 
-[Create a YouAndINotAI account](https://youandinotai.com/register)
+When you are ready, you can [create a YouAndINotAI account](https://youandinotai.com/register) where members complete a one dollar human check before messaging.

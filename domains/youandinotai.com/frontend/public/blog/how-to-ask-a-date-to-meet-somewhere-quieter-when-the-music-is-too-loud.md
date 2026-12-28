@@ -40,4 +40,4 @@ If you are still messaging before you meet, you can steer the plan away from lou
 2. Pick an earlier time of day before live bands or DJs start.
 3. Ask for a patio or corner booth when you book a table.
 
-Planning ahead saves you from having to move mid-date. If you are looking for real people to meet in person, YouAndINotAI gives members a Verified Human badge after a one dollar check, and you can join on the [member sign-up page](https://youandinotai.com/register).
+Planning ahead saves you from having to move mid-date, and you can also read [how to pick a seat where you can hear your date](https://youandinotai.com/blog/how-to-tell-a-date-which-side-to-sit-on-so-you-can-hear-them/). If you are looking for real people to meet in person, YouAndINotAI gives members a Verified Human badge after a one dollar check, and you can join on the [member sign-up page](https://youandinotai.com/register).
