@@ -85,7 +85,7 @@ class BuyerZip(unittest.TestCase):
             Path(home, "show.json").write_text(json.dumps({"name": "Cedar Street", "feeds": [feed]}))
             r = self.run_app(home, "--date", "2026-12-29")
             self.assertEqual(r.returncode, 2, r.stderr)
-            self.assertIn("Cedar Street 1.1.1: run day 2026-12-29", r.stdout)
+            self.assertIn("Cedar Street 1.1.2: run day 2026-12-29", r.stdout)
             self.assertIn("Step: hooks", r.stdout)
             self.assertIn("Nowhere: it could not be reached. Check the address", r.stdout)
             self.assertNotIn("Error)", r.stdout)

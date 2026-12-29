@@ -5,4 +5,4 @@ and gated, a local open-source voice reads it, the frames are drawn here, ffmpeg
 and the finished episode is checked before anyone sees it. The pipeline never uploads.
 """
 
-__version__ = "1.1.1"
+__version__ = "1.1.2"

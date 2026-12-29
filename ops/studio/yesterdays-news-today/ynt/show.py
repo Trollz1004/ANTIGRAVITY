@@ -23,6 +23,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 from .sources import FIELD_NAMES
+from .text import house_hits, hype_hits
 
 DEFAULT_NAME = "Yesterday's News Today"
 DEFAULT_TAGS = ("YesterdaysNewsToday", "GoodNews", "DailyNews")
@@ -55,15 +56,25 @@ def heading_lines(name: str) -> list[str]:
     raise ValueError(f"show.json: the name must fit on two lines of {LINE_MAX} letters: {name!r}")
 
 
+def _refuse_skipped_words(what: str, text: str, hype: bool = False) -> None:
+    """The program never prints these words, so a name that holds one could never make a video."""
+    hits = house_hits(text) + (hype_hits(text) if hype else [])
+    if hits:
+        raise ValueError(f"show.json: the {what} has a word this program does not use ({', '.join(hits)}). Pick another: {text!r}")
+
+
 def parse(data: dict) -> Show:
     if not isinstance(data, dict):
         raise ValueError("show.json must hold one JSON object")
     name = " ".join(str(data.get("name", "")).split())
-    if not name or any(c in name for c in '"!<>{}'):
+    if not name or any(c in name for c in '"\u201c\u201d!<>{}'):
         raise ValueError("show.json needs a plain name, with no quotation or exclamation marks")
+    _refuse_skipped_words("show's name", name, hype=True)
     tags = data.get("hashtags") or ["".join(c for c in name.title() if c.isalnum())]
     if not isinstance(tags, list) or not all(isinstance(t, str) and t.isalnum() for t in tags):
         raise ValueError("show.json: hashtags must be a list of plain words, without the # sign")
+    for t in tags:
+        _refuse_skipped_words("hashtag", t)
     feeds = data.get("feeds")
     if not isinstance(feeds, list) or not feeds:
         raise ValueError("show.json needs at least one feed")
@@ -76,6 +87,7 @@ def parse(data: dict) -> Show:
             raise ValueError("show.json: every feed needs a name and an https address")
         if f.get("permission") is not True:
             raise ValueError(f"show.json: set permission to true for {f['name']} once you have read its terms")
+        _refuse_skipped_words("feed's name", str(f["name"]))
         own = f.get("fields", {})
         if not isinstance(own, dict) or not all(k in FIELD_NAMES and isinstance(v, str) and v for k, v in own.items()):
             raise ValueError(f"show.json: fields for {f['name']} may only name: {', '.join(FIELD_NAMES)}")

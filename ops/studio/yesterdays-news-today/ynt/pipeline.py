@@ -7,9 +7,11 @@ import hashlib
 import json
 import logging
 import math
+import os
 import shutil
 import sys
 import time
+from contextlib import contextmanager
 from datetime import date, datetime
 from pathlib import Path
 from urllib.parse import urlparse
@@ -18,10 +20,10 @@ from . import __version__
 from . import hooks as hk
 from .script import (MAX_SECONDS, build_description, build_title, days_text, draft_template,
                      fixed_seconds, gate_public_text, gate_script, load_script, next_speed, segments_of,
-                     total_words)
+                     total_words, why_no_draft)
 from .edition import BUYER
 from .paths import shown
-from .sources import remember, used_before
+from .sources import remember, story_key, used_before
 from .show import SHOW as CONFIG
 from .text import load_guard_regex
 
@@ -153,7 +155,40 @@ def _model_draft(stories, story_day: date, work: Path, guard) -> dict | None:
     return script
 
 
+@contextmanager
+def one_run(home: Path):
+    """True for the only run in this folder, False when another one is still going. The lock is the
+    open file itself, so a run that crashes or is stopped lets go of it."""
+    home.mkdir(parents=True, exist_ok=True)
+    f = open(home / "running.lock", "a+b")
+    try:
+        f.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            yield False
+        else:
+            yield True
+    finally:
+        f.close()
+
+
 def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log_path: Path,
+        script_file: Path | None = None, force: bool = False, out_dir: Path | None = None) -> int:
+    with one_run(home) as mine:
+        if not mine:
+            setup_logging(log_path)
+            log.info("Another video is being made right now. Wait for it to finish, then try again.")
+            return 2
+        return _run(home, run_day, story_day, guard_file, log_path, script_file, force, out_dir)
+
+
+def _run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log_path: Path,
         script_file: Path | None = None, force: bool = False, out_dir: Path | None = None) -> int:
     out = out_dir or home / "out" / run_day.isoformat()
     work = (out_dir.parent / f"{out_dir.name}-work") if out_dir else home / "work" / run_day.isoformat()
@@ -165,7 +200,13 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log
     if out.exists() and any(out.iterdir()):
         keep = work / f"replaced-{datetime.now():%H%M%S}"
         keep.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(out), str(keep))
+        try:
+            os.rename(out, keep)        # all of it or none of it
+        except OSError as exc:
+            setup_logging(log_path)
+            log.info("The last video's folder is open in another program (%s). Close it, then try again. "
+                     "Nothing was changed.", type(exc).__name__)
+            return 2
     out.mkdir(parents=True, exist_ok=True)
     work.mkdir(parents=True, exist_ok=True)
     setup_logging(log_path)
@@ -210,10 +251,8 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log
             if not script:
                 script = draft_template(stories, story_day, guard)
         if not script:
-            raise StepFailed(step, "no draft fit the rules from the stories that passed the check")
-        def _key(u: str) -> str:
-            return u.split("?")[0].rstrip("/")
-        stories = [next(s for s in stories if _key(s["url"]) == _key(u)) for u in script["story_urls"]]
+            raise StepFailed(step, why_no_draft(stories, guard))
+        stories = [next(s for s in stories if story_key(s["url"]) == story_key(u)) for u in script["story_urls"]]
         problems = gate_script(script, stories, story_day, guard)
         if problems:
             raise StepFailed(step, "the script failed its gates: " + "; ".join(problems))
