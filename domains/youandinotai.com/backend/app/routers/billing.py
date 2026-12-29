@@ -385,7 +385,7 @@ async def cashapp_checkout(
                 # Square may already hold this member's payment, so no second
                 # way to pay is offered.
                 raise service_unavailable(
-                    message="Checkout is temporarily unavailable. Nothing was charged. Please try again shortly."
+                    message="Checkout is temporarily unavailable. Please try again shortly."
                 ) from exc
             checkout = None
         if checkout is not None:

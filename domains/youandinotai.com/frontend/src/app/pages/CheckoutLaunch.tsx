@@ -136,6 +136,8 @@ export function CheckoutLaunch() {
         goToCheckout(response.checkout_url);
       } catch (err) {
         if (cancelled) return;
+        // Another tab or an earlier visit paid: show the plan on every page.
+        if (errorStatus(err) === 409) void refreshMember();
         const message = messageFrom(
           err,
           'Secure Square checkout is temporarily unavailable.'

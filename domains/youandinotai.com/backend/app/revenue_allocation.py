@@ -172,6 +172,11 @@ async def reserve_revenue_allocation(
         )
     )
     if existing:
+        # An earlier event may not have said whose payment it was, or for what.
+        if existing.user_id is None:
+            existing.user_id = user_id
+        if existing.payment_tier == "unknown" and payment_tier:
+            existing.payment_tier = payment_tier
         return existing
 
     resolved_payer_type = payer_type or classify_payer_type(square_payment_id)

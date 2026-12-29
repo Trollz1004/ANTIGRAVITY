@@ -299,19 +299,21 @@ async def _paid_in_records(db: AsyncSession, user: User, flow: str) -> bool:
     if str(user.subscription_tier or "") == flow:
         return True
     # Paid while a longer plan was running: its time was added to that plan.
-    term = PREPAID_SUBSCRIPTION_DURATIONS.get(flow)
-    if term is None:
-        return False
-    return (
-        await db.scalar(
-            select(RevenueAllocation.id)
-            .where(RevenueAllocation.user_id == user.id)
-            .where(RevenueAllocation.payment_tier == flow)
-            .where(RevenueAllocation.status != "refunded")
-            .where(RevenueAllocation.created_at > datetime.now(timezone.utc) - term)
-            .limit(1)
+    # A Royalty Card stays whatever is paid after it, so there any payment counts.
+    paid = (
+        select(RevenueAllocation.id)
+        .where(RevenueAllocation.user_id == user.id)
+        .where(RevenueAllocation.payment_tier == flow)
+        .where(RevenueAllocation.status != "refunded")
+    )
+    if user.subscription_tier != "royalty":
+        term = PREPAID_SUBSCRIPTION_DURATIONS.get(flow)
+        if term is None:
+            return False
+        paid = paid.where(
+            RevenueAllocation.created_at > datetime.now(timezone.utc) - term
         )
-    ) is not None
+    return await db.scalar(paid.limit(1)) is not None
 
 
 async def _payment_on_order(

@@ -49,9 +49,11 @@ from app.subscriptions import (
     apply_plan,
     normalize_datetime,
     sync_subscription_state,
+    user_has_active_subscription,
     utc_now,
 )
 from app.verification_service import (
+    lock_user_for_verification,
     promote_user_verification_if_ready,
     revoke_user_verification_for_refund,
 )
@@ -488,10 +490,10 @@ async def _apply_refund(
 
 async def _end_refunded_plan(db: AsyncSession, refunded: RevenueAllocation) -> None:
     """Take back one refunded plan and keep the member's other paid plans."""
-    user = await db.scalar(select(User).where(User.id == refunded.user_id))
-    if user is None:
-        return
     await db.flush()
+    user = await lock_user_for_verification(db, refunded.user_id)
+    if user is None or not user_has_active_subscription(user):
+        return
     still_paid = (
         await db.scalars(
             select(RevenueAllocation)
@@ -778,6 +780,10 @@ async def _process_square_payment_event(
             )
             proof_label = extract_payment_proof_label(payment_obj)
             observed_at = utc_now()
+            if user:
+                # One payment at a time for each member, on what is saved now.
+                await db.flush()
+                user = await lock_user_for_verification(db, user.id)
             plan_already_applied = await _plan_already_applied(
                 db,
                 square_payment_id=payment_id,

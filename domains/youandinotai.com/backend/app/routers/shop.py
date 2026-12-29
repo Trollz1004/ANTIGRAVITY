@@ -30,9 +30,7 @@ NAME = "Daily News Video Maker"
 PRICE = {"amount": 9900, "currency": "USD"}
 PAGE = "https://dream-online.net/news-video/"
 # Each buyer gets a new $99 link, because Square takes one payment per link. Josh left this choice to
-# Claude on 2026-12-29. Set it to False to go back to the one link below.
-LINK_PER_BUYER = True
-ONE_LINK = "https://square.link/u/cu2Ydoyx"
+# Claude on 2026-12-29. This is the order of the first, shared link, which is no longer offered.
 ONE_LINK_ORDER = "9dDM0NQbliz2jR94Dh3RcgWc4b7YY"
 BUILDER = (
     Path(__file__).resolve().parents[5]
@@ -64,16 +62,6 @@ async def buy(request: Request) -> Response:
     """A POST, so a search robot that follows links never makes a payment link."""
     await enforce_route_rate_limit(request, bucket="shop:buy", limit=5)
     settings = get_settings()
-    if not LINK_PER_BUYER:
-        # Square takes one payment per link, so a used one is never offered to the next buyer.
-        order = await retrieve_square_order(ONE_LINK_ORDER, settings=settings)
-        if not order or order.get("tenders"):
-            return _say(
-                503,
-                "Email us to buy",
-                "Nothing was charged. We will send you your own pay link for $99.",
-            )
-        return RedirectResponse(ONE_LINK, status_code=303)
     result = await create_square_payment_link_details(
         request_body={
             "idempotency_key": str(uuid.uuid4()),
@@ -105,10 +93,10 @@ async def buy(request: Request) -> Response:
 
 async def _is_paid(code: str, settings) -> bool:
     """True when Square says this order is for this product, at its price, paid and not refunded."""
-    if code == ONE_LINK_ORDER:
-        return False  # Written in this file, so it is nobody's own code.
     order = await retrieve_square_order(code, settings=settings)
-    if not order or order.get("location_id") != settings.square_location_id:
+    if not order or order.get("id") == ONE_LINK_ORDER:
+        return False  # The first link's order is written in this file, so it is nobody's own code.
+    if order.get("location_id") != settings.square_location_id:
         return False
     items = order.get("line_items") or []
     if len(items) != 1 or items[0].get("name") != NAME:

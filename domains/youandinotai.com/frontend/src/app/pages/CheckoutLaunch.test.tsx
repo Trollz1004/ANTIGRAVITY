@@ -150,6 +150,7 @@ describe('CheckoutLaunch, one Square link per checkout', () => {
     ).toBeDefined();
     expect(goToCheckout).not.toHaveBeenCalled();
     expect(queryByRole('button', { name: /Try Again/i })).toBeNull();
+    expect(api.get).toHaveBeenCalledWith('/auth/me');
   });
 
   it('on the way back from Square asks the API to check the order and shows the success screen', async () => {

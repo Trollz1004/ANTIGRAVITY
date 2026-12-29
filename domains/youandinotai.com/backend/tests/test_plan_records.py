@@ -190,6 +190,57 @@ async def test_a_member_is_not_offered_an_untracked_way_to_pay_while_square_is_a
     answer = await _cash_app_link(env, headers, "12_month", "key-away")
 
     assert answer.status_code == 503, answer.text
+    assert "charged" not in answer.text, "an earlier link may have been paid"
+
+
+async def test_an_event_without_the_member_is_completed_by_the_next_one(
+    env,  # noqa: F811
+):
+    user_id, headers = await env.make_user("fake.event.no.member")
+    link = await _founder_link(env, headers, "3_month", "key-no-member")
+    paid = env.fake.pay_link(_link_id(link.json()["checkout_url"]))
+    bare = {k: paid[k] for k in ("id", "status", "amount_money")}
+
+    await _signed_webhook(env, _payment_event(bare, "evt-bare"))
+    assert (await env.user(user_id)).subscription_active is False
+    await _signed_webhook(env, _payment_event(paid, "evt-whole"))
+    await _signed_webhook(env, _payment_event(paid, "evt-whole-again"))
+    member = await env.user(user_id)
+    assert member.subscription_tier == "3_month"
+    assert 89 < _days_left(member) < 91
+
+    await _signed_webhook(env, _refund_event(paid["id"], 9999, "evt-whole-back"))
+    assert (await env.user(user_id)).subscription_active is False
+
+
+async def test_a_refund_does_not_start_an_ended_plan_again(env):  # noqa: F811
+    user_id, headers = await env.make_user("fake.ended.plan")
+    await _buy_plan(env, headers, "3_month")
+    long_plan = await _buy_plan(env, headers, "12_month")
+    async with env.factory() as session:
+        (await session.get(User, user_id)).subscription_active = False
+        await session.commit()
+
+    await _signed_webhook(env, _refund_event(long_plan["id"], 9999, "evt-ended"))
+
+    assert (await env.user(user_id)).subscription_active is False
+
+
+async def test_a_royalty_member_is_told_that_an_open_checkout_was_paid(
+    env,  # noqa: F811
+):
+    _user_id, headers = await env.make_user("fake.royalty.told")
+    link = await _founder_link(env, headers, "founding_member", "key-told")
+    await _buy_plan(env, headers, "royalty")
+    env.fake.pay_link(_link_id(link.json()["checkout_url"]))
+
+    confirmed = await env.api.post(
+        "/api/v1/billing/checkout/confirm",
+        json={"tier": "founding_member"},
+        headers=headers,
+    )
+
+    assert confirmed.json()["paid"] is True
 
 
 # ── the $1 ──────────────────────────────────────────────────────────────────
