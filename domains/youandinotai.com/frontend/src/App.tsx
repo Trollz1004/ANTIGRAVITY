@@ -367,32 +367,6 @@ export function LandingPage() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  useEffect(() => {
-    if (
-      typeof window !== 'undefined' &&
-      ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname) &&
-      typeof navigator !== 'undefined' &&
-      navigator.webdriver
-    ) {
-      return;
-    }
-    const src = 'https://tobira.ai/embed/a2a-badge.js';
-    let script = document.querySelector<HTMLScriptElement>(
-      `script[src="${src}"]`
-    );
-    if (!script) {
-      script = document.createElement('script');
-      script.src = src;
-      script.async = true;
-      document.body.appendChild(script);
-    }
-    return () => {
-      if (script && script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
-    };
-  }, []);
-
   const scrollToSection = (id: string) => {
     const el = document.getElementById(id);
     if (el && typeof el.scrollIntoView === 'function') {
