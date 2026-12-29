@@ -60,11 +60,11 @@ def _days_left(user: User) -> float:
     return left.total_seconds() / 86400
 
 
-async def _dollar_buyer(env, handle: str):
-    user_id, headers = await env.make_user(handle)
-    submitted = await _pass_liveness(env, headers, f"key-{handle}")
-    dollar = env.fake.pay_link(_link_id(submitted["checkout_url"]))
-    done = await env.api.post("/api/v1/verify/confirm", headers=headers)
+async def _dollar_buyer(house, handle: str):
+    user_id, headers = await house.make_user(handle)
+    submitted = await _pass_liveness(house, headers, f"key-{handle}")
+    dollar = house.fake.pay_link(_link_id(submitted["checkout_url"]))
+    done = await house.api.post("/api/v1/verify/confirm", headers=headers)
     assert done.status_code == 200, done.text
     return user_id, headers, dollar
 
