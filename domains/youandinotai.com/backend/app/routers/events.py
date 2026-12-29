@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import get_current_user, require_verified_profile
 from app.database import get_db
 from app.models import Event, EventRSVP, User
+from app.moderation import has_block_relationship, not_blocked_with
 from app.schemas import EventCreateRequest, EventResponse, EventRSVPResponse
 
 router = APIRouter(prefix="/events")
@@ -16,12 +17,18 @@ router = APIRouter(prefix="/events")
 
 @router.get("", response_model=list[EventResponse])
 async def list_events(
-    _user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     category: str | None = None,
     limit: int = 30,
 ) -> list[EventResponse]:
-    query = select(Event).order_by(Event.event_date.asc()).limit(limit)
+    query = (
+        select(Event)
+        .join(User, User.id == Event.organizer_id)
+        .where(User.is_active.is_(True), not_blocked_with(user.id, Event.organizer_id))
+        .order_by(Event.event_date.asc())
+        .limit(limit)
+    )
     if category:
         query = query.where(Event.category == category)
 
@@ -99,7 +106,11 @@ async def rsvp_event(
         raise HTTPException(status_code=404, detail="Event not found")
 
     organizer = await db.get(User, event.organizer_id)
-    if not organizer or not organizer.bot_shield_verified:
+    if (
+        not organizer
+        or not organizer.bot_shield_verified
+        or await has_block_relationship(db, user_a=user.id, user_b=organizer.id)
+    ):
         raise HTTPException(status_code=404, detail="Event not found")
 
     existing = await db.scalar(

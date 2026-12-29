@@ -38,7 +38,7 @@ async def get_redis() -> redis.Redis:
             socket_timeout=5,
             retry_on_timeout=True,
         )
-        logger.info("Redis connection pool created", extra={"url": redis_url})
+        logger.info("Redis connection pool created")
     return _redis_pool
 
 

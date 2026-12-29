@@ -135,7 +135,6 @@ def _log_suitability_flags(request: Request, body: bytes, correlation_id: str) -
                     "correlation_id": correlation_id,
                     "flagged_keyword": keyword,
                     "client_ip": host,
-                    "content_preview": content[:100] if content else "",
                 },
             )
             break
@@ -426,6 +425,12 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
 async def validation_exception_handler(request: Request, exc: RequestValidationError):
     """Handler for request validation errors (422) to return standardized format."""
     correlation_id = getattr(request.state, "correlation_id", "unknown")
+    # Pydantic puts what the person typed in "input" and "ctx"; neither belongs in
+    # a log or a reply.
+    errors = [
+        {key: value for key, value in error.items() if key not in ("input", "ctx")}
+        for error in exc.errors()
+    ]
 
     logger.warning(
         "Validation error",
@@ -433,13 +438,13 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "correlation_id": correlation_id,
             "method": request.method,
             "path": request.url.path,
-            "errors": exc.errors(),
+            "errors": [
+                {"loc": error.get("loc"), "type": error.get("type")} for error in errors
+            ],
         },
     )
 
-    # exc.errors() can embed non-JSON-serializable objects (e.g. ValueError in
-    # a "ctx" key) — jsonable_encoder makes the payload safe to serialize.
-    safe_errors = jsonable_encoder(exc.errors())
+    safe_errors = jsonable_encoder(errors)
     payload = ErrorResponse(
         code=ErrorCode.VALIDATION_ERROR,
         message="Request validation failed",

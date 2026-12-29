@@ -18,6 +18,14 @@ def blocked_user_subquery(user_id: uuid.UUID):
     return select(UserBlock.blocker_id).where(UserBlock.blocked_id == user_id)
 
 
+def not_blocked_with(user_id: uuid.UUID, column):
+    """SQL condition: ``column`` is a member with no block either way."""
+    return and_(
+        column.notin_(blocked_by_user_subquery(user_id)),
+        column.notin_(blocked_user_subquery(user_id)),
+    )
+
+
 async def has_block_relationship(
     db: AsyncSession,
     *,

@@ -10,7 +10,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import get_current_user, require_verified_profile
 from app.database import get_db
 from app.models import Board, Comment, Post, SupportTicket, User
-from app.moderation import blocked_by_user_subquery, blocked_user_subquery
+from app.moderation import (
+    blocked_by_user_subquery,
+    blocked_user_subquery,
+    has_block_relationship,
+)
 from app.safety_cases import category_for, open_case, post_snapshot
 from app.schemas import (
     CommentCreateRequest,
@@ -206,6 +210,20 @@ async def create_post(
     )
 
 
+async def _require_visible_post(
+    db: AsyncSession, post_id: uuid.UUID, user: User
+) -> None:
+    """404 unless this member can see the post in the board's own list."""
+    post = await db.get(Post, post_id)
+    author = await db.get(User, post.author_id) if post else None
+    if (
+        not author
+        or not author.bot_shield_verified
+        or await has_block_relationship(db, user_a=user.id, user_b=author.id)
+    ):
+        raise HTTPException(status_code=404, detail="Post not found")
+
+
 @router.get("/{slug}/posts/{post_id}/comments", response_model=list[CommentResponse])
 async def list_comments(
     slug: str,
@@ -213,6 +231,7 @@ async def list_comments(
     user: User = Depends(require_verified_profile),
     db: AsyncSession = Depends(get_db),
 ) -> list[CommentResponse]:
+    await _require_visible_post(db, post_id, user)
     blocked_by_me = blocked_by_user_subquery(user.id)
     blocked_me = blocked_user_subquery(user.id)
     comments = (
@@ -254,13 +273,7 @@ async def create_comment(
     user: User = Depends(require_verified_profile),
     db: AsyncSession = Depends(get_db),
 ) -> CommentResponse:
-    post = await db.get(Post, post_id)
-    if not post:
-        raise HTTPException(status_code=404, detail="Post not found")
-
-    post_author = await db.get(User, post.author_id)
-    if not post_author or not post_author.bot_shield_verified:
-        raise HTTPException(status_code=404, detail="Post not found")
+    await _require_visible_post(db, post_id, user)
 
     comment = Comment(
         id=uuid.uuid4(),

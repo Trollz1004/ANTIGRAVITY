@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import datetime, timezone
+from itertools import combinations
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import and_, or_, select
@@ -10,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import require_verified_profile
 from app.database import get_db
 from app.models import DoubleDateAcceptance, DoubleDateSession, Match, Profile, User
+from app.moderation import has_block_relationship
 from app.schemas import (
     DoubleDateCoupleResponse,
     DoubleDateParticipantResponse,
@@ -41,6 +43,22 @@ async def _match_fully_verified(db: AsyncSession, match: Match) -> bool:
     for member_id in (match.user_a, match.user_b):
         member = await db.get(User, member_id)
         if not member or not member.bot_shield_verified:
+            return False
+    return True
+
+
+async def _couples_can_meet(
+    db: AsyncSession, match_a: Match | None, match_b: Match | None
+) -> bool:
+    """Both matches are active and verified, and nobody among them has a block."""
+    for match in (match_a, match_b):
+        if not match or match.status != "active":
+            return False
+        if not await _match_fully_verified(db, match):
+            return False
+    members = {match_a.user_a, match_a.user_b, match_b.user_a, match_b.user_b}
+    for one, two in combinations(members, 2):
+        if await has_block_relationship(db, user_a=one, user_b=two):
             return False
     return True
 
@@ -142,9 +160,7 @@ async def propose_double_date(
             status_code=403, detail="You must belong to one of the couples"
         )
 
-    if not await _match_fully_verified(db, match_a) or not await _match_fully_verified(
-        db, match_b
-    ):
+    if not await _couples_can_meet(db, match_a, match_b):
         raise HTTPException(
             status_code=403,
             detail="Both members of each couple must be verified for a double date",
@@ -230,9 +246,7 @@ async def list_double_dates(
     for session in sessions:
         match_a = await db.get(Match, session.match_a_id)
         match_b = await db.get(Match, session.match_b_id)
-        if not await _match_fully_verified(
-            db, match_a
-        ) or not await _match_fully_verified(db, match_b):
+        if not await _couples_can_meet(db, match_a, match_b):
             continue
         results.append(await _serialize_session(db, session))
     return results
@@ -300,9 +314,7 @@ async def accept_double_date(
 
     match_a = await db.get(Match, session.match_a_id)
     match_b = await db.get(Match, session.match_b_id)
-    if not await _match_fully_verified(db, match_a) or not await _match_fully_verified(
-        db, match_b
-    ):
+    if not await _couples_can_meet(db, match_a, match_b):
         raise HTTPException(
             status_code=403,
             detail="Both members of each couple must be verified for a double date",
@@ -351,9 +363,7 @@ async def decline_double_date(
     # that participant's name/photo via _serialize_session.
     match_a = await db.get(Match, session.match_a_id)
     match_b = await db.get(Match, session.match_b_id)
-    if not await _match_fully_verified(db, match_a) or not await _match_fully_verified(
-        db, match_b
-    ):
+    if not await _couples_can_meet(db, match_a, match_b):
         accepted_match_ids = (
             await db.scalars(
                 select(DoubleDateAcceptance.match_id).where(
