@@ -36,92 +36,73 @@ EXPORTS_DIR = "exports"
 os.makedirs(EXPORTS_DIR, exist_ok=True)
 
 
-async def _delete_account(db, log: DataPrivacyLog) -> None:
-    """Delete one member. The request row goes with the member's row."""
-    user_id = log.user_id
-    log.status = "completed"
-    await db.flush()
-
-    # Clear direct dependencies first
-    await db.execute(delete(Message).where(Message.sender_id == user_id))
-    await db.execute(delete(VideoCall).where(VideoCall.initiator_id == user_id))
-    await db.execute(delete(VolunteerSignup).where(VolunteerSignup.user_id == user_id))
-    await db.execute(delete(EventRSVP).where(EventRSVP.user_id == user_id))
-    await db.execute(delete(Swipe).where(Swipe.user_id == user_id))
-    await db.execute(delete(Post).where(Post.author_id == user_id))
-    await db.execute(delete(Comment).where(Comment.author_id == user_id))
-    await db.execute(
-        delete(VerificationEvent).where(VerificationEvent.user_id == user_id)
-    )
-
-    # Double date cascade
-    match_ids_query = select(Match.id).where(
-        (Match.user_a == user_id) | (Match.user_b == user_id)
-    )
-    match_ids = (await db.scalars(match_ids_query)).all()
-
-    if match_ids:
-        await db.execute(
-            delete(DoubleDateAcceptance).where(
-                DoubleDateAcceptance.match_id.in_(match_ids)
-            )
-        )
-        await db.execute(
-            delete(DoubleDateSession).where(
-                (DoubleDateSession.match_a_id.in_(match_ids))
-                | (DoubleDateSession.match_b_id.in_(match_ids))
-            )
-        )
-        await db.execute(delete(Match).where(Match.id.in_(match_ids)))
-
-    await db.execute(delete(Event).where(Event.organizer_id == user_id))
-    await db.execute(delete(Profile).where(Profile.user_id == user_id))
-    await db.execute(delete(User).where(User.id == user_id))
-
-
 async def purge_deleted_accounts():
-    """Permanent deletion of accounts marked for deletion > 30 days ago.
-
-    Each account is its own transaction, so one that fails stays pending for
-    the next night and does not hold back the others.
-    """
+    """Permanent deletion of accounts marked for deletion > 30 days ago."""
     now = datetime.now(timezone.utc)
 
     async with SessionLocal() as db:
-        log_ids = (
-            await db.scalars(
-                select(DataPrivacyLog.id).where(
-                    DataPrivacyLog.action == "delete_requested",
-                    DataPrivacyLog.status == "pending",
-                    DataPrivacyLog.scheduled_for.is_not(None),
-                    DataPrivacyLog.scheduled_for <= now,
-                )
+        query = select(DataPrivacyLog).where(
+            DataPrivacyLog.action == "delete_requested",
+            DataPrivacyLog.status == "pending",
+            DataPrivacyLog.scheduled_for.is_not(None),
+            DataPrivacyLog.scheduled_for <= now,
+        )
+        logs = (await db.scalars(query)).all()
+
+        if not logs:
+            return
+
+        logger.info(f"Purging {len(logs)} accounts scheduled for deletion.")
+
+        for log in logs:
+            user_id = log.user_id
+
+            if await must_keep_account(db, user_id):
+                # Stays pending, so the deletion runs once the hold ends.
+                logger.info("Account deletion waits for a safety record hold.")
+                continue
+
+            # Clear direct dependencies first
+            await db.execute(delete(Message).where(Message.sender_id == user_id))
+            await db.execute(delete(VideoCall).where(VideoCall.initiator_id == user_id))
+            await db.execute(
+                delete(VolunteerSignup).where(VolunteerSignup.user_id == user_id)
             )
-        ).all()
+            await db.execute(delete(EventRSVP).where(EventRSVP.user_id == user_id))
+            await db.execute(delete(Swipe).where(Swipe.user_id == user_id))
+            await db.execute(delete(Post).where(Post.author_id == user_id))
+            await db.execute(delete(Comment).where(Comment.author_id == user_id))
+            await db.execute(
+                delete(VerificationEvent).where(VerificationEvent.user_id == user_id)
+            )
 
-    if not log_ids:
-        return
+            # Double date cascade
+            match_ids_query = select(Match.id).where(
+                (Match.user_a == user_id) | (Match.user_b == user_id)
+            )
+            match_ids = (await db.scalars(match_ids_query)).all()
 
-    logger.info(f"Purging {len(log_ids)} accounts scheduled for deletion.")
-
-    for log_id in log_ids:
-        async with SessionLocal() as db:
-            try:
-                log = await db.get(DataPrivacyLog, log_id)
-                if log is None or log.status != "pending":
-                    continue
-                if await must_keep_account(db, log.user_id):
-                    # Stays pending, so the deletion runs once the hold ends.
-                    logger.info("Account deletion waits for a safety record hold.")
-                    continue
-                await _delete_account(db, log)
-                await db.commit()
-            except Exception as exc:
-                await db.rollback()
-                logger.error(
-                    "Account deletion failed; it is tried again tomorrow: %s",
-                    type(exc).__name__,
+            if match_ids:
+                await db.execute(
+                    delete(DoubleDateAcceptance).where(
+                        DoubleDateAcceptance.match_id.in_(match_ids)
+                    )
                 )
+                await db.execute(
+                    delete(DoubleDateSession).where(
+                        (DoubleDateSession.match_a_id.in_(match_ids))
+                        | (DoubleDateSession.match_b_id.in_(match_ids))
+                    )
+                )
+                await db.execute(delete(Match).where(Match.id.in_(match_ids)))
+
+            await db.execute(delete(Event).where(Event.organizer_id == user_id))
+            await db.execute(delete(Profile).where(Profile.user_id == user_id))
+            await db.execute(delete(User).where(User.id == user_id))
+
+            log.status = "completed"
+
+        await db.commit()
 
 
 async def process_data_exports():

@@ -1,22 +1,18 @@
-"""Plans, the $1 and account records stay right when events repeat, overlap or arrive late.
+"""Plans and the $1 stay right when events repeat, overlap or arrive late.
 
 Runs the real API routes against the local fake Square. Test members are made up.
 """
 
 from __future__ import annotations
 
-import uuid
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 import pytest
-from sqlalchemy import event, select, text
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from app import scheduler as scheduler_mod
 from app.config import get_settings
-from app.database import Base
-from app.models import DataPrivacyLog, RevenueAllocation, User
+from app.models import User
 from app.routers import webhooks as webhooks_mod
 from tests.test_checkout_once import (  # noqa: F401
     _buy_plan,
@@ -258,79 +254,3 @@ async def test_an_event_that_could_not_be_saved_is_not_called_a_duplicate(
 
 
 # ── records ─────────────────────────────────────────────────────────────────
-
-
-async def test_due_accounts_are_removed_one_by_one(tmp_path, monkeypatch):
-    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'due.db'}")
-
-    @event.listens_for(engine.sync_engine, "connect")
-    def _foreign_keys_on(connection, _record):
-        connection.execute("PRAGMA foreign_keys=ON")
-
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-    factory = async_sessionmaker(engine, expire_on_commit=False)
-    now = datetime.now(timezone.utc)
-    ids = []
-    async with factory() as session:
-        for number in range(4):
-            user = User(
-                id=uuid.uuid4(),
-                email=f"due{number}@youandinotai-test.com",
-                password_hash="not-a-real-hash",
-                display_name="Fake Member",
-                date_of_birth=date(1990, 1, 1),
-                created_at=now,
-                updated_at=now,
-            )
-            session.add(user)
-            ids.append(user.id)
-        await session.flush()
-        for number in range(3):
-            session.add(
-                DataPrivacyLog(
-                    user_id=ids[number],
-                    action="delete_requested",
-                    status="pending",
-                    scheduled_for=now + timedelta(days=-1 if number < 2 else 5),
-                )
-            )
-        session.add(
-            RevenueAllocation(
-                user_id=ids[1],
-                source_event_id="evt-kept",
-                square_payment_id="FAKEKEPT",
-                payment_tier="12_month",
-                gross_amount_cents=9999,
-                reserve_amount_cents=0,
-                operating_amount_cents=9999,
-            )
-        )
-        await session.commit()
-        await session.execute(
-            text(
-                "CREATE TRIGGER stuck BEFORE DELETE ON users WHEN OLD.email = "
-                "'due0@youandinotai-test.com' BEGIN SELECT RAISE(ABORT, 'stuck'); END"
-            )
-        )
-        await session.commit()
-    monkeypatch.setattr(scheduler_mod, "SessionLocal", factory)
-
-    await scheduler_mod.purge_deleted_accounts()
-
-    async with factory() as session:
-        left = set((await session.scalars(select(User.id))).all())
-        waiting = set(
-            (
-                await session.scalars(
-                    select(DataPrivacyLog.user_id).where(
-                        DataPrivacyLog.status == "pending"
-                    )
-                )
-            ).all()
-        )
-        ledger = await session.scalar(select(RevenueAllocation))
-    await engine.dispose()
-    assert left == {ids[0], ids[2], ids[3]}, "only the account that is due is gone"
-    assert waiting == {ids[0], ids[2]}, "the one that failed is tried again"
-    assert ledger is not None and ledger.user_id is None

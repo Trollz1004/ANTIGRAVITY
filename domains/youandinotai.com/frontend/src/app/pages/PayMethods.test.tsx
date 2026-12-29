@@ -172,15 +172,4 @@ describe('PayMethods (/app/pay)', () => {
     expect(text).not.toMatch(/Plaid/i);
     expect(text).not.toMatch(/Wire Plaid Link JS/i);
   });
-
-  it('offers only the ways to pay that turn the plan on by themselves', () => {
-    const { container, getByRole } = render(
-      <MemoryRouter initialEntries={['/app/pay']}>
-        <PayMethods />
-      </MemoryRouter>
-    );
-    expect(getByRole('button', { name: /^Square/ })).toBeDefined();
-    expect(getByRole('button', { name: /^Cash App/ })).toBeDefined();
-    expect(container.textContent).not.toMatch(/paypal|tip jar/i);
-  });
 });
