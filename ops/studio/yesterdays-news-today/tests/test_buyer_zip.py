@@ -85,10 +85,26 @@ class BuyerZip(unittest.TestCase):
             Path(home, "show.json").write_text(json.dumps({"name": "Cedar Street", "feeds": [feed]}))
             r = self.run_app(home, "--date", "2026-12-29")
             self.assertEqual(r.returncode, 2, r.stderr)
-            self.assertIn("Cedar Street 1.1.0: run day 2026-12-29", r.stdout)
+            self.assertIn("Cedar Street 1.1.1: run day 2026-12-29", r.stdout)
             self.assertIn("Step: hooks", r.stdout)
-            self.assertIn("Nowhere: it could not be reached", r.stdout)
+            self.assertIn("Nowhere: it could not be reached. Check the address", r.stdout)
+            self.assertNotIn("Error)", r.stdout)
             self.assertNotIn("studio", r.stdout.lower())
+
+    def test_a_second_run_the_same_day_says_how_to_make_it_again(self):
+        with tempfile.TemporaryDirectory() as home:
+            feed = {"name": "Nowhere", "url": "https://nowhere.invalid/feed/", "permission": True}
+            Path(home, "show.json").write_text(json.dumps({"name": "Cedar Street", "days": 7, "feeds": [feed]}))
+            out = Path(home, "out", "2026-12-29")
+            out.mkdir(parents=True)
+            (out / "READY.txt").write_text("done")
+            r = self.run_app(home, "--date", "2026-12-29")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("add --force", r.stdout)
+            r = self.run_app(home, "--date", "2026-12-29", "--force")
+            self.assertIn("Nowhere: it could not be reached", r.stdout)
+            self.assertIn("dated 2026-12-22 to 2026-12-28", r.stdout)
+        self.assertIn("run_daily.py --force", (self.home / "START-HERE.txt").read_text(encoding="utf-8"))
 
 
 class Progress(unittest.TestCase):

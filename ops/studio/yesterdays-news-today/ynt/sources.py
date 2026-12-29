@@ -143,7 +143,7 @@ def _get(url: str, fetcher) -> tuple[bytes, str]:
     except urllib.error.HTTPError as exc:
         raise SourceProblem(f"it did not answer (error {exc.code})") from None
     except (OSError, ValueError) as exc:
-        raise SourceProblem(f"it could not be reached ({type(exc).__name__})") from None
+        raise SourceProblem(f"it could not be reached. Check the address and your internet connection") from None
 
 
 # ---------- stories already used ----------

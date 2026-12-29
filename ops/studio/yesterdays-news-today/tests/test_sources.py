@@ -185,6 +185,16 @@ class Mix(unittest.TestCase):
         self.assertIn("https://example.com/tunnel", got["story_urls"])
 
 
+class Openings(unittest.TestCase):
+    def test_a_first_line_that_points_at_something_unheard_is_passed_over(self):
+        rec = {"source": "My Site", "title": "New boat ramp opens on the lake", "summary": LONG}
+        for lean in ("After all these achievements, the town crew is ready to open the ramp in spring.",
+                     "With this work done, the town crew is ready to open the ramp in the spring."):
+            self.assertEqual(script._lead_sentences({**rec, "summary": lean, "source_text": lean}, None), [])
+        fine = "After a long winter, the town crew is ready to open the ramp in the spring."
+        self.assertEqual(script._lead_sentences({**rec, "summary": fine, "source_text": fine}, None), [fine])
+
+
 class Paths(unittest.TestCase):
     def test_a_show_folder_that_is_or_holds_the_user_folder_hides_the_name_too(self):
         from ynt.paths import shown

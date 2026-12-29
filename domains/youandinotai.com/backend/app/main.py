@@ -66,6 +66,7 @@ from app.routers import (
     rate_limits,
     safety,
     safety_cases,
+    shop,
     support,
     swipe,
     uploads,
@@ -496,6 +497,7 @@ app.include_router(privacy.router, prefix="/api/v1", tags=["privacy"])
 app.include_router(safety.router, prefix="/api/v1", tags=["safety"])
 app.include_router(safety_cases.router, prefix="/api/v1", tags=["safety"])
 app.include_router(support.router, prefix="/api/v1", tags=["support"])
+app.include_router(shop.router, prefix="/api/v1", tags=["shop"])
 app.include_router(video.router, prefix="/api/v1", tags=["video"])
 app.include_router(video_rooms.router, prefix="/api/v1", tags=["video-rooms"])
 app.include_router(double_dates.router, prefix="/api/v1", tags=["double-dates"])
