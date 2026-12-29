@@ -11,6 +11,7 @@ import httpx
 
 from app.config import Settings
 from app.models import SupportTicket, User
+from app.telegram import send_telegram
 
 logger = logging.getLogger(__name__)
 
@@ -411,6 +412,9 @@ async def generate_support_decision(
 
 
 def _support_ticket_alert_message(*, ticket: SupportTicket, user: User) -> str:
+    if ticket.category == "safety":
+        # Who wrote and what they said stay in the app.
+        return f"New safety ticket\nTicket: {ticket.id}\nRead it in the app."
     return "\n".join(
         [
             "New support ticket",
@@ -425,36 +429,10 @@ def _support_ticket_alert_message(*, ticket: SupportTicket, user: User) -> str:
 
 
 async def _send_telegram_support_alert(*, message: str, settings: Settings) -> bool:
-    token = str(settings.telegram_bot_token or "").strip()
-    chat_id = str(settings.telegram_chat_id or "").strip()
-    if not token or not chat_id:
-        logger.info(
-            "Skipping support ticket Telegram alert; Telegram is not configured."
-        )
-        return False
-
-    try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.post(
-                f"https://api.telegram.org/bot{token}/sendMessage",
-                json={
-                    "chat_id": chat_id,
-                    "text": message,
-                },
-            )
-        if response.is_error:
-            logger.warning(
-                "Support ticket Telegram alert failed with status %s",
-                response.status_code,
-            )
-            return False
-    except httpx.HTTPError as exc:
-        logger.warning(
-            "Support ticket Telegram alert failed: %s", exc.__class__.__name__
-        )
-        return False
-
-    return True
+    failure = await send_telegram(message, settings)
+    if failure:
+        logger.warning("Support ticket Telegram alert not sent: %s", failure)
+    return not failure
 
 
 async def _send_whatsapp_support_alert(*, message: str, settings: Settings) -> bool:

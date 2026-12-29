@@ -212,6 +212,7 @@ async def health_check(db: AsyncSession = Depends(get_db)) -> HealthResponse:
         user_count=user_count,
         mail=_mail_status(),
         bookingMail=booking_mail.last_result,
+        bookingTelegram=booking_mail.last_telegram_result,
         safetyAlerts=safety_alerts.last_result,
         missingEnvCount=len(env_light["missingEnv"]),
         nodeLight=env_light["nodeLight"],

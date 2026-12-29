@@ -287,6 +287,8 @@ class HealthResponse(BaseModel):
     mail: Literal["on", "off"] = "off"
     # Last booking email pass: "ok", or why it did not send.
     bookingMail: str = "not run yet"
+    # The same for the Telegram notice about each new booking.
+    bookingTelegram: str = "not run yet"
     # Last safety alert pass, in the same form.
     safetyAlerts: str = "not run yet"
     # Public route: count and light only. Setting names go to the startup log.

@@ -9,7 +9,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user
-from app.config import get_settings
 from app.database import get_db
 from app.models import SupportTicket, User, UserBlock, UserReport
 from app.moderation import close_active_matches_for_block
@@ -21,7 +20,6 @@ from app.schemas import (
     UserReportRequest,
     UserReportResponse,
 )
-from app.support_service import notify_support_ticket
 
 router = APIRouter(prefix="/safety")
 
@@ -203,8 +201,6 @@ async def report_user(
     await db.commit()
     await db.refresh(report)
     await db.refresh(ticket)
-
-    await notify_support_ticket(ticket=ticket, user=user, settings=get_settings())
 
     return UserReportResponse(
         status="reported",

@@ -405,6 +405,7 @@ class TestAlertDelivery:
         settings = _settings(telegram_bot_token="tok", telegram_chat_id="chat")
 
         ok_response = MagicMock(is_error=False)
+        ok_response.json.return_value = {"ok": True}
         client = AsyncMock()
         client.post = AsyncMock(return_value=ok_response)
         client.__aenter__ = AsyncMock(return_value=client)

@@ -196,6 +196,7 @@ def setup_scheduler():
     scheduler.add_job(process_data_exports, "interval", hours=1)
     scheduler.add_job(webhook_retry.scheduled_retry_task, "interval", minutes=1)
     scheduler.add_job(booking_mail.email_new_bookings, "interval", minutes=1)
+    scheduler.add_job(booking_mail.telegram_new_bookings, "interval", minutes=1)
     scheduler.add_job(safety_alerts.send_safety_alerts, "interval", minutes=1)
     scheduler.start()
     logger.info("Background scheduler started.")

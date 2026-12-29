@@ -1,10 +1,11 @@
-"""Email the owner about onlinerecycle.net bookings that nobody was told about.
+"""Email and message the owner about onlinerecycle.net bookings that nobody was told about.
 
 The domains server and this API run on the same PC from the same checkout. The
 domains server saves every booking to data/ewaste-intake/bookings.jsonl, but it
 has no mail login. This API does, so it reads that file and sends the notice.
 Booking IDs that were emailed go in emailed.json beside it. The domains server
 reads that file, so /health stops counting them as unnotified.
+Telegram keeps its own list, telegramed.json, so neither holds the other up.
 """
 
 import asyncio
@@ -13,6 +14,7 @@ import json
 import logging
 import os
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from app.config import get_settings
@@ -22,6 +24,7 @@ from app.email_service import (
     _smtp_is_configured,
     _waitlist_operator_recipients,
 )
+from app.telegram import send_telegram
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +36,17 @@ RETRY_SECONDS = 15 * 60
 # Result of the last pass, shown on /health as bookingMail. Never customer data.
 last_result = "not run yet"
 _next_try = 0.0
+
+TELEGRAM_LIST = "telegramed.json"
+# Sent once by the running server, so the owner sees that its alerts arrive.
+ALERTS_ON = (
+    "Alerts from youandinotai.com are on. Safety reports and new pickup "
+    "bookings will arrive here."
+)
+# Older bookings are not news: without this, turning Telegram on would send them all.
+TELEGRAM_MAX_AGE = timedelta(days=2)
+last_telegram_result = "not run yet"
+_next_telegram_try = 0.0
 
 FIELDS = (
     ("Name", "fullName"),
@@ -61,17 +75,17 @@ def bookings_dir() -> Path:
     return root / "data" / "ewaste-intake"
 
 
-def read_emailed(folder: Path) -> list[str]:
-    path = folder / "emailed.json"
+def read_emailed(folder: Path, name: str = "emailed.json") -> list[str]:
+    path = folder / name
     if not path.is_file():
         return []
     return [str(item) for item in json.loads(path.read_text(encoding="utf-8"))]
 
 
-def write_emailed(folder: Path, ids: list[str]) -> None:
-    temp = folder / "emailed.json.tmp"
+def write_emailed(folder: Path, ids: list[str], name: str = "emailed.json") -> None:
+    temp = folder / f"{name}.tmp"
     temp.write_text(json.dumps(ids), encoding="utf-8")
-    temp.replace(folder / "emailed.json")
+    temp.replace(folder / name)
 
 
 def read_unsent(folder: Path, emailed: list[str]) -> list[dict]:
@@ -93,7 +107,8 @@ def read_unsent(folder: Path, emailed: list[str]) -> list[dict]:
     return unsent
 
 
-def build_notice(booking: dict, settings):
+def notice_parts(booking: dict) -> tuple[str, str, list[tuple[str, str]]]:
+    """The kind of booking, a one-line title, and every filled-in field."""
     kind = {"pickup": "Pickup", "mailin": "Mail-in"}.get(
         str(booking.get("serviceType")), "Drop-off"
     )
@@ -106,6 +121,11 @@ def build_notice(booking: dict, settings):
         for label, key in FIELDS
         if str(booking.get(key) or "").strip()
     ]
+    return kind, f"NEW {kind.upper()} BOOKING {when}".strip(), rows
+
+
+def build_notice(booking: dict, settings):
+    kind, title, rows = notice_parts(booking)
     body = "".join(
         f"<p style='margin:0 0 12px'><b>{html.escape(label)}</b><br>{html.escape(value)}</p>"
         for label, value in rows
@@ -115,7 +135,7 @@ def build_notice(booking: dict, settings):
         recipients.append(OWNER_INBOX)
     return _build_email_message(
         recipients=recipients,
-        subject=f"NEW {kind.upper()} BOOKING {when}".strip(),
+        subject=title,
         text_body="\n".join(f"{label}: {value}" for label, value in rows),
         html_body=(
             "<div style='font:20px/1.4 Arial,sans-serif;color:#000;background:#fff'>"
@@ -159,4 +179,49 @@ async def email_new_bookings() -> int:
     last_result = f"failed: {failure}" if failure else "ok"
     if sent:
         logger.info("Booking emails sent: %d", sent)
+    return sent
+
+
+def _is_recent(booking: dict) -> bool:
+    try:
+        made = datetime.fromisoformat(str(booking.get("createdAt")))
+    except ValueError:
+        return False
+    if made.tzinfo is None:
+        made = made.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc) - made < TELEGRAM_MAX_AGE
+
+
+async def telegram_new_bookings() -> int:
+    """Send one Telegram message per new booking. Returns how many went."""
+    global last_telegram_result, _next_telegram_try
+    if time.monotonic() < _next_telegram_try:
+        return 0
+    settings = get_settings()
+    folder = bookings_dir()
+    sent = 0
+    failure = ""
+    try:
+        told = read_emailed(folder, TELEGRAM_LIST)
+        if folder.is_dir() and "alerts-on" not in told:
+            failure = await send_telegram(ALERTS_ON, settings)
+            if not failure:
+                told.append("alerts-on")
+                write_emailed(folder, told, TELEGRAM_LIST)
+        waiting = [b for b in read_unsent(folder, told) if _is_recent(b)]
+        for booking in waiting[: 0 if failure else MAX_PER_PASS]:
+            _kind, title, rows = notice_parts(booking)
+            text = "\n".join([title, *(f"{label}: {value}" for label, value in rows)])
+            failure = await send_telegram(text, settings)
+            if failure:
+                break
+            told.append(booking["bookingId"])
+            write_emailed(folder, told, TELEGRAM_LIST)
+            sent += 1
+    except Exception as exc:  # retried on a later pass
+        failure = f"failed: {type(exc).__name__}"
+    if failure:
+        _next_telegram_try = time.monotonic() + RETRY_SECONDS
+        logger.error("Booking Telegram message not sent: %s", failure)
+    last_telegram_result = failure or "ok"
     return sent

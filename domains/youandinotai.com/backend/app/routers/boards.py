@@ -8,7 +8,6 @@ from sqlalchemy import case, event, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user, require_verified_profile
-from app.config import get_settings
 from app.database import get_db
 from app.models import Board, Comment, Post, SupportTicket, User
 from app.moderation import blocked_by_user_subquery, blocked_user_subquery
@@ -20,7 +19,6 @@ from app.schemas import (
     PostReportRequest,
     PostResponse,
 )
-from app.support_service import notify_support_ticket
 
 router = APIRouter(prefix="/boards")
 
@@ -333,6 +331,5 @@ async def report_post(
     )
     await db.commit()
     await db.refresh(ticket)
-    await notify_support_ticket(ticket=ticket, user=user, settings=get_settings())
 
     return {"status": "reported", "post_id": str(post_id)}
