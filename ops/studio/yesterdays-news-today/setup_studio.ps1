@@ -1,5 +1,5 @@
 <#
-Yesterday's News Today: one-time studio setup on the render node (STUDIO-4070TI).
+Yesterday's News Today: one-time setup.
 Safe to run again: it skips what is already in place and repairs what is missing.
 
   powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File setup_studio.ps1 -Apply
@@ -60,16 +60,18 @@ $python = @(Find-Python312)
 $ffmpeg = Find-Tool 'ffmpeg.exe'
 $ffprobe = Find-Tool 'ffprobe.exe'
 $missing = @()
+# These options put 3.12 beside any other Python and leave the default Python, PATH and launcher alone.
+$getPython = 'winget install --exact --id Python.Python.3.12 --override "/passive InstallAllUsers=0 PrependPath=0 Include_launcher=0 AssociateFiles=0 Shortcuts=0"'
 if ($python.Count -eq 0 -and -not (Test-Path -LiteralPath $py -PathType Leaf)) {
-    $missing += '  Python 3.12 (a newer Python does not replace it):  winget install --exact --id Python.Python.3.12 --scope user'
+    $missing += '  Python 3.12 (a newer Python does not replace it):', "    $getPython"
 }
 if (-not $ffmpeg -or -not $ffprobe) {
-    $missing += '  ffmpeg:  winget install --exact --id Gyan.FFmpeg'
+    $missing += '  ffmpeg:', '    winget install --exact --id Gyan.FFmpeg'
 }
 if ($missing.Count -gt 0) {
     Say 'Setup needs these free programs first. Nothing was changed.'
     $missing | ForEach-Object { Write-Output $_ }
-    Write-Output '  Then close this window, open a new one and run setup again.'
+    Write-Output '  Paste in each winget line above, wait for it to finish, then run setup again.'
     exit 1
 }
 # Release assets are immutable, so the voice model files are pinned by SHA-256.
@@ -136,6 +138,7 @@ foreach ($d in $downloads) {
 }
 
 Say "fetching the faster-whisper small.en model"
+$env:HF_HUB_DISABLE_SYMLINKS_WARNING = '1'
 $whisperDir = Join-Path $StudioHome 'models\whisper\small.en'
 & $py -c "import sys; from faster_whisper import download_model; download_model('small.en', output_dir=sys.argv[1])" $whisperDir
 if ($LASTEXITCODE -ne 0) { throw "whisper model download failed" }

@@ -2,6 +2,8 @@
 
 **Making your own show? Go to [START-HERE.md](START-HERE.md).** This page is the long version, with notes about our own studio.
 
+`python build_buyer_zip.py --out <folder>` packs the copy a buyer gets. It stops if a private name is inside. `--final` makes the copy to sell, and is refused while `buyer/LICENSE.txt` is a draft.
+
 Each morning this tries to make one finished vertical video from yesterday's checked news stories, on the studio node STUDIO-4070TI, and a task on the T5500 copies each finished day to `%USERPROFILE%\Videos\yesterdays-news-today\<run day>\` for Josh to look over and post himself. While NASA is the only cleared source, a weekday's stories should usually end in a finished video and a weekend's or holiday's should usually end in `FAILED.txt`, because NASA publishes too little on those days (see "How a day is made"). Nothing in it ever uploads or posts anything.
 
 ## What Josh gets

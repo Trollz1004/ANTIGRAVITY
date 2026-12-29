@@ -19,6 +19,7 @@ from . import hooks as hk
 from .script import (MAX_SECONDS, build_description, build_title, draft_claude, draft_template,
                      fixed_seconds, gate_public_text, gate_script, load_script, next_speed, segments_of,
                      stories_for_model, total_words)
+from .edition import BUYER
 from .show import SHOW as CONFIG
 from .text import load_guard_regex
 
@@ -60,7 +61,7 @@ def _write(path: Path, text: str) -> None:
 
 
 def file_sha256(path: Path) -> str:
-    """SHA-256 of a file, lower-case hex. The copy on the T5500 is checked against it."""
+    """SHA-256 of a file, lower-case hex. A copy can be checked against it."""
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
@@ -132,7 +133,7 @@ def _check_times(segs, cues=(), settle: float = 0.35, fps: int = 30) -> list[flo
     return out
 
 
-def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: Path,
+def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log_path: Path,
         script_file: Path | None = None, force: bool = False, out_dir: Path | None = None) -> int:
     out = out_dir or home / "out" / run_day.isoformat()
     work = (out_dir.parent / f"{out_dir.name}-work") if out_dir else home / "work" / run_day.isoformat()
@@ -148,13 +149,13 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
     out.mkdir(parents=True, exist_ok=True)
     work.mkdir(parents=True, exist_ok=True)
     setup_logging(log_path)
-    log.info("%s %s: run day %s, stories from %s, studio %s", CONFIG.name, __version__, run_day, story_day, home)
+    log.info("%s %s: run day %s, stories from %s, folder %s", CONFIG.name, __version__, run_day, story_day, home)
     step = "start"
     t0 = time.time()
     try:
         step = "wording guard"
         try:
-            guard = load_guard_regex(guard_file)
+            guard = load_guard_regex(guard_file) if guard_file else None
         except (OSError, ValueError) as exc:
             raise StepFailed(step, f"the house wording list could not be read ({exc}), so nothing is voiced")
 
@@ -181,7 +182,8 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
         else:
             # A feed-only source's stories never reach the model; the template reads them word for word.
             first = stories_for_model(stories)
-            script = draft_claude(first, story_day, work, log=log.info) if len(first) >= 2 else None
+            # The buyer's copy uses no AI account, theirs or anyone's: always the plain template.
+            script = draft_claude(first, story_day, work, log=log.info) if len(first) >= 2 and not BUYER else None
             if script:
                 # The draft covers one story per label; every line must rest on its own source sentence.
                 problems = gate_script(script, first[:len(script["labels"])], story_day, guard)

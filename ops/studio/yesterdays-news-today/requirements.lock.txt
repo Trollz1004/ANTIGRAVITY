@@ -1,5 +1,5 @@
-# Exact packages in the studio venv on STUDIO-4070TI (Python 3.12.10) when the first episode was made,
-# 2026-12-04. Install with:  venv\Scripts\python.exe -m pip install -r requirements.lock.txt
+# Exact packages (Python 3.12.10 on Windows) when the first episode was made,
+# 2026-12-04. setup installs these in the buyer's copy
 anyio==4.16.0
 attrs==26.1.0
 av==19.0.2

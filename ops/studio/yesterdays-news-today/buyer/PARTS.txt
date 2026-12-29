@@ -1,0 +1,16 @@
+FREE PARTS THIS USES
+
+None of these are inside this download. Setup, or you, get them from the people who made them. Each one keeps its own license.
+
+Python 3.12                      PSF License            python.org
+ffmpeg (Gyan.dev build)          GPL v3                 gyan.dev/ffmpeg
+Kokoro-82M voice                 Apache 2.0             huggingface.co/hexgrad/Kokoro-82M
+kokoro-onnx                      MIT                    github.com/thewh1teagle/kokoro-onnx
+phonemizer                       GPL v3                 github.com/bootphon/phonemizer
+eSpeak NG                        GPL v3                 github.com/espeak-ng/espeak-ng
+faster-whisper                   MIT                    github.com/SYSTRAN/faster-whisper
+Whisper small.en model           MIT                    huggingface.co/Systran/faster-whisper-small.en
+Space Grotesk font               SIL Open Font License  github.com/google/fonts
+IBM Plex Sans font               SIL Open Font License  github.com/google/fonts
+
+app\requirements.txt lists every Python package by name and version.

@@ -76,4 +76,10 @@ def load(home: str | None) -> Show:
     return Show(DEFAULT_NAME, heading_lines(DEFAULT_NAME), " ".join("#" + t for t in DEFAULT_TAGS), None)
 
 
+def need_own_show(home: Path) -> None:
+    """The buyer's copy has no show of its own, so it never makes one under somebody else's name."""
+    if not (Path(home) / "show.json").exists():
+        raise ValueError(f"There is no show.json in {home}. Make it first: see step 3 in START-HERE.txt.")
+
+
 SHOW = load(os.environ.get("YNT_HOME"))
