@@ -363,7 +363,7 @@ export function createBrainServer(config: BrainConfig, state: BrainStateStore, a
         action_type: z.string().min(1),
         path: z.string().min(1),
         summary: z.string().min(1),
-        metadata: z.record(z.unknown()).optional(),
+        metadata: z.record(z.string(), z.unknown()).optional(),
       }),
     },
     async ({ session_id, action_type, path: actionPath, summary, metadata }) => {
