@@ -1519,9 +1519,27 @@ p {
   }
 }
 
-@media (max-width: 1580px) {
+@media (max-width: 1720px) {
   .header-right .status-pill,
   .contact-subline {
+    display: none;
+  }
+}
+
+/* Small laptops: keep the phone number on the screen. */
+@media (min-width: 1121px) and (max-width: 1400px) {
+  .top-nav {
+    gap: 0;
+  }
+
+  .contact-info {
+    font-size: 0;
+  }
+
+  .top-nav a[href='/#overview'],
+  .top-nav a[href='#overview'],
+  .top-nav a[href='/#how-it-works'],
+  .top-nav a[href='#how-it-works'] {
     display: none;
   }
 }
