@@ -40,6 +40,7 @@ os.environ.setdefault(
     "http://testserver/api/v1/webhooks/square-booking",
 )
 os.environ.setdefault("CORS_ORIGINS", "http://testserver")
+os.environ["UPLOADS_ENABLED"] = "true"
 # No test may use a real Square account. A token or location from the shell or
 # a local .env file would point the payment tests at the live seller, so both
 # are blanked before the settings load. Tests that need Square set fake values

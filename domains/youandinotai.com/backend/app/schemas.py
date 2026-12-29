@@ -3,7 +3,7 @@
 import re
 import uuid
 from datetime import date, datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
@@ -221,6 +221,11 @@ class UserReportRequest(BaseModel):
     reason: str = Field(min_length=1, max_length=100)
     details: str | None = Field(None, max_length=1000)
     source: Literal["profile", "chat", "match", "board", "other"] = "profile"
+    incidentDate: str | None = Field(None, max_length=20)
+    urgency: Literal["low", "medium", "high"] | None = None
+    context: dict[Annotated[str, Field(max_length=40)], bool] = Field(
+        default_factory=dict, max_length=10
+    )
 
 
 class UserReportResponse(BaseModel):
@@ -282,6 +287,8 @@ class HealthResponse(BaseModel):
     mail: Literal["on", "off"] = "off"
     # Last booking email pass: "ok", or why it did not send.
     bookingMail: str = "not run yet"
+    # Last safety alert pass, in the same form.
+    safetyAlerts: str = "not run yet"
     # Public route: count and light only. Setting names go to the startup log.
     missingEnvCount: int = 0
     nodeLight: str = "green"

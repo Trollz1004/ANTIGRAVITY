@@ -12,6 +12,7 @@ from app.config import get_settings
 from app.database import get_db
 from app.models import Board, Comment, Post, SupportTicket, User
 from app.moderation import blocked_by_user_subquery, blocked_user_subquery
+from app.safety_cases import category_for, open_case, post_snapshot
 from app.schemas import (
     CommentCreateRequest,
     CommentResponse,
@@ -317,6 +318,19 @@ async def report_post(
         ],
     )
     db.add(ticket)
+    open_case(
+        db,
+        kind="post_report",
+        category=category_for(payload.reason),
+        subject_user_id=post.author_id,
+        contact=user.email,
+        details={
+            "reporter_id": str(user.id),
+            "reason": payload.reason,
+            "details": payload.details,
+        },
+        snapshot=post_snapshot(post, author),
+    )
     await db.commit()
     await db.refresh(ticket)
     await notify_support_ticket(ticket=ticket, user=user, settings=get_settings())

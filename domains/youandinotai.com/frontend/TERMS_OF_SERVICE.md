@@ -5,7 +5,7 @@ Operated by Trash Or Treasure Online Recycler LLC, a Florida single-member LLC
 Sole Member: Joshua Coleman
 
 **Effective Date:** March 30, 2026 (previously updated November 13, 2026)
-**Last Updated:** November 21, 2026
+**Last Updated:** December 29, 2026
 **Contact:** joshlcoleman@gmail.com
 
 ---
@@ -122,6 +122,10 @@ You retain ownership of content you post on the platform (photos, bio text, mess
 ### 6.2 Content Removal
 
 We reserve the right to remove any content that violates these Terms or that we determine is harmful, without prior notice. You can delete your own content at any time through your account settings.
+
+**Intimate pictures posted without consent.** Do not post or send a nude or sexual picture or video of anyone without their consent, including one made or changed with AI. Anyone, member or not, can ask us to remove one at https://youandinotai.com/remove-image. We remove it, and look for copies, within 48 hours of a complete request.
+
+**Child safety.** We report apparent child sexual abuse material, and attempts to exploit a child, to the National Center for Missing & Exploited Children (NCMEC).
 
 ### 6.3 Content Responsibility
 

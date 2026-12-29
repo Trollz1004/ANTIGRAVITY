@@ -9,7 +9,7 @@ import aiofiles
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import delete, select
 
-from app import booking_mail, webhook_retry
+from app import booking_mail, safety_alerts, webhook_retry
 from app.database import SessionLocal
 from app.models import (
     Comment,
@@ -28,6 +28,7 @@ from app.models import (
     VideoCall,
     VolunteerSignup,
 )
+from app.safety_cases import must_keep_account
 
 logger = logging.getLogger(__name__)
 
@@ -55,6 +56,11 @@ async def purge_deleted_accounts():
 
         for log in logs:
             user_id = log.user_id
+
+            if await must_keep_account(db, user_id):
+                # Stays pending, so the deletion runs once the hold ends.
+                logger.info("Account deletion waits for a safety record hold.")
+                continue
 
             # Clear direct dependencies first
             await db.execute(delete(Message).where(Message.sender_id == user_id))
@@ -190,6 +196,7 @@ def setup_scheduler():
     scheduler.add_job(process_data_exports, "interval", hours=1)
     scheduler.add_job(webhook_retry.scheduled_retry_task, "interval", minutes=1)
     scheduler.add_job(booking_mail.email_new_bookings, "interval", minutes=1)
+    scheduler.add_job(safety_alerts.send_safety_alerts, "interval", minutes=1)
     scheduler.start()
     logger.info("Background scheduler started.")
     return scheduler

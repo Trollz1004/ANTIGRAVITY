@@ -37,7 +37,18 @@ from app.upload_progress import (
 )
 
 logger = logging.getLogger("youandinotai.api.uploads")
-router = APIRouter(prefix="/api/v1/uploads", tags=["uploads"])
+
+
+def _require_uploads_enabled() -> None:
+    if not get_settings().uploads_enabled:
+        raise HTTPException(status_code=503, detail="File uploads are not open")
+
+
+router = APIRouter(
+    prefix="/api/v1/uploads",
+    tags=["uploads"],
+    dependencies=[Depends(_require_uploads_enabled)],
+)
 settings = get_settings()
 
 # Directory for storing chunked upload temp files

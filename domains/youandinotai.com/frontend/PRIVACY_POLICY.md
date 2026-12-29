@@ -5,7 +5,7 @@ Operated by Trash Or Treasure Online Recycler LLC, a Florida single-member LLC
 Sole Member: Joshua Coleman
 
 **Effective Date:** March 30, 2026 (previously updated November 13, 2026)
-**Last Updated:** November 21, 2026
+**Last Updated:** December 29, 2026
 **Contact:** joshlcoleman@gmail.com
 
 ---
@@ -224,6 +224,8 @@ Specific retention periods:
 
 After these periods, data is permanently deleted or anonymized.
 
+**Safety records are kept longer.** When someone reports a member or asks us to remove a picture, we save the report and what it was about. For a report about a member, that includes the profile and the latest messages between the two people. We keep these records after the accounts are deleted, for as long as we need them for safety or the law requires it. If a child-safety report about an account is open, or the law requires us to preserve records about it, deletion of that account waits until that ends.
+
 ## 13. Third-Party Links
 
 Our platform may contain links to third-party websites (e.g., Square-hosted checkout pages and outside volunteer organizations). We are not responsible for the privacy practices of those sites. Please review their privacy policies before providing them with your information.
@@ -235,7 +237,7 @@ YouAndINotAI is a dating platform for adults. **We do not knowingly collect pers
 If we discover that a user is under 18, we will:
 
 1. Immediately suspend the account
-2. Delete all associated personal data
+2. Delete all associated personal data, except records the law requires us to keep
 3. Cancel any active subscriptions and issue refunds as appropriate
 
 If you believe a minor is using our platform, please contact us immediately at joshlcoleman@gmail.com.

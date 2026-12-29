@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Calendar, Paperclip, AlertTriangle } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 
-const REPORT_REASONS = [
+export const REPORT_REASONS = [
   {
     value: 'harassment',
     label: 'Harassment or threats',
@@ -40,7 +40,7 @@ const REPORT_REASONS = [
   },
 ];
 
-const URGENCY_LEVELS = [
+export const URGENCY_LEVELS = [
   { value: 'low', label: 'Not Urgent', color: 'bg-gray-400' },
   { value: 'medium', label: 'Serious', color: 'bg-orange-500' },
   { value: 'high', label: 'Critical', color: 'bg-red-500' },
@@ -67,10 +67,8 @@ export function ReportForm({
   const [reason, setReason] = useState(REPORT_REASONS[0].value);
   const [details, setDetails] = useState('');
   const [incidentDate, setIncidentDate] = useState('');
-  const [evidence, setEvidence] = useState<File[]>([]);
   const [urgency, setUrgency] = useState('medium');
   const [context, setContext] = useState<Record<string, boolean>>({});
-  const [showMoreReasons, setShowMoreReasons] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,21 +76,9 @@ export function ReportForm({
       reason,
       details,
       incidentDate,
-      evidence,
       urgency,
       context,
     });
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) {
-      const files = Array.from(e.target.files);
-      setEvidence(prev => [...prev, ...files]);
-    }
-  };
-
-  const removeEvidence = (index: number) => {
-    setEvidence(prev => prev.filter((_, i) => i !== index));
   };
 
   return (
@@ -108,51 +94,18 @@ export function ReportForm({
             onChange={e => setReason(e.target.value)}
             className="app-input w-full appearance-none pr-10"
           >
-            {REPORT_REASONS.slice(0, 1).map(option => (
+            {REPORT_REASONS.map(option => (
               <option key={option.value} value={option.value}>
                 {option.label}
               </option>
             ))}
           </select>
-
-          {!showMoreReasons && (
-            <button
-              type="button"
-              onClick={() => setShowMoreReasons(true)}
-              className="mt-2 text-xs font-bold uppercase tracking-[0.14em] text-[#ff4f00]"
-            >
-              More reasons
-            </button>
-          )}
         </div>
 
         {REPORT_REASONS.find(r => r.value === reason)?.description && (
           <p className="mt-2 text-xs text-gray-600">
             {REPORT_REASONS.find(r => r.value === reason)?.description}
           </p>
-        )}
-
-        {showMoreReasons && (
-          <div className="mt-3 grid grid-cols-1 gap-2 rounded-xl bg-gray-50 p-3">
-            {REPORT_REASONS.slice(1).map(option => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => {
-                  setReason(option.value);
-                  setShowMoreReasons(false);
-                }}
-                className={`text-left text-sm ${
-                  reason === option.value
-                    ? 'font-bold text-[#ff4f00]'
-                    : 'text-gray-700'
-                }`}
-              >
-                {option.label}
-                <p className="text-xs text-gray-500">{option.description}</p>
-              </button>
-            ))}
-          </div>
         )}
       </div>
 
@@ -167,7 +120,7 @@ export function ReportForm({
             onChange={e => setIncidentDate(e.target.value)}
             className="app-input w-full pl-10"
           />
-          <Calendar className="absolute left-3 top-1/2 h-4 w-4 -tranzinc-y-1/2 text-gray-400" />
+          <Calendar className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
         </div>
       </div>
 
@@ -184,44 +137,14 @@ export function ReportForm({
         />
       </div>
 
-      <div>
-        <label className="block text-sm font-black uppercase tracking-[0.14em] text-[#5c594f] mb-3">
-          Add evidence (optional)
-        </label>
-        <div className="flex items-center gap-2">
-          <label className="app-button-outline cursor-pointer justify-center px-4 py-2 text-sm">
-            <Paperclip size={16} />
-            Add Photos/Videos
-            <input
-              type="file"
-              multiple
-              accept="image/*,video/*"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-          </label>
-        </div>
-
-        {evidence.length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {evidence.map((file, index) => (
-              <div key={index} className="relative">
-                <div className="flex items-center gap-2 rounded-lg bg-gray-100 px-3 py-2 text-xs">
-                  <Paperclip size={12} className="text-gray-500" />
-                  <span className="max-w-[120px] truncate">{file.name}</span>
-                  <button
-                    type="button"
-                    onClick={() => removeEvidence(index)}
-                    className="text-red-500 hover:text-red-700"
-                  >
-                    ×
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+      <p className="rounded-lg border-2 border-[#111111] p-3 text-sm font-bold text-[#111111]">
+        Please do not send intimate pictures. Describe what you saw. To have an
+        intimate picture of you removed,{' '}
+        <a href="/remove-image" className="underline">
+          use this page
+        </a>
+        .
+      </p>
 
       <div>
         <label className="block text-sm font-black uppercase tracking-[0.14em] text-[#5c594f] mb-3">
