@@ -17,6 +17,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from .show import SHOW as CONFIG
 from .tools import BELOW_NORMAL, NO_WINDOW, find_tool
 
 W, H, FPS = 1080, 1920, 30
@@ -354,7 +355,7 @@ def header_layer(fonts: Fonts, date_text: str) -> Image.Image:
     """Show name on the left, date on the right. The date shrinks to fit, and is left out rather
     than ever overlapping the show name."""
     im = Image.new("RGBA", (W, 190), (0, 0, 0, 0))
-    name = text_image(fonts.get("display", 700, 34), "YESTERDAY'S NEWS TODAY", PORCELAIN, tracking=3.0)
+    name = text_image(fonts.get("display", 700, 34), CONFIG.name.upper(), PORCELAIN, tracking=3.0)
     paste(im, name, X0, 112)
     for size in (30, 26, 22):
         right = text_image(fonts.get("text", 600, size), date_text.upper(), SLATE, tracking=1.5)
@@ -479,7 +480,7 @@ def encode(scene: Scene, audio_wav: Path, out_mp4: Path, log_path: Path, threads
 def cover(fonts: Fonts, date_text: str, labels: list[str], out: Path, header_date: str | None = None) -> None:
     im = Ground().frame(4.0)
     im.alpha_composite(header_layer(fonts, header_date or date_text), dest=(0, 0))
-    seg = Segment("intro", 0.0, 1000.0, list_card(fonts, date_text, ["Yesterday's", "News Today"], labels, None))
+    seg = Segment("intro", 0.0, 1000.0, list_card(fonts, date_text, CONFIG.heading, labels, None))
     draw_card(im, seg, 10.0)
     im.convert("RGB").save(out, "PNG")
 
@@ -488,7 +489,7 @@ def thumbnail(fonts: Fonts, date_text: str, headline: str, more: int, out: Path)
     tw, th = 1280, 720
     g = Ground(tw, th)
     im = g.frame(6.0)
-    paste(im, text_image(fonts.get("display", 700, 34), "YESTERDAY'S NEWS TODAY", YELLOW, tracking=3.0), 96, 92)
+    paste(im, text_image(fonts.get("display", 700, 34), CONFIG.name.upper(), YELLOW, tracking=3.0), 96, 92)
     paste(im, text_image(fonts.get("text", 600, 32), date_text, FOG), 96, 140)
     font, lines, size = thumb_layout(fonts, headline)
     lh = int(size * 1.06)

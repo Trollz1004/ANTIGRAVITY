@@ -18,11 +18,12 @@ from itertools import combinations
 from pathlib import Path
 
 from .hooks import AVOID_RE, CLEARED_SOURCES, FEED_ONLY_SOURCES
+from .show import SHOW as CONFIG
 from .tools import NO_WINDOW
 from .text import (NUMBER_NAMES, grounding_problems, guard_hits, house_hits, hype_hits, script_numbers,
                    sentences_of, strip_double_quotes, title_similarity, untraceable, word_count)
 
-SHOW = "Yesterday's News Today"
+SHOW = CONFIG.name
 MIN_WORDS, MAX_WORDS = 100, 145      # the brief asks for about 120 to 140 spoken words
 TARGET_WORDS = 120                   # a plain draft adds sentences until it reaches this
 LABEL_MAX = 85                       # longest on-screen label; tests/test_render.py shows it fits every card
@@ -399,7 +400,7 @@ def _assemble(n: int, parts: list[list[str | None]], story_day: date) -> list[di
     return sents
 
 
-CLAUDE_INSTRUCTIONS = """You write the narration for one episode of Yesterday's News Today,
+CLAUDE_INSTRUCTIONS = """You write the narration for one episode of {show},
 a vertical video of about 55 seconds read by a calm synthetic voice.
 
 Rules:
@@ -484,7 +485,7 @@ def claude_cli() -> str | None:
 
 
 def claude_brief(stories: list[dict], story_day: date) -> str:
-    brief = CLAUDE_INSTRUCTIONS.format(intro=intro_line(len(stories), story_day), outro=OUTRO_LINE)
+    brief = CLAUDE_INSTRUCTIONS.format(show=SHOW, intro=intro_line(len(stories), story_day), outro=OUTRO_LINE)
     for k, st in enumerate(stories, 1):
         brief += f"\n\nSTORY {k}: {st['title']} ({st['source']})\nSOURCE TEXT:\n{st['source_text'][:6000]}"
     return brief
@@ -741,7 +742,7 @@ def build_description(script: dict, stories: list[dict], story_day: date, voice_
     lines += [
         "Captions and visuals are drawn for this channel; no stock footage and no outside images.",
         "",
-        "#YesterdaysNewsToday #GoodNews #DailyNews",
+        CONFIG.hashtags,
     ]
     return "\n".join(lines) + "\n"
 

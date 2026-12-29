@@ -19,9 +19,10 @@ from . import hooks as hk
 from .script import (MAX_SECONDS, build_description, build_title, draft_claude, draft_template,
                      fixed_seconds, gate_public_text, gate_script, load_script, next_speed, segments_of,
                      stories_for_model, total_words)
+from .show import SHOW as CONFIG
 from .text import load_guard_regex
 
-SHOW_FILE = "yesterdays-news-today"
+SHOW_FILE = CONFIG.slug
 log = logging.getLogger("ynt")
 
 
@@ -87,7 +88,7 @@ def _segments(sentences, spans, duration, fonts, stories, labels, story_day):
         k = sentences[g[0]]["story"]
         start, end = bounds[gi], bounds[gi + 1]
         if k == 0 and gi == 0:
-            els = list_card(fonts, _date_text(story_day), ["Yesterday's", "News Today"], labels, None)
+            els = list_card(fonts, _date_text(story_day), CONFIG.heading, labels, None)
             if max(e.y + e.image.height for e in els) > CAP_TOP - 30:
                 els = list_card(fonts, _date_text(story_day), None, labels, None)
             segs.append(Segment("intro", start, end, els))
@@ -140,7 +141,7 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
     out.mkdir(parents=True, exist_ok=True)
     work.mkdir(parents=True, exist_ok=True)
     setup_logging(log_path)
-    log.info("Yesterday's News Today %s: run day %s, stories from %s, studio %s", __version__, run_day, story_day, home)
+    log.info("%s %s: run day %s, stories from %s, studio %s", CONFIG.name, __version__, run_day, story_day, home)
     step = "start"
     t0 = time.time()
     try:
@@ -320,7 +321,7 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
 def write_failed(out: Path, run_day: date, step: str, reason: str, log_path: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     _write(out / "FAILED.txt",
-           f"Yesterday's News Today for {run_day.isoformat()} did not finish.\n"
+           f"{CONFIG.name} for {run_day.isoformat()} did not finish.\n"
            f"Step: {step}\n"
            f"What went wrong: {reason}\n"
            f"Full log: {log_path}\n"

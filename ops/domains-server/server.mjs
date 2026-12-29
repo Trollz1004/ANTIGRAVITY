@@ -151,10 +151,22 @@ const MIME = {
   '.xml': 'application/xml; charset=utf-8',
   '.webmanifest': 'application/manifest+json',
   '.ics': 'text/calendar; charset=utf-8',
+  '.mp4': 'video/mp4',
 };
 
 function contentTypeFor(filePath) {
   return MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream';
+}
+
+// iPhones only play a video whose server answers byte ranges. One range per
+// request; anything else gets the whole file, as before. null means unsatisfiable.
+export function parseRange(header, size) {
+  const m = /^bytes=(\d*)-(\d*)$/.exec(String(header || '').trim());
+  if (!m || (!m[1] && !m[2])) return undefined;
+  const start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+  const end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+  if (m[1] && m[2] && Number(m[2]) < start) return undefined;
+  return start < size ? { start, end } : null;
 }
 
 function hostOnly(hostHeader) {
@@ -1105,6 +1117,20 @@ const server = http.createServer(async (req, res) => {
     }
 
     const data = await fsp.readFile(filePath);
+    if (filePath.toLowerCase().endsWith('.mp4')) {
+      const range = parseRange(req.headers.range, data.length);
+      if (range === null) {
+        res.writeHead(416, { 'Content-Range': `bytes */${data.length}` });
+        res.end();
+        return;
+      }
+      const body = range ? data.subarray(range.start, range.end + 1) : data;
+      const headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': body.length };
+      if (range) headers['Content-Range'] = `bytes ${range.start}-${range.end}/${data.length}`;
+      res.writeHead(range ? 206 : 200, headers);
+      res.end(req.method === 'HEAD' ? undefined : body);
+      return;
+    }
     res.writeHead(200, { 'Content-Type': contentTypeFor(filePath) });
     res.end(data);
     if (isBookingHost && urlPath === '/' && req.method === 'GET') {
