@@ -10,6 +10,7 @@ Setup takes about 10 minutes and about 3 GB of space. You copy and paste each st
 - **NASA news alone usually isn't enough on weekends and holidays.** Add more feeds if you want a video every day.
 - It skips stories about violence, death, health and elections. It also skips stories about children, schools, hospitals and charity.
 - Use only feeds you own or have permission to use.
+- It works best with your own news. YouTube says a channel that only reads out other people's feeds can't earn money there. `LICENSE.txt` has the link.
 
 ## 1. Unpack it
 
@@ -28,9 +29,14 @@ You now have a folder called `NewsVideo`. Everything stays in there.
 powershell -ExecutionPolicy Bypass -File app\setup.ps1 -Apply
 ```
 
-It needs two free programs, Python 3.12 and ffmpeg. If you don't have one, it stops and shows you the command that gets it. Paste that command, wait for it to finish, then run the setup line again. If you already have them, it leaves them alone. The Python command puts 3.12 next to any other Python you have and doesn't change which one your PC uses.
+It needs two free programs, Python 3.12 and ffmpeg. If you don't have one, it stops and shows you the command that gets it. Paste that command, wait for it to finish, then run the setup line again. If you already have them, it leaves them alone. The Python command puts 3.12 next to any other Python you have and doesn't change which one your PC uses. ffmpeg adds its own folder to your PATH, the list of places Windows looks for programs. That is normal.
 
-Then it gets the voice, the caption tool and the fonts. You may see a warning or two on the way. **If the last line starts with `[setup]` and says `done`, it worked.** You can ignore the warnings. One of them asks for an `HF_TOKEN`. You don't need one.
+Then it gets the voice, the caption tool and the fonts. It says nothing for about a minute while it installs packages. Leave it alone and it carries on. **If the last line starts with `[setup]` and says `done`, it worked.**
+
+You can ignore these two warnings:
+
+- `The local_dir_use_symlinks argument is deprecated and ignored`
+- `You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN`. You don't need one.
 
 ## 3. Name your show
 

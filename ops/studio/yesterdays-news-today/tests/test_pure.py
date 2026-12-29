@@ -17,7 +17,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from ynt import captions, hooks, script, text  # noqa: E402
+from ynt import ai_draft, captions, hooks, script, text  # noqa: E402
 
 DAY = date(2026, 12, 3)
 LOCAL = datetime.now().astimezone().tzinfo
@@ -255,9 +255,9 @@ class ScriptTests(unittest.TestCase):
         self.assertIn("amazing", problems)
 
     def test_extract_json_from_model_reply(self):
-        self.assertEqual(script.extract_json('Sure.\n```json\n{"labels": ["a"]}\n```'), {"labels": ["a"]})
-        self.assertEqual(script.extract_json('{"sentences": []}'), {"sentences": []})
-        self.assertIsNone(script.extract_json("no json here"))
+        self.assertEqual(ai_draft.extract_json('Sure.\n```json\n{"labels": ["a"]}\n```'), {"labels": ["a"]})
+        self.assertEqual(ai_draft.extract_json('{"sentences": []}'), {"sentences": []})
+        self.assertIsNone(ai_draft.extract_json("no json here"))
 
     def test_title_and_description_link_every_checked_page(self):
         stories = _stories()
@@ -659,14 +659,14 @@ class GroundingTests(unittest.TestCase):
                  '{"story": 1, "text": "Divers counted new shoots.", "source": "Divers in the bay counted about 1,000 new shoots."}, '
                  '{"story": 2, "text": "Neighbours fix radios.", "source": "Neighbours in the town of Elmford now meet."}, '
                  '{"story": 0, "text": "Outro."}], "labels": ["Sea grass returns", "Radios fixed"]}')
-        got = script.parse_claude_reply(reply, stories, DAY)
+        got = ai_draft.parse_claude_reply(reply, stories, DAY)
         self.assertEqual(got["drafted_by"], "claude-cli")
         self.assertEqual(got["sentences"][1]["source"], "Divers in the bay counted about 1,000 new shoots.")
         self.assertEqual(got["story_urls"], [stories[0]["url"], stories[1]["url"]])
-        self.assertIsNone(script.parse_claude_reply("no json", stories, DAY))
+        self.assertIsNone(ai_draft.parse_claude_reply("no json", stories, DAY))
 
     def test_the_model_runs_with_no_tools_no_mcp_servers_and_no_saved_session(self):
-        cmd = script.claude_command("claude.exe")
+        cmd = ai_draft.claude_command("claude.exe")
         self.assertEqual(cmd[:2], ["claude.exe", "-p"])
         i = cmd.index("--tools")
         self.assertEqual(cmd[i + 1], "")
@@ -825,11 +825,11 @@ class SourceTermsTests(unittest.TestCase):
 
     def test_the_model_never_gets_a_feed_only_story(self):
         stories = [dict(s, feed_only=(k == 0)) for k, s in enumerate(_stories())]
-        self.assertEqual([s["url"] for s in script.stories_for_model(stories)],
+        self.assertEqual([s["url"] for s in ai_draft.stories_for_model(stories)],
                          [stories[1]["url"], stories[2]["url"]])
         logs = []
         with tempfile.TemporaryDirectory() as tmp:
-            self.assertIsNone(script.draft_claude(stories, DAY, Path(tmp), log=logs.append))
+            self.assertIsNone(ai_draft.draft(stories, DAY, Path(tmp), log=logs.append))
         self.assertTrue(any("feed" in line for line in logs), logs)
 
 
@@ -854,17 +854,17 @@ class DrafterSignInTests(unittest.TestCase):
             for name in self.PAID:
                 os.environ.pop(name, None)
             exe = str(self._signed_in(Path(tmp)))
-            self.assertEqual(script.claude_cli(), exe)
+            self.assertEqual(ai_draft.claude_cli(), exe)
             settings = Path(tmp) / ".claude" / "settings.json"
             for risky in ({"apiKeyHelper": "XXXX"}, {"env": {"ANTHROPIC_API_KEY": "XXXX"}},
                           {"env": {"ANTHROPIC_AUTH_TOKEN": "XXXX"}}, {"env": {"ANTHROPIC_BASE_URL": "XXXX"}},
                           {"env": {"CLAUDE_CODE_USE_BEDROCK": "1"}}):
                 settings.write_text(json.dumps(risky), encoding="utf-8")
-                self.assertIsNone(script.claude_cli(), risky)
+                self.assertIsNone(ai_draft.claude_cli(), risky)
             settings.write_text("{not json", encoding="utf-8")
-            self.assertIsNone(script.claude_cli())          # a file it cannot read keeps it off too
+            self.assertIsNone(ai_draft.claude_cli())          # a file it cannot read keeps it off too
             settings.write_text(json.dumps({"env": {"DISABLE_TELEMETRY": "1"}, "theme": "dark"}), encoding="utf-8")
-            self.assertEqual(script.claude_cli(), exe)
+            self.assertEqual(ai_draft.claude_cli(), exe)
 
     def test_a_moved_config_folder_is_the_one_checked(self):
         with tempfile.TemporaryDirectory() as tmp, mock.patch.dict(os.environ, {"USERPROFILE": tmp}):
@@ -874,11 +874,11 @@ class DrafterSignInTests(unittest.TestCase):
             moved = Path(tmp) / "moved-config"
             moved.mkdir()
             os.environ["CLAUDE_CONFIG_DIR"] = str(moved)
-            self.assertIsNone(script.claude_cli())          # no sign-in in the folder the CLI would use
+            self.assertIsNone(ai_draft.claude_cli())          # no sign-in in the folder the CLI would use
             (moved / ".credentials.json").write_text("{}", encoding="utf-8")
-            self.assertEqual(script.claude_cli(), exe)
+            self.assertEqual(ai_draft.claude_cli(), exe)
             (moved / "settings.json").write_text(json.dumps({"apiKeyHelper": "XXXX"}), encoding="utf-8")
-            self.assertIsNone(script.claude_cli())
+            self.assertIsNone(ai_draft.claude_cli())
 
 
 class HandOffTests(unittest.TestCase):
@@ -1184,7 +1184,7 @@ class NasaFeedTextTests(unittest.TestCase):
         self.assertEqual(script._lead_sentences(apod, None), [])
         draft = script.draft_template([apod] + _stories(), DAY)
         self.assertNotIn(apod["url"], draft["story_urls"])
-        self.assertNotIn(apod["url"], [s["url"] for s in script.stories_for_model([apod] + _stories())])
+        self.assertNotIn(apod["url"], [s["url"] for s in ai_draft.stories_for_model([apod] + _stories())])
 
     def test_topics_the_show_leaves_alone_are_checked_line_by_line(self):
         # The headline and summary of a release can be clear while a line deep in its text is not.
@@ -1245,7 +1245,7 @@ class ModelLabelTests(unittest.TestCase):
 
     def test_reversed_labels_never_reach_the_screen_or_the_title(self):
         stories = self._stories()
-        draft = script.parse_claude_reply(self._reply(stories, self.FALSE), stories, DEC8)
+        draft = ai_draft.parse_claude_reply(self._reply(stories, self.FALSE), stories, DEC8)
         self.assertEqual(draft["labels"], [script.headline_label(st["title"]) for st in stories])
         self.assertEqual(script.gate_script(draft, stories, DEC8, _guard()), [])
         title = script.build_title(draft, DEC8)
@@ -1260,7 +1260,7 @@ class ModelLabelTests(unittest.TestCase):
 
     def test_the_gate_refuses_a_model_draft_whose_labels_are_not_the_headlines(self):
         stories = self._stories()
-        draft = script.parse_claude_reply(self._reply(stories, self.FALSE), stories, DEC8)
+        draft = ai_draft.parse_claude_reply(self._reply(stories, self.FALSE), stories, DEC8)
         forged = dict(draft, labels=list(self.FALSE))
         problems = script.gate_script(forged, stories, DEC8, _guard())
         self.assertEqual(len([p for p in problems if "headline" in p]), 2, problems)
@@ -1270,7 +1270,7 @@ class ModelLabelTests(unittest.TestCase):
         long = dict(sw, title="NASA " + " ".join(["very"] * 18) + " long headline about space weather",
                     url="https://www.nasa.gov/news-release/long/")
         self.assertGreater(len(script.headline_label(long["title"])), script.LABEL_MAX)
-        self.assertEqual([s["url"] for s in script.stories_for_model([long, sw, it])], [sw["url"], it["url"]])
+        self.assertEqual([s["url"] for s in ai_draft.stories_for_model([long, sw, it])], [sw["url"], it["url"]])
 
 
 class DrafterLogTests(unittest.TestCase):
@@ -1281,9 +1281,9 @@ class DrafterLogTests(unittest.TestCase):
         done = subprocess.CompletedProcess(args=["claude.exe"], returncode=returncode, stdout=stdout, stderr=stderr)
         stories = [_nasa_record("Space Weather"), _nasa_record("Italian Space Agency")]
         with tempfile.TemporaryDirectory() as tmp, \
-                mock.patch.object(script, "claude_cli", return_value="claude.exe"), \
-                mock.patch.object(script.subprocess, "run", return_value=done):
-            draft = script.draft_claude(stories, DEC8, Path(tmp), log=logs.append)
+                mock.patch.object(ai_draft, "claude_cli", return_value="claude.exe"), \
+                mock.patch.object(ai_draft.subprocess, "run", return_value=done):
+            draft = ai_draft.draft(stories, DEC8, Path(tmp), log=logs.append)
         return draft, "\n".join(logs)
 
     def test_a_cli_that_exits_non_zero_logs_its_first_error_line(self):
@@ -1403,7 +1403,7 @@ class OnlyTheStorysOwnTextTests(unittest.TestCase):
 
     def test_the_model_brief_never_holds_another_articles_text(self):
         rec = _nasa_like_record("Alpenglow", NOV30)
-        brief = script.claude_brief([rec], NOV30)
+        brief = ai_draft.claude_brief([rec], NOV30)
         for other in _other_articles_text("Alpenglow"):
             self.assertNotIn(other, brief)
         self.assertNotIn("For many astronauts, the spectacular sight of lightning", brief)
@@ -1456,7 +1456,7 @@ class PageIsACheckOnlyTests(unittest.TestCase):
 
     def test_the_model_is_never_sent_the_pages_description(self):
         rec = self._record()
-        brief = script.claude_brief([rec], DEC8)
+        brief = ai_draft.claude_brief([rec], DEC8)
         self.assertNotIn("glacier", brief)
         self.assertIn("SOURCE TEXT", brief)
 
@@ -1609,7 +1609,7 @@ class LinkBlocksAreNotTheStorysTextTests(unittest.TestCase):
     def test_the_december_1_model_brief_holds_none_of_it(self):
         rec = _links_record("Skywatching", DEC1)
         self.assertTrue(rec["checked"], rec)
-        brief = script.claude_brief([rec], DEC1)
+        brief = ai_draft.claude_brief([rec], DEC1)
         for gone in ("Night Sky Network", "Expert skywatching tips", "nationwide coalition"):
             self.assertNotIn(gone, rec["source_text"], gone)
             self.assertNotIn(gone, brief, gone)
@@ -1629,7 +1629,7 @@ class LinkBlocksAreNotTheStorysTextTests(unittest.TestCase):
         for s in script._lead_sentences(rec, _guard()):
             self.assertNotIn("uncatalogued", s)
             self.assertNotIn("Herbig-Haro", s)
-        self.assertNotIn("uncatalogued", script.claude_brief([rec], DEC7))
+        self.assertNotIn("uncatalogued", ai_draft.claude_brief([rec], DEC7))
 
     def test_the_november_23_webb_item_has_no_premier_observatory_card_or_read_more_links(self):
         item = _links_item("Supernova Dust")
@@ -1639,7 +1639,7 @@ class LinkBlocksAreNotTheStorysTextTests(unittest.TestCase):
         rec = _links_record("Supernova Dust", NOV23)
         self.assertTrue(rec["checked"], rec)
         self.assertNotIn("premier observatory", rec["source_text"])
-        self.assertNotIn("Read more", script.claude_brief([rec], NOV23))
+        self.assertNotIn("Read more", ai_draft.claude_brief([rec], NOV23))
 
     def test_every_other_block_nasa_uses_to_point_at_other_pages_ends_the_text(self):
         story = "<p>The first paragraph of the release says something whole and true.</p>"
