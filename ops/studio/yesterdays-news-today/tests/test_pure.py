@@ -113,6 +113,30 @@ class FeedTests(unittest.TestCase):
         self.assertFalse(rec["checked"])
         self.assertTrue(all(v for k, v in rec["checks"].items() if k != "dated_story_day"))
 
+    def test_an_evening_story_on_a_page_stamped_in_utc_belongs_to_the_local_day(self):
+        eastern = timezone(timedelta(hours=-5))
+        summary = "A study suggests dogs lean on consonants when they process human speech."
+
+        def dated(stamp, feed="Fri, 04 Dec 2026 02:15:00 +0000"):
+            page = ('<html><head><meta property="og:title" content="Dogs hear consonants first">'
+                    f'<meta property="article:published_time" content="{stamp}"></head>'
+                    f'<body><p>{summary}</p></body></html>')
+            item = {"source": "Example", "title": "Dogs hear consonants first", "url": "https://example.org/dogs/",
+                    "summary": summary, "published": hooks.parse_date(feed), "content": ""}
+            return hooks.check_story(item, DAY, fetcher=lambda url: (200, url, page), tz=eastern)["checks"]["dated_story_day"]
+
+        # 02:15 UTC on December 4 is 21:15 on December 3 in Florida.
+        for stamp in ("2026-12-04T02:15:00+00:00", "2026-12-04T02:15:00Z", "2026-12-04T02:15:00+0000"):
+            self.assertTrue(dated(stamp), stamp)
+        # Still not the story day: already December 4 in Florida, or still December 2.
+        self.assertFalse(dated("2026-12-04T05:30:00+00:00"))
+        self.assertFalse(dated("2026-12-03T02:15:00+00:00"))
+        # A stamp with no zone, or in the site's own zone, still means the day it says.
+        self.assertFalse(dated("2026-12-04T02:15:00"))
+        self.assertFalse(dated("2026-12-04T02:15:00+01:00"))
+        # Midnight marked as UTC is a site's own midnight, so it stays December 4.
+        self.assertFalse(dated("2026-12-04T00:00:14+00:00"))
+
     def test_page_facts_and_title_match(self):
         page = ('<html><head><meta property="og:title" content="Sea Grass Meadow Returns to a Quiet Bay | Example">'
                 '<meta property="article:published_time" content="2026-12-03T08:00:00+00:00"></head>'
