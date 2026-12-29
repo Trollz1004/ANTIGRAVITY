@@ -464,7 +464,7 @@ def load_feeds(feeds=FEEDS, log=print, feed_fetcher=fetch_bytes, report: list | 
         except SourceProblem as exc:
             report.append({"source": feed.name, "ok": False, "line": str(exc)})
         except Exception as exc:
-            report.append({"source": feed.name, "ok": False, "line": f"it could not be read ({type(exc).__name__})"})
+            report.append({"source": feed.name, "ok": False, "line": "it could not be read. Check that the address is a news feed or a news page"})
         log(f"source {feed.name}: {report[-1]['line']}")
     return items
 
@@ -499,7 +499,9 @@ def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, 
     else:
         cands = select_candidates([i for i in items if story_key(i["url"]) not in used], target, banned_re=banned_re, tz=tz,
                                   cleared=frozenset(f.name for f in feeds if f.cleared))
-        log(f"{len(cands)} candidate stories dated {target.isoformat()}")
+        first = target - timedelta(days=CONFIG.days - 1)
+        span = target.isoformat() if CONFIG.days == 1 else f"{first.isoformat()} to {target.isoformat()}"
+        log(f"{len(cands)} stories to check, dated {span}")
     checked, rejected = [], []
     for it in cands:
         rec = check_story(it, target, fetcher=fetcher, tz=tz)

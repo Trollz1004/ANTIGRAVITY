@@ -29,6 +29,10 @@ logger = logging.getLogger(__name__)
 NAME = "Daily News Video Maker"
 PRICE = {"amount": 9900, "currency": "USD"}
 PAGE = "https://dream-online.net/news-video/"
+# Josh approved one link on 2026-12-29. A new link for each buyer waits for his yes; then set this to True.
+LINK_PER_BUYER = False
+ONE_LINK = "https://square.link/u/cu2Ydoyx"
+ONE_LINK_ORDER = "9dDM0NQbliz2jR94Dh3RcgWc4b7YY"
 BUILDER = (
     Path(__file__).resolve().parents[5]
     / "ops/studio/yesterdays-news-today/build_buyer_zip.py"
@@ -59,6 +63,16 @@ async def buy(request: Request) -> Response:
     """A POST, so a search robot that follows links never makes a payment link."""
     await enforce_route_rate_limit(request, bucket="shop:buy", limit=5)
     settings = get_settings()
+    if not LINK_PER_BUYER:
+        # Square takes one payment per link, so a used one is never offered to the next buyer.
+        order = await retrieve_square_order(ONE_LINK_ORDER, settings=settings)
+        if not order or order.get("tenders"):
+            return _say(
+                503,
+                "Email us to buy",
+                "Nothing was charged. We will send you your own pay link for $99.",
+            )
+        return RedirectResponse(ONE_LINK, status_code=303)
     result = await create_square_payment_link_details(
         request_body={
             "idempotency_key": str(uuid.uuid4()),

@@ -60,7 +60,7 @@ Say yes to making a new file. Paste this in, change it to yours, and save:
 
 ### Pick your sources
 
-You can have as many as you want in one show. Give each one a name and an address that starts with `https://`. The program works out what kind it is:
+You can have as many as you want in one show. Give each one a name and an address that starts with `https://`. The examples here take the place of everything in `show.json`. Don't paste them under what is already there. The program works out what kind each source is:
 
 - **Your own website.** Give the address of its front page or blog. If the site has a news feed, the program finds it.
 - **Any news feed.** RSS and Atom both work.
@@ -96,11 +96,22 @@ cd "$env:USERPROFILE\NewsVideo"
 .\venv\Scripts\python.exe app\run_daily.py
 ```
 
-It shows each step as it works. It took 3 minutes on our test PC. At the end it names the folder with your video, title, description and cover picture.
+It shows each step as it works. It took 3 to 4 minutes on our test PCs. At the end it names the folder with your video, title, description and cover picture.
 
 - `READY.txt` in that folder means the video passed its checks. Watch and listen to it before you post it.
 - `FAILED.txt` means there is no video today. It says why in plain words.
 - `sources.txt` says what came from each source. If one is down or has moved, it says so, and the others still count.
+
+### Make today's video again
+
+It makes one video a day. If you change `show.json` after today's video is done, tell it to start over:
+
+```powershell
+cd "$env:USERPROFILE\NewsVideo"
+.\venv\Scripts\python.exe app\run_daily.py --force
+```
+
+The new video takes the old one's place. The old one is moved to the `work` folder.
 
 When you post it, tell the site that the voice is made by a computer, if it asks.
 

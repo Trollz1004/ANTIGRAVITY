@@ -8,6 +8,7 @@ import pytest
 
 from app.config import get_settings
 from app.main import app
+from app.routers import shop
 from app.rate_limit_redis import reset_test_rate_limits
 from tests.fake_square import FakeSquare
 
@@ -23,6 +24,7 @@ def square(monkeypatch):
     monkeypatch.setattr(settings, "square_access_token", "fake-square-token")
     monkeypatch.setattr(settings, "square_location_id", "FAKELOCATION")
     monkeypatch.setattr(settings, "square_api_base_url", SQUARE)
+    monkeypatch.setattr(shop, "LINK_PER_BUYER", True)
     fake = FakeSquare(public_base_url=SQUARE)
     real = httpx.AsyncClient
 
@@ -122,3 +124,20 @@ async def test_guessing_codes_is_slowed_down(square):
         for _ in range(12)
     ]
     assert answers[-1] == 429
+
+
+@pytest.mark.parametrize("state", ["open", "paid", "unknown"])
+async def test_the_one_link_is_offered_until_it_is_paid(square, monkeypatch, state):
+    monkeypatch.setattr(shop, "LINK_PER_BUYER", False)
+    if state != "unknown":
+        square.orders[shop.ONE_LINK_ORDER] = {
+            "id": shop.ONE_LINK_ORDER,
+            "tenders": [{"id": "PAID"}] if state == "paid" else [],
+        }
+    answer = await _call("POST", BUY)
+    assert not square.links
+    if state == "open":
+        assert answer.headers["location"] == shop.ONE_LINK
+    else:
+        assert answer.status_code == 503
+        assert "contact@youandinotai.com" in answer.text

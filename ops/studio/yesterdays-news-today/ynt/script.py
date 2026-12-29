@@ -175,7 +175,10 @@ _LEANS_BACK_RE = re.compile(r"^(?:This|These|That|Those|It|Its|They|Their|Them|H
                             r"Also|However|Instead|Meanwhile|Still|Yet|So|Then|Such|Until then|Since then|"
                             r"By then|After that|Before that|At the time|Even so|Otherwise|Therefore|Thus|"
                             r"Likewise|Similarly|In addition|Additionally|Furthermore|Moreover|As a result|"
-                            r"For example|For instance|In turn|Later|Previously|Fittingly)\b")
+                            r"For example|For instance|In turn|Later|Previously|Fittingly|"
+                            # 'After all these achievements' points at a list the listener never heard.
+                            r"(?:After|With|Despite|Because of|Given|Beyond|Besides|From|In|Among|Of|For|Through|Alongside) "
+                            r"(?:all )?(?:of )?(?:this|these|that|those|such))\b")
 # A line that points at a picture, which this show never shows, or says who stands where in one: 'captured
 # this mosaic', 'in this NASA/ESA Hubble Space Telescope image', 'in this Dec. 7, 2026, photo', 'The image
 # was taken by', 'shown above', 'Isaacman, left, and', 'in the Landsat images above', 'its visitor center

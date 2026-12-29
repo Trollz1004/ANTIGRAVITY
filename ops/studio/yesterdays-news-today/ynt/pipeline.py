@@ -160,7 +160,7 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log
     models = home / "models"
     if (out / "READY.txt").exists() and not force:
         setup_logging(log_path)
-        log.info("already finished for %s (%s); nothing to do", run_day, out / "READY.txt")
+        log.info("The video for %s is already made. To make it again, add --force to the end of the command.", run_day)
         return 0
     if out.exists() and any(out.iterdir()):
         keep = work / f"replaced-{datetime.now():%H%M%S}"
