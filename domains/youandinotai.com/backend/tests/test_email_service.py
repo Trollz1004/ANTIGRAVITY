@@ -296,3 +296,47 @@ class TestAsyncSenders:
 
     def test_camelcase_alias_points_at_async_sender(self):
         assert sendWelcomeEmail is send_welcome_email
+
+
+class TestResendKey:
+    def _send(self, monkeypatch, tmp_path, key, **overrides):
+        key_file = tmp_path / "key.txt"
+        if key is not None:
+            key_file.write_text(key, encoding="utf-8-sig")
+        monkeypatch.setenv("MAIL_KEY_FILE", str(key_file))
+        settings = _settings(**overrides)
+        message = _build_email_message(
+            recipients=["a@example.com"],
+            subject="s",
+            text_body="t",
+            html_body="<p>t</p>",
+            settings=settings,
+        )
+        with (
+            patch("app.email_service.smtplib.SMTP_SSL") as tls,
+            patch("app.email_service.smtplib.SMTP") as plain,
+        ):
+            _deliver_email(message, settings)
+        return message, tls, plain
+
+    def test_saved_key_sends_through_resend(self, monkeypatch, tmp_path):
+        message, tls, plain = self._send(
+            monkeypatch, tmp_path, "saved-key\n", email_from_address="me@example.com"
+        )
+        assert tls.call_args.args == ("smtp.resend.com", 465)
+        server = tls.return_value.__enter__.return_value
+        server.login.assert_called_once_with("resend", "saved-key")
+        assert message["From"] == "YouAndINotAI <noreply@youandinotai.com>"
+        plain.assert_not_called()
+
+    def test_no_key_uses_the_smtp_settings(self, monkeypatch, tmp_path):
+        message, tls, plain = self._send(monkeypatch, tmp_path, None)
+        assert plain.call_args.args == ("smtp.example.com", 587)
+        tls.assert_not_called()
+
+    def test_bad_goodbye_after_sending_is_not_a_failure(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("MAIL_KEY_FILE", str(tmp_path / "none"))
+        with patch("app.email_service.smtplib.SMTP") as plain:
+            plain.return_value.__exit__.side_effect = OSError("closed")
+            _deliver_email(MagicMock(), _settings())
+        plain.return_value.__enter__.return_value.send_message.assert_called_once()

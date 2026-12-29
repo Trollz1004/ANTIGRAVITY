@@ -5,8 +5,10 @@ from __future__ import annotations
 import asyncio
 import html
 import logging
+import os
 import smtplib
 from email.message import EmailMessage
+from pathlib import Path
 
 from app.config import Settings
 
@@ -234,25 +236,59 @@ def _build_waitlist_notification_html(
 """.strip()
 
 
+def _resend_key() -> str:
+    """Read the mail key the owner saved with ops/t5500/turn-on-mail.cmd.
+
+    The key lives in its own file outside the repo. It is read on every send, so
+    saving a new one needs no restart. No file means the SMTP settings are used.
+    """
+    override = os.environ.get("MAIL_KEY_FILE", "").strip()
+    shared = os.environ.get("PROGRAMDATA", "").strip()
+    if override:
+        path = Path(override)
+    elif shared:
+        path = Path(shared) / "Antigravity" / "secrets" / "resend-mail-key.txt"
+    else:
+        return ""
+    # utf-8-sig: Windows tools may put a byte order mark at the start.
+    return path.read_text(encoding="utf-8-sig").strip() if path.is_file() else ""
+
+
 def _deliver_email(message: EmailMessage, settings: Settings) -> None:
-    # Port 465 speaks TLS from the first byte. A plain hello there gets hung up on.
-    use_ssl = settings.smtp_use_ssl or int(settings.smtp_port) == 465
-    connect = smtplib.SMTP_SSL if use_ssl else smtplib.SMTP
-    step = "connect"
+    host, port = settings.smtp_host, int(settings.smtp_port)
+    username, password = settings.smtp_username, settings.smtp_password
+    step = "key"
+    sent = False
     try:
-        with connect(settings.smtp_host, settings.smtp_port, timeout=30) as server:
+        key = _resend_key()
+        if key:
+            host, port, username, password = "smtp.resend.com", 465, "resend", key
+            # Resend only sends from the domain that was verified there.
+            if not settings.email_from_address.lower().endswith("@youandinotai.com"):
+                message.replace_header(
+                    "From", f"{settings.email_from_name} <noreply@youandinotai.com>"
+                )
+        # Port 465 speaks TLS from the first byte. A plain hello there gets hung up on.
+        use_ssl = port == 465 or (settings.smtp_use_ssl and not key)
+        connect = smtplib.SMTP_SSL if use_ssl else smtplib.SMTP
+        step = "connect"
+        with connect(host, port, timeout=30) as server:
             if not use_ssl:
                 server.ehlo()
                 if settings.smtp_use_starttls:
                     step = "starttls"
                     server.starttls()
                     server.ehlo()
-            if settings.smtp_username and settings.smtp_password:
+            if username and password:
                 step = "login"
-                server.login(settings.smtp_username, settings.smtp_password)
+                server.login(username, password)
             step = "send"
             server.send_message(message)
+            sent = True
     except Exception as exc:
+        if sent:  # the server took the mail; a bad goodbye must not send it twice
+            logger.warning("Mail sent, but closing failed: %s", type(exc).__name__)
+            return
         exc.mail_step = step  # which step failed, shown on /health
         raise
 
