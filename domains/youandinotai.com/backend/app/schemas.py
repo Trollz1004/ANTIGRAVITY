@@ -280,6 +280,8 @@ class HealthResponse(BaseModel):
     payment_proof_labels: list[str] = Field(default_factory=list)
     user_count: int
     mail: Literal["on", "off"] = "off"
+    # Last booking email pass: "ok", or why it did not send.
+    bookingMail: str = "not run yet"
     # Public route: count and light only. Setting names go to the startup log.
     missingEnvCount: int = 0
     nodeLight: str = "green"
