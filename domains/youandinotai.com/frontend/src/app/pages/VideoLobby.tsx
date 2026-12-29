@@ -12,8 +12,8 @@ export function VideoLobby() {
       </div>
       <h1 className="text-2xl font-semibold">Face-to-face dates</h1>
       <p className="mt-2 text-sm text-[var(--km-muted)]">
-        Video opens from a match. Camera and mic stay local until both people
-        accept.
+        Video opens from a match. Your camera and mic stay off until you press
+        join.
       </p>
 
       <section className="km-card km-card-glow mt-6 p-5">

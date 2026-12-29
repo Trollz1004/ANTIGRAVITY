@@ -20,6 +20,24 @@ class ApiError extends Error {
   }
 }
 
+// A 401 from these is about what was typed, not about an old session.
+const CREDENTIAL_PATHS = [
+  '/auth/login',
+  '/auth/google',
+  '/auth/beta-access',
+  '/auth/register',
+  '/auth/reset-password',
+];
+
+async function errorFrom(res: Response): Promise<ApiError> {
+  const body = await res.json().catch(() => ({ detail: res.statusText }));
+  const message =
+    typeof body.detail === 'string'
+      ? body.detail
+      : body.message || res.statusText;
+  return new ApiError(res.status, message);
+}
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const accessToken = localStorage.getItem('access_token');
   const headers: Record<string, string> = {
@@ -32,7 +50,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
 
-  if (res.status === 401) {
+  if (
+    res.status === 401 &&
+    !CREDENTIAL_PATHS.some(credential => path.startsWith(credential))
+  ) {
     // Try refresh
     const refreshed = await tryRefresh();
     if (refreshed) {
@@ -40,7 +61,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
         'access_token'
       )}`;
       const retry = await fetch(`${API_BASE}${path}`, { ...options, headers });
-      if (!retry.ok) throw new ApiError(retry.status, await retry.text());
+      if (!retry.ok) throw await errorFrom(retry);
       return retry.json();
     }
     localStorage.removeItem('access_token');
@@ -53,14 +74,10 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   }
 
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ detail: res.statusText }));
-    const message =
-      typeof body.detail === 'string'
-        ? body.detail
-        : body.message || res.statusText;
-    throw new ApiError(res.status, message);
+    throw await errorFrom(res);
   }
 
+  if (res.status === 204) return undefined as T;
   return res.json();
 }
 
@@ -70,20 +87,18 @@ async function performRefresh(): Promise<boolean> {
   const refreshToken = localStorage.getItem('refresh_token');
   if (!refreshToken) return false;
 
-  try {
-    const res = await fetch(`${API_BASE}/auth/refresh`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refresh_token: refreshToken }),
-    });
-    if (!res.ok) return false;
-    const data = await res.json();
-    localStorage.setItem('access_token', data.access_token);
-    localStorage.setItem('refresh_token', data.refresh_token);
-    return true;
-  } catch {
-    return false;
-  }
+  // Only a refusal ends the session. A busy or unreachable server does not.
+  const res = await fetch(`${API_BASE}/auth/refresh`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ refresh_token: refreshToken }),
+  });
+  if (res.status === 429 || res.status >= 500) throw await errorFrom(res);
+  if (!res.ok) return false;
+  const data = await res.json();
+  localStorage.setItem('access_token', data.access_token);
+  localStorage.setItem('refresh_token', data.refresh_token);
+  return true;
 }
 
 async function tryRefresh(): Promise<boolean> {

@@ -63,7 +63,9 @@ describe('ProfileSetup', () => {
   });
 
   it('persists only email and displayName in sessionStorage on /app/profile without date of birth, gender, orientation, location, or bio and clears them on submit', async () => {
-    vi.mocked(api.get).mockRejectedValue(new Error('404 Not Found'));
+    vi.mocked(api.get).mockRejectedValue(
+      Object.assign(new Error('Not Found'), { status: 404 })
+    );
     vi.mocked(api.put).mockResolvedValueOnce({});
 
     const firstRender = render(
@@ -72,9 +74,12 @@ describe('ProfileSetup', () => {
       </MemoryRouter>
     );
 
-    fireEvent.change(firstRender.getByPlaceholderText('What makes you you?'), {
-      target: { value: 'Loves weekend hikes and espresso.' },
-    });
+    fireEvent.change(
+      await firstRender.findByPlaceholderText('What makes you you?'),
+      {
+        target: { value: 'Loves weekend hikes and espresso.' },
+      }
+    );
     fireEvent.change(
       firstRender.getByPlaceholderText(
         'Example: My ideal first date is coffee, a bookstore, and a relaxed conversation.'
@@ -131,7 +136,7 @@ describe('ProfileSetup', () => {
       </MemoryRouter>
     );
 
-    expect(reloadedRender.getByText('QA Tester')).toBeDefined();
+    expect(await reloadedRender.findByText('QA Tester')).toBeDefined();
     expect(
       (
         reloadedRender.getByPlaceholderText(
@@ -164,9 +169,11 @@ describe('ProfileSetup', () => {
       target: { value: 'Tampa, FL' },
     });
     fireEvent.click(reloadedRender.getByRole('button', { name: 'Coffee' }));
-    fireEvent.click(
-      reloadedRender.getByRole('button', { name: /Save Profile/i })
-    );
+    const save = reloadedRender.getByRole('button', {
+      name: /Save Profile/i,
+    }) as HTMLButtonElement;
+    await waitFor(() => expect(save.disabled).toBe(false));
+    fireEvent.click(save);
 
     await waitFor(() => {
       expect(api.put).toHaveBeenCalledWith(

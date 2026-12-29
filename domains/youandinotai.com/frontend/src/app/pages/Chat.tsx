@@ -6,6 +6,7 @@ import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/api';
 import { isSafetyToolsAvailable } from '../../lib/safety';
 import { GoogleGenAI } from '@google/genai';
+import { LoadFailed } from '../components/LoadFailed';
 import { SafetyDrawer } from '../components/SafetyDrawer';
 import { OptimizedImage } from '../../components/OptimizedImage';
 
@@ -42,13 +43,16 @@ export function Chat() {
   const { matchId } = useParams<{ matchId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { messages, connected, sendMessage, loadHistory } = useChat(
-    matchId || null
-  );
+  const { messages, historyFailed, connected, sendMessage, loadHistory } =
+    useChat(matchId || null);
   const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
   const [icebreakerLoading, setIcebreakerLoading] = useState(false);
   const [matchDisplayName, setMatchDisplayName] = useState('Chat');
   const [matchUserId, setMatchUserId] = useState<string | null>(null);
+  const [matchFailed, setMatchFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [safetyOpen, setSafetyOpen] = useState(false);
   const [safetyAvailable, setSafetyAvailable] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -63,6 +67,7 @@ export function Chat() {
 
   useEffect(() => {
     if (!matchId) return;
+    setMatchFailed(false);
     api
       .get<{ user_id: string; display_name: string }>(`/matches/${matchId}`)
       .then(match => {
@@ -72,17 +77,33 @@ export function Chat() {
       .catch(() => {
         setMatchDisplayName('Chat');
         setMatchUserId(null);
+        setMatchFailed(true);
       });
-  }, [matchId]);
+  }, [matchId, attempt]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages]);
 
-  const handleSend = () => {
-    if (!input.trim()) return;
-    sendMessage(input.trim());
-    setInput('');
+  const handleSend = async () => {
+    const text = input.trim();
+    if (!text || sending) return;
+    setSending(true);
+    setSendError('');
+    try {
+      await sendMessage(text);
+      // Keep anything typed while the message was on its way.
+      setInput(now => {
+        const rest = now.trimStart();
+        return rest.startsWith(text)
+          ? rest.slice(text.length).trimStart()
+          : now;
+      });
+    } catch {
+      setSendError('Not sent. Your message is still here. Please try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleIcebreaker = async () => {
@@ -125,6 +146,15 @@ export function Chat() {
             </span>
           </div>
         </div>
+        {matchFailed && (
+          <button
+            type="button"
+            onClick={() => setAttempt(count => count + 1)}
+            className="min-h-[44px] rounded-[10px] border border-[#FFD21E] bg-[#1A1E25] px-4 text-sm font-bold text-[#F4F1EA]"
+          >
+            Safety did not load. Try again
+          </button>
+        )}
         {matchUserId && safetyAvailable && (
           <button
             type="button"
@@ -147,7 +177,10 @@ export function Chat() {
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3 app-bg-premium">
-        {messages.length === 0 && (
+        {messages.length === 0 && historyFailed && (
+          <LoadFailed onRetry={() => matchId && void loadHistory(matchId)} />
+        )}
+        {messages.length === 0 && !historyFailed && (
           <div className="text-center mt-12 animate-fade-in">
             {/* Flaming Heart Icebreaker */}
             <div className="relative w-32 h-32 mx-auto mb-5">
@@ -241,6 +274,11 @@ export function Chat() {
 
       {/* Input — dark DREAM Space surface */}
       <div className="border-t border-[#3A3F45] bg-[#12151A] p-4 relative">
+        {sendError && (
+          <p role="alert" className="mb-3 text-[18px] font-bold text-[#FFD21E]">
+            {sendError}
+          </p>
+        )}
         <div className="flex gap-2 items-end">
           {/* Icebreaker mini button */}
           <button
@@ -259,13 +297,13 @@ export function Chat() {
             type="text"
             value={input}
             onChange={e => setInput(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleSend()}
+            onKeyDown={e => e.key === 'Enter' && void handleSend()}
             placeholder="Type a message..."
             className="app-input input-glow flex-1"
           />
           <button
-            onClick={handleSend}
-            disabled={!input.trim()}
+            onClick={() => void handleSend()}
+            disabled={!input.trim() || sending}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border border-[#FFD21E] bg-[#FFD21E] text-[#0A0B0D] transition-all duration-200 hover:bg-[#E6B800] disabled:opacity-30 disabled:shadow-none"
           >
             <Send size={18} className="text-[#0A0B0D]" />

@@ -13,6 +13,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { LoadFailed } from '../components/LoadFailed';
 import { LazySection } from '../../components/LazySection';
 import { SkeletonLoader } from '../../components/SkeletonLoader';
 import VolunteerHub from '../../components/VolunteerHub';
@@ -74,6 +75,7 @@ export function Volunteering() {
   const [opportunities, setOpportunities] = useState<VolunteerData[]>([]);
   const [impact, setImpact] = useState<ImpactData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [title, setTitle] = useState('');
   const [organization, setOrganization] = useState('');
@@ -91,13 +93,19 @@ export function Volunteering() {
     const params = new URLSearchParams();
     if (filterCategory) params.set('category', filterCategory);
     const url = `/volunteer${params.toString() ? `?${params}` : ''}`;
-    const [opps, impactData] = await Promise.all([
-      api.get<VolunteerData[]>(url),
-      api.get<ImpactData>('/volunteer/impact'),
-    ]);
-    setOpportunities(opps);
-    setImpact(impactData);
-    setLoading(false);
+    setFailed(false);
+    try {
+      const [opps, impactData] = await Promise.all([
+        api.get<VolunteerData[]>(url),
+        api.get<ImpactData>('/volunteer/impact'),
+      ]);
+      setOpportunities(opps);
+      setImpact(impactData);
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -153,6 +161,17 @@ export function Volunteering() {
     );
   }
 
+  if (failed && opportunities.length === 0) {
+    return (
+      <LoadFailed
+        onRetry={() => {
+          setLoading(true);
+          void load();
+        }}
+      />
+    );
+  }
+
   return (
     <div className="app-page">
       {/* Header */}
@@ -172,6 +191,19 @@ export function Volunteering() {
           <Plus size={16} /> Create Opportunity
         </button>
       </div>
+
+      {failed && (
+        <p role="alert" className="mb-6 text-[18px] font-bold">
+          This list could not be updated.{' '}
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="min-h-[44px] underline"
+          >
+            Try again
+          </button>
+        </p>
+      )}
 
       {/* View mode tabs */}
       <div className="glass flex rounded-2xl p-1 gap-1 mb-6 animate-fade-in">

@@ -11,6 +11,7 @@ import {
 
 import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/api';
+import { LoadFailed } from '../components/LoadFailed';
 import { calculateAgeUtc, formatDateInput, toIsoDate } from '../../lib/ageGate';
 import { STORED_PROFILE_ANSWER_KEY } from '../../lib/profileBio';
 
@@ -121,6 +122,9 @@ export function ProfileSetup() {
   const draftDisplayName = user?.display_name ?? initialDraft.displayName ?? '';
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // The form opens once we know what is saved, so a blank one can't replace it.
+  const [saved, setSaved] = useState<'loading' | 'known' | 'failed'>('loading');
+  const [attempt, setAttempt] = useState(0);
   const [bio, setBio] = useState('');
   const [age, setAge] = useState('');
   const [dateOfBirth, setDateOfBirth] = useState('');
@@ -155,7 +159,9 @@ export function ProfileSetup() {
     api
       .get<SavedProfileResponse>('/profiles/me')
       .then(profile => {
-        if (!active || !profile) return;
+        if (!active) return;
+        setSaved('known');
+        if (!profile) return;
         const parsed = parseStructuredBio(profile.bio);
         setBio(parsed.bio);
         if (parsed.promptAnswer) {
@@ -183,13 +189,14 @@ export function ProfileSetup() {
           setSelectedInterests(profile.interests);
         }
       })
-      .catch(() => {
+      .catch(error => {
         // 404 is expected before the user saves their profile for the first time.
+        if (active) setSaved(error?.status === 404 ? 'known' : 'failed');
       });
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   const toggleInterest = (interest: string) => {
     setSelectedInterests(prev =>
@@ -249,6 +256,25 @@ export function ProfileSetup() {
       setLoading(false);
     }
   };
+
+  if (saved === 'loading') {
+    return (
+      <div className="min-h-screen bg-[#0A0B0D] p-6 text-[22px] text-[#F4F1EA]">
+        Loading your profile
+      </div>
+    );
+  }
+
+  if (saved === 'failed') {
+    return (
+      <LoadFailed
+        onRetry={() => {
+          setSaved('loading');
+          setAttempt(count => count + 1);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#0A0B0D] text-[#F4F1EA] p-6 md:p-12">
@@ -598,7 +624,7 @@ export function ProfileSetup() {
             </div>
             <button
               type="submit"
-              disabled={loading}
+              disabled={loading || saved !== 'known'}
               className="ds-btn-signal flex items-center gap-2 px-8 py-4 text-sm disabled:opacity-50"
             >
               {loading ? (

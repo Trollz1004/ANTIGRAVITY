@@ -9,6 +9,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { api } from '../../lib/api';
+import { LoadFailed } from '../components/LoadFailed';
 
 interface EventData {
   id: string;
@@ -27,6 +28,7 @@ interface EventData {
 export function Events() {
   const [events, setEvents] = useState<EventData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [showCreate, setShowCreate] = useState(false);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
@@ -36,9 +38,11 @@ export function Events() {
   const [rsvpd, setRsvpd] = useState<Set<string>>(new Set());
 
   const loadEvents = () => {
+    setFailed(false);
     api
       .get<EventData[]>('/events')
       .then(setEvents)
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
   };
 
@@ -87,6 +91,17 @@ export function Events() {
           </p>
         </div>
       </div>
+    );
+  }
+
+  if (failed && events.length === 0) {
+    return (
+      <LoadFailed
+        onRetry={() => {
+          setLoading(true);
+          loadEvents();
+        }}
+      />
     );
   }
 

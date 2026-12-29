@@ -91,7 +91,7 @@ describe('No invented people in date app feed', () => {
     assertNoInventedProfiles(container);
   });
 
-  it('renders empty feed on network error without falling back to any invented profiles', async () => {
+  it('says loading failed on network error without falling back to any invented profiles', async () => {
     vi.mocked(api.get).mockRejectedValueOnce(new Error('Failed to fetch'));
 
     const { container } = render(
@@ -101,7 +101,7 @@ describe('No invented people in date app feed', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText(/No one new to show yet/i)).toBeTruthy();
+      expect(screen.getByRole('button', { name: 'Try again' })).toBeTruthy();
     });
 
     assertNoInventedProfiles(container);

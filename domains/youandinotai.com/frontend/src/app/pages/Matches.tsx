@@ -10,6 +10,7 @@ import {
 import { motion } from 'framer-motion';
 
 import { api } from '../../lib/api';
+import { LoadFailed } from '../components/LoadFailed';
 
 interface MatchData {
   match_id: string;
@@ -23,14 +24,19 @@ interface MatchData {
 export function Matches() {
   const [matches, setMatches] = useState<MatchData[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
+  const load = () => {
+    setLoading(true);
+    setFailed(false);
     api
       .get<MatchData[]>('/matches')
       .then(setMatches)
-      .catch(console.error)
+      .catch(() => setFailed(true))
       .finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(load, []);
 
   if (loading) {
     return (
@@ -52,6 +58,8 @@ export function Matches() {
       </div>
     );
   }
+
+  if (failed) return <LoadFailed onRetry={load} />;
 
   if (matches.length === 0) {
     return (

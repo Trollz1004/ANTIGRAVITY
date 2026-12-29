@@ -10,9 +10,10 @@ export function VideoCallPage() {
   const { user } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const starting = useRef(false);
+  const [joined, setJoined] = useState(false);
 
   useEffect(() => {
-    if (!user?.id || !matchId) return;
+    if (!joined || !user?.id || !matchId) return;
     const token = localStorage.getItem('access_token') || '';
     const key = `video-call-${matchId}-${user.id}`;
     if (localStorage.getItem(`${key}-started`) === '1') return;
@@ -40,7 +41,7 @@ export function VideoCallPage() {
       .finally(() => {
         starting.current = false;
       });
-  }, [matchId, user?.id]);
+  }, [joined, matchId, user?.id]);
 
   if (!matchId) {
     return (
@@ -69,7 +70,8 @@ export function VideoCallPage() {
           <div className="app-kicker">Video</div>
           <h1 className="app-title">face to face.</h1>
           <p className="app-subtitle mt-2">
-            Camera and mic are local-only until both people accept the call.
+            Your camera and mic start when you join. The other person sees and
+            hears you once they join too.
           </p>
         </div>
         <button
@@ -93,22 +95,34 @@ export function VideoCallPage() {
       )}
 
       <div className="glass-strong rounded-[2rem] p-3 md:p-4">
-        <VideoChat
-          callId={matchId}
-          initiator
-          onHangUp={() => {
-            if (!starting.current)
-              localStorage.removeItem(
-                `video-call-${matchId}-${user?.id || 'guest'}-started`
-              );
-            navigate('/app/matches');
-          }}
-        />
+        {joined ? (
+          <VideoChat
+            callId={matchId}
+            initiator
+            onHangUp={() => {
+              if (!starting.current)
+                localStorage.removeItem(
+                  `video-call-${matchId}-${user?.id || 'guest'}-started`
+                );
+              navigate('/app/matches');
+            }}
+          />
+        ) : (
+          <div className="flex min-h-[40vh] items-center justify-center p-6">
+            <button
+              type="button"
+              onClick={() => setJoined(true)}
+              className="app-button-accent inline-flex min-h-[56px] items-center gap-2 px-8 text-[18px]"
+            >
+              <Video size={20} /> Turn on camera and join
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="mt-4 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-[#5c594f]">
         <ShieldCheck size={14} className="text-[#ff4f00]" />
-        Matched-only · local media stays on your device until connected
+        Matches only
       </div>
     </div>
   );

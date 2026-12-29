@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   Check,
@@ -306,6 +306,13 @@ export function LandingPage() {
   const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocKey | null>(
     null
   );
+  const { search } = useLocation();
+  useEffect(() => {
+    const named = new URLSearchParams(search).get('policy');
+    if (named && Object.prototype.hasOwnProperty.call(LEGAL_DOCS, named)) {
+      setActiveLegalDoc(named as LegalDocKey);
+    }
+  }, [search]);
   const [eventInviteEmail, setEventInviteEmail] = useState('');
 
   useEffect(() => {

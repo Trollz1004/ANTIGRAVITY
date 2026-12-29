@@ -54,6 +54,7 @@ type ConnectionState = 'connecting' | 'connected' | 'polling' | 'disconnected';
 
 export function useChat(matchId: string | null) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [historyFailed, setHistoryFailed] = useState(false);
   const [connectionState, setConnectionState] =
     useState<ConnectionState>('disconnected');
   const wsRef = useRef<WebSocket | null>(null);
@@ -88,8 +89,10 @@ export function useChat(matchId: string | null) {
       }));
 
       setMessages(decoded);
+      setHistoryFailed(false);
     } catch {
-      // silent — WS will stream new messages
+      // New messages still stream in; the page says the older ones are missing.
+      setHistoryFailed(true);
     }
   }, []);
 
@@ -231,6 +234,7 @@ export function useChat(matchId: string | null) {
 
   return {
     messages,
+    historyFailed,
     connectionState,
     connected: connectionState === 'connected',
     sendMessage,
