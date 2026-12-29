@@ -146,6 +146,8 @@ async def promote_user_verification_if_ready(
 ) -> bool:
     if user.bot_shield_verified:
         return True
+    if not user.is_active:
+        return False
     liveness_event = await db.scalar(
         select(VerificationEvent)
         .where(VerificationEvent.user_id == user.id)

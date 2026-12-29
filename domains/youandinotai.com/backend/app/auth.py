@@ -100,11 +100,15 @@ def ensure_active_user(user: User) -> None:
         )
 
 
-async def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(security),
-    db: AsyncSession = Depends(get_db),
-) -> User:
-    payload = decode_token(credentials.credentials)
+async def load_session_user(db: AsyncSession, token: str) -> User:
+    """Return the member an access token belongs to, or raise 401/403.
+
+    HTTP routes and live connections both sign members in through here, so the
+    two always follow the same rules.
+    """
+    payload = decode_token(token)
+    if payload.get("type", "access") != "access":
+        raise HTTPException(status_code=401, detail="Not an access token")
     user_id = payload.get("sub")
     if not user_id:
         raise HTTPException(status_code=401, detail="Invalid token payload")
@@ -141,6 +145,14 @@ async def get_current_user(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Session expired after password reset",
             )
+    return user
+
+
+async def get_current_user(
+    credentials: HTTPAuthorizationCredentials = Depends(security),
+    db: AsyncSession = Depends(get_db),
+) -> User:
+    user = await load_session_user(db, credentials.credentials)
     prior_state = user.subscription_active
     sync_subscription_state(user)
     if user.subscription_active != prior_state:

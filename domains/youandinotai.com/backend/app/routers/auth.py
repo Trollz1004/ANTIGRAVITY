@@ -21,6 +21,7 @@ from app.auth import (
     hash_password,
     issue_password_reset_token,
     issue_refresh_token,
+    revoke_all_user_tokens,
     rotate_refresh_token,
     verify_google_token,
     verify_password,
@@ -158,7 +159,10 @@ async def register(
     )
 
     existing = await db.scalar(select(User).where(User.email == payload.email.lower()))
-    if existing:
+    if (
+        existing
+        or payload.email.strip().lower() in settings.support_operator_email_list
+    ):
         raise conflict(message="Email already registered")
 
     ensure_adult(payload.date_of_birth)
@@ -275,13 +279,16 @@ async def google_login(
     db: AsyncSession = Depends(get_db),
 ) -> AuthTokenResponse:
     try:
-        id_info = verify_google_token(payload.id_token)
+        id_info = await asyncio.to_thread(verify_google_token, payload.id_token)
     except Exception as e:
         raise unauthorized(message=f"Invalid Google token: {e}")
 
     email = id_info.get("email")
     if not email:
         raise bad_request(message="Email not present in Google token")
+    google_id = id_info.get("sub")
+    if not google_id or id_info.get("email_verified") not in (True, "true"):
+        raise unauthorized(message="Google has not confirmed this email address")
 
     if payload.date_of_birth is not None:
         ensure_adult(payload.date_of_birth)
@@ -302,7 +309,7 @@ async def google_login(
                 hash_password, str(uuid.uuid4())
             ),  # Create a random password
             display_name=id_info.get("name", "New User"),
-            google_id=id_info.get("sub"),
+            google_id=google_id,
             date_of_birth=payload.date_of_birth,
             adult_verified_at=datetime.now(timezone.utc),
             referral_code=referral_code,
@@ -315,10 +322,20 @@ async def google_login(
         if user.date_of_birth is not None:
             ensure_adult(user.date_of_birth)
         if not user.google_id:
-            # Link existing user to Google account
-            user.google_id = id_info.get("sub")
+            # Link existing user to Google account. Google has confirmed who owns
+            # the address, so the account starts fresh: new sessions only, and a
+            # password is set again through the reset email.
+            user.google_id = google_id
+            user.password_hash = await asyncio.to_thread(
+                hash_password, str(uuid.uuid4())
+            )
+            await revoke_all_user_tokens(db, user.id)
             await db.commit()
             await db.refresh(user)
+        elif user.google_id != google_id:
+            raise unauthorized(
+                message="This account is linked to a different Google account"
+            )
 
     ensure_active_user(user)
 

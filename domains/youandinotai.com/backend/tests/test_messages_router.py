@@ -123,7 +123,9 @@ def test_get_messages_before_filter(client, db_session_factory):
     app.dependency_overrides[get_current_user] = override_user(alice)
     try:
         cutoff = (datetime.now(timezone.utc) - timedelta(days=1)).isoformat()
-        resp = client.get(f"/api/v1/messages/{match.id}?before={cutoff}&limit=10")
+        resp = client.get(
+            f"/api/v1/messages/{match.id}", params={"before": cutoff, "limit": 10}
+        )
         assert resp.status_code == 200
         assert [m["content"] for m in resp.json()] == ["old"]
     finally:

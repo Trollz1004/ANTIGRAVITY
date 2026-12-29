@@ -16,6 +16,7 @@ from sqlalchemy.orm import selectinload
 from app.auth import require_verified_profile
 from app.database import get_db
 from app.models import Match, Profile, Swipe, User
+from app.moderation import has_block_relationship, not_blocked_with
 
 router = APIRouter(prefix="/discover", tags=["Discovery & Matching"])
 
@@ -65,6 +66,7 @@ async def get_discover_feed(
         .where(
             Profile.user_id != user.id,
             User.bot_shield_verified.is_(True),
+            not_blocked_with(user.id, Profile.user_id),
         )
         .order_by(func.random())
         .limit(limit)
@@ -80,7 +82,7 @@ async def get_discover_feed(
             age=p.age,
             photos=p.photos or [],
             interests=p.interests or [],
-            location=p.location,
+            location=p.shared_location,
             verified=p.verified,
             subscription_active=False,
             gender=p.gender,
@@ -109,6 +111,7 @@ async def get_discover_preview(
         .where(
             Profile.user_id != user.id,
             User.bot_shield_verified.is_(True),
+            not_blocked_with(user.id, Profile.user_id),
         )
         .order_by(func.random())
         .limit(limit)
@@ -124,7 +127,7 @@ async def get_discover_preview(
             age=p.age,
             photos=p.photos or [],
             interests=p.interests or [],
-            location=p.location,
+            location=p.shared_location,
             verified=p.verified,
             subscription_active=False,
             gender=p.gender,
@@ -155,6 +158,8 @@ async def send_like(
     target_user = await db.get(User, payload.target_id)
     if not target_user or not target_user.bot_shield_verified:
         raise HTTPException(status_code=404, detail="Profile not found")
+    if await has_block_relationship(db, user_a=user.id, user_b=payload.target_id):
+        raise HTTPException(status_code=404, detail="Profile not found")
 
     # Check for existing match (either direction)
     existing_match = await db.scalar(
@@ -167,6 +172,8 @@ async def send_like(
     )
 
     if existing_match:
+        if existing_match.status != "active":
+            return LikeResponse(matched=False, match_id=None)
         return LikeResponse(matched=True, match_id=existing_match.id)
 
     # Check for mutual like: did the target user already like the current user?

@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import get_current_user, require_verified_profile
 from app.database import get_db
 from app.models import User, VolunteerOpportunity, VolunteerSignup
+from app.moderation import has_block_relationship, not_blocked_with
 from app.schemas import (
     MySignupResponse,
     VolunteerCreateRequest,
@@ -196,7 +197,7 @@ async def my_signups(
 
 @router.get("", response_model=list[VolunteerResponse])
 async def list_opportunities(
-    _user: User = Depends(get_current_user),
+    user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
     near: str | None = Query(
         None, description="Filter by location (case-insensitive substring)"
@@ -205,8 +206,14 @@ async def list_opportunities(
     limit: int = 30,
 ) -> list[VolunteerResponse]:
     """List volunteer opportunities with optional location and category filters."""
-    query = select(VolunteerOpportunity).order_by(
-        VolunteerOpportunity.created_at.desc()
+    query = (
+        select(VolunteerOpportunity)
+        .join(User, User.id == VolunteerOpportunity.created_by)
+        .where(
+            User.is_active.is_(True),
+            not_blocked_with(user.id, VolunteerOpportunity.created_by),
+        )
+        .order_by(VolunteerOpportunity.created_at.desc())
     )
 
     if near:
@@ -295,7 +302,11 @@ async def signup_volunteer(
         raise HTTPException(status_code=404, detail="Opportunity not found")
 
     creator = await db.get(User, opp.created_by)
-    if not creator or not creator.bot_shield_verified:
+    if (
+        not creator
+        or not creator.bot_shield_verified
+        or await has_block_relationship(db, user_a=user.id, user_b=creator.id)
+    ):
         raise HTTPException(status_code=404, detail="Opportunity not found")
 
     existing = await db.scalar(

@@ -236,7 +236,7 @@ async def discover(
                 age=profile.age,
                 photos=profile.photos or [],
                 interests=profile.interests or [],
-                location=profile.location,
+                location=profile.shared_location,
                 # Canonical flag, not the Profile.verified mirror -- see get_matches above.
                 verified=profile_user.bot_shield_verified,
                 subscription_active=user_has_active_subscription(profile_user),

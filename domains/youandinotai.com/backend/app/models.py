@@ -125,6 +125,11 @@ class Profile(Base):
 
     user: Mapped["User"] = relationship(back_populates="profile")
 
+    @property
+    def shared_location(self) -> str | None:
+        """The location other members may see: none once the member turns it off."""
+        return None if self.location_enabled is False else self.location
+
 
 class UserBlock(Base):
     __tablename__ = "user_blocks"

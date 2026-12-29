@@ -194,6 +194,7 @@ def test_google_login_creates_and_reuses_account(client, db_session_factory):
 
     claims = {
         "sub": "google-sub-1",
+        "email_verified": True,
         "email": "google.user@example.com",
         "name": "Google User",
     }
@@ -389,6 +390,7 @@ def test_every_token_issuing_route_persists_refresh_token_row(
     # 3. /auth/google
     claims = {
         "sub": "google-persisted-1",
+        "email_verified": True,
         "email": "google-persisted@example.com",
         "name": "Google Persisted",
     }

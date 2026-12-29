@@ -3,6 +3,7 @@
 import json
 import uuid
 from collections import defaultdict
+from datetime import datetime
 
 from fastapi import (
     APIRouter,
@@ -34,7 +35,7 @@ async def get_messages(
     match_id: uuid.UUID,
     user: User = Depends(require_verified_profile),
     db: AsyncSession = Depends(get_db),
-    before: str | None = None,
+    before: datetime | None = None,
     limit: int = 50,
 ) -> list[MessageResponse]:
     # Verify user is part of this match
@@ -46,7 +47,7 @@ async def get_messages(
         raise forbidden(message="Conversation unavailable due to safety settings")
 
     query = select(Message).where(Message.match_id == match_id)
-    if before:
+    if before is not None:
         query = query.where(Message.created_at < before)
     query = query.order_by(Message.created_at.desc()).limit(limit)
 
@@ -130,6 +131,34 @@ async def send_message(
     )
 
 
+async def _chat_refusal(
+    db: AsyncSession, *, match_id: uuid.UUID, user_id: uuid.UUID
+) -> str | None:
+    """Why this member can't chat in this match right now, or None if they can.
+
+    Follows the REST send_message rules. Verification is read from the canonical
+    User.bot_shield_verified flag, not the Profile.verified mirror (see
+    require_verified_profile).
+    """
+    match = await db.get(Match, match_id)
+    if not match or user_id not in (match.user_a, match.user_b):
+        return "Match not found"
+    other_id = match.user_b if match.user_a == user_id else match.user_a
+    sender = await db.get(User, user_id)
+    if not sender or not sender.is_active:
+        return "Account is inactive"
+    if not sender.bot_shield_verified:
+        return "Verification required"
+    if match.status != "active" or await has_block_relationship(
+        db, user_a=user_id, user_b=other_id
+    ):
+        return "Conversation unavailable"
+    other = await db.get(User, other_id)
+    if not other or not other.is_active or not other.bot_shield_verified:
+        return "Conversation unavailable — the other member is not verified"
+    return None
+
+
 @router.websocket("/ws/chat/{match_id}")
 async def websocket_chat(
     websocket: WebSocket,
@@ -138,40 +167,13 @@ async def websocket_chat(
 ):
     user_id = str(user.id)
 
-    # Verify sender + recipient verification and match membership. Checks the
-    # canonical User.bot_shield_verified flag, not the Profile.verified
-    # mirror (see require_verified_profile) — matches the REST send_message
-    # gate so the WebSocket path can't be used to bypass it.
+    chat_match_id = uuid.UUID(match_id)
+
     async with SessionLocal() as db:
-        sender_verified = await db.scalar(
-            select(User.bot_shield_verified).where(User.id == uuid.UUID(user_id))
-        )
-        if not sender_verified:
-            await websocket.close(
-                code=status.WS_1008_POLICY_VIOLATION, reason="Verification required"
-            )
-            return
-        match = await db.get(Match, uuid.UUID(match_id))
-        if not match or (str(match.user_a) != user_id and str(match.user_b) != user_id):
-            await websocket.close(
-                code=status.WS_1008_POLICY_VIOLATION, reason="Match not found"
-            )
-            return
-        other_id = match.user_b if str(match.user_a) == user_id else match.user_a
-        if await has_block_relationship(db, user_a=uuid.UUID(user_id), user_b=other_id):
-            await websocket.close(
-                code=status.WS_1008_POLICY_VIOLATION, reason="Conversation unavailable"
-            )
-            return
-        other_verified = await db.scalar(
-            select(User.bot_shield_verified).where(User.id == other_id)
-        )
-        if not other_verified:
-            await websocket.close(
-                code=status.WS_1008_POLICY_VIOLATION,
-                reason="Conversation unavailable — the other member is not verified",
-            )
-            return
+        refusal = await _chat_refusal(db, match_id=chat_match_id, user_id=user.id)
+    if refusal:
+        await websocket.close(code=status.WS_1008_POLICY_VIOLATION, reason=refusal)
+        return
 
     await websocket.accept()
     _connections[match_id].append(websocket)
@@ -184,12 +186,14 @@ async def websocket_chat(
             if msg_data.get("type") == "message":
                 # Save to DB
                 async with SessionLocal() as db:
-                    if not await db.scalar(
-                        select(User.is_active).where(User.id == user.id)
-                    ):
+                    # Things can change while a chat is open, so every message
+                    # goes through the same check as opening it did.
+                    refusal = await _chat_refusal(
+                        db, match_id=chat_match_id, user_id=user.id
+                    )
+                    if refusal:
                         await websocket.close(
-                            code=status.WS_1008_POLICY_VIOLATION,
-                            reason="Account is inactive",
+                            code=status.WS_1008_POLICY_VIOLATION, reason=refusal
                         )
                         break
                     msg = Message(

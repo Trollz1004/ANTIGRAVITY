@@ -137,4 +137,6 @@ async def get_user_profile(
     if not user or not user.bot_shield_verified:
         raise not_found(message="Profile not found")
 
-    return _profile_response(user, profile)
+    response = _profile_response(user, profile)
+    response.location = profile.shared_location
+    return response
