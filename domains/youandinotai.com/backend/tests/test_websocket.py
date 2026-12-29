@@ -15,7 +15,7 @@ from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from fastapi import WebSocketException, status
+from fastapi import HTTPException, WebSocketException, status
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -73,7 +73,7 @@ async def test_valid_token_returns_user():
     user_id_str = str(user.id)
 
     with patch(
-        "app.dependencies.websocket_auth.decode_token",
+        "app.auth.decode_token",
         return_value={"sub": user_id_str},
     ):
         result = await get_current_websocket_user(
@@ -93,8 +93,8 @@ async def test_invalid_token_raises_websocket_exception():
     websocket = _make_websocket()
 
     with patch(
-        "app.dependencies.websocket_auth.decode_token",
-        side_effect=Exception("token expired"),
+        "app.auth.decode_token",
+        side_effect=HTTPException(401, "Invalid or expired token"),
     ):
         with pytest.raises(WebSocketException) as exc_info:
             await get_current_websocket_user(
@@ -104,7 +104,7 @@ async def test_invalid_token_raises_websocket_exception():
             )
 
     assert exc_info.value.code == status.WS_1008_POLICY_VIOLATION
-    assert exc_info.value.reason == "Could not validate credentials"
+    assert exc_info.value.reason == "Invalid or expired token"
 
 
 @pytest.mark.asyncio
@@ -117,8 +117,8 @@ async def test_missing_token_raises_websocket_exception():
     # FastAPI will not even call the dependency when the Query param is
     # missing, but if it does (e.g. token=""), decode_token will fail.
     with patch(
-        "app.dependencies.websocket_auth.decode_token",
-        side_effect=Exception("missing token"),
+        "app.auth.decode_token",
+        side_effect=HTTPException(401, "Invalid or expired token"),
     ):
         with pytest.raises(WebSocketException) as exc_info:
             await get_current_websocket_user(
@@ -137,7 +137,7 @@ async def test_token_missing_sub_claim_raises_websocket_exception():
     websocket = _make_websocket()
 
     with patch(
-        "app.dependencies.websocket_auth.decode_token",
+        "app.auth.decode_token",
         return_value={"exp": 1234567890},  # no 'sub'
     ):
         with pytest.raises(WebSocketException) as exc_info:
@@ -159,7 +159,7 @@ async def test_user_not_found_raises_websocket_exception():
     fake_user_id = str(uuid.uuid4())
 
     with patch(
-        "app.dependencies.websocket_auth.decode_token",
+        "app.auth.decode_token",
         return_value={"sub": fake_user_id},
     ):
         with pytest.raises(WebSocketException) as exc_info:
@@ -182,7 +182,7 @@ async def test_inactive_user_raises_websocket_exception():
     user_id_str = str(user.id)
 
     with patch(
-        "app.dependencies.websocket_auth.decode_token",
+        "app.auth.decode_token",
         return_value={"sub": user_id_str},
     ):
         with pytest.raises(WebSocketException) as exc_info:
@@ -206,7 +206,7 @@ async def test_sub_is_uuid_string():
     user_id_str = str(user.id)
 
     with patch(
-        "app.dependencies.websocket_auth.decode_token",
+        "app.auth.decode_token",
         return_value={"sub": user_id_str},
     ) as mock_decode:
         result = await get_current_websocket_user(

@@ -113,6 +113,7 @@ def test_google_signup_accepts_and_persists_referral_code_on_new_account(
             "email": "google-new-ref@example.com",
             "name": "Google New Ref",
             "sub": "google-sub-new-ref",
+            "email_verified": True,
         },
     )
 
@@ -179,6 +180,7 @@ def test_google_signin_never_overwrites_existing_referral_code(
             "email": "existing-coded@example.com",
             "name": "Existing Coded",
             "sub": "google-sub-existing-1",
+            "email_verified": True,
         },
     )
     resp1 = client.post(
@@ -197,6 +199,7 @@ def test_google_signin_never_overwrites_existing_referral_code(
             "email": "existing-nocode@example.com",
             "name": "Existing NoCode",
             "sub": "google-sub-existing-2",
+            "email_verified": True,
         },
     )
     resp2 = client.post(
@@ -788,6 +791,7 @@ def test_google_signup_stores_signup_source(client, db_session_factory, monkeypa
             "email": "google-signup-source@example.com",
             "name": "Google Source User",
             "sub": "google-sub-signup-source",
+            "email_verified": True,
         },
     )
 
@@ -845,6 +849,7 @@ def test_register_and_google_bad_signup_source_stored_as_null_and_succeeds(
             "email": "google-bad-source@example.com",
             "name": "Google Bad Source",
             "sub": "google-sub-bad-source",
+            "email_verified": True,
         },
     )
     r3 = client.post(
@@ -890,6 +895,7 @@ def test_register_and_google_referral_code_alone_gives_ref_signup_source(
             "email": "google-ref-alone-source@example.com",
             "name": "Google Ref Alone",
             "sub": "google-sub-ref-alone",
+            "email_verified": True,
         },
     )
     r2 = client.post(
