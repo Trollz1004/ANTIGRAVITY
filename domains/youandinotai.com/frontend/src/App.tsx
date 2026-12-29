@@ -675,25 +675,21 @@ export function LandingPage() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#FFD21E] bg-[#12151A] px-3.5 py-1 font-display text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
-                  18+ VERIFIED DATING
-                </span>
-                <span className="font-mono text-base font-bold uppercase tracking-[0.08em] text-[#FFD21E]">
-                  STOP 01 / 08 · SCROLL TO FLY IN
+                  18+ DATING WITH A BOT CHECK
                 </span>
               </div>
 
               <div className="mt-4 grid items-end gap-6 lg:grid-cols-12">
                 <div className="lg:col-span-7">
                   <h1 className="font-display text-[28px] font-bold uppercase leading-[1.03] tracking-[-0.02em] text-[#F4F1EA] text-balance sm:text-[52px] lg:text-[64px]">
-                    VERIFIED PEOPLE.
+                    BOTS HATE OUR
                     <br />
-                    REAL CONNECTION.
+                    FRONT DOOR.
                   </h1>
                   <p className="mt-2 max-w-[60ch] text-xl leading-[1.45] text-[#F4F1EA] text-pretty">
-                    Meet verified adults in discovery, topic boards, and the USA
-                    group chat. Before anyone can message, swipe, or post, every
-                    member completes a short timed question and a $1 Bot-Shield
-                    check through Square checkout tied to their account.
+                    Joining is free. Then answer one timed question and pay $1,
+                    one time, through Square. After that you can browse, match,
+                    and chat. Everybody does the same check first.
                   </p>
                 </div>
 
@@ -767,7 +763,7 @@ export function LandingPage() {
                     <span>01 · Intentional Discovery</span>
                   </div>
                   <h3 className="mt-2 font-display text-[22px] font-bold text-[#F4F1EA]">
-                    Verified Human Profiles
+                    Profiles That Passed the Check
                   </h3>
                   <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
                     Profiles in discovery pass our short timed question and $1
@@ -931,8 +927,8 @@ export function LandingPage() {
                       Adult Community Standards
                     </h3>
                     <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
-                      Mandatory 18+ age verification at registration and clear
-                      conduct standards across the platform.
+                      Members give a birth date when they join, and under 18 is
+                      refused. Clear conduct rules cover the whole platform.
                     </p>
                   </div>
                   <div className="mt-4">

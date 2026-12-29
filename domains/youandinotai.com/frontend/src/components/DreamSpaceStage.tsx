@@ -15,7 +15,7 @@ export const SECTION_STOPS: SectionStop[] = [
     index: '01',
     label: 'Overview',
     shortLabel: 'OVERVIEW',
-    phrase: 'VERIFIED PEOPLE. REAL CONNECTION.',
+    phrase: 'BOTS HATE OUR FRONT DOOR.',
   },
   {
     id: 'platform',
@@ -57,7 +57,7 @@ export const SECTION_STOPS: SectionStop[] = [
     index: '07',
     label: 'Start Tonight',
     shortLabel: 'START',
-    phrase: 'VERIFIED PEOPLE ARE ALREADY HERE.',
+    phrase: 'JOIN FREE. CHECK ONCE. SAY HI.',
   },
   {
     id: 'footer',

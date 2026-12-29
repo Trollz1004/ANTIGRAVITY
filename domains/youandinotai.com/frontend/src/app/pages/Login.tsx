@@ -262,7 +262,7 @@ export function Login({ betaAccessEnabled, googleClientId }: LoginProps = {}) {
                 <div className="flex items-start gap-3">
                   <Heart size={20} className="mt-0.5 text-[#FFD21E] shrink-0" />
                   <span>
-                    Direct member accountability with verified adult profiles.
+                    Every member does the same bot check before they can chat.
                   </span>
                 </div>
               </div>
@@ -280,8 +280,7 @@ export function Login({ betaAccessEnabled, googleClientId }: LoginProps = {}) {
                 Welcome back.
               </h2>
               <p className="text-sm text-[#C9CBCE]">
-                Verified adults 18 and over. Sign in to pick up where you left
-                off.
+                Adults 18 and over. Sign in to pick up where you left off.
               </p>
             </div>
 
