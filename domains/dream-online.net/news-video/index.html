@@ -19,16 +19,16 @@
   p, li { overflow-wrap: anywhere; }
   p { margin: 0 0 16px; }
   .price { font-size: 1.5rem; font-weight: 700; color: #ffd21e; }
-  .btn { display: block; text-align: center; background: #ffd21e; color: #0b0c10; font-weight: 800; font-size: 1.3rem; padding: 18px 24px; border-radius: 14px; text-decoration: none; }
+  .btn { display: block; text-align: center; background: #ffd21e; color: #0b0c10; font-weight: 800; font-size: 1.3rem; padding: 18px 24px; border-radius: 14px; text-decoration: none; border: 0; width: 100%; font-family: inherit; cursor: pointer; }
   a { color: #ffd21e; }
-  a:focus-visible, video:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+  a:focus-visible, button:focus-visible, video:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
   video { width: 100%; max-width: 360px; aspect-ratio: 9/16; display: block; margin: 0 auto; border-radius: 18px; background: #000; border: 2px solid #3a3d47; }
   .small { font-size: 1.05rem; color: #d3d6de; margin-top: 12px; }
   .note { font-size: 1rem; color: #d3d6de; text-align: center; margin-top: 12px; }
   ol, ul { padding-left: 1.3em; margin: 0; }
   li { margin-bottom: 10px; }
   footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid #3a3d47; font-size: 1rem; color: #d3d6de; }
-  @media (min-width: 820px) { .top { grid-template-columns: 1.2fr 1fr; align-items: center; } .btn { display: inline-block; } }
+  @media (min-width: 820px) { .top { grid-template-columns: 1.2fr 1fr; align-items: center; } .btn { display: inline-block; width: auto; } }
 </style>
 </head>
 <body>
@@ -38,7 +38,7 @@
       <h1>News goes in. Video comes out.</h1>
       <p>This runs on your PC. It reads your news, writes a short script, says it out loud, adds captions and saves a finished video. You watch it, then you post it.</p>
       <p class="price">$99, one time</p>
-      <a class="btn" href="https://square.link/u/cu2Ydoyx">Buy it for $99</a>
+      <form method="post" action="https://api.youandinotai.com/api/v1/shop/news-video/buy"><button class="btn" type="submit">Buy it for $99</button></form>
       <p class="small">All sales are final. No refunds, unless the law says you must get one. When you pay, you agree to <a href="/news-video/terms/">the terms</a>. Please read them first. You pay through Square, and the receipt says YouAndINotAI. That is my other product.</p>
     </div>
     <div>
@@ -66,11 +66,10 @@
 
   <h2>After you pay</h2>
   <ol>
-    <li>Email me the code on the thank-you page. If you see no code, send the email address you paid with.</li>
-    <li>I send you the program. A person does this part, so it can take a day.</li>
-    <li>I help by email until your first video is made.</li>
+    <li>You land on a page with your code. Keep it.</li>
+    <li>Press Download on that page. Your code is checked with Square, and you get the program.</li>
+    <li>Stuck? Email <a href="mailto:contact@youandinotai.com?subject=Daily%20News%20Video%20Maker">contact@youandinotai.com</a>. I help until your first video is made.</li>
   </ol>
-  <p>If the buy button says it was already used, <a href="mailto:contact@youandinotai.com?subject=Daily%20News%20Video%20Maker">email me</a> and I'll send you a fresh one.</p>
 
   <h2>What it does each time</h2>
   <ol>
@@ -94,7 +93,7 @@
 
   <h2>Who made it</h2>
   <p>I'm Josh. I'm an electrician, not a developer. I built this with AI I trust. <a href="https://github.com/Trollz1004/ANTIGRAVITY/blob/main/ops/studio/yesterdays-news-today/START-HERE.md">See the setup steps</a>.</p>
-  <a class="btn" href="https://square.link/u/cu2Ydoyx">Buy it for $99</a>
+  <form method="post" action="https://api.youandinotai.com/api/v1/shop/news-video/buy"><button class="btn" type="submit">Buy it for $99</button></form>
       <p class="small">All sales are final. No refunds, unless the law says you must get one. When you pay, you agree to <a href="/news-video/terms/">the terms</a>. Please read them first. You pay through Square, and the receipt says YouAndINotAI. That is my other product.</p>
 
   <footer>Trash Or Treasure Online Recycler LLC, Sorrento, Florida. <a href="/privacy/">Privacy</a> · <a href="/news-video/terms/">Terms for this product</a></footer>

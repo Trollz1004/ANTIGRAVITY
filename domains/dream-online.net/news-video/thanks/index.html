@@ -33,20 +33,25 @@
 <main style="max-width:760px">
 <h1>Thank you!</h1>
 <p>If your payment went through, Square sends you a receipt.</p>
-<h2>One more step</h2>
-<p id="code" class="price" hidden></p>
-<p>Email me your code. If you see no code here, send the email address you paid with. I check it with Square, then I send you the program. A person does this part, so it can take a day.</p>
-<a id="mail" class="btn" href="mailto:contact@youandinotai.com?subject=I%20bought%20the%20Daily%20News%20Video%20Maker&amp;body=I%20paid%20with%20this%20email%20address%3A%0A">Email me</a>
-<p class="small">Email: contact@youandinotai.com</p>
+<div id="got" hidden>
+  <p id="code" class="price"></p>
+  <p>Keep this code. It is how you get the program again.</p>
+  <a id="get" class="btn" href="https://api.youandinotai.com/api/v1/shop/news-video/download">Download the program</a>
+  <p class="small">Open the zip and read START-HERE first. A bank payment can take a few days to finish, so the download waits for that.</p>
+</div>
+<div id="lost">
+  <p>I can't see your code here. Email me from the address you paid with, and I'll send you the program.</p>
+</div>
+<p>Need help? Email <a href="mailto:contact@youandinotai.com?subject=I%20bought%20the%20Daily%20News%20Video%20Maker">contact@youandinotai.com</a>.</p>
 </main>
 <script>
   // Square adds the order's own number to this address after a payment.
   const order = new URLSearchParams(location.search).get('orderId') || '';
   if (/^[A-Za-z0-9]{10,64}$/.test(order)) {
-    const code = document.getElementById('code');
-    code.textContent = 'Your code: ' + order;
-    code.hidden = false;
-    document.getElementById('mail').href = 'mailto:contact@youandinotai.com?subject=I%20bought%20the%20Daily%20News%20Video%20Maker&body=My%20code%3A%20' + order;
+    document.getElementById('code').textContent = 'Your code: ' + order;
+    document.getElementById('get').href += '?code=' + order;
+    document.getElementById('got').hidden = false;
+    document.getElementById('lost').hidden = true;
   }
 </script>
 </body>
