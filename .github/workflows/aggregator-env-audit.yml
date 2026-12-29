@@ -13,9 +13,6 @@ on:
       - '.github/workflows/aggregator-env-audit.yml'
       - 'scripts/hermes-env-audit.ps1'
 
-permissions:
-  contents: read
-
 jobs:
   no-anthropic-env:
     runs-on: windows-latest

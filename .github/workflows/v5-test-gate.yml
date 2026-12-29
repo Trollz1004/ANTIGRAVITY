@@ -7,9 +7,6 @@ on:
       - '.github/workflows/v5-test-gate.yml'
   workflow_dispatch: {}
 
-permissions:
-  contents: read
-
 jobs:
   gate:
     name: Unit and static gate

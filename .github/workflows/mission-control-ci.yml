@@ -12,9 +12,6 @@ on:
       - 'services/mission-control-api/**'
       - '.github/workflows/mission-control-ci.yml'
 
-permissions:
-  contents: read
-
 jobs:
   dashboard:
     runs-on: ubuntu-latest
