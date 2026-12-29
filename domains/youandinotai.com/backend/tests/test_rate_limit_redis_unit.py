@@ -126,6 +126,25 @@ def test_client_ip_ignores_spoofed_forwarded_values():
         assert _client_ip(request) == "127.0.0.1"
 
 
+def test_client_ip_counts_each_visitor_behind_the_tunnel():
+    """The tunnel runs on this PC, so its calls come from the server's own address."""
+    with patch("app.rate_limit_redis.get_settings", return_value=_settings()):
+        for visitor in ("203.0.113.7", "203.0.113.8"):
+            request = _make_request(
+                "10.1.1.5",
+                {"cf-connecting-ip": visitor, "x-real-ip": "9.9.9.9"},
+            )
+            request.scope["server"] = ("10.1.1.5", 8000)
+            assert _client_ip(request) == visitor
+
+
+def test_client_ip_ignores_headers_from_another_pc():
+    with patch("app.rate_limit_redis.get_settings", return_value=_settings()):
+        request = _make_request("10.1.1.6", {"cf-connecting-ip": "203.0.113.7"})
+        request.scope["server"] = ("10.1.1.5", 8000)
+        assert _client_ip(request) == "10.1.1.6"
+
+
 def test_client_ip_returns_unknown_without_client():
     with patch("app.rate_limit_redis.get_settings", return_value=_settings()):
         assert _client_ip(_make_request(None)) == "unknown"
@@ -214,7 +233,7 @@ async def test_middleware_adds_rate_limit_headers_when_allowed():
     assert response.headers["X-RateLimit-Reset"]
 
 
-async def test_middleware_raises_when_limit_exceeded():
+async def test_middleware_answers_when_limit_exceeded():
     middleware = RedisRateLimitMiddleware(app=None, calls_per_minute=1)
 
     async def call_next(_request):  # pragma: no cover - must not be reached
@@ -222,11 +241,10 @@ async def test_middleware_raises_when_limit_exceeded():
 
     with patch("app.rate_limit_redis.get_settings", return_value=_settings()):
         with _patch_redis(_FakeRedis([2])):
-            with pytest.raises(HTTPException) as exc:
-                await middleware.dispatch(_make_request(), call_next)
+            answer = await middleware.dispatch(_make_request(), call_next)
 
-    assert exc.value.status_code == 429
-    assert exc.value.headers["X-RateLimit-Limit"] == "1"
+    assert answer.status_code == 429
+    assert answer.headers["X-RateLimit-Limit"] == "1"
 
 
 def test_reset_test_rate_limits_clears_state():

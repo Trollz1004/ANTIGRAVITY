@@ -19,6 +19,7 @@ import {
   readCheckoutReturn,
 } from '../../lib/checkoutSession';
 import type { CheckoutReturnHints } from '../../lib/checkoutSession';
+import { LoadFailed } from '../components/LoadFailed';
 import { CheckoutSuccess } from '../components/CheckoutSuccess';
 import { TrustScoreRing, VerifiedBadge } from '../components/VerifiedBadge';
 
@@ -137,6 +138,7 @@ export function Verify() {
   const [answer, setAnswer] = useState('');
   const [result, setResult] = useState<ChallengeResult | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [syncingPayment, setSyncingPayment] = useState(false);
   const [awaitingPayment, setAwaitingPayment] = useState(() =>
@@ -288,7 +290,28 @@ export function Verify() {
         return 'waiting';
       }
 
-      if (status?.bot_shield_paid && !status?.verified) {
+      // The copy held by this page can be older than the payment.
+      const latest = await api
+        .get<VerificationStatus>('/verify/status')
+        .catch(() => null);
+      if (!mountedRef.current) return 'error';
+      if (latest) setStatus(latest);
+      const current = latest ?? status;
+
+      // It had gone through already; the rest of the app needs to know.
+      if (current?.verified) {
+        stopPaymentPolling();
+        forgetCheckoutKey(BOT_SHIELD_FLOW);
+        await refreshSignedInUser();
+        if (!mountedRef.current) return 'confirmed';
+        setAwaitingPayment(false);
+        setResult(null);
+        setSyncMessage(null);
+        clearPaymentReturnParams();
+        return 'confirmed';
+      }
+
+      if (current?.bot_shield_paid && !current?.verified) {
         stopPaymentPolling();
         setAwaitingPayment(false);
         setResult(null);
@@ -336,33 +359,35 @@ export function Verify() {
     })();
   };
 
-  useEffect(() => {
-    mountedRef.current = true;
+  const bootstrap = async () => {
     const returningFromPayment = hasPaymentSuccessParam(location.search);
     if (returningFromPayment) {
       setAwaitingPayment(true);
       setSyncMessage(PAYMENT_WAITING_MESSAGE);
     }
+    setLoadFailed(false);
+    try {
+      const [updated] = await Promise.all([
+        api.get<VerificationStatus>('/verify/status'),
+        refreshRefundStatus(),
+      ]);
+      if (!mountedRef.current) return;
+      setStatus(updated);
 
-    const bootstrap = async () => {
-      try {
-        const [updated] = await Promise.all([
-          api.get<VerificationStatus>('/verify/status'),
-          refreshRefundStatus(),
-        ]);
-        if (!mountedRef.current) return;
-        setStatus(updated);
-
-        if (returningFromPayment) {
-          await checkVerificationAfterPayment(PAYMENT_POLL_MAX_RETRIES);
-        }
-      } finally {
-        if (mountedRef.current) {
-          setLoading(false);
-        }
+      if (returningFromPayment) {
+        await checkVerificationAfterPayment(PAYMENT_POLL_MAX_RETRIES);
       }
-    };
+    } catch {
+      if (mountedRef.current) setLoadFailed(true);
+    } finally {
+      if (mountedRef.current) {
+        setLoading(false);
+      }
+    }
+  };
 
+  useEffect(() => {
+    mountedRef.current = true;
     void bootstrap();
     return () => {
       mountedRef.current = false;
@@ -571,6 +596,17 @@ export function Verify() {
       }
     }
   };
+
+  if (loadFailed && !status) {
+    return (
+      <LoadFailed
+        onRetry={() => {
+          setLoading(true);
+          void bootstrap();
+        }}
+      />
+    );
+  }
 
   if (loading) {
     return (

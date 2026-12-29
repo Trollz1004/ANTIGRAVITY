@@ -10,6 +10,7 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { api } from '../../lib/api';
+import { LoadFailed } from '../components/LoadFailed';
 import { isSafetyToolsAvailable } from '../../lib/safety';
 import { SwipeCard, SwipeButtons } from '../components/SwipeCard';
 import { DiscoverSettings } from '../components/DiscoverSettings';
@@ -37,6 +38,7 @@ interface Profile {
 export function Discover() {
   const [profiles, setProfiles] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   const [isUnverified, setIsUnverified] = useState(false);
   const [matchAlert, setMatchAlert] = useState<{
     name: string;
@@ -49,6 +51,7 @@ export function Discover() {
 
   const loadProfiles = useCallback(async () => {
     setLoading(true);
+    setFailed(false);
     try {
       const data = await api.get<Profile[]>('/discover?limit=20');
       setProfiles(Array.isArray(data) ? data : []);
@@ -60,6 +63,8 @@ export function Discover() {
           err.message.toLowerCase().includes('verification'))
       ) {
         setIsUnverified(true);
+      } else {
+        setFailed(true);
       }
       setProfiles([]);
     } finally {
@@ -133,6 +138,10 @@ export function Discover() {
 
   if (isUnverified) {
     return <UnverifiedGate />;
+  }
+
+  if (failed && profiles.length === 0) {
+    return <LoadFailed onRetry={() => void loadProfiles()} />;
   }
 
   if (profiles.length === 0) {

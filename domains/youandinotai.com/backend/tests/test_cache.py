@@ -323,6 +323,7 @@ class TestClientIp:
 
         req = MagicMock(spec=Request)
         req.client.host = "192.168.1.100"
+        req.scope = {"server": ("192.168.1.5", 8000)}
         req.headers.get.return_value = None
 
         # Clear cached trusted networks

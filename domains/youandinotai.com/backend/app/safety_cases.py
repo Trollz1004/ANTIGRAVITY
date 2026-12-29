@@ -41,6 +41,50 @@ def open_case(db: AsyncSession, *, kind: str, **fields) -> SafetyCase:
     return record
 
 
+async def add_support_message(
+    db: AsyncSession, *, user: User, ticket_id: uuid.UUID, written: list[str]
+) -> None:
+    """Put what a member wrote to support in their open case, or open one.
+
+    A child-safety message never waits inside an ordinary case.
+    """
+    category = category_for("\n".join(written))
+    open_cases = await db.scalars(
+        select(SafetyCase)
+        .where(
+            SafetyCase.kind == "user_report",
+            SafetyCase.status == "open",
+            SafetyCase.contact == user.email,
+        )
+        .order_by(CHILD_SAFETY_FIRST, SafetyCase.created_at)
+    )
+    for record in open_cases:
+        kept = record.details
+        if kept.get("source") != "support_chat" or (
+            category == "minor_safety" and record.category != category
+        ):
+            continue
+        new = [text for text in written if text not in kept["details"]]
+        record.details = {
+            **kept,
+            "details": "\n\n".join([kept["details"], *new]),
+            "ticket_ids": [*kept["ticket_ids"], str(ticket_id)],
+        }
+        return
+    open_case(
+        db,
+        kind="user_report",
+        category=category,
+        contact=user.email,
+        details={
+            "reporter_id": str(user.id),
+            "ticket_ids": [str(ticket_id)],
+            "details": "\n".join(written),
+            "source": "support_chat",
+        },
+    )
+
+
 async def user_report_snapshot(
     db: AsyncSession, *, reporter: User, target: User
 ) -> dict:

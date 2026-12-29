@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
+import { LoadFailed } from './components/LoadFailed';
 import { UnverifiedGate } from './components/UnverifiedGate';
 
 // Pages the API rejects with 403 "Verification required" for unverified users.
@@ -23,7 +24,7 @@ function needsVerification(pathname: string): boolean {
 }
 
 export function AuthGuard() {
-  const { user, loading, fetchUser } = useAuth();
+  const { user, loading, loadFailed, fetchUser } = useAuth();
   const location = useLocation();
 
   useEffect(() => {
@@ -36,6 +37,10 @@ export function AuthGuard() {
         <div className="text-white text-lg animate-pulse">Loading...</div>
       </div>
     );
+  }
+
+  if (!user && loadFailed) {
+    return <LoadFailed onRetry={() => void fetchUser()} />;
   }
 
   if (!user) {

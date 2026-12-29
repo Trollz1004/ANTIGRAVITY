@@ -30,7 +30,9 @@ export function BlockConfirmationDialog({
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 text-red-600" />
             <div>
-              <p className="font-bold text-red-800">This action is permanent</p>
+              <p className="font-bold text-red-800">
+                This takes effect right away
+              </p>
               <p className="text-sm text-red-700">
                 {targetName} will be removed from your discover feed and
                 conversation path. They won't be able to contact you or see your
@@ -44,8 +46,8 @@ export function BlockConfirmationDialog({
             <div>
               <p className="font-bold text-gray-800">Reversing this</p>
               <p className="text-sm text-gray-700">
-                You can unblock {targetName} later in your privacy settings if
-                you change your mind.
+                You can unblock {targetName} later in your Privacy Center. A
+                match that was closed does not come back.
               </p>
             </div>
           </div>
@@ -66,7 +68,7 @@ export function BlockConfirmationDialog({
             disabled={isLoading}
             className="app-button-accent flex-1 justify-center px-5 py-3 disabled:opacity-60"
           >
-            {isLoading ? 'Blocking...' : 'Block Permanently'}
+            {isLoading ? 'Blocking...' : `Block ${targetName}`}
           </button>
         </div>
       </div>

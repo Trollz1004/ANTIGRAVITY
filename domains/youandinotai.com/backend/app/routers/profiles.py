@@ -30,7 +30,7 @@ def _profile_response(user: User, profile: Profile) -> ProfileResponse:
         location=profile.location,
         photos=profile.photos or [],
         interests=profile.interests or [],
-        verified=profile.verified,
+        verified=user.bot_shield_verified,
     )
 
 

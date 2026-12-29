@@ -44,6 +44,7 @@ interface RegisterPayload {
 interface AuthState {
   user: User | null;
   loading: boolean;
+  loadFailed: boolean;
   login: (email: string, password: string) => Promise<void>;
   googleLogin: (
     idToken: string,
@@ -60,6 +61,7 @@ interface AuthState {
 export const useAuth = create<AuthState>(set => ({
   user: null,
   loading: true,
+  loadFailed: false,
 
   login: async (email, password) => {
     const data = await api.post<{
@@ -160,20 +162,26 @@ export const useAuth = create<AuthState>(set => ({
     localStorage.removeItem('access_token');
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('beta_access_code');
-    set({ user: null });
+    set({ user: null, loadFailed: false });
   },
 
   fetchUser: async () => {
     const accessToken = localStorage.getItem('access_token');
     if (!accessToken) {
-      set({ user: null, loading: false });
+      set({ user: null, loading: false, loadFailed: false });
       return;
     }
     try {
       const user = await api.get<User>('/auth/me');
-      set({ user, loading: false });
-    } catch {
-      set({ user: null, loading: false });
+      set({ user, loading: false, loadFailed: false });
+    } catch (error) {
+      const status = (error as { status?: number })?.status;
+      if (status === 401 || status === 403 || status === 404) {
+        set({ user: null, loading: false, loadFailed: false });
+      } else {
+        // The server is out of reach, which says nothing about the member.
+        set({ loading: false, loadFailed: true });
+      }
     }
   },
 }));

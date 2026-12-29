@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api } from '../../lib/api';
 import { REPORT_REASONS, URGENCY_LEVELS } from '../components/ReportForm';
@@ -62,6 +62,7 @@ function inWords(value: unknown): string {
   return known ? known.label : String(value);
 }
 
+const PAGE = 100; // how many the API sends at a time
 const BUTTON = 'ds-btn-ghost min-h-[56px] w-full justify-center';
 const BIG = { fontSize: 20 };
 const QUOTE =
@@ -71,13 +72,21 @@ export default function SafetyDesk() {
   const [tab, setTab] = useState<'open' | 'closed'>('open');
   const [cases, setCases] = useState<SafetyCase[] | null>(null);
   const [error, setError] = useState('');
+  const [more, setMore] = useState(false);
+  // An answer for the tab the operator has left is dropped.
+  const shown = useRef(tab);
 
   const load = useCallback(async () => {
+    shown.current = tab;
     setCases(null);
     setError('');
     try {
-      setCases(await api.get<SafetyCase[]>(`/safety/cases?status=${tab}`));
+      const first = await api.get<SafetyCase[]>(`/safety/cases?status=${tab}`);
+      if (shown.current !== tab) return;
+      setCases(first);
+      setMore(first.length === PAGE);
     } catch (err: any) {
+      if (shown.current !== tab) return;
       setError(
         err?.status === 403
           ? 'This page is only for the owner account.'
@@ -89,6 +98,25 @@ export default function SafetyDesk() {
   useEffect(() => {
     void load();
   }, [load]);
+
+  async function showMore() {
+    const known = cases || [];
+    setError('');
+    try {
+      const next = await api.get<SafetyCase[]>(
+        `/safety/cases?status=${tab}&offset=${known.filter(item => item.status === tab).length}`
+      );
+      if (shown.current !== tab) return;
+      setCases(now => {
+        const seen = new Set(now?.map(item => item.id));
+        return [...(now ?? []), ...next.filter(item => !seen.has(item.id))];
+      });
+      setMore(next.length === PAGE);
+    } catch {
+      if (shown.current !== tab) return;
+      setError('The rest could not be loaded. Please try again.');
+    }
+  }
 
   return (
     <div className="bg-[#0A0B0D] px-4 pb-28 pt-5 text-[#F4F1EA] md:px-10">
@@ -122,15 +150,39 @@ export default function SafetyDesk() {
           </p>
         )}
         {cases?.map(item => (
-          <CaseCard key={item.id} initial={item} />
+          <CaseCard
+            key={item.id}
+            item={item}
+            onChange={changed =>
+              setCases(
+                list =>
+                  list?.map(c => (c.id === changed.id ? changed : c)) ?? list
+              )
+            }
+          />
         ))}
+        {more && (
+          <button
+            type="button"
+            onClick={() => void showMore()}
+            className={BUTTON}
+            style={BIG}
+          >
+            Show more
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
-function CaseCard({ initial }: { initial: SafetyCase }) {
-  const [item, setItem] = useState(initial);
+function CaseCard({
+  item,
+  onChange,
+}: {
+  item: SafetyCase;
+  onChange: (changed: SafetyCase) => void;
+}) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [reportNumber, setReportNumber] = useState('');
@@ -145,7 +197,7 @@ function CaseCard({ initial }: { initial: SafetyCase }) {
     setBusy(true);
     setError('');
     try {
-      setItem(
+      onChange(
         await api.post<SafetyCase>(`/safety/cases/${item.id}/actions`, body)
       );
     } catch (err: any) {

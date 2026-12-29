@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { BlockedPeople } from '../app/components/BlockedPeople';
 import { api } from '../lib/api';
 import { formatBioForDisplay } from '../lib/profileBio';
 
@@ -451,6 +452,8 @@ export default function DataPrivacyDashboard() {
           </div>
         </>
       )}
+
+      <BlockedPeople />
 
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0A0B0D]/85 px-4">

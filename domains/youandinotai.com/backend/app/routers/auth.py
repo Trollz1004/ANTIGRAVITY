@@ -198,9 +198,7 @@ async def register(
             import logging
 
             logger = logging.getLogger(__name__)
-            logger.warning(
-                "Growth engine tracking failed for %s: %s", payload.email, exc
-            )
+            logger.warning("Growth engine tracking failed: %s", type(exc).__name__)
 
     return AuthTokenResponse(
         access_token=create_access_token(

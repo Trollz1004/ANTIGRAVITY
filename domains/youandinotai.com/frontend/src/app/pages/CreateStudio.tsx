@@ -130,8 +130,8 @@ export function CreateStudio() {
             <Video className="mb-3 text-[var(--km-muted)]" size={36} />
             <div className="mb-2 text-sm font-semibold">Video dates</div>
             <p className="mb-6 max-w-xs text-sm text-[var(--km-muted)]">
-              Face-to-face calls with matches. Camera stays off until both
-              accept.
+              Face-to-face calls with matches. Your camera stays off until you
+              press join.
             </p>
             <Link
               to="/app/video-lobby"

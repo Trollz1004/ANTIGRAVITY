@@ -75,6 +75,7 @@ class TestRotateRefreshToken:
         raw = create_refresh_token(str(user_id))
         stolen = _stored_token(user_id, raw)
         stolen.revoked_at = datetime.now(timezone.utc)
+        stolen.replaced_by = uuid.uuid4()
 
         # A second still-active session that must also be revoked on reuse
         other_raw = create_refresh_token(str(user_id))

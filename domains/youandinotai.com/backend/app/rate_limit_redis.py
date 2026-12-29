@@ -14,6 +14,7 @@ from typing import Tuple
 
 import redis.asyncio as redis
 from fastapi import HTTPException, Request, Response, status
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.cache import get_redis
@@ -152,7 +153,12 @@ def _client_ip(request: Request) -> str:
     if direct_host:
         try:
             remote = ip_address(direct_host)
-            if any(remote in net for net in trusted):
+            # The tunnel runs on this PC and calls the server at its own address.
+            own_address = (request.scope.get("server") or ("",))[0] == direct_host
+            if own_address or any(remote in net for net in trusted):
+                visitor = _validated_ip(request.headers.get("cf-connecting-ip"))
+                if visitor:
+                    return visitor
                 real_ip = _validated_ip(request.headers.get("x-real-ip"))
                 if real_ip:
                     return real_ip
@@ -195,9 +201,13 @@ class RedisRateLimitMiddleware(BaseHTTPMiddleware):
         )
 
         if not allowed:
-            raise HTTPException(
+            # An error raised in middleware never reaches the error handlers.
+            return JSONResponse(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail="Rate limit exceeded",
+                content={
+                    "code": "RATE_LIMIT_EXCEEDED",
+                    "message": "Rate limit exceeded",
+                },
                 headers={
                     "X-RateLimit-Limit": str(self.calls_per_minute),
                     "X-RateLimit-Remaining": "0",

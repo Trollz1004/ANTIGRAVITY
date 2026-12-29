@@ -6,6 +6,7 @@ import { useAuth } from '../../lib/auth';
 import { api } from '../../lib/api';
 import { isSafetyToolsAvailable } from '../../lib/safety';
 import { GoogleGenAI } from '@google/genai';
+import { LoadFailed } from '../components/LoadFailed';
 import { SafetyDrawer } from '../components/SafetyDrawer';
 import { OptimizedImage } from '../../components/OptimizedImage';
 
@@ -42,16 +43,19 @@ export function Chat() {
   const { matchId } = useParams<{ matchId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { messages, connected, sendMessage, loadHistory } = useChat(
-    matchId || null
-  );
+  const { messages, historyFailed, connected, sendMessage, loadHistory } =
+    useChat(matchId || null);
   const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState('');
   const [icebreakerLoading, setIcebreakerLoading] = useState(false);
   const [matchDisplayName, setMatchDisplayName] = useState('Chat');
   const [matchUserId, setMatchUserId] = useState<string | null>(null);
+  const [matchFailed, setMatchFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [safetyOpen, setSafetyOpen] = useState(false);
   const [safetyAvailable, setSafetyAvailable] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (matchId) loadHistory(matchId);
@@ -63,6 +67,7 @@ export function Chat() {
 
   useEffect(() => {
     if (!matchId) return;
+    setMatchFailed(false);
     api
       .get<{ user_id: string; display_name: string }>(`/matches/${matchId}`)
       .then(match => {
@@ -72,17 +77,35 @@ export function Chat() {
       .catch(() => {
         setMatchDisplayName('Chat');
         setMatchUserId(null);
+        setMatchFailed(true);
       });
-  }, [matchId]);
+  }, [matchId, attempt]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Move only the list, so the name and Safety button stay on screen.
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [messages]);
 
-  const handleSend = () => {
-    if (!input.trim()) return;
-    sendMessage(input.trim());
-    setInput('');
+  const handleSend = async () => {
+    const text = input.trim();
+    if (!text || sending) return;
+    setSending(true);
+    setSendError('');
+    try {
+      await sendMessage(text);
+      // Keep anything typed while the message was on its way.
+      setInput(now => {
+        const rest = now.trimStart();
+        return rest.startsWith(text)
+          ? rest.slice(text.length).trimStart()
+          : now;
+      });
+    } catch {
+      setSendError('Not sent. Your message is still here. Please try again.');
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleIcebreaker = async () => {
@@ -100,7 +123,7 @@ export function Chat() {
   };
 
   return (
-    <div className="flex h-screen flex-col bg-[#0A0B0D] text-[#F4F1EA]">
+    <div className="flex h-[calc(100dvh-177px)] md:h-[calc(100dvh-40px)] flex-col bg-[#0A0B0D] text-[#F4F1EA]">
       <div className="flex items-center gap-3 border-b border-[#3A3F45] bg-[#12151A] px-4 py-4 relative z-10">
         <Link to="/app/inbox" className="app-back-link p-1">
           <ArrowLeft size={20} />
@@ -110,21 +133,24 @@ export function Chat() {
           <h2 className="text-lg font-bold tracking-[-0.02em] text-[#F4F1EA]">
             {matchDisplayName}
           </h2>
-          <div className="flex items-center gap-1.5">
-            <div
-              className={`w-2 h-2 rounded-full ${
-                connected ? 'bg-[#58D68D]' : 'bg-[#FFD21E]'
-              }`}
-            />
-            <span
-              className={`text-xs font-bold uppercase tracking-[0.16em] ${
-                connected ? 'text-[#F4F1EA]' : 'text-[#C9CBCE]'
-              }`}
-            >
-              {connected ? 'Online' : 'Connecting...'}
-            </span>
-          </div>
+          {connected && (
+            <div className="flex items-center gap-1.5">
+              <div className="h-2 w-2 rounded-full bg-[#58D68D]" />
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#F4F1EA]">
+                Online
+              </span>
+            </div>
+          )}
         </div>
+        {matchFailed && (
+          <button
+            type="button"
+            onClick={() => setAttempt(count => count + 1)}
+            className="min-h-[44px] rounded-[10px] border border-[#FFD21E] bg-[#1A1E25] px-4 text-sm font-bold text-[#F4F1EA]"
+          >
+            Safety did not load. Try again
+          </button>
+        )}
         {matchUserId && safetyAvailable && (
           <button
             type="button"
@@ -138,16 +164,24 @@ export function Chat() {
         {matchId && (
           <Link
             to={`/app/video/${matchId}`}
+            aria-label="Video"
             className="flex h-11 items-center justify-center gap-2 rounded-[10px] border border-[#FFD21E] bg-[#FFD21E] px-4 text-xs font-bold uppercase tracking-[0.14em] text-[#0A0B0D] no-underline"
           >
-            <Video size={14} /> Video
+            <Video size={14} />
+            <span className="hidden sm:inline">Video</span>
           </Link>
         )}
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 app-bg-premium">
-        {messages.length === 0 && (
+      <div
+        ref={listRef}
+        className="flex-1 overflow-y-auto p-4 space-y-3 app-bg-premium"
+      >
+        {messages.length === 0 && historyFailed && (
+          <LoadFailed onRetry={() => matchId && void loadHistory(matchId)} />
+        )}
+        {messages.length === 0 && !historyFailed && (
           <div className="text-center mt-12 animate-fade-in">
             {/* Flaming Heart Icebreaker */}
             <div className="relative w-32 h-32 mx-auto mb-5">
@@ -236,11 +270,15 @@ export function Chat() {
             </div>
           );
         })}
-        <div ref={bottomRef} />
       </div>
 
       {/* Input — dark DREAM Space surface */}
       <div className="border-t border-[#3A3F45] bg-[#12151A] p-4 relative">
+        {sendError && (
+          <p role="alert" className="mb-3 text-[18px] font-bold text-[#FFD21E]">
+            {sendError}
+          </p>
+        )}
         <div className="flex gap-2 items-end">
           {/* Icebreaker mini button */}
           <button
@@ -259,13 +297,13 @@ export function Chat() {
             type="text"
             value={input}
             onChange={e => setInput(e.target.value)}
-            onKeyDown={e => e.key === 'Enter' && handleSend()}
+            onKeyDown={e => e.key === 'Enter' && void handleSend()}
             placeholder="Type a message..."
             className="app-input input-glow flex-1"
           />
           <button
-            onClick={handleSend}
-            disabled={!input.trim()}
+            onClick={() => void handleSend()}
+            disabled={!input.trim() || sending}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[10px] border border-[#FFD21E] bg-[#FFD21E] text-[#0A0B0D] transition-all duration-200 hover:bg-[#E6B800] disabled:opacity-30 disabled:shadow-none"
           >
             <Send size={18} className="text-[#0A0B0D]" />

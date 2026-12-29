@@ -362,6 +362,7 @@ export function Register() {
                       and session security on this device.{' '}
                       <Link
                         to="/?policy=privacy"
+                        target="_blank"
                         onClick={e => e.stopPropagation()}
                         className="font-semibold text-[#FFD21E] underline hover:text-[#F4F1EA]"
                       >
@@ -399,6 +400,7 @@ export function Register() {
                       confirm YouAndINotAI is an adult 18+ platform.{' '}
                       <Link
                         to="/?policy=terms"
+                        target="_blank"
                         onClick={e => e.stopPropagation()}
                         className="font-semibold text-[#FFD21E] underline hover:text-[#F4F1EA]"
                       >
@@ -436,6 +438,7 @@ export function Register() {
                       birth is accurate.{' '}
                       <Link
                         to="/?policy=age"
+                        target="_blank"
                         onClick={e => e.stopPropagation()}
                         className="font-semibold text-[#FFD21E] underline hover:text-[#F4F1EA]"
                       >

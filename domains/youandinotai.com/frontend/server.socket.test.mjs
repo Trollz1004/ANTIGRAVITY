@@ -117,3 +117,60 @@ test(
     }
   }
 );
+
+test(
+  'each visitor has their own page allowance, and one connection its share of force fields',
+  { skip: !HAS_FRONTEND_DEPS },
+  async () => {
+    const { WebSocket } = await import('ws');
+    const port = await getFreePort();
+    const child = spawn(process.execPath, [TSX_CLI, 'server.ts'], {
+      cwd: HERE,
+      env: {
+        ...process.env,
+        NODE_ENV: 'production',
+        HOST: LOOPBACK,
+        PORT: String(port),
+      },
+      stdio: 'ignore',
+      windowsHide: true,
+    });
+    const visit = ip =>
+      fetch(`http://${LOOPBACK}:${port}/robots.txt`, {
+        headers: { 'x-forwarded-for': ip },
+      }).then(async r => {
+        await r.arrayBuffer();
+        return r.status;
+      });
+    try {
+      await waitForHealth(port);
+      let last = 0;
+      for (let i = 0; i < 601; i += 1) last = await visit('203.0.113.7');
+      assert.equal(last, 429);
+      assert.notEqual(await visit('203.0.113.8'), 429);
+
+      const ws = new WebSocket(`ws://${LOOPBACK}:${port}/`);
+      let added = 0;
+      ws.on('message', m => {
+        if (JSON.parse(m.toString()).type === 'force_added') added += 1;
+      });
+      await new Promise((resolve, reject) => {
+        ws.on('open', resolve);
+        ws.on('error', reject);
+      });
+      for (let i = 0; i < 40; i += 1)
+        ws.send(
+          JSON.stringify({
+            type: 'add_force',
+            position: { x: 1, y: 2, z: 3 },
+            forceType: 'attractor',
+          })
+        );
+      await new Promise(r => setTimeout(r, 400));
+      ws.close();
+      assert.equal(added, 20);
+    } finally {
+      child.kill();
+    }
+  }
+);
