@@ -55,7 +55,7 @@ export function Chat() {
   const [attempt, setAttempt] = useState(0);
   const [safetyOpen, setSafetyOpen] = useState(false);
   const [safetyAvailable, setSafetyAvailable] = useState(false);
-  const bottomRef = useRef<HTMLDivElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (matchId) loadHistory(matchId);
@@ -82,7 +82,9 @@ export function Chat() {
   }, [matchId, attempt]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Move only the list, so the name and Safety button stay on screen.
+    const list = listRef.current;
+    if (list) list.scrollTop = list.scrollHeight;
   }, [messages]);
 
   const handleSend = async () => {
@@ -121,7 +123,7 @@ export function Chat() {
   };
 
   return (
-    <div className="flex h-screen flex-col bg-[#0A0B0D] text-[#F4F1EA]">
+    <div className="flex h-[calc(100dvh-177px)] md:h-[calc(100dvh-40px)] flex-col bg-[#0A0B0D] text-[#F4F1EA]">
       <div className="flex items-center gap-3 border-b border-[#3A3F45] bg-[#12151A] px-4 py-4 relative z-10">
         <Link to="/app/inbox" className="app-back-link p-1">
           <ArrowLeft size={20} />
@@ -131,20 +133,14 @@ export function Chat() {
           <h2 className="text-lg font-bold tracking-[-0.02em] text-[#F4F1EA]">
             {matchDisplayName}
           </h2>
-          <div className="flex items-center gap-1.5">
-            <div
-              className={`w-2 h-2 rounded-full ${
-                connected ? 'bg-[#58D68D]' : 'bg-[#FFD21E]'
-              }`}
-            />
-            <span
-              className={`text-xs font-bold uppercase tracking-[0.16em] ${
-                connected ? 'text-[#F4F1EA]' : 'text-[#C9CBCE]'
-              }`}
-            >
-              {connected ? 'Online' : 'Connecting...'}
-            </span>
-          </div>
+          {connected && (
+            <div className="flex items-center gap-1.5">
+              <div className="h-2 w-2 rounded-full bg-[#58D68D]" />
+              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#F4F1EA]">
+                Online
+              </span>
+            </div>
+          )}
         </div>
         {matchFailed && (
           <button
@@ -168,15 +164,20 @@ export function Chat() {
         {matchId && (
           <Link
             to={`/app/video/${matchId}`}
+            aria-label="Video"
             className="flex h-11 items-center justify-center gap-2 rounded-[10px] border border-[#FFD21E] bg-[#FFD21E] px-4 text-xs font-bold uppercase tracking-[0.14em] text-[#0A0B0D] no-underline"
           >
-            <Video size={14} /> Video
+            <Video size={14} />
+            <span className="hidden sm:inline">Video</span>
           </Link>
         )}
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-3 app-bg-premium">
+      <div
+        ref={listRef}
+        className="flex-1 overflow-y-auto p-4 space-y-3 app-bg-premium"
+      >
         {messages.length === 0 && historyFailed && (
           <LoadFailed onRetry={() => matchId && void loadHistory(matchId)} />
         )}
@@ -269,7 +270,6 @@ export function Chat() {
             </div>
           );
         })}
-        <div ref={bottomRef} />
       </div>
 
       {/* Input — dark DREAM Space surface */}
