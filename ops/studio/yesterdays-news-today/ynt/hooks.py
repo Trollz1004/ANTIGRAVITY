@@ -169,6 +169,24 @@ def same_day(dt: datetime, target: date, tz=None) -> bool:
     return dt.date() == target and local_date(dt, tz) == target
 
 
+_UTC_STAMP_RE = re.compile(r"\d{1,2}:\d{2}.*(?:Z|[+-]00:?00|\bGMT|\bUTC)$")
+
+
+def page_on_day(stamp: str, target: date, tz=None) -> bool:
+    """same_day for a page's own stamp, which may be written in UTC instead of the site's own zone.
+
+    Many sites write every page stamp in UTC, so a story from the evening of December 3 in Florida reads
+    December 4. A stamp that names UTC says nothing about the publisher's day, so the studio clock's day
+    decides. Midnight marked as UTC is the exception: that is a site writing its own midnight (see
+    on_story_day), so there both days must still match. So must a stamp that names no zone at all."""
+    dt = parse_date(stamp)
+    if dt is None:
+        return False
+    if _UTC_STAMP_RE.search(stamp.strip()) and (dt.hour, dt.minute) != (0, 0):
+        return local_date(dt, tz) == target
+    return same_day(dt, target, tz)
+
+
 _END_MARK_RE = re.compile(r"^-+\s*end\s*-+$", re.I)
 # Where a NASA release's own text stops and text about other pages begins. Every Earth Observatory item in
 # the news release feed ends with a 'You may also be interested in:' list (a div of class hds-content-lists)
@@ -386,12 +404,12 @@ def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
     checks["page_opened"] = status == 200
     checks["same_site"] = _site(item["url"]) == _site(final)
     checks["headline_matches"] = title_similarity(item["title"], facts["title"]) >= 0.6
-    page_dates = [d for d in (parse_date(x) for x in facts["dates"]) if d]
+    page_dates = [x for x in facts["dates"] if parse_date(x)]
     if page_dates:
         # The first date is the most authoritative one (article:published_time before the rest).
-        checks["dated_story_day"] = same_day(page_dates[0], target, tz)
+        checks["dated_story_day"] = page_on_day(page_dates[0], target, tz)
         if not checks["dated_story_day"]:
-            notes.append(f"page states {page_dates[0].isoformat()}, not {target.isoformat()}")
+            notes.append(f"page states {parse_date(page_dates[0]).isoformat()}, not {target.isoformat()}")
     else:
         checks["dated_story_day"] = bool(item.get("published")) and same_day(item["published"], target, tz)
         notes.append("page shows no date of its own; feed date used")
