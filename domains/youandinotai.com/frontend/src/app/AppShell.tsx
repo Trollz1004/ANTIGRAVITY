@@ -71,7 +71,7 @@ export function AppShell() {
             </div>
           </div>
           <p className="mt-3 text-sm text-[#C9CBCE]">
-            Verified adults 18+. Direct messaging. Account-bound trust.
+            Adults 18+. Direct messaging. One bot check for everyone.
           </p>
         </div>
 

@@ -335,6 +335,7 @@ const SITEMAP_PRE_BLOG_URLS = [
 ];
 
 const SITEMAP_POST_BLOG_URLS = [
+  { loc: 'https://onlinerecycle.net/offices/', lastmod: '2026-12-29', changefreq: 'monthly', priority: '0.9' },
   { loc: 'https://onlinerecycle.net/about.html', lastmod: '2026-12-12', changefreq: 'monthly', priority: '0.8' },
   { loc: 'https://onlinerecycle.net/terms.html', lastmod: '2026-11-18', changefreq: 'yearly', priority: '0.4' },
   { loc: 'https://onlinerecycle.net/privacy.html', lastmod: '2026-11-18', changefreq: 'yearly', priority: '0.4' },

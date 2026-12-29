@@ -222,11 +222,11 @@ export function Register() {
                 Create Account · 18+
               </div>
               <h2 className="font-display text-3xl font-bold text-[#F4F1EA] mb-2">
-                Join the platform.
+                Join free.
               </h2>
               <p className="text-xl text-[#C9CBCE]">
-                Set up the account, confirm the required policies, and move into
-                your profile flow.
+                Next comes one timed question and a one-time $1 check. Then you
+                can browse, match, and chat.
               </p>
             </div>
 

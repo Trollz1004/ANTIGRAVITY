@@ -9,7 +9,7 @@ import aiofiles
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import delete, select
 
-from app import webhook_retry
+from app import booking_mail, webhook_retry
 from app.database import SessionLocal
 from app.models import (
     Comment,
@@ -189,6 +189,7 @@ def setup_scheduler():
     scheduler.add_job(purge_deleted_accounts, "cron", hour=3)
     scheduler.add_job(process_data_exports, "interval", hours=1)
     scheduler.add_job(webhook_retry.scheduled_retry_task, "interval", minutes=1)
+    scheduler.add_job(booking_mail.email_new_bookings, "interval", minutes=1)
     scheduler.start()
     logger.info("Background scheduler started.")
     return scheduler
