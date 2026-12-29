@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle, LoaderCircle, RotateCw } from 'lucide-react';
 
 import { api } from '../../lib/api';
+import { useAuth, type User } from '../../lib/auth';
 import {
   checkoutKeyFor,
   errorStatus,
@@ -89,6 +90,21 @@ function messageFrom(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
 }
 
+// The member was loaded before the payment, so the other pages still see the
+// old plan. A failed look changes nothing: the member stays signed in.
+async function refreshMember(): Promise<void> {
+  const before = useAuth.getState().user?.id;
+  try {
+    const user = await api.get<User>('/auth/me');
+    // Signed out, or someone else signed in, while this was on its way.
+    if (user && useAuth.getState().user?.id === before) {
+      useAuth.setState({ user });
+    }
+  } catch {
+    // The next page load gets it.
+  }
+}
+
 export function CheckoutLaunch() {
   const { tier } = useParams<{ tier: string }>();
   const location = useLocation();
@@ -124,6 +140,8 @@ export function CheckoutLaunch() {
         goToCheckout(response.checkout_url);
       } catch (err) {
         if (cancelled) return;
+        // Another tab or an earlier visit paid: show the plan on every page.
+        if (errorStatus(err) === 409) void refreshMember();
         const message = messageFrom(
           err,
           'Secure Square checkout is temporarily unavailable.'
@@ -179,6 +197,7 @@ export function CheckoutLaunch() {
         if (result.paid) {
           forgetCheckoutKey(tier);
           setStage({ kind: 'paid', activeUntil: result.active_until ?? null });
+          void refreshMember();
           return;
         }
         const gaveUp = tryNumber >= CONFIRM_POLL_MAX_TRIES;

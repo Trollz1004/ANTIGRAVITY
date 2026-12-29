@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { CheckoutLaunch } from './CheckoutLaunch';
 import { ApiError, api } from '../../lib/api';
 import { goToCheckout } from '../../lib/checkoutSession';
+import { useAuth } from '../../lib/auth';
 
 vi.mock('../../lib/api', async () => {
   const actual =
@@ -149,6 +150,7 @@ describe('CheckoutLaunch, one Square link per checkout', () => {
     ).toBeDefined();
     expect(goToCheckout).not.toHaveBeenCalled();
     expect(queryByRole('button', { name: /Try Again/i })).toBeNull();
+    expect(api.get).toHaveBeenCalledWith('/auth/me');
   });
 
   it('on the way back from Square asks the API to check the order and shows the success screen', async () => {
@@ -220,5 +222,56 @@ describe('CheckoutLaunch, one Square link per checkout', () => {
     });
     expect(calls).toBe(2);
     expect(getByRole('region', { name: 'Payment received.' })).toBeDefined();
+  });
+
+  it('loads the member again once the plan is paid, so the other pages know about it', async () => {
+    vi.mocked(api.post).mockResolvedValue({ paid: true, tier: '3_month' });
+    vi.mocked(api.get).mockResolvedValue({
+      id: 'm1',
+      subscription_active: true,
+    });
+
+    renderAt('/app/checkout/3_month?status=success');
+
+    await waitFor(() =>
+      expect(useAuth.getState().user).toMatchObject({
+        id: 'm1',
+        subscription_active: true,
+      })
+    );
+    expect(api.get).toHaveBeenCalledWith('/auth/me');
+  });
+
+  it('keeps the member signed in when that second look fails', async () => {
+    useAuth.setState({ user: { id: 'm1' } as never });
+    vi.mocked(api.post).mockResolvedValue({ paid: true, tier: '3_month' });
+    vi.mocked(api.get).mockRejectedValue(new Error('offline'));
+
+    const { getByRole } = renderAt('/app/checkout/3_month?status=success');
+
+    await waitFor(() =>
+      expect(getByRole('region', { name: 'Payment received.' })).toBeDefined()
+    );
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/auth/me'));
+    expect(useAuth.getState().user).toMatchObject({ id: 'm1' });
+  });
+
+  it('drops that second look when the member signed out meanwhile', async () => {
+    useAuth.setState({ user: { id: 'm1' } as never });
+    vi.mocked(api.post).mockResolvedValue({ paid: true, tier: '3_month' });
+    let answer: (user: unknown) => void = () => {};
+    vi.mocked(api.get).mockReturnValue(
+      new Promise(resolve => {
+        answer = resolve;
+      }) as never
+    );
+
+    renderAt('/app/checkout/3_month?status=success');
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/auth/me'));
+    useAuth.setState({ user: null });
+    answer({ id: 'm1', subscription_active: true });
+    await new Promise(resolve => setTimeout(resolve, 0));
+
+    expect(useAuth.getState().user).toBeNull();
   });
 });
