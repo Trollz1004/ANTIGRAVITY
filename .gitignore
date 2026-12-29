@@ -361,3 +361,8 @@ domains/youandinotai.com/frontend/public/sitemap.xml
 domains/youandinotai.com/frontend/public/blog/index.html
 domains/youandinotai.com/frontend/public/blog/*/index.html
 
+
+# One-off scans of a personal cloud folder: never commit the scan or its output
+onedrive-scan*
+onedrive_scan*
+verify_onedrive.py
