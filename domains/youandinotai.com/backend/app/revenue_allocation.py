@@ -199,8 +199,14 @@ async def mark_revenue_allocation_refunded(
     *,
     square_payment_id: str | None,
     square_refund_id: str | None = None,
+    refunded_cents: int | None = None,
 ) -> list[RevenueAllocation]:
-    """Mark matching RevenueAllocation row(s) for ``square_payment_id`` as refunded."""
+    """Mark matching RevenueAllocation row(s) for ``square_payment_id`` as refunded.
+
+    ``refunded_cents`` below the row's amount marks it ``part_refunded``.
+    Returns the rows this call moved to ``refunded``, so a repeated event
+    returns nothing.
+    """
     cleaned_id = str(square_payment_id or "").strip()
     if not cleaned_id:
         return []
@@ -215,8 +221,15 @@ async def mark_revenue_allocation_refunded(
             )
         ).all()
     )
+    newly_refunded = []
     for row in rows:
-        row.status = "refunded"
         if cleaned_refund_id is not None:
             row.square_refund_id = cleaned_refund_id
-    return rows
+        if row.status == "refunded":
+            continue
+        if refunded_cents is not None and refunded_cents < row.gross_amount_cents:
+            row.status = "part_refunded"
+            continue
+        row.status = "refunded"
+        newly_refunded.append(row)
+    return newly_refunded

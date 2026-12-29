@@ -105,6 +105,8 @@ async def buy(request: Request) -> Response:
 
 async def _is_paid(code: str, settings) -> bool:
     """True when Square says this order is for this product, at its price, paid and not refunded."""
+    if code == ONE_LINK_ORDER:
+        return False  # Written in this file, so it is nobody's own code.
     order = await retrieve_square_order(code, settings=settings)
     if not order or order.get("location_id") != settings.square_location_id:
         return False

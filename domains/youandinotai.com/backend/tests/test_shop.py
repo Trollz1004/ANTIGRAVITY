@@ -145,3 +145,11 @@ async def test_the_one_link_is_offered_until_it_is_paid(square, monkeypatch, sta
 
 def test_the_shop_ships_with_a_link_per_buyer():
     assert shop.LINK_PER_BUYER is True
+
+
+async def test_the_address_of_the_first_link_is_not_a_download_code(square):
+    link, order = await _bought(square)
+    square.pay_link(link["id"])
+    square.orders[shop.ONE_LINK_ORDER] = {**order, "id": shop.ONE_LINK_ORDER}
+    answer = await _call("GET", FILE, params={"code": shop.ONE_LINK_ORDER})
+    assert answer.status_code == 402

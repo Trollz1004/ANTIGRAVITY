@@ -58,7 +58,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import CheckoutSession, User, VerificationEvent
+from app.models import CheckoutSession, RevenueAllocation, User, VerificationEvent
 from app.payment_truth import (
     BOT_SHIELD_CENTS,
     CHECKOUT_REF_MAX_AGE_SECONDS,
@@ -79,7 +79,10 @@ from app.square_checkout import (
     list_square_payments,
     retrieve_square_order,
 )
-from app.subscriptions import user_has_active_subscription
+from app.subscriptions import (
+    PREPAID_SUBSCRIPTION_DURATIONS,
+    user_has_active_subscription,
+)
 from app.verification_service import has_completed_payment
 from app.webhook_event_store import webhook_event_exists
 
@@ -291,9 +294,24 @@ async def checkout_session_for_order(
 async def _paid_in_records(db: AsyncSession, user: User, flow: str) -> bool:
     if flow == BOT_SHIELD_FLOW:
         return await has_completed_payment(db, user.id)
-    return str(user.subscription_tier or "") == flow and user_has_active_subscription(
-        user
-    )
+    if not user_has_active_subscription(user):
+        return False
+    if str(user.subscription_tier or "") == flow:
+        return True
+    # Paid while a longer plan was running: its time was added to that plan.
+    term = PREPAID_SUBSCRIPTION_DURATIONS.get(flow)
+    if term is None:
+        return False
+    return (
+        await db.scalar(
+            select(RevenueAllocation.id)
+            .where(RevenueAllocation.user_id == user.id)
+            .where(RevenueAllocation.payment_tier == flow)
+            .where(RevenueAllocation.status != "refunded")
+            .where(RevenueAllocation.created_at > datetime.now(timezone.utc) - term)
+            .limit(1)
+        )
+    ) is not None
 
 
 async def _payment_on_order(
@@ -823,6 +841,12 @@ async def get_or_create_checkout_link(
     """
     if flow not in FLOW_AMOUNT_CENTS:
         raise ValueError(f"Unsupported checkout flow: {flow}")
+    if (
+        flow != BOT_SHIELD_FLOW
+        and user.subscription_tier == "royalty"
+        and user_has_active_subscription(user)
+    ):
+        raise CheckoutAlreadyPaid("royalty")
     client_key = _clean_client_key(client_key)
     async with _flow_lock(user.id, flow):
         paid = await find_paid_checkout(db, user=user, flow=flow, settings=settings)

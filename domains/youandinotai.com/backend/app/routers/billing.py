@@ -181,7 +181,7 @@ async def create_checkout_link(
             settings=settings,
         )
     except CheckoutAlreadyPaid as exc:
-        raise conflict(message=already_paid_message(payload.tier)) from exc
+        raise conflict(message=already_paid_message(exc.flow)) from exc
     except CheckoutUnavailable as exc:
         raise service_unavailable(
             message="Secure Square checkout is temporarily unavailable. Please try again shortly."
@@ -379,8 +379,14 @@ async def cashapp_checkout(
                 settings=settings,
             )
         except CheckoutAlreadyPaid as exc:
-            raise conflict(message=already_paid_message(payload.tier)) from exc
-        except CheckoutUnavailable:
+            raise conflict(message=already_paid_message(exc.flow)) from exc
+        except CheckoutUnavailable as exc:
+            if exc.reason != "unconfigured":
+                # Square may already hold this member's payment, so no second
+                # way to pay is offered.
+                raise service_unavailable(
+                    message="Checkout is temporarily unavailable. Nothing was charged. Please try again shortly."
+                ) from exc
             checkout = None
         if checkout is not None:
             return CashAppCheckoutResponse(

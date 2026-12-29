@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { CheckoutLaunch } from './CheckoutLaunch';
 import { ApiError, api } from '../../lib/api';
 import { goToCheckout } from '../../lib/checkoutSession';
+import { useAuth } from '../../lib/auth';
 
 vi.mock('../../lib/api', async () => {
   const actual =
@@ -220,5 +221,37 @@ describe('CheckoutLaunch, one Square link per checkout', () => {
     });
     expect(calls).toBe(2);
     expect(getByRole('region', { name: 'Payment received.' })).toBeDefined();
+  });
+
+  it('loads the member again once the plan is paid, so the other pages know about it', async () => {
+    vi.mocked(api.post).mockResolvedValue({ paid: true, tier: '3_month' });
+    vi.mocked(api.get).mockResolvedValue({
+      id: 'm1',
+      subscription_active: true,
+    });
+
+    renderAt('/app/checkout/3_month?status=success');
+
+    await waitFor(() =>
+      expect(useAuth.getState().user).toMatchObject({
+        id: 'm1',
+        subscription_active: true,
+      })
+    );
+    expect(api.get).toHaveBeenCalledWith('/auth/me');
+  });
+
+  it('keeps the member signed in when that second look fails', async () => {
+    useAuth.setState({ user: { id: 'm1' } as never });
+    vi.mocked(api.post).mockResolvedValue({ paid: true, tier: '3_month' });
+    vi.mocked(api.get).mockRejectedValue(new Error('offline'));
+
+    const { getByRole } = renderAt('/app/checkout/3_month?status=success');
+
+    await waitFor(() =>
+      expect(getByRole('region', { name: 'Payment received.' })).toBeDefined()
+    );
+    await waitFor(() => expect(api.get).toHaveBeenCalledWith('/auth/me'));
+    expect(useAuth.getState().user).toMatchObject({ id: 'm1' });
   });
 });

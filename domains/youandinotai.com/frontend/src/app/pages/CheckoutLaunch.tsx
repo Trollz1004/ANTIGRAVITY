@@ -3,6 +3,7 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import { ArrowRight, CheckCircle, LoaderCircle, RotateCw } from 'lucide-react';
 
 import { api } from '../../lib/api';
+import { useAuth, type User } from '../../lib/auth';
 import {
   checkoutKeyFor,
   errorStatus,
@@ -87,6 +88,17 @@ function formatActiveUntil(iso: string | null | undefined): string | null {
 
 function messageFrom(err: unknown, fallback: string): string {
   return err instanceof Error && err.message ? err.message : fallback;
+}
+
+// The member was loaded before the payment, so the other pages still see the
+// old plan. A failed look changes nothing: the member stays signed in.
+async function refreshMember(): Promise<void> {
+  try {
+    const user = await api.get<User>('/auth/me');
+    if (user) useAuth.setState({ user });
+  } catch {
+    // The next page load gets it.
+  }
 }
 
 export function CheckoutLaunch() {
@@ -179,6 +191,7 @@ export function CheckoutLaunch() {
         if (result.paid) {
           forgetCheckoutKey(tier);
           setStage({ kind: 'paid', activeUntil: result.active_until ?? null });
+          void refreshMember();
           return;
         }
         const gaveUp = tryNumber >= CONFIRM_POLL_MAX_TRIES;
