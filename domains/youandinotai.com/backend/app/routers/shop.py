@@ -29,8 +29,9 @@ logger = logging.getLogger(__name__)
 NAME = "Daily News Video Maker"
 PRICE = {"amount": 9900, "currency": "USD"}
 PAGE = "https://dream-online.net/news-video/"
-# Josh approved one link on 2026-12-29. A new link for each buyer waits for his yes; then set this to True.
-LINK_PER_BUYER = False
+# Each buyer gets a new $99 link, because Square takes one payment per link. Josh left this choice to
+# Claude on 2026-12-29. Set it to False to go back to the one link below.
+LINK_PER_BUYER = True
 ONE_LINK = "https://square.link/u/cu2Ydoyx"
 ONE_LINK_ORDER = "9dDM0NQbliz2jR94Dh3RcgWc4b7YY"
 BUILDER = (
