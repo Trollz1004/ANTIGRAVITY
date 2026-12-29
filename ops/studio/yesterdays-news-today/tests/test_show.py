@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
@@ -60,6 +61,27 @@ class ShowTests(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 2, r.stderr)
             self.assertIn("show settings", Path(home, "out", "2026-12-29", "FAILED.txt").read_text(encoding="utf-8"))
+
+    def test_only_the_studio_show_updates_itself(self):
+        import run_daily
+        own, studio = show.parse(GOOD), show.load(None)
+
+        def args(update=False, no_update=False):
+            return SimpleNamespace(update=update, no_update=no_update)
+
+        self.assertTrue(run_daily.wants_update(args(), studio))
+        self.assertFalse(run_daily.wants_update(args(no_update=True), studio))
+        self.assertFalse(run_daily.wants_update(args(), own))
+        self.assertTrue(run_daily.wants_update(args(update=True), own))
+
+    def test_no_note_to_a_buyer_names_the_maker(self):
+        for path in [HERE / "run_daily.py", *sorted((HERE / "ynt").glob("*.py"))]:
+            self.assertNotIn("Josh", path.read_text(encoding="utf-8"), path.name)
+
+    def test_the_example_in_the_buyer_guide_works(self):
+        guide = (HERE / "START-HERE.md").read_text(encoding="utf-8")
+        example = guide.split("```json")[1].split("```")[0]
+        self.assertEqual(show.parse(json.loads(example)).feeds, [("NASA", "https://www.nasa.gov/news-release/feed/")])
 
 
 if __name__ == "__main__":

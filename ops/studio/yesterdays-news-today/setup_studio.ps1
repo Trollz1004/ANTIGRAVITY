@@ -12,6 +12,7 @@ Everything lands under %USERPROFILE%\studio\yesterdays-news-today\ unless -Studi
   assets\fonts\   Space Grotesk and IBM Plex Sans (SIL Open Font License, from the google/fonts repository)
   out\ work\ logs\
 
+Needs Python 3.12 and ffmpeg. If one is missing it says how to get it and changes nothing.
 Only free, public, open-source downloads. No account, no key, nothing paid. Opens no window.
 #>
 [CmdletBinding()]
@@ -30,17 +31,46 @@ $venv = Join-Path $StudioHome 'venv'
 $py = Join-Path $venv 'Scripts\python.exe'
 $requirements = Join-Path $here 'requirements.txt'
 if (-not (Test-Path -LiteralPath $requirements -PathType Leaf)) { throw "missing $requirements" }
-if (-not (Test-Path -LiteralPath $py -PathType Leaf)) {
-    $hasPy312 = $false
+function Find-Python312 {
+    # The py launcher when it has 3.12, else the per-user install from python.org.
     if (Get-Command py -ErrorAction SilentlyContinue) {
+        # Windows PowerShell turns a redirected error line into a stopping error under 'Stop'.
         $ErrorActionPreference = 'Continue'
         & py -3.12 -c "import sys" 2>$null | Out-Null
-        $hasPy312 = ($LASTEXITCODE -eq 0)
-        $ErrorActionPreference = 'Stop'
+        if ($LASTEXITCODE -eq 0) { return @('py', '-3.12') }
     }
-    if (-not $hasPy312 -and -not (Test-Path -LiteralPath (Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe') -PathType Leaf)) {
-        throw 'Python 3.12 was not found. Install it before setup.'
-    }
+    $userPython = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
+    if (Test-Path -LiteralPath $userPython -PathType Leaf) { return @($userPython) }
+    return @()
+}
+
+function Find-Tool([string]$name) {
+    # The same places the pipeline looks: YNT_FFMPEG_DIR, PATH, then winget's Gyan.FFmpeg folder.
+    if ($env:YNT_FFMPEG_DIR -and (Test-Path -LiteralPath (Join-Path $env:YNT_FFMPEG_DIR $name))) { return (Join-Path $env:YNT_FFMPEG_DIR $name) }
+    $found = Get-Command $name -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($found) { return $found.Source }
+    $hit = Get-ChildItem -Path (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages') -Filter $name -Recurse -ErrorAction SilentlyContinue |
+        Where-Object { $_.FullName -like '*Gyan.FFmpeg*' } | Select-Object -First 1
+    if ($hit) { return $hit.FullName }
+    return $null
+}
+
+# Look for the free programs this needs before anything is downloaded, and name all that are missing at once.
+$python = @(Find-Python312)
+$ffmpeg = Find-Tool 'ffmpeg.exe'
+$ffprobe = Find-Tool 'ffprobe.exe'
+$missing = @()
+if ($python.Count -eq 0 -and -not (Test-Path -LiteralPath $py -PathType Leaf)) {
+    $missing += '  Python 3.12 (a newer Python does not replace it):  winget install --exact --id Python.Python.3.12 --scope user'
+}
+if (-not $ffmpeg -or -not $ffprobe) {
+    $missing += '  ffmpeg:  winget install --exact --id Gyan.FFmpeg'
+}
+if ($missing.Count -gt 0) {
+    Say 'Setup needs these free programs first. Nothing was changed.'
+    $missing | ForEach-Object { Write-Output $_ }
+    Write-Output '  Then close this window, open a new one and run setup again.'
+    exit 1
 }
 # Release assets are immutable, so the voice model files are pinned by SHA-256.
 # Fonts come from the google/fonts main branch and are checked by the renderer when it loads them.
@@ -61,7 +91,7 @@ if (-not $Apply) {
         Say "download if needed $($d.url) -> $(Join-Path $StudioHome $d.path); SHA-256: $hash"
     }
     Say "download faster-whisper small.en to $(Join-Path $StudioHome 'models\whisper\small.en'); SHA-256: not pinned by setup"
-    Say 'check package imports and locate ffmpeg (no install)'
+    Say 'check package imports'
     return
 }
 try { (Get-Process -Id $PID).PriorityClass = 'BelowNormal' } catch { }
@@ -70,27 +100,9 @@ foreach ($d in 'venv', 'models', 'models\whisper', 'assets\fonts', 'out', 'work'
     New-Item -ItemType Directory -Force -Path (Join-Path $StudioHome $d) | Out-Null
 }
 
-$venv = Join-Path $StudioHome 'venv'
-$py = Join-Path $venv 'Scripts\python.exe'
 if (-not (Test-Path $py)) {
-    # Python 3.12: the py launcher when it has 3.12, else the per-user install from python.org.
-    $base = $null
-    $baseArgs = @()
-    if (Get-Command py -ErrorAction SilentlyContinue) {
-        # Windows PowerShell turns a redirected error line into a stopping error under 'Stop'.
-        $ErrorActionPreference = 'Continue'
-        & py -3.12 -c "import sys" 2>$null | Out-Null
-        $hasPy312 = ($LASTEXITCODE -eq 0)
-        $ErrorActionPreference = 'Stop'
-        if ($hasPy312) { $base = 'py'; $baseArgs = @('-3.12') }
-    }
-    if (-not $base) {
-        $userPython = Join-Path $env:LOCALAPPDATA 'Programs\Python\Python312\python.exe'
-        if (Test-Path $userPython) { $base = $userPython }
-    }
-    if (-not $base) {
-        throw "Python 3.12 was not found. Install Python 3.12 from python.org for this user (it goes to %LOCALAPPDATA%\Programs\Python\Python312), then run this again."
-    }
+    $base = $python[0]
+    $baseArgs = @($python | Select-Object -Skip 1)
     Say "creating the Python 3.12 venv with $base"
     & $base @baseArgs -m venv $venv
     if ($LASTEXITCODE -ne 0) { throw "venv creation failed with $base" }
@@ -132,16 +144,5 @@ Say "checking the voice and the transcriber load"
 & $py -c "import kokoro_onnx, faster_whisper, PIL, numpy; print('imports ok', kokoro_onnx.__name__, PIL.__version__, numpy.__version__)"
 if ($LASTEXITCODE -ne 0) { throw "package import check failed" }
 
-# ffmpeg and ffprobe are not installed here: the pipeline finds them in YNT_FFMPEG_DIR, on PATH, or in
-# the folder winget uses for the Gyan.FFmpeg package.
-$ffmpeg = $null
-if ($env:YNT_FFMPEG_DIR -and (Test-Path (Join-Path $env:YNT_FFMPEG_DIR 'ffmpeg.exe'))) { $ffmpeg = Join-Path $env:YNT_FFMPEG_DIR 'ffmpeg.exe' }
-if (-not $ffmpeg) { $found = Get-Command ffmpeg -ErrorAction SilentlyContinue; if ($found) { $ffmpeg = $found.Source } }
-if (-not $ffmpeg) {
-    $wingetFfmpeg = Get-ChildItem -Path (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages') -Filter ffmpeg.exe -Recurse -ErrorAction SilentlyContinue |
-        Where-Object { $_.FullName -like '*Gyan.FFmpeg*\bin\ffmpeg.exe' } | Select-Object -First 1
-    if ($wingetFfmpeg) { $ffmpeg = $wingetFfmpeg.FullName }
-}
-if ($ffmpeg) { Say "ffmpeg: $ffmpeg" }
-else { Say "ffmpeg is missing: install it with 'winget install Gyan.FFmpeg' (free), or set YNT_FFMPEG_DIR to a folder holding ffmpeg.exe and ffprobe.exe. No episode can be made without it." }
+Say "ffmpeg: $ffmpeg"
 Say "done: $StudioHome"

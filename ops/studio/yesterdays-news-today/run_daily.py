@@ -6,8 +6,9 @@ anyone is signed in:
 
   "%USERPROFILE%\\studio\\yesterdays-news-today\\venv\\Scripts\\pythonw.exe" "%USERPROFILE%\\studio\\yesterdays-news-today\\repo\\ops\\studio\\yesterdays-news-today\\run_daily.py"
 
-It first moves the studio's copy of the repo to origin/main once main carries this pipeline
-(current beats existing), then runs the episode for today in a child process with the fresh code.
+With no show.json it first moves the studio's copy of the repo to origin/main once main carries this
+pipeline (current beats existing). With a show.json the code stays as it is unless --update is given.
+Then it runs the episode for today in a child process with the fresh code.
 Output: %USERPROFILE%\\studio\\yesterdays-news-today\\out\\<run day>\\ with READY.txt or FAILED.txt.
 It never uploads anything.
 """
@@ -69,6 +70,21 @@ def self_update(log_path: Path) -> None:
         note(log_path, f"update: skipped ({exc})")
 
 
+def wants_update(args, show) -> bool:
+    """The studio's own show follows origin/main. A show with its own show.json changes only when asked."""
+    if args.no_update:
+        return False
+    return args.update or show.feeds is None
+
+
+def say(text: str) -> None:
+    """A line for a person watching. pythonw.exe has no console, so there it says nothing."""
+    if sys.stdout is not None:
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(errors="replace")
+        print(text, flush=True)
+
+
 def stop_tree(pid: int) -> None:
     """Stop a process and everything it started (ffmpeg, the voice), with no window."""
     try:
@@ -119,7 +135,9 @@ def main() -> int:
     ap.add_argument("--script", help="a hand-checked script JSON to voice instead of drafting one")
     ap.add_argument("--home", help="studio folder (default: %%USERPROFILE%%\\studio\\yesterdays-news-today)")
     ap.add_argument("--force", action="store_true", help="make it again even if today's episode is ready")
-    ap.add_argument("--no-update", action="store_true", help="do not move the repo copy to origin/main first")
+    ap.add_argument("--no-update", action="store_true", help="keep the code as it is (always so with a show.json)")
+    ap.add_argument("--update", action="store_true", help="get the newest code first, also with a show.json")
+    ap.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--out-dir", help="write the episode here instead of out\\<run day> (for test runs)")
     ap.add_argument("--log", help=argparse.SUPPRESS)
     args = ap.parse_args()
@@ -133,17 +151,22 @@ def main() -> int:
 
     sys.path.insert(0, str(HERE))
     try:
-        import ynt.show  # noqa: F401  (a bad show.json stops the run here, in plain words)
+        from ynt.show import SHOW  # (a bad show.json stops the run here, in plain words)
     except (ValueError, OSError) as exc:
         out = Path(args.out_dir) if args.out_dir else home / "out" / run_day.isoformat()
         out.mkdir(parents=True, exist_ok=True)
         (out / "FAILED.txt").write_text(f"The show settings could not be used.\n{exc}\n", encoding="utf-8")
         note(log_path, f"show settings: {exc}")
+        say(f"The show settings could not be used. {exc}")
         return 2
 
-    if not args.no_update:
-        self_update(log_path)
-        child = [sys.executable, str(HERE / "run_daily.py"), "--no-update", "--log", str(log_path),
+    if not args.child:
+        if wants_update(args, SHOW):
+            self_update(log_path)
+        else:
+            note(log_path, "update: off; running the code already here")
+        say(f"Making {SHOW.name} for {run_day}. This takes a few minutes.")
+        child = [sys.executable, str(HERE / "run_daily.py"), "--child", "--log", str(log_path),
                  "--date", run_day.isoformat(), "--story-day", story_day.isoformat(), "--home", str(home)]
         if args.script:
             child += ["--script", args.script]
@@ -152,7 +175,12 @@ def main() -> int:
         if args.out_dir:
             child += ["--out-dir", args.out_dir]
         out = Path(args.out_dir) if args.out_dir else home / "out" / run_day.isoformat()
-        return run_episode(child, out, run_day, log_path)
+        rc = run_episode(child, out, run_day, log_path)
+        for name in ("READY.txt", "FAILED.txt"):
+            if (out / name).exists():
+                say(f"\n{(out / name).read_text(encoding='utf-8').strip()}\nFolder: {out}")
+                break
+        return rc
 
     sys.path.insert(0, str(HERE))
     from ynt.pipeline import run

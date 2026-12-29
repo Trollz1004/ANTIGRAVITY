@@ -9,7 +9,7 @@ A story's text is its headline and what the publisher's own feed gives (summary 
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from typing import NamedTuple
 from urllib.parse import urlparse
@@ -169,7 +169,7 @@ def same_day(dt: datetime, target: date, tz=None) -> bool:
     return dt.date() == target and local_date(dt, tz) == target
 
 
-_UTC_STAMP_RE = re.compile(r"\d{1,2}:\d{2}.*(?:Z|[+-]00:?00|\bGMT|\bUTC)$")
+_UTC_STAMP_RE = re.compile(r"\d{1,2}:\d{2}[^\n]{0,20}(?:Z|[+-]00:?00|\bGMT|\bUTC)$")
 
 
 def page_on_day(stamp: str, target: date, tz=None) -> bool:
@@ -182,7 +182,8 @@ def page_on_day(stamp: str, target: date, tz=None) -> bool:
     dt = parse_date(stamp)
     if dt is None:
         return False
-    if _UTC_STAMP_RE.search(stamp.strip()) and (dt.hour, dt.minute) != (0, 0):
+    names_utc = dt.utcoffset() == timedelta(0) and _UTC_STAMP_RE.search(stamp.strip()[-40:])
+    if names_utc and (dt.hour, dt.minute) != (0, 0):
         return local_date(dt, tz) == target
     return same_day(dt, target, tz)
 
