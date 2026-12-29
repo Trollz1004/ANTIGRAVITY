@@ -1,5 +1,5 @@
 """One run of Yesterday's News Today: hooks, script, voice, captions, frames, encode, checks,
-and the files Josh gets. Every run writes a log. Any failure writes FAILED.txt with a short plain
+and the files the owner gets. Every run writes a log. Any failure writes FAILED.txt with a short plain
 note in that day's output folder. Nothing is ever uploaded."""
 from __future__ import annotations
 
@@ -32,6 +32,13 @@ class StepFailed(Exception):
         self.step, self.reason = step, reason
 
 
+class _PlainFormatter(logging.Formatter):
+    """For a person watching: the message alone. The error's full trace goes to the log file."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        return f"{self.formatTime(record, self.datefmt)} {record.getMessage()}"
+
+
 def setup_logging(log_path: Path) -> None:
     log.setLevel(logging.INFO)
     log.handlers.clear()
@@ -40,7 +47,7 @@ def setup_logging(log_path: Path) -> None:
     log.addHandler(fh)
     if sys.stderr is not None:
         sh = logging.StreamHandler(sys.stderr)
-        sh.setFormatter(logging.Formatter("%(asctime)s %(message)s", "%H:%M:%S"))
+        sh.setFormatter(_PlainFormatter(datefmt="%H:%M:%S"))
         log.addHandler(sh)
 
 
@@ -299,8 +306,8 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path, log_path: 
         if problems:
             raise StepFailed(step, "; ".join(problems))
         _write(out / "READY.txt",
-               f"Ready for Josh: {video.name} ({info['duration']:.1f} s, {info['width']}x{info['height']}), "
-               f"stories from {_date_text(story_day)}. Checks passed. Not uploaded: Josh posts it himself.\n")
+               f"Ready to watch: {video.name} ({info['duration']:.1f} s, {info['width']}x{info['height']}), "
+               f"stories from {_date_text(story_day)}. Checks passed. Nothing was uploaded: you post it yourself.\n")
         log.info("READY: %s (%.1f s, %.1f LUFS, transcript differs by %.1f%%) in %.0f s", video,
                  info["duration"], loud["integrated_lufs"], (wer or 0) * 100, time.time() - t0)
         return 0
@@ -325,4 +332,4 @@ def write_failed(out: Path, run_day: date, step: str, reason: str, log_path: Pat
            f"Step: {step}\n"
            f"What went wrong: {reason}\n"
            f"Full log: {log_path}\n"
-           f"Nothing was uploaded. The pipeline never uploads; Josh posts episodes himself.\n")
+           f"Nothing was uploaded. This program never uploads; you post the videos yourself.\n")

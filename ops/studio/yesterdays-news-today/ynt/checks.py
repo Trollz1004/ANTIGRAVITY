@@ -63,7 +63,7 @@ def frames(video: Path, times: list[float], outdir: Path) -> list[str]:
 
 
 def evaluate(info: dict, loud: dict, wer: float | None) -> list[str]:
-    """Every reason the file is not ready for Josh. Empty means it passed."""
+    """Every reason the file is not ready to post. Empty means it passed."""
     problems = []
     if not info["duration"] or info["duration"] >= MAX_DURATION:
         problems.append(f"duration {info['duration']:.2f} s is not under {MAX_DURATION} s")

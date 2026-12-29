@@ -1,5 +1,7 @@
 # Yesterday's News Today: the daily studio pipeline
 
+**Making your own show? Go to [START-HERE.md](START-HERE.md).** This page is the long version, with notes about our own studio.
+
 Each morning this tries to make one finished vertical video from yesterday's checked news stories, on the studio node STUDIO-4070TI, and a task on the T5500 copies each finished day to `%USERPROFILE%\Videos\yesterdays-news-today\<run day>\` for Josh to look over and post himself. While NASA is the only cleared source, a weekday's stories should usually end in a finished video and a weekend's or holiday's should usually end in `FAILED.txt`, because NASA publishes too little on those days (see "How a day is made"). Nothing in it ever uploads or posts anything.
 
 ## What Josh gets
@@ -50,7 +52,7 @@ Run any of the three setup or registration scripts without `-Apply` to check inp
 
 Run `setup_studio.ps1 -Apply` once on STUDIO-4070TI. It builds a Python 3.12 venv (with the `py` launcher when it has 3.12, otherwise the per-user Python 3.12 under `%LOCALAPPDATA%\Programs\Python\Python312`) with the packages in `requirements.txt` (the exact set that made the first episode is in `requirements.lock.txt`), downloads the Kokoro model files (pinned by SHA-256), the faster-whisper small.en model and the two fonts. Everything is free and open source; no account or key is involved.
 
-ffmpeg and ffprobe are not installed by the setup. The pipeline finds them through `YNT_FFMPEG_DIR`, on `PATH`, or in the folder winget uses for the free `Gyan.FFmpeg` package (`winget install Gyan.FFmpeg`); the setup says plainly when it cannot find them.
+The setup looks for Python 3.12 and ffmpeg before it downloads anything, and stops with the install command for each one that is missing. The pipeline finds them through `YNT_FFMPEG_DIR`, on `PATH`, or in the folder winget uses for the free `Gyan.FFmpeg` package (`winget install Gyan.FFmpeg`).
 
 Then clone this repository into `%USERPROFILE%\studio\yesterdays-news-today\repo` (a sparse clone of `ops/studio` and `.githooks` is enough; the wording guard is read from `.githooks/pre-commit-canonical` on every run and the run fails closed if it is missing).
 
@@ -67,7 +69,7 @@ The daily command, for a scheduled task or by hand:
 
     "%USERPROFILE%\studio\yesterdays-news-today\venv\Scripts\pythonw.exe" "%USERPROFILE%\studio\yesterdays-news-today\repo\ops\studio\yesterdays-news-today\run_daily.py" --home "%USERPROFILE%\studio\yesterdays-news-today"
 
-It first moves the studio's copy of the repo to origin/main once main carries this pipeline, then makes today's episode from yesterday's stories at below-normal priority, with no window. If today's episode is already marked ready it does nothing. Useful options: `--date` and `--story-day` to make a different day, `--script` for a hand-checked script, `--force` to make a ready day again (the old folder is kept under `work\`), and `--out-dir` for a test run that leaves the real folder alone.
+With no `show.json` it first moves the studio's copy of the repo to origin/main once main carries this pipeline. With a `show.json` the code stays as it is unless `--update` is given. Then it makes today's episode from yesterday's stories at below-normal priority, with no window. If today's episode is already marked ready it does nothing. Useful options: `--date` and `--story-day` to make a different day, `--script` for a hand-checked script, `--force` to make a ready day again (the old folder is kept under `work\`), and `--out-dir` for a test run that leaves the real folder alone.
 
 `register_task.ps1 -Apply` registers that command as a hidden daily task (05:00 by default) that runs whether or not anyone is signed in. Every run writes a log to `%USERPROFILE%\studio\yesterdays-news-today\logs\`.
 

@@ -134,6 +134,7 @@ class FeedTests(unittest.TestCase):
         # A stamp with no zone, or in the site's own zone, still means the day it says.
         self.assertFalse(dated("2026-12-04T02:15:00"))
         self.assertFalse(dated("2026-12-04T02:15:00+01:00"))
+        self.assertFalse(dated("Fri, 04 Dec 2026 02:15:00 +0200 GMT"))
         # Midnight marked as UTC is a site's own midnight, so it stays December 4.
         self.assertFalse(dated("2026-12-04T00:00:14+00:00"))
 
