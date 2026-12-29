@@ -317,3 +317,32 @@ def test_marketing_drafts_are_for_the_operator(client, db_session_factory, signe
     assert client.get("/api/v1/marketing/content").status_code == 403
     one = f"/api/v1/marketing/content/{uuid.uuid4()}"
     assert client.get(one).status_code == 403
+
+
+def test_open_live_connection_does_not_hold_a_database_session(
+    db_session_factory, monkeypatch
+):
+    """A chat can stay open for hours; its database session must not."""
+    from app.dependencies import websocket_auth
+
+    member = person("live@example.com")
+
+    async def _run():
+        async with db_session_factory() as session:
+            session.add(member)
+            await session.commit()
+
+        async def _load(db, _token):
+            return await db.scalar(select(User).where(User.id == member.id))
+
+        monkeypatch.setattr(websocket_auth, "load_session_user", _load)
+        async with db_session_factory() as session:
+            user = await websocket_auth.get_current_websocket_user(
+                websocket=MagicMock(), token="t", db=session
+            )
+            assert not session.in_transaction()
+            assert str(user.id) == str(member.id)
+            assert user.bot_shield_verified is True
+            assert user.is_active is True
+
+    asyncio.run(_run())

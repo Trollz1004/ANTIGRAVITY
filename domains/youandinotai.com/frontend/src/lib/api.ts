@@ -55,7 +55,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     !CREDENTIAL_PATHS.some(credential => path.startsWith(credential))
   ) {
     // Try refresh
-    const refreshed = await tryRefresh();
+    const refreshed = await tryRefresh(accessToken);
     if (refreshed) {
       headers['Authorization'] = `Bearer ${localStorage.getItem(
         'access_token'
@@ -101,9 +101,24 @@ async function performRefresh(): Promise<boolean> {
   return true;
 }
 
-async function tryRefresh(): Promise<boolean> {
+// Tabs share one sign-in, and each refresh token works once. So one tab renews
+// at a time, and a tab that waited uses what the other one was given.
+async function refreshOnceAcrossTabs(
+  refusedToken: string | null
+): Promise<boolean> {
+  const run = async () => {
+    const current = localStorage.getItem('access_token');
+    if (current && current !== refusedToken) return true;
+    return performRefresh();
+  };
+  return navigator.locks
+    ? await navigator.locks.request('session-refresh', run)
+    : run();
+}
+
+async function tryRefresh(refusedToken: string | null): Promise<boolean> {
   if (!refreshInFlight) {
-    refreshInFlight = performRefresh().finally(() => {
+    refreshInFlight = refreshOnceAcrossTabs(refusedToken).finally(() => {
       refreshInFlight = null;
     });
   }

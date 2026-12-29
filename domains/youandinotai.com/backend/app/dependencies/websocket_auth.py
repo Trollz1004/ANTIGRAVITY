@@ -21,4 +21,7 @@ async def get_current_websocket_user(
             code=status.WS_1008_POLICY_VIOLATION, reason=str(exc.detail)
         ) from exc
     remember_live_connection(websocket, user.id)
+    # The dependency lives as long as the socket does, so give the database
+    # connection back now. The user's loaded columns stay readable.
+    await db.close()
     return user
