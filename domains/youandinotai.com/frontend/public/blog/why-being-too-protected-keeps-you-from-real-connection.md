@@ -1,6 +1,6 @@
 ---
 title: 'Why being too protected keeps you from real connection'
-description: 'Learn why staying overly guarded on dating apps blocks genuine connection, how to recognize when safety habits become walls, and small steps to let the right people in.'
+description: 'Staying too guarded on dating apps can block real connection. Learn when safety habits become walls, and small steps to let the right people in.'
 date: 2026-12-22
 keyword: 'why being too protected keeps you from real connection'
 canonical: 'https://youandinotai.com/blog/why-being-too-protected-keeps-you-from-real-connection/'

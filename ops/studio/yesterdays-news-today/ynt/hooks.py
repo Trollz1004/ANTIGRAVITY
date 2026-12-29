@@ -8,12 +8,14 @@ A story's text is its headline and what the publisher's own feed gives (summary 
 """
 from __future__ import annotations
 
+import ipaddress
 import re
+import socket
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from typing import NamedTuple
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 import xml.etree.ElementTree as ET
 
 from .show import SHOW as CONFIG
@@ -62,9 +64,13 @@ PAYWALLED_HOSTS = (
 )
 
 # Topics an unattended good-news recap leaves alone: violence, death, medical and health claims, elections.
-# "shoots" stays allowed: sea grass and seedlings have shoots.
+# "shoots" stays allowed: sea grass and seedlings have shoots. So does "a shot of" something: a picture.
+# A list of words cannot catch everything, so the guide tells the owner to watch each video.
 AVOID_RE = re.compile(
     r"\b(kill(?:ed|s|ing)?|dead|deadly|deaths?|dies|died|dying|fatal\w*|murder\w*|"
+    r"homicid\w*|manslaughter|stabb\w*|shot(?!\s+of\b)|gunshots?|gunm[ae]n|gunfire|slain|massacre\w*|"
+    r"drown\w*|funerals?|obituar\w*|wounded|hostages?|kidnap\w*|rap(?:e|ed|ist|ists)|sexual\w*|"
+    r"voters?|ballots?|flu|influenza|measles|outbreaks?|virus\w*|"
     r"shoot(?:ing|ings|er|ers|outs?)?|war|wars|attack\w*|"
     r"bomb\w*|terror\w*|abuse\w*|assault\w*|suicide|overdose\w*|cancer\w*|tumou?r\w*|vaccin\w*|"
     r"leuk(?:a)?emia|patients?|clinical|drug trials?|elections?|lawsuits?|crash\w*|disasters?|"
@@ -141,6 +147,8 @@ def parse_date(text: str | None) -> datetime | None:
                 # A bare date means that day. Midday UTC keeps it on that day in every zone from -11 to +11.
                 dt = dt.replace(hour=12)
     except (ValueError, OverflowError):
+        return None
+    if not 1971 <= dt.year <= 2999:       # Windows can't move later days between time zones
         return None
     if dt.tzinfo is None:
         dt = dt.replace(tzinfo=timezone.utc)
@@ -277,7 +285,10 @@ def parse_feed(xml_bytes: bytes, source: str) -> list[dict]:
 
 
 def _host(url: str) -> str:
-    return (urlparse(url).hostname or "").lower()
+    try:
+        return (urlparse(url).hostname or "").lower()
+    except ValueError:
+        return ""
 
 
 def _site(url: str) -> str:
@@ -330,9 +341,9 @@ def select_candidates(items: list[dict], target: date, banned_re=None, avoid_re=
 def _meta(page: str, prop: str) -> list[str]:
     vals = []
     p = re.escape(prop)
-    for pat in (r'<meta[^>]+(?:property|name|itemprop)=["\']%s["\'][^>]*content=["\']([^"\']*)["\']' % p,
-                r'<meta[^>]+content=["\']([^"\']*)["\'][^>]*(?:property|name|itemprop)=["\']%s["\']' % p):
-        vals += [clean_html(v) for v in re.findall(pat, page, re.I)]
+    for pat in (r'<meta[^>]+(?:property|name|itemprop)=["\']%s["\'][^>]*content=(["\'])((?:(?!\1).)*)\1' % p,
+                r'<meta[^>]+content=(["\'])((?:(?!\1).)*)\1[^>]*(?:property|name|itemprop)=["\']%s["\']' % p):
+        vals += [clean_html(v) for _quote, v in re.findall(pat, page, re.I | re.S)]
     return vals
 
 
@@ -377,9 +388,40 @@ def lead_overlap(sentence: str, page_text: str) -> float:
     return sum(1 for w in content if w in low) / len(content)
 
 
+# Python calls this range private too, but some internet filters answer with it for every public site.
+_FILTER_NET = ipaddress.ip_network("198.18.0.0/15")
+
+
+def _need_public(url: str) -> None:
+    """A feed or a page may only send the program to the public web, never to this PC or the house network."""
+    parts = urlparse(url)
+    host = parts.hostname or ""
+    if parts.scheme not in ("http", "https") or not host:
+        raise ValueError("only http and https addresses are opened")
+    try:
+        found = [a[4][0] for a in socket.getaddrinfo(host, None)]
+    except OSError:
+        found = [host]          # no such name here: opening it says so
+    for a in found:
+        try:
+            ip = ipaddress.ip_address(a.split("%")[0])
+        except ValueError:
+            continue
+        ip = getattr(ip, "ipv4_mapped", None) or ip
+        if ip.is_private and not (ip.version == 4 and ip in _FILTER_NET):
+            raise ValueError("this address is not on the public web")
+
+
+class PublicRedirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _need_public(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 def fetch_bytes(url: str, timeout: int = 25, max_bytes: int = 6_000_000) -> tuple[int, str, bytes, str]:
     req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.8"})
-    with urlopen(req, timeout=timeout) as r:
+    _need_public(url)
+    with build_opener(PublicRedirects).open(req, timeout=timeout) as r:
         status, final = r.status, r.geturl()
         raw = r.read(max_bytes)
         charset = r.headers.get_content_charset() or "utf-8"
@@ -489,10 +531,10 @@ def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, 
     report = [] if report is None else report
     items = load_feeds(feeds, log=log, feed_fetcher=feed_fetcher, report=report)
     if wanted_urls:
-        by_url = {it["url"].split("?")[0].rstrip("/"): it for it in items}
+        by_url = {story_key(it["url"]): it for it in items}
         cands = []
         for u in wanted_urls:
-            it = by_url.get(u.split("?")[0].rstrip("/"))
+            it = by_url.get(story_key(u))
             if it is None:
                 raise RuntimeError(f"story {u} is not in today's feeds, so it cannot be checked")
             cands.append(it)

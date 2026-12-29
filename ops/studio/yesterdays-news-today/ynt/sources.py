@@ -10,7 +10,7 @@ import re
 import urllib.error
 from datetime import date, datetime, timezone
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit, urlunsplit
 
 # The names most services use, in the order they are tried. "fields" in show.json picks others.
 FIELDS = {
@@ -148,8 +148,18 @@ def _get(url: str, fetcher) -> tuple[bytes, str]:
 
 # ---------- stories already used ----------
 
+_TRACKING_RE = re.compile(r"^(?:utm(?:_\w+)?|fbclid|gclid|mc_cid|mc_eid)$", re.I)
+
+
 def story_key(url: str) -> str:
-    return url.split("?")[0].rstrip("/")
+    """One story's address without the marks that only say where a reader came from. The rest of the
+    query stays: on many sites ?p=123 is what tells one story from another."""
+    try:
+        parts = urlsplit(url)
+    except ValueError:      # a broken address in someone's feed; the story page check refuses it later
+        return url.split("?")[0].rstrip("/")
+    kept = [q for q in parts.query.split("&") if q and not _TRACKING_RE.match(q.split("=")[0])]
+    return urlunsplit((parts.scheme, parts.netloc, parts.path.rstrip("/"), "&".join(kept), ""))
 
 
 def used_before(home: Path, run_day: date) -> set[str]:

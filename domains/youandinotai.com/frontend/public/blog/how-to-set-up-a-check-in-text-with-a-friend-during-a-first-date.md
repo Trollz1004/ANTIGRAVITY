@@ -90,6 +90,6 @@ A match who wants you to share your live location is asking for something else. 
 
 A check-in does not cover a request for money, gift cards, or a wire. If that comes up, stop the date, text your friend, and leave. Block and report the profile in the app. Report what happened at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
 
-On youandinotai.com, members get a Verified Human badge after a one dollar check.
+On YouAndINotAI, members get a Verified Human badge after a one dollar check.
 
 [Sign up for YouAndINotAI](https://youandinotai.com/register).

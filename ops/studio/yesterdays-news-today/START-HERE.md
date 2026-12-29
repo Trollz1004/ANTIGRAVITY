@@ -8,7 +8,9 @@ Setup takes about 10 minutes and about 3 GB of space. You copy and paste each st
 
 - It needs two good stories. If it can't find two, it makes no video that day and tells you what each source said. It never makes a story up.
 - **NASA news alone usually isn't enough on weekends and holidays.** Add more sources, or let it look back a few days. "Pick your sources" below shows how.
-- It skips stories about violence, death, health and elections. It also skips stories about children, schools, hospitals and charity.
+- It tries to skip stories about violence, death, health and elections. It also skips stories about children, schools, hospitals and charity. It looks for words, so it can miss one. Watch each video before you post it.
+- It reads and speaks English only.
+- Its script is 100 to 145 words, taken from full sentences in your feeds. A feed that gives only headlines or a few words is not enough.
 - Use only sources you own or have permission to use.
 - It works best with your own news. YouTube says a channel that only reads out other people's feeds can't earn money there. `LICENSE.txt` has the link.
 
@@ -54,7 +56,7 @@ Say yes to making a new file. Paste this in, change it to yours, and save:
  ]}
 ```
 
-- The name must fit on two lines of 15 letters.
+- The name must fit on two lines of 15 letters. It can't have a word the program skips, such as School or Kids. If it does, the program tells you which word.
 - NASA's feed is a good first test. To add your own site, put a comma after the NASA line and add another line like it.
 - `"permission": true` is you saying that you read that site's terms and they allow this. A source without it stops the run.
 

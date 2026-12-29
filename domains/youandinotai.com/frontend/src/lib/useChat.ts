@@ -1,6 +1,6 @@
 /**
  * Real-time chat hook — WebSocket backed.
- * Connects to the live /ws/chat/{match_id}?token= endpoint on the FastAPI backend.
+ * Connects to the live /api/v1/ws/chat/{match_id}?token= endpoint on the FastAPI backend.
  * Falls back to HTTP polling if the WS connection cannot be established.
  */
 
@@ -17,7 +17,7 @@ const API_BASE =
     ? PUBLIC_API_BASE
     : 'http://192.168.0.15:8000/api/v1');
 
-const WS_BASE = API_BASE.replace(/^http/, 'ws').replace('/api/v1', '');
+const WS_BASE = API_BASE.replace(/^http/, 'ws');
 
 const UNREADABLE_MESSAGE_TEXT = 'This message could not be shown';
 
@@ -61,6 +61,10 @@ export function useChat(matchId: string | null) {
   const pollRef = useRef<number | null>(null);
   const reconnectTimer = useRef<number | null>(null);
   const mountedRef = useRef(true);
+  const openChat = useRef<string | null>(null);
+  const liveIds = useRef(new Set<string>());
+  const asked = useRef(0);
+  const shown = useRef(0);
 
   // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -72,6 +76,7 @@ export function useChat(matchId: string | null) {
   }, []);
 
   const loadHistory = useCallback(async (id: string) => {
+    const turn = ++asked.current;
     try {
       const history = await api.get<
         Array<{
@@ -82,17 +87,37 @@ export function useChat(matchId: string | null) {
         }>
       >(`/messages/${id}`);
 
+      if (openChat.current !== id) return; // The person has moved on.
+      if (turn < shown.current) return; // A newer answer is already shown.
+      shown.current = turn;
+
       const decoded: ChatMessage[] = history.map(m => ({
         ...m,
         content: decodeMessageContent(m.content),
         encrypted: false,
       }));
 
-      setMessages(decoded);
+      // The answer holds the newest messages only. Keep the older ones already
+      // shown, and any live message that arrived while it was on its way.
+      const known = new Set(decoded.map(m => m.id));
+      const start = decoded.length
+        ? Date.parse(decoded[0].created_at)
+        : -Infinity;
+      setMessages(prev => {
+        const rest = prev.filter(m => !known.has(m.id));
+        const isOlder = (m: ChatMessage) => Date.parse(m.created_at) < start;
+        return [
+          ...rest.filter(isOlder),
+          ...decoded,
+          ...rest.filter(m => !isOlder(m) && liveIds.current.has(m.id)),
+        ];
+      });
       setHistoryFailed(false);
     } catch {
       // New messages still stream in; the page says the older ones are missing.
-      setHistoryFailed(true);
+      if (openChat.current === id && turn > shown.current) {
+        setHistoryFailed(true);
+      }
     }
   }, []);
 
@@ -131,6 +156,8 @@ export function useChat(matchId: string | null) {
       ws.onopen = () => {
         if (mountedRef.current) setConnectionState('connected');
         stopPolling();
+        // Pick up anything that arrived while this was opening.
+        void loadHistory(id);
       };
 
       ws.onmessage = event => {
@@ -145,6 +172,7 @@ export function useChat(matchId: string | null) {
 
           if (raw.type !== 'message') return;
 
+          liveIds.current.add(raw.id);
           appendMessage({
             id: raw.id,
             sender_id: raw.sender_id,
@@ -170,7 +198,7 @@ export function useChat(matchId: string | null) {
         ws.close();
       };
     },
-    [appendMessage, startPolling, stopPolling]
+    [appendMessage, loadHistory, startPolling, stopPolling]
   );
 
   const disconnect = useCallback(() => {
@@ -199,15 +227,9 @@ export function useChat(matchId: string | null) {
 
       const wireContent = JSON.stringify({ type: 'plain', content });
 
-      if (wsRef.current?.readyState === WebSocket.OPEN) {
-        wsRef.current.send(
-          JSON.stringify({ type: 'message', content: wireContent })
-        );
-      } else {
-        // Fallback to REST
-        await api.post(`/messages/${matchId}`, { content: wireContent });
-        await loadHistory(matchId);
-      }
+      // Sending always goes this way, so a refusal reaches the person typing.
+      await api.post(`/messages/${matchId}`, { content: wireContent });
+      await loadHistory(matchId);
     },
     [matchId, loadHistory]
   );
@@ -216,17 +238,22 @@ export function useChat(matchId: string | null) {
 
   useEffect(() => {
     mountedRef.current = true;
+    openChat.current = matchId;
+    liveIds.current.clear();
+    setMessages([]);
 
     if (!matchId) {
       disconnect();
-      setMessages([]);
       return;
     }
 
-    loadHistory(matchId).then(() => connect(matchId));
+    loadHistory(matchId).then(() => {
+      if (openChat.current === matchId) void connect(matchId);
+    });
 
     return () => {
       mountedRef.current = false;
+      openChat.current = null;
       disconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

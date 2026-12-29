@@ -47,8 +47,8 @@ Once you hear their name again, lock it in before the night ends.
 1. Use their name once when you say goodnight.
 2. Add a quick note in your phone after you get home so you do not blank before a second date.
 
-On youandinotai.com, members carry a Verified Human badge after a one dollar check.
+On YouAndINotAI, members carry a Verified Human badge after a one dollar check.
 
-Create an account: https://youandinotai.com/register
+[Create your free account](https://youandinotai.com/register).
 
-youandinotai.com is for adults 18 and over.
+YouAndINotAI is for adults 18 and over.

@@ -75,14 +75,14 @@ if ($missing.Count -gt 0) {
     exit 1
 }
 # Release assets are immutable, so the voice model files are pinned by SHA-256.
-# Fonts come from the google/fonts main branch and are checked by the renderer when it loads them.
+# Fonts come from one fixed commit of google/fonts, and are pinned the same way.
 $downloads = @(
     @{ url = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx'; path = 'models\kokoro-v1.0.onnx'; sha256 = '7D5DF8ECF7D4B1878015A32686053FD0EEBE2BC377234608764CC0EF3636A6C5' },
     @{ url = 'https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/voices-v1.0.bin'; path = 'models\voices-v1.0.bin'; sha256 = 'BCA610B8308E8D99F32E6FE4197E7EC01679264EFED0CAC9140FE9C29F1FBF7D' },
-    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf'; path = 'assets\fonts\SpaceGrotesk-Variable.ttf'; sha256 = '' },
-    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/spacegrotesk/OFL.txt'; path = 'assets\fonts\SpaceGrotesk-OFL.txt'; sha256 = '' },
-    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf'; path = 'assets\fonts\IBMPlexSans-Variable.ttf'; sha256 = '' },
-    @{ url = 'https://raw.githubusercontent.com/google/fonts/main/ofl/ibmplexsans/OFL.txt'; path = 'assets\fonts\IBMPlexSans-OFL.txt'; sha256 = '' }
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spacegrotesk/SpaceGrotesk%5Bwght%5D.ttf'; path = 'assets\fonts\SpaceGrotesk-Variable.ttf'; sha256 = 'ACAD6DE1FC93436F5C0F1F4137751EF04F1AEA3063E7036535970FFCFBD79F72' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/spacegrotesk/OFL.txt'; path = 'assets\fonts\SpaceGrotesk-OFL.txt'; sha256 = '564CE565C371C5E5BBF286006565A7C9AA55A9F56E7CA58D56E05D649DD61A72' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexsans/IBMPlexSans%5Bwdth,wght%5D.ttf'; path = 'assets\fonts\IBMPlexSans-Variable.ttf'; sha256 = '3B031AA4216174205BD8471F88A49B91F093169E9E87BD5262242BC5967FE2E3' },
+    @{ url = 'https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/ibmplexsans/OFL.txt'; path = 'assets\fonts\IBMPlexSans-OFL.txt'; sha256 = '7E6B2818EDBD8F6A01AE80641CC8F16A51080D08FB4E532BE3A0B6F74ADB07DA' }
 )
 if (-not $Apply) {
     foreach ($d in 'venv', 'models', 'models\whisper', 'assets\fonts', 'out', 'work', 'logs') { Say "create folder $(Join-Path $StudioHome $d) if needed" }
@@ -92,8 +92,8 @@ if (-not $Apply) {
         $hash = if ($d.sha256) { $d.sha256 } else { 'not pinned' }
         Say "download if needed $($d.url) -> $(Join-Path $StudioHome $d.path); SHA-256: $hash"
     }
-    Say "download faster-whisper small.en to $(Join-Path $StudioHome 'models\whisper\small.en'); SHA-256: not pinned by setup"
-    Say 'check package imports'
+    Say "download faster-whisper small.en to $(Join-Path $StudioHome 'models\whisper\small.en'); one fixed revision"
+    Say 'load the voice and the transcriber once'
     return
 }
 try { (Get-Process -Id $PID).PriorityClass = 'BelowNormal' } catch { }
@@ -108,6 +108,17 @@ if (-not (Test-Path $py)) {
     Say "creating the Python 3.12 venv with $base"
     & $base @baseArgs -m venv $venv
     if ($LASTEXITCODE -ne 0) { throw "venv creation failed with $base" }
+}
+
+# A setup that was stopped halfway can leave a venv with no pip in it.
+$ErrorActionPreference = 'Continue'
+& $py -m pip --version 2>$null | Out-Null
+$hasPip = $LASTEXITCODE -eq 0
+$ErrorActionPreference = 'Stop'
+if (-not $hasPip) {
+    Say 'repairing the Python folder'
+    & $py -m ensurepip --upgrade
+    if ($LASTEXITCODE -ne 0) { throw "the Python folder could not be repaired. Delete $venv, then run setup again" }
 }
 
 Say "installing packages from requirements.txt"
@@ -140,12 +151,12 @@ foreach ($d in $downloads) {
 Say "fetching the faster-whisper small.en model"
 $env:HF_HUB_DISABLE_SYMLINKS_WARNING = '1'
 $whisperDir = Join-Path $StudioHome 'models\whisper\small.en'
-& $py -c "import sys; from faster_whisper import download_model; download_model('small.en', output_dir=sys.argv[1])" $whisperDir
+& $py -c "import sys; from faster_whisper import download_model; download_model('small.en', output_dir=sys.argv[1], revision='d1d751a5f8271d482d14ca55d9e2deeebbae577f')" $whisperDir
 if ($LASTEXITCODE -ne 0) { throw "whisper model download failed" }
 
 Say "checking the voice and the transcriber load"
-& $py -c "import kokoro_onnx, faster_whisper, PIL, numpy; print('imports ok', kokoro_onnx.__name__, PIL.__version__, numpy.__version__)"
-if ($LASTEXITCODE -ne 0) { throw "package import check failed" }
+& $py -c "import sys, PIL; from kokoro_onnx import Kokoro; from faster_whisper import WhisperModel; Kokoro(sys.argv[1], sys.argv[2]).create('Ready.', voice='af_heart', lang='en-us'); WhisperModel(sys.argv[3], device='cpu', compute_type='int8'); print('both loaded')" (Join-Path $StudioHome 'models\kokoro-v1.0.onnx') (Join-Path $StudioHome 'models\voices-v1.0.bin') $whisperDir
+if ($LASTEXITCODE -ne 0) { throw "the voice or the transcriber did not load. Run setup again; if it stops here again, send us the lines above" }
 
 Say "ffmpeg: $ffmpeg"
 Say "done: $StudioHome"

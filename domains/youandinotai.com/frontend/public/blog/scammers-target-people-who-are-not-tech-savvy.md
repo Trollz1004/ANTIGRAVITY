@@ -1,6 +1,6 @@
 ---
 title: 'Scammers target people who are not tech savvy on dating apps'
-description: 'Scammers on dating apps often target vulnerable individuals who may not be as tech savvy. Learn the tactics they use and how to protect yourself or someone you know.'
+description: 'Dating app scammers often target people who are less sure with technology. Learn their tactics and how to protect yourself or someone you know.'
 date: 2026-12-22
 keyword: 'scammers target people who are not tech savvy on dating apps'
 canonical: 'https://youandinotai.com/blog/scammers-target-people-who-are-not-tech-savvy/'

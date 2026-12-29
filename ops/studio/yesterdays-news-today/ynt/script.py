@@ -312,6 +312,11 @@ def _headline_sentence(label: str, story: dict, guard_re) -> str | None:
     return s if _speakable(s, story, guard_re, min_words=4) else None
 
 
+def _skipped_headline(label: str, story: dict, guard_re) -> bool:
+    return bool(_PICTURE_FEATURE_RE.search(label) or hype_hits(label) or guard_hits(guard_re, label)
+                or house_hits(label) or untraceable(label, story.get("source_text", "")))
+
+
 def draft_template(stories: list[dict], story_day: date, guard_re=None) -> dict | None:
     """Plain fallback draft: each story's headline, then the publisher's own sentences (_lead_sentences:
     the feed's summary and, for a cleared source that is not feed only, the release's full text from the
@@ -326,8 +331,7 @@ def draft_template(stories: list[dict], story_day: date, guard_re=None) -> dict 
     picked = []
     for st in stories:
         label = headline_label(st.get("title") or "")
-        if (not label or len(label) > LABEL_MAX or _PICTURE_FEATURE_RE.search(label) or hype_hits(label)
-                or guard_hits(guard_re, label) or house_hits(label) or untraceable(label, st.get("source_text", ""))):
+        if not label or len(label) > LABEL_MAX or _skipped_headline(label, st, guard_re):
             continue
         leads = _lead_sentences(st, guard_re)
         headline = _headline_sentence(label, st, guard_re)
@@ -348,6 +352,19 @@ def draft_template(stories: list[dict], story_day: date, guard_re=None) -> dict 
             if draft and not gate_script(draft, [p["story"] for p in use], story_day, guard_re):
                 return draft
     return None
+
+
+def why_no_draft(stories: list[dict], guard_re=None) -> str:
+    """What each checked story had to read, for the owner, when no set of them makes a script."""
+    lines = []
+    for st in stories:
+        label = headline_label(st.get("title") or "")
+        read = word_count(" ".join(_lead_sentences(st, guard_re)))
+        long = f", and its headline is longer than {LABEL_MAX} letters" if len(label) > LABEL_MAX else ""
+        skipped = ", and its headline is one this program does not use" if _skipped_headline(label, st, guard_re) else ""
+        lines.append(f"- {label[:LABEL_MAX]}: {read} words it can read{long}{skipped}")
+    return (f"the stories do not fit a script. A video needs two or three stories and {MIN_WORDS} to {MAX_WORDS} "
+            "words in all, taken from full sentences in the feed. What each story had:\n" + "\n".join(lines))
 
 
 def _fit(use: list[dict], story_day: date) -> dict | None:
@@ -468,7 +485,7 @@ def gate_script(script: dict, stories: list[dict], story_day: date, guard_re) ->
     if order != [0] + list(range(1, n + 1)) + [0]:
         problems.append(f"the stories must come once each, in order, between the opening and closing lines (got {order})")
     own_lines = show_lines(n, story_day)
-    allowed_show_numbers = {str(story_day.day), str(story_day.year), str(n), str(CONFIG.days)}
+    allowed_show_numbers = {str(story_day.day), str(story_day.year), str(n), str(CONFIG.days)} | script_numbers(SHOW)
     for s in sents:
         k, t = s["story"], s["text"]
         if not isinstance(k, int) or not 0 <= k <= n:

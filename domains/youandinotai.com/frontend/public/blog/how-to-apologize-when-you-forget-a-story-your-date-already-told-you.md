@@ -46,8 +46,8 @@ After the date ends, take ten seconds to help your future self.
 2. Review your note for a few seconds before your next date.
 3. Bring up a follow-up question next time so they feel heard.
 
-On youandinotai.com, members carry a Verified Human badge after a one dollar check.
+On YouAndINotAI, members carry a Verified Human badge after a one dollar check.
 
-Create an account: https://youandinotai.com/register
+[Create your free account](https://youandinotai.com/register).
 
-youandinotai.com is for adults 18 and over.
+YouAndINotAI is for adults 18 and over.

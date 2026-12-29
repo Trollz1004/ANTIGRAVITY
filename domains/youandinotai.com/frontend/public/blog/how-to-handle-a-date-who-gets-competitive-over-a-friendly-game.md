@@ -45,8 +45,8 @@ Say it plainly. "I am ready to wrap up the game and head out." Pay your share if
 
 ## Meet real people on your terms
 
-On youandinotai.com, members can earn a Verified Human badge after a one dollar check.
+On YouAndINotAI, members can earn a Verified Human badge after a one dollar check.
 
-Create an account: https://youandinotai.com/register
+[Create your free account](https://youandinotai.com/register).
 
-youandinotai.com is for adults 18 and over.
+YouAndINotAI is for adults 18 and over.

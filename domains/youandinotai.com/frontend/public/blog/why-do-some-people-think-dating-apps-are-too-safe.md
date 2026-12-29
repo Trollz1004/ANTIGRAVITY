@@ -20,7 +20,7 @@ Rules against sharing phone numbers or links in early messages can also feel hea
 
 The same steps that slow down a real person also slow down fake profiles and automated bots. Scammers rely on speed and volume. They want to message as many people as possible before anyone notices.
 
-When an app adds a gate at the door, it makes bulk sign-ups harder. Some platforms, like [YouAndINotAI](https://youandinotai.com), use a Verified Human badge after a one dollar check to keep automated accounts out of the chat.
+When an app adds a gate at the door, it makes bulk sign-ups harder. Some platforms, like [the YouAndINotAI app](https://youandinotai.com), use a Verified Human badge after a one dollar check to keep automated accounts out of the chat.
 
 ## Where caution still matters
 

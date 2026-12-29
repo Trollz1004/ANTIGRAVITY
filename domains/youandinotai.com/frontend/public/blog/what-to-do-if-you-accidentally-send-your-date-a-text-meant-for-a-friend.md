@@ -35,4 +35,4 @@ Most people feel awkward for a minute and move on. If your date responds with th
 
 You can block and report anyone who crosses that line. If someone tries to turn an awkward moment into a scam or harassment, you can report it at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
 
-On youandinotai.com, members can earn a Verified Human badge after a one dollar check. [Create an account](https://youandinotai.com/register) to get started.
+On YouAndINotAI, members can earn a Verified Human badge after a one dollar check. [Create an account](https://youandinotai.com/register) to get started.
