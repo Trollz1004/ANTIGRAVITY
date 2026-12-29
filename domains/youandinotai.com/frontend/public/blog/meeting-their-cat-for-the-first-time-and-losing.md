@@ -26,4 +26,4 @@ Ask your date to help you get your coat back. While you're standing there with y
 
 Later, when you text to say you had a good time, send a picture of the coat on an empty chair. Let them know the cat's seat is still open.
 
-You can [sign up for YouAndINotAI and ask about the cat in their photo](https://youandinotai.com/register). Find out what it likes to sleep on before you wear it.
+Still at the photo stage? [Sign up for YouAndINotAI](https://youandinotai.com/register) and [ask about the cat in their profile](https://youandinotai.com/blog/how-to-talk-about-pets-before-you-meet-a-match/). Find out what it likes to sleep on before you wear it.
