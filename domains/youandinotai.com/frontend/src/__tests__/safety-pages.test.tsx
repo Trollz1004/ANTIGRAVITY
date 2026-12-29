@@ -1,7 +1,13 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import LandingPage, { PublicSupportPage } from '../App';
@@ -189,6 +195,45 @@ describe('operator safety desk', () => {
     due_at: null,
     closed_at: null,
   };
+
+  it('loads the next cases, counting only the ones still waiting', async () => {
+    const page = Array.from({ length: 100 }, (_, n) => ({
+      ...CASE,
+      id: `c${n}`,
+      number: `YA-${n}`,
+    }));
+    get.mockResolvedValueOnce(page);
+    get.mockResolvedValueOnce([page[99], { ...CASE, id: 'x', number: 'YA-X' }]);
+    show(<SafetyDesk />);
+    fireEvent.click(await screen.findByText('Show more'));
+    await screen.findByText('YA-X');
+    expect(get).toHaveBeenLastCalledWith(
+      '/safety/cases?status=open&offset=100'
+    );
+    expect(screen.getAllByText('YA-99')).toHaveLength(1);
+    expect(screen.queryByText('Show more')).toBeNull();
+  });
+
+  it('keeps the list of the chosen tab when an older answer comes late', async () => {
+    const page = Array.from({ length: 100 }, (_, n) => ({
+      ...CASE,
+      id: `c${n}`,
+      number: `YA-${n}`,
+    }));
+    let late: (cases: unknown[]) => void = () => {};
+    get.mockResolvedValueOnce(page);
+    get.mockReturnValueOnce(new Promise(resolve => (late = resolve)));
+    get.mockResolvedValueOnce([
+      { ...CASE, id: 'f', number: 'YA-DONE', status: 'closed' },
+    ]);
+    show(<SafetyDesk />);
+    fireEvent.click(await screen.findByText('Show more'));
+    fireEvent.click(screen.getByText('Finished'));
+    await screen.findByText('YA-DONE');
+    await act(async () => late([{ ...CASE, id: 'x', number: 'YA-X' }]));
+    expect(screen.queryByText('YA-X')).toBeNull();
+    expect(screen.getByText('YA-DONE')).toBeTruthy();
+  });
 
   it('shows a case, the reporting link for child safety, and hides the account', async () => {
     get.mockResolvedValue([CASE]);

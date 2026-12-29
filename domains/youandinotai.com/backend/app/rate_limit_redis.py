@@ -14,6 +14,7 @@ from typing import Tuple
 
 import redis.asyncio as redis
 from fastapi import HTTPException, Request, Response, status
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.cache import get_redis
@@ -200,9 +201,13 @@ class RedisRateLimitMiddleware(BaseHTTPMiddleware):
         )
 
         if not allowed:
-            raise HTTPException(
+            # An error raised in middleware never reaches the error handlers.
+            return JSONResponse(
                 status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                detail="Rate limit exceeded",
+                content={
+                    "code": "RATE_LIMIT_EXCEEDED",
+                    "message": "Rate limit exceeded",
+                },
                 headers={
                     "X-RateLimit-Limit": str(self.calls_per_minute),
                     "X-RateLimit-Remaining": "0",

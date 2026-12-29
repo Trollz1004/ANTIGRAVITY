@@ -14,7 +14,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import is_founder_or_admin, require_founder_or_admin
 from app.config import get_settings
 from app.database import get_db
-from app.models import Comment, Message, Post, Profile, SafetyCase, User
+from app.models import (
+    Comment,
+    Message,
+    Post,
+    Profile,
+    SafetyCase,
+    SupportTicket,
+    User,
+)
 from app.rate_limit_redis import enforce_route_rate_limit
 from app.safety_cases import CHILD_SAFETY_FIRST, open_case, other_case_hiding
 
@@ -174,6 +182,7 @@ async def removal_status(
 @router.get("/cases", response_model=list[CaseResponse])
 async def list_cases(
     case_status: Literal["open", "closed"] = Query("open", alias="status"),
+    offset: int = Query(0, ge=0),
     _operator: User = Depends(require_founder_or_admin),
     db: AsyncSession = Depends(get_db),
 ):
@@ -186,7 +195,8 @@ async def list_cases(
         await db.scalars(
             select(SafetyCase)
             .where(SafetyCase.status == case_status)
-            .order_by(*order)
+            .order_by(*order, SafetyCase.id)
+            .offset(offset)
             .limit(100)
         )
     ).all()
@@ -369,6 +379,11 @@ async def act_on_case(
         case.status = "closed"
         case.outcome = payload.outcome
         case.closed_at = now
+        # The support tickets that came in with it are answered too.
+        for ticket_id in case.details.get("ticket_ids", []):
+            ticket = await db.get(SupportTicket, uuid.UUID(ticket_id))
+            if ticket:
+                ticket.status = "closed"
     case.actions = [
         *case.actions,
         {

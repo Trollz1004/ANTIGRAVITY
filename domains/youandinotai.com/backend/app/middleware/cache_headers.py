@@ -21,16 +21,6 @@ CACHE_TIERS: list[tuple[str, str, int]] = [
     ("/api/v1/health", "no-cache, no-store, must-revalidate", 0),
     # Auth endpoints - no caching
     ("/api/v1/auth", "no-cache, no-store, must-revalidate", 0),
-    # User data - private, short cache
-    ("/api/v1/profiles", "private, max-age=60", 60),
-    ("/api/v1/users", "private, max-age=60", 60),
-    ("/api/v1/messages", "private, max-age=30", 30),
-    ("/api/v1/swipe", "private, max-age=30", 30),
-    # Public content - public, medium cache
-    ("/api/v1/boards", "public, max-age=300", 300),
-    ("/api/v1/events", "public, max-age=300", 300),
-    ("/api/v1/volunteering", "public, max-age=300", 300),
-    ("/api/v1/marketing", "public, max-age=600", 600),
     # Static/config - public, long cache
     ("/api/v1/feature-flags", "public, max-age=3600", 3600),
     ("/api/v1/waitlist", "public, max-age=300", 300),
@@ -59,9 +49,9 @@ STATIC_ASSET_EXTENSIONS = {
     ".avif",
 }
 
-# Default for unmatched GET endpoints
-DEFAULT_CACHE_CONTROL = "private, max-age=60"
-DEFAULT_MAX_AGE = 60
+# Everything else depends on who is asking, or changes at any moment.
+DEFAULT_CACHE_CONTROL = "private, no-store"
+DEFAULT_MAX_AGE = 0
 
 
 def _match_cache_tier(path: str) -> tuple[str, int]:

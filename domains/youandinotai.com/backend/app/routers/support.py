@@ -15,9 +15,11 @@ from app.auth import get_current_user
 from app.config import Settings, get_settings
 from app.database import get_db
 from app.models import SupportTicket, User
+from app.safety_cases import add_support_message
 from app.schemas import SupportChatRequest, SupportChatResponse, SupportTicketResponse
 from app.support_service import (
     generate_support_decision,
+    is_safety_message,
     notify_support_ticket,
     user_can_view_operator_queue,
 )
@@ -133,9 +135,16 @@ async def _create_ticket(
         transcript=_serialize_transcript(payload, decision_reply),
     )
     db.add(ticket)
+    if category == "safety":
+        # The case desk alerts the operator, and tries again until it is sent.
+        written = [item.content for item in payload.transcript if item.role == "user"]
+        await add_support_message(
+            db, user=user, ticket_id=ticket.id, written=[*written, payload.message]
+        )
     await db.commit()
     await db.refresh(ticket)
-    await notify_support_ticket(ticket=ticket, user=user, settings=settings)
+    if category != "safety":
+        await notify_support_ticket(ticket=ticket, user=user, settings=settings)
     return ticket
 
 
@@ -189,13 +198,14 @@ async def create_support_ticket(
     db: AsyncSession = Depends(get_db),
 ) -> SupportTicketResponse:
     settings = get_settings()
+    category = "safety" if is_safety_message(payload.message) else "general"
     ticket = await _create_ticket(
         payload=payload,
         user=user,
         decision_reply="A human support review has been queued.",
-        category="general",
+        category=category,
         escalation_reason="manual_ticket",
-        subject=f"General support: {payload.message[:96].strip()}",
+        subject=f"{category.title()} support: {payload.message[:96].strip()}",
         db=db,
         settings=settings,
     )

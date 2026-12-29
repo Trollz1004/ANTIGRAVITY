@@ -233,7 +233,7 @@ async def test_middleware_adds_rate_limit_headers_when_allowed():
     assert response.headers["X-RateLimit-Reset"]
 
 
-async def test_middleware_raises_when_limit_exceeded():
+async def test_middleware_answers_when_limit_exceeded():
     middleware = RedisRateLimitMiddleware(app=None, calls_per_minute=1)
 
     async def call_next(_request):  # pragma: no cover - must not be reached
@@ -241,11 +241,10 @@ async def test_middleware_raises_when_limit_exceeded():
 
     with patch("app.rate_limit_redis.get_settings", return_value=_settings()):
         with _patch_redis(_FakeRedis([2])):
-            with pytest.raises(HTTPException) as exc:
-                await middleware.dispatch(_make_request(), call_next)
+            answer = await middleware.dispatch(_make_request(), call_next)
 
-    assert exc.value.status_code == 429
-    assert exc.value.headers["X-RateLimit-Limit"] == "1"
+    assert answer.status_code == 429
+    assert answer.headers["X-RateLimit-Limit"] == "1"
 
 
 def test_reset_test_rate_limits_clears_state():

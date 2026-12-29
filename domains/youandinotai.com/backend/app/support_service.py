@@ -65,10 +65,9 @@ def _decision(
     )
 
 
-def _match_preset_support_reply(message: str) -> SupportDecision | None:
-    normalized = _normalize_text(message).lower()
-
-    if any(
+def is_safety_message(message: str) -> bool:
+    normalized = _normalize_text(message)
+    return any(
         keyword in normalized
         for keyword in (
             "unsafe",
@@ -80,7 +79,13 @@ def _match_preset_support_reply(message: str) -> SupportDecision | None:
             "threat",
             "report user",
         )
-    ):
+    )
+
+
+def _match_preset_support_reply(message: str) -> SupportDecision | None:
+    normalized = _normalize_text(message).lower()
+
+    if is_safety_message(message):
         return _decision(
             reply=(
                 "I’m escalating this to a human review queue now. "

@@ -17,6 +17,7 @@ from app.auth import require_verified_profile
 from app.database import get_db
 from app.models import Match, Profile, Swipe, User
 from app.moderation import has_block_relationship, not_blocked_with
+from app.routers.swipe import one_at_a_time
 
 router = APIRouter(prefix="/discover", tags=["Discovery & Matching"])
 
@@ -83,7 +84,7 @@ async def get_discover_feed(
             photos=p.photos or [],
             interests=p.interests or [],
             location=p.shared_location,
-            verified=p.verified,
+            verified=True,
             subscription_active=False,
             gender=p.gender,
             founder=False,
@@ -91,7 +92,7 @@ async def get_discover_feed(
             intent=None,
             availability=None,
             compatibility=None,
-            verificationLevel="Bot-Shield passed" if p.verified else None,
+            verificationLevel="Bot-Shield passed",
         )
         for p in profiles
     ]
@@ -128,7 +129,7 @@ async def get_discover_preview(
             photos=p.photos or [],
             interests=p.interests or [],
             location=p.shared_location,
-            verified=p.verified,
+            verified=True,
             subscription_active=False,
             gender=p.gender,
             founder=False,
@@ -136,7 +137,7 @@ async def get_discover_preview(
             intent=None,
             availability=None,
             compatibility=None,
-            verificationLevel="Bot-Shield passed" if p.verified else None,
+            verificationLevel="Bot-Shield passed",
         )
         for p in profiles
     ]
@@ -160,6 +161,8 @@ async def send_like(
         raise HTTPException(status_code=404, detail="Profile not found")
     if await has_block_relationship(db, user_a=user.id, user_b=payload.target_id):
         raise HTTPException(status_code=404, detail="Profile not found")
+
+    await one_at_a_time(db, user.id, payload.target_id)
 
     # Check for existing match (either direction)
     existing_match = await db.scalar(
@@ -185,13 +188,16 @@ async def send_like(
         )
     )
 
-    # Record this like as a swipe
-    new_swipe = Swipe(
-        user_id=user.id,
-        target_id=payload.target_id,
-        direction="like",
+    # Record this like as a swipe, once
+    earlier = await db.scalar(
+        select(Swipe)
+        .where(Swipe.user_id == user.id, Swipe.target_id == payload.target_id)
+        .limit(1)
     )
-    db.add(new_swipe)
+    if earlier:
+        earlier.direction = "like"
+    else:
+        db.add(Swipe(user_id=user.id, target_id=payload.target_id, direction="like"))
 
     if mutual_like:
         # Create match only on mutual like

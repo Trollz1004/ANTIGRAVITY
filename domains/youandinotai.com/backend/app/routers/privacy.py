@@ -112,7 +112,7 @@ async def get_my_data(
             looking_for=profile.looking_for,
             location=profile.location,
             interests=list(profile.interests or []),
-            verified=profile.verified,
+            verified=user.bot_shield_verified,
             location_enabled=profile.location_enabled,
         )
 

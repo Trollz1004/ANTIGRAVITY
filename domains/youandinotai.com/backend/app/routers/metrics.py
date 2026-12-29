@@ -151,14 +151,13 @@ async def impact_metrics(db: AsyncSession = Depends(get_db)):
 async def founding_member_funnel(db: AsyncSession = Depends(get_db)):
     """Report progress toward the first 50 real founding-member conversions.
 
-    Sourced from RevenueAllocation rows with a confirmed Square receipt
-    (has_square_receipt=True) and payment_tier='founding_member' — never
-    seeded/mock data.
+    Sourced from RevenueAllocation rows with payment_tier='founding_member' that
+    Square confirmed and that were not refunded.
     """
     target = 50
     base = select(RevenueAllocation).where(
         RevenueAllocation.payment_tier == "founding_member",
-        RevenueAllocation.has_square_receipt.is_(True),
+        RevenueAllocation.status == COLLECTED_PAYMENT_ALLOCATION_STATUS,
     )
 
     total = await _count(

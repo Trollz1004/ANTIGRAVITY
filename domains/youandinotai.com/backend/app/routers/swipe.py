@@ -25,6 +25,14 @@ from app.subscriptions import user_has_active_subscription
 router = APIRouter()
 
 
+async def one_at_a_time(db: AsyncSession, a: uuid.UUID, b: uuid.UUID) -> None:
+    """Hold other swipes between these two people until this one is saved."""
+    if db.get_bind().dialect.name != "postgresql":
+        return
+    pair = ":".join(sorted((str(a), str(b))))
+    await db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(pair, 0))))
+
+
 @router.post("/swipe", response_model=SwipeResponse)
 async def swipe(
     payload: SwipeRequest,
@@ -47,6 +55,8 @@ async def swipe(
     target_user = await db.get(User, payload.target_id)
     if not target_user or not target_user.bot_shield_verified:
         raise HTTPException(status_code=404, detail="Profile not found")
+
+    await one_at_a_time(db, user.id, payload.target_id)
 
     # Check for duplicate swipe
     existing = await db.scalar(
