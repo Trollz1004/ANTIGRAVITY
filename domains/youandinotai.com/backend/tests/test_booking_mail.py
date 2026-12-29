@@ -73,12 +73,15 @@ def test_failed_send_is_tried_again(folder, monkeypatch):
     save(folder, booking("A"))
     monkeypatch.setattr(booking_mail, "_deliver_email", fail)
     assert asyncio.run(booking_mail.email_new_bookings()) == 0
+    assert booking_mail.last_result == "failed: OSError"
     monkeypatch.setattr(booking_mail, "_deliver_email", lambda *_: None)
     assert asyncio.run(booking_mail.email_new_bookings()) == 1
+    assert booking_mail.last_result == "ok"
 
 
 def test_no_bookings_file_is_quiet(folder):
     assert asyncio.run(booking_mail.email_new_bookings()) == 0
+    assert booking_mail.last_result == "no bookings file"
 
 
 def test_default_folder_is_the_repo_data_folder(monkeypatch):

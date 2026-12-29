@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app import booking_mail
 from app.auth import require_founder_or_admin
 from app.cache import redis_health_check
 from app.config import get_settings
@@ -208,6 +209,7 @@ async def health_check(db: AsyncSession = Depends(get_db)) -> HealthResponse:
         payment_proof_labels=payment_proof_labels,
         user_count=user_count,
         mail=_mail_status(),
+        bookingMail=booking_mail.last_result,
         missingEnvCount=len(env_light["missingEnv"]),
         nodeLight=env_light["nodeLight"],
     )

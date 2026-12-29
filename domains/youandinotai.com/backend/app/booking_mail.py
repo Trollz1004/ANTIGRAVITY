@@ -27,6 +27,9 @@ logger = logging.getLogger(__name__)
 OWNER_INBOX = "contact@youandinotai.com"
 MAX_PER_PASS = 10
 
+# Result of the last pass, shown on /health as bookingMail. Never customer data.
+last_result = "not run yet"
+
 FIELDS = (
     ("Name", "fullName"),
     ("Phone", "phone"),
@@ -120,11 +123,17 @@ def build_notice(booking: dict, settings):
 
 async def email_new_bookings() -> int:
     """Send one email per booking nobody was told about. Returns how many went."""
+    global last_result
     settings = get_settings()
     if not _smtp_is_configured(settings):
+        last_result = "mail is not set up"
         return 0
     folder = bookings_dir()
+    if not (folder / "bookings.jsonl").is_file():
+        last_result = "no bookings file"
+        return 0
     sent = 0
+    failure = ""
     try:
         emailed = read_emailed(folder)
         for booking in read_unsent(folder, emailed)[:MAX_PER_PASS]:
@@ -136,7 +145,9 @@ async def email_new_bookings() -> int:
             sent += 1
     except Exception as exc:  # retried on the next pass
         # Type only: the message can hold customer details.
-        logger.error("Booking email failed: %s", type(exc).__name__)
+        failure = type(exc).__name__
+        logger.error("Booking email failed: %s", failure)
+    last_result = f"failed: {failure}" if failure else "ok"
     if sent:
         logger.info("Booking emails sent: %d", sent)
     return sent
