@@ -61,35 +61,107 @@ describe('useChat plain message protocol', () => {
     });
   });
 
-  it('sends typed text unchanged inside the plain form over WebSocket', async () => {
+  it('opens the live connection where the server answers', async () => {
     vi.mocked(api.get).mockResolvedValue([]);
+    renderHook(() => useChat('match-123'));
+    await waitFor(() => expect(MockWebSocket.instances.length).toBe(1));
+    expect(MockWebSocket.instances[0].url).toMatch(
+      /^wss?:\/\/[^/]+\/api\/v1\/ws\/chat\/match-123\?token=test-token$/
+    );
+  });
 
+  it('sends through the same route when live, so a refusal is reported', async () => {
+    vi.mocked(api.get).mockResolvedValue([]);
+    vi.mocked(api.post).mockRejectedValue(new Error('Too long'));
     const { result } = renderHook(() => useChat('match-123'));
-
-    await waitFor(() => {
-      expect(MockWebSocket.instances.length).toBe(1);
-      expect(result.current.connected).toBe(true);
-    });
+    await waitFor(() => expect(result.current.connected).toBe(true));
 
     const typedText = 'Hey! Coffee at 3pm tomorrow?';
-    await act(async () => {
-      await result.current.sendMessage(typedText);
-    });
-
-    const ws = MockWebSocket.instances[0];
-    expect(ws.send).toHaveBeenCalledTimes(1);
-    const frame = JSON.parse(ws.send.mock.calls[0][0] as string) as {
-      type: string;
-      content: string;
-    };
-    expect(frame.type).toBe('message');
-    expect(frame.content).toBe(
-      JSON.stringify({ type: 'plain', content: typedText })
+    await expect(result.current.sendMessage(typedText)).rejects.toThrow(
+      'Too long'
     );
-    expect(JSON.parse(frame.content)).toEqual({
-      type: 'plain',
-      content: typedText,
+    expect(api.post).toHaveBeenCalledWith('/messages/match-123', {
+      content: JSON.stringify({ type: 'plain', content: typedText }),
     });
+    expect(MockWebSocket.instances[0].send).not.toHaveBeenCalled();
+  });
+
+  it('picks up what arrived while the live connection was opening', async () => {
+    const late = {
+      id: 'late',
+      sender_id: 'user-b',
+      content: 'just now',
+      created_at: '2026-12-29T17:00:00Z',
+    };
+    vi.mocked(api.get).mockResolvedValueOnce([]).mockResolvedValue([late]);
+    const { result } = renderHook(() => useChat('match-123'));
+    await waitFor(() => expect(result.current.messages).toHaveLength(1));
+  });
+
+  it('keeps a live message that an older answer does not have yet', async () => {
+    vi.mocked(api.get).mockResolvedValue([]);
+    const { result } = renderHook(() => useChat('match-123'));
+    await waitFor(() => expect(result.current.connected).toBe(true));
+    let answer: (rows: unknown[]) => void = () => {};
+    vi.mocked(api.get).mockReturnValueOnce(
+      new Promise(resolve => (answer = resolve)) as never
+    );
+    await act(async () => {
+      const loading = result.current.loadHistory('match-123');
+      MockWebSocket.instances[0].onmessage?.({
+        data: JSON.stringify({
+          type: 'message',
+          id: 'live',
+          sender_id: 'user-b',
+          content: 'live',
+          created_at: '2026-12-29T17:01:00Z',
+        }),
+      });
+      answer([]);
+      await loading;
+    });
+    expect(result.current.messages.map(m => m.id)).toEqual(['live']);
+  });
+
+  it('ignores an answer for a chat that was already left', async () => {
+    let answer: (rows: unknown[]) => void = () => {};
+    vi.mocked(api.get).mockReturnValueOnce(
+      new Promise(resolve => (answer = resolve)) as never
+    );
+    vi.mocked(api.get).mockResolvedValue([]);
+    const { result, rerender } = renderHook(({ id }) => useChat(id), {
+      initialProps: { id: 'a' },
+    });
+    rerender({ id: 'b' });
+    await waitFor(() => expect(MockWebSocket.instances.length).toBe(1));
+    await act(async () =>
+      answer([
+        { id: 'a', sender_id: 'x', content: 'a', created_at: '2026-12-29' },
+      ])
+    );
+    expect(result.current.messages).toEqual([]);
+    expect(MockWebSocket.instances.map(ws => ws.url)).toEqual([
+      expect.stringContaining('/ws/chat/b?'),
+    ]);
+  });
+
+  it("does not carry one chat's messages into the next", async () => {
+    vi.mocked(api.get).mockResolvedValueOnce([
+      {
+        id: 'a',
+        sender_id: 'x',
+        content: 'for a',
+        created_at: '2026-12-29T17:00:00Z',
+      },
+    ]);
+    vi.mocked(api.get).mockResolvedValue([]);
+    const { result, rerender } = renderHook(({ id }) => useChat(id), {
+      initialProps: { id: 'a' },
+    });
+    await waitFor(() => expect(MockWebSocket.instances.length).toBe(1));
+    rerender({ id: 'b' });
+    await waitFor(() => expect(MockWebSocket.instances.length).toBe(2));
+    expect(result.current.messages).toEqual([]);
   });
 
   it('sends typed text unchanged inside the plain form over REST fallback when offline', async () => {

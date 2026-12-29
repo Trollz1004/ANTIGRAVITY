@@ -43,8 +43,9 @@ export function Chat() {
   const { matchId } = useParams<{ matchId: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { messages, historyFailed, connected, sendMessage, loadHistory } =
-    useChat(matchId || null);
+  const { messages, historyFailed, sendMessage, loadHistory } = useChat(
+    matchId || null
+  );
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState('');
@@ -133,14 +134,6 @@ export function Chat() {
           <h2 className="text-lg font-bold tracking-[-0.02em] text-[#F4F1EA]">
             {matchDisplayName}
           </h2>
-          {connected && (
-            <div className="flex items-center gap-1.5">
-              <div className="h-2 w-2 rounded-full bg-[#58D68D]" />
-              <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#F4F1EA]">
-                Online
-              </span>
-            </div>
-          )}
         </div>
         {matchFailed && (
           <button
