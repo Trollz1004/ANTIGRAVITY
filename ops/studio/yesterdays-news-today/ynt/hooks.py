@@ -16,6 +16,7 @@ from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
+from .show import SHOW as CONFIG
 from .text import clean_html, clean_summary, guard_hits, house_hits, sentences_of, title_similarity, words
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) YesterdaysNewsToday/1.0"
@@ -48,6 +49,8 @@ FEEDS = [
     Feed("NASA", "https://www.nasa.gov/news-release/feed/", cleared=True),
     Feed("ScienceDaily", "https://www.sciencedaily.com/rss/top/science.xml", feed_only=True),
 ]
+if CONFIG.feeds is not None:     # a buyer's own show.json: only their feeds, each marked permitted by them
+    FEEDS = [Feed(name, url, cleared=True) for name, url in CONFIG.feeds]
 CLEARED_SOURCES = frozenset(f.name for f in FEEDS if f.cleared)
 FEED_ONLY_SOURCES = frozenset(f.name for f in FEEDS if f.feed_only)
 

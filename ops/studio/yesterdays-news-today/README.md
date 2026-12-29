@@ -73,6 +73,16 @@ It first moves the studio's copy of the repo to origin/main once main carries th
 
 Before calling the daily task live, prove the scheduled path once: `register_task.ps1 -TestRun -Apply`, from an administrator session, runs the same command through the scheduler with the same account and settings, into a fresh folder under `test-runs\`, then removes that one-off task and reports whether the feeds were fetched, which voice read the episode (it should be `Kokoro-82M (af_heart), local`) and whether the day ended in `READY.txt` or `FAILED.txt`. While NASA is the only cleared source, a test run whose story day is a weekend or a holiday can end in `FAILED.txt` for the reason above. The report still shows that the scheduler started the run, which feed was fetched, and the one-line reason.
 
+## Running it as your own show
+
+Put a `show.json` in the studio folder (the `--home` folder) and the video, title, description and file name all carry your show's name, and only your feeds are read. With no `show.json` nothing changes: it is Yesterday's News Today with the sources above.
+
+    {"name": "Lake County Minute",
+     "hashtags": ["LakeCountyMinute", "LocalNews"],
+     "feeds": [{"name": "My Blog", "url": "https://example.com/feed/", "permission": true}]}
+
+The name has to fit on two lines of 15 letters. `"permission": true` is you saying you read that source's terms and they allow this use; a feed without it stops the run. A mistake in the file ends the day in `FAILED.txt` with the reason in plain words. The story checks, the skipped topics and the wording rules stay on for every show.
+
 ## Tests
 
 The pure logic (feed parsing, story selection and dates, the sources whose terms are cleared and the feed-only source, word counts, the 60-second budget, the script gates and the source-sentence check, the house rule words, the template on real headlines, the template on NASA's release text, the model's labels, the drafter's sign-in check and its log line, caption timing, the run's time limit and the video hash) has tests that need only the standard library. The NASA tests read a trimmed copy of NASA's news release feed as it stood at 05:53 UTC on 2026-12-09 (`tests/fixtures`, credited to NASA), and a second trimmed copy of three saved pages (December 1 skywatching, December 7 Roman Orion, November 23 Webb) that holds the link lists, Related Links and topic cards NASA puts after those stories, and one replays story day December 8 from it and must get a draft that passes every gate:

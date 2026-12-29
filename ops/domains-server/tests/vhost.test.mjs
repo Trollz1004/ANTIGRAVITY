@@ -24,6 +24,7 @@ const CASES = [
   { host: "www.dream-online.net", path: "/", expectTitle: "DREAM Online" },
   { host: "dream-online.net", path: "/privacy", expectTitle: "Privacy Policy - ANTIGRAVITY Backup (dream-online.net)" },
   { host: "dream-online.net", path: "/terms", expectTitle: "Terms of Service - ANTIGRAVITY Backup (dream-online.net)" },
+  { host: "dream-online.net", path: "/news-video/", expectTitle: "Daily News Video Maker: a finished short video from your news feed" },
   { host: "untilnokidinneed.com", path: "/", expectTitle: "Until No Kid In Need" },
   { host: "www.untilnokidinneed.com", path: "/", expectTitle: "Until No Kid In Need" },
   { host: "onlinerecycle.net", path: "/", expectTitle: "OnlineRecycle.net | Central Florida Electronics Recycling & Free Pickup (Sorrento, Lake, Orange & Seminole)" },

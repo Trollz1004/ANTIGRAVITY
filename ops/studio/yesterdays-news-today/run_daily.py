@@ -125,10 +125,21 @@ def main() -> int:
     args = ap.parse_args()
 
     home = studio_home(args.home)
+    os.environ["YNT_HOME"] = str(home)      # ynt.show reads show.json from here
     run_day = date.fromisoformat(args.date) if args.date else date.today()
     story_day = date.fromisoformat(args.story_day) if args.story_day else run_day - timedelta(days=1)
     (home / "logs").mkdir(parents=True, exist_ok=True)
     log_path = Path(args.log) if args.log else home / "logs" / f"run-{run_day.isoformat()}-{datetime.now():%H%M%S}.log"
+
+    sys.path.insert(0, str(HERE))
+    try:
+        import ynt.show  # noqa: F401  (a bad show.json stops the run here, in plain words)
+    except (ValueError, OSError) as exc:
+        out = Path(args.out_dir) if args.out_dir else home / "out" / run_day.isoformat()
+        out.mkdir(parents=True, exist_ok=True)
+        (out / "FAILED.txt").write_text(f"The show settings could not be used.\n{exc}\n", encoding="utf-8")
+        note(log_path, f"show settings: {exc}")
+        return 2
 
     if not args.no_update:
         self_update(log_path)
