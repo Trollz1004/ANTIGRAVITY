@@ -235,29 +235,26 @@ def _build_waitlist_notification_html(
 
 
 def _deliver_email(message: EmailMessage, settings: Settings) -> None:
-    if settings.smtp_use_ssl:
-        with smtplib.SMTP_SSL(
-            settings.smtp_host,
-            settings.smtp_port,
-            timeout=30,
-        ) as server:
+    # Port 465 speaks TLS from the first byte. A plain hello there gets hung up on.
+    use_ssl = settings.smtp_use_ssl or int(settings.smtp_port) == 465
+    connect = smtplib.SMTP_SSL if use_ssl else smtplib.SMTP
+    step = "connect"
+    try:
+        with connect(settings.smtp_host, settings.smtp_port, timeout=30) as server:
+            if not use_ssl:
+                server.ehlo()
+                if settings.smtp_use_starttls:
+                    step = "starttls"
+                    server.starttls()
+                    server.ehlo()
             if settings.smtp_username and settings.smtp_password:
+                step = "login"
                 server.login(settings.smtp_username, settings.smtp_password)
+            step = "send"
             server.send_message(message)
-        return
-
-    with smtplib.SMTP(
-        settings.smtp_host,
-        settings.smtp_port,
-        timeout=30,
-    ) as server:
-        server.ehlo()
-        if settings.smtp_use_starttls:
-            server.starttls()
-            server.ehlo()
-        if settings.smtp_username and settings.smtp_password:
-            server.login(settings.smtp_username, settings.smtp_password)
-        server.send_message(message)
+    except Exception as exc:
+        exc.mail_step = step  # which step failed, shown on /health
+        raise
 
 
 async def send_welcome_email(

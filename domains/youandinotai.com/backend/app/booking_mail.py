@@ -12,6 +12,7 @@ import html
 import json
 import logging
 import os
+import time
 from pathlib import Path
 
 from app.config import get_settings
@@ -26,9 +27,12 @@ logger = logging.getLogger(__name__)
 
 OWNER_INBOX = "contact@youandinotai.com"
 MAX_PER_PASS = 10
+# Wait after a failure, so a wrong login is not repeated every minute.
+RETRY_SECONDS = 15 * 60
 
 # Result of the last pass, shown on /health as bookingMail. Never customer data.
 last_result = "not run yet"
+_next_try = 0.0
 
 FIELDS = (
     ("Name", "fullName"),
@@ -123,7 +127,9 @@ def build_notice(booking: dict, settings):
 
 async def email_new_bookings() -> int:
     """Send one email per booking nobody was told about. Returns how many went."""
-    global last_result
+    global last_result, _next_try
+    if time.monotonic() < _next_try:
+        return 0
     settings = get_settings()
     if not _smtp_is_configured(settings):
         last_result = "mail is not set up"
@@ -146,6 +152,9 @@ async def email_new_bookings() -> int:
     except Exception as exc:  # retried on the next pass
         # Type only: the message can hold customer details.
         failure = type(exc).__name__
+        if hasattr(exc, "mail_step"):
+            failure += f" at {exc.mail_step}"
+        _next_try = time.monotonic() + RETRY_SECONDS
         logger.error("Booking email failed: %s", failure)
     last_result = f"failed: {failure}" if failure else "ok"
     if sent:

@@ -185,6 +185,22 @@ class TestDelivery:
         server.login.assert_not_called()
         server.send_message.assert_called_once_with(message)
 
+    def test_port_465_uses_tls_even_when_the_switch_is_off(self):
+        settings = _settings(smtp_port=465, smtp_use_ssl=False)
+        with (
+            patch("smtplib.SMTP_SSL") as tls,
+            patch("smtplib.SMTP") as plain,
+        ):
+            _deliver_email(MagicMock(), settings)
+        tls.assert_called_once()
+        plain.assert_not_called()
+
+    def test_failure_names_the_step(self):
+        with patch("smtplib.SMTP", side_effect=OSError("no")):
+            with pytest.raises(OSError) as caught:
+                _deliver_email(MagicMock(), _settings())
+        assert caught.value.mail_step == "connect"
+
     def test_deliver_over_ssl(self):
         settings = _settings(smtp_use_ssl=True)
         message = MagicMock()
