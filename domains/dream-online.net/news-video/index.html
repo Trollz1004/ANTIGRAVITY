@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daily News Video Maker: a finished short video from your news feed</title>
-<meta name="description" content="Software for your Windows PC. It reads your news feed, writes the script, speaks it, adds captions and saves a finished vertical video. $299, one time.">
+<meta name="description" content="Software for your Windows PC. It reads your news feed, writes the script, speaks it, adds captions and saves a finished vertical video. $99, one time.">
 <link rel="canonical" href="https://dream-online.net/news-video/">
 <meta property="og:title" content="Daily News Video Maker">
-<meta property="og:description" content="Your feed goes in. A finished short video comes out. $299, one time.">
+<meta property="og:description" content="Your feed goes in. A finished short video comes out. $99, one time.">
 <meta property="og:image" content="https://dream-online.net/news-video/poster.jpg">
 <style>
   * { box-sizing: border-box; }
@@ -16,12 +16,14 @@
   .top { display: grid; gap: 32px; }
   h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); line-height: 1.08; margin: 0 0 16px; }
   h2 { font-size: 1.8rem; line-height: 1.2; margin: 56px 0 12px; }
+  p, li { overflow-wrap: anywhere; }
   p { margin: 0 0 16px; }
   .price { font-size: 1.5rem; font-weight: 700; color: #ffd21e; }
   .btn { display: block; text-align: center; background: #ffd21e; color: #0b0c10; font-weight: 800; font-size: 1.3rem; padding: 18px 24px; border-radius: 14px; text-decoration: none; }
   a { color: #ffd21e; }
   a:focus-visible, video:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
   video { width: 100%; max-width: 360px; aspect-ratio: 9/16; display: block; margin: 0 auto; border-radius: 18px; background: #000; border: 2px solid #3a3d47; }
+  .small { font-size: 1.05rem; color: #d3d6de; margin-top: 12px; }
   .note { font-size: 1rem; color: #d3d6de; text-align: center; margin-top: 12px; }
   ol, ul { padding-left: 1.3em; margin: 0; }
   li { margin-bottom: 10px; }
@@ -34,9 +36,10 @@
   <div class="top">
     <div>
       <h1>News goes in. Video comes out.</h1>
-      <p>This runs on your PC. It reads your news feed, writes a short script, says it out loud, adds captions and saves a finished video. You watch it, then you post it.</p>
-      <p class="price">$299, one time</p>
-      <a class="btn" href="mailto:joshlcoleman@gmail.com?subject=I%20want%20the%20Daily%20News%20Video%20Maker&amp;body=My%20show%20name%3A%0AMy%20news%20feed%3A%0A">Email me to get it</a>
+      <p>This runs on your PC. It reads your news, writes a short script, says it out loud, adds captions and saves a finished video. You watch it, then you post it.</p>
+      <p class="price">$99, one time</p>
+      <a class="btn" href="https://square.link/u/cu2Ydoyx">Buy it for $99</a>
+      <p class="small">All sales are final. No refunds, unless the law says you must get one. When you pay, you agree to <a href="/news-video/terms/">the terms</a>. Please read them first. You pay through Square, and the receipt says YouAndINotAI. That is my other product.</p>
     </div>
     <div>
       <video controls playsinline preload="metadata" poster="poster.jpg" aria-label="Sample news video, 58 seconds, with voice and captions"><source src="sample.mp4" type="video/mp4"></video>
@@ -52,9 +55,26 @@
     <li>Your show name on all of it</li>
   </ul>
 
-  <h2>What it does each day</h2>
+  <h2>Where the news comes from</h2>
+  <ul>
+    <li>A news feed (RSS or Atom)</li>
+    <li>A website that has its own feed</li>
+    <li>A data service that answers in JSON (an API) and needs no sign-in</li>
+    <li>Or mix a few of them in one show</li>
+    <li>If one is down or empty, it tells you in plain words. It never makes up a story.</li>
+  </ul>
+
+  <h2>After you pay</h2>
   <ol>
-    <li>Reads the feeds you picked</li>
+    <li>Email me the code on the thank-you page. If you see no code, send the email address you paid with.</li>
+    <li>I send you the program. A person does this part, so it can take a day.</li>
+    <li>I help by email until your first video is made.</li>
+  </ol>
+  <p>If the buy button says it was already used, <a href="mailto:contact@youandinotai.com?subject=Daily%20News%20Video%20Maker">email me</a> and I'll send you a fresh one.</p>
+
+  <h2>What it does each time</h2>
+  <ol>
+    <li>Reads the sources you picked</li>
     <li>Opens each story page to check the headline and date</li>
     <li>Takes its words from the publisher's own story, and checks the names and numbers against it</li>
     <li>Makes the video and saves it in a folder</li>
@@ -65,7 +85,7 @@
     <li>You need a Windows PC. It also uses Python and ffmpeg. Both are free.</li>
     <li>No monthly fee. No AI account needed.</li>
     <li>It does not post for you. You do that part.</li>
-    <li>It needs two good stories from the day before. On a slow news day it makes no video and tells you why. NASA news alone is usually not enough on weekends and holidays, so add more feeds.</li>
+    <li>It needs two good stories from the day before, or from the last week if you set it that way. If there are not enough, it makes no video and tells you why.</li>
     <li>It skips stories about violence, death, health and elections. It also skips stories about children, schools, hospitals and charity.</li>
     <li>Use feeds you own or have permission to use.</li>
     <li>It works best with your own news. YouTube says a channel that only reads out other people's news feeds or website text can't earn money there, and videos that look made from a template may not earn either. <a href="https://support.google.com/youtube/answer/1311392">Read YouTube's rules</a>.</li>
@@ -74,9 +94,10 @@
 
   <h2>Who made it</h2>
   <p>I'm Josh. I'm an electrician, not a developer. I built this with AI I trust. <a href="https://github.com/Trollz1004/ANTIGRAVITY/blob/main/ops/studio/yesterdays-news-today/START-HERE.md">See the setup steps</a>.</p>
-  <a class="btn" href="mailto:joshlcoleman@gmail.com?subject=I%20want%20the%20Daily%20News%20Video%20Maker&amp;body=My%20show%20name%3A%0AMy%20news%20feed%3A%0A">Email me to get it</a>
+  <a class="btn" href="https://square.link/u/cu2Ydoyx">Buy it for $99</a>
+      <p class="small">All sales are final. No refunds, unless the law says you must get one. When you pay, you agree to <a href="/news-video/terms/">the terms</a>. Please read them first. You pay through Square, and the receipt says YouAndINotAI. That is my other product.</p>
 
-  <footer>Trash Or Treasure Online Recycler LLC, Sorrento, Florida. <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a></footer>
+  <footer>Trash Or Treasure Online Recycler LLC, Sorrento, Florida. <a href="/privacy/">Privacy</a> · <a href="/news-video/terms/">Terms for this product</a></footer>
 </main>
 </body>
 </html>

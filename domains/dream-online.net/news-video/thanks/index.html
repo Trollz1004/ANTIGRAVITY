@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thank you: Daily News Video Maker</title>
+<meta name="description" content="What to do after you pay.">
+<link rel="canonical" href="https://dream-online.net/news-video/thanks/">
+<meta name="robots" content="noindex">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0b0c10; color: #fff; font: 20px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+  .top { display: grid; gap: 32px; }
+  h1 { font-size: clamp(2.2rem, 8vw, 3.6rem); line-height: 1.08; margin: 0 0 16px; }
+  h2 { font-size: 1.8rem; line-height: 1.2; margin: 56px 0 12px; }
+  p, li { overflow-wrap: anywhere; }
+  p { margin: 0 0 16px; }
+  .price { font-size: 1.5rem; font-weight: 700; color: #ffd21e; }
+  .btn { display: block; text-align: center; background: #ffd21e; color: #0b0c10; font-weight: 800; font-size: 1.3rem; padding: 18px 24px; border-radius: 14px; text-decoration: none; }
+  a { color: #ffd21e; }
+  a:focus-visible, video:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+  video { width: 100%; max-width: 360px; aspect-ratio: 9/16; display: block; margin: 0 auto; border-radius: 18px; background: #000; border: 2px solid #3a3d47; }
+  .small { font-size: 1.05rem; color: #d3d6de; margin-top: 12px; }
+  .note { font-size: 1rem; color: #d3d6de; text-align: center; margin-top: 12px; }
+  ol, ul { padding-left: 1.3em; margin: 0; }
+  li { margin-bottom: 10px; }
+  footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid #3a3d47; font-size: 1rem; color: #d3d6de; }
+  @media (min-width: 820px) { .top { grid-template-columns: 1.2fr 1fr; align-items: center; } .btn { display: inline-block; } }
+</style>
+</head>
+<body>
+<main style="max-width:760px">
+<h1>Thank you!</h1>
+<p>If your payment went through, Square sends you a receipt.</p>
+<h2>One more step</h2>
+<p id="code" class="price" hidden></p>
+<p>Email me your code. If you see no code here, send the email address you paid with. I check it with Square, then I send you the program. A person does this part, so it can take a day.</p>
+<a id="mail" class="btn" href="mailto:contact@youandinotai.com?subject=I%20bought%20the%20Daily%20News%20Video%20Maker&amp;body=I%20paid%20with%20this%20email%20address%3A%0A">Email me</a>
+<p class="small">Email: contact@youandinotai.com</p>
+</main>
+<script>
+  // Square adds the order's own number to this address after a payment.
+  const order = new URLSearchParams(location.search).get('orderId') || '';
+  if (/^[A-Za-z0-9]{10,64}$/.test(order)) {
+    const code = document.getElementById('code');
+    code.textContent = 'Your code: ' + order;
+    code.hidden = false;
+    document.getElementById('mail').href = 'mailto:contact@youandinotai.com?subject=I%20bought%20the%20Daily%20News%20Video%20Maker&body=My%20code%3A%20' + order;
+  }
+</script>
+</body>
+</html>
