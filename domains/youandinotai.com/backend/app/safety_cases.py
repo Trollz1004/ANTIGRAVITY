@@ -1,0 +1,120 @@
+"""Safety case records: opening them, and the rules other modules ask about."""
+
+from __future__ import annotations
+
+import base64
+import re
+import secrets
+import uuid
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import and_, case, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.models import Match, Message, Post, Profile, SafetyCase, User
+
+REMOVAL_WINDOW = timedelta(hours=48)
+MESSAGES_KEPT = 50
+_MINOR = re.compile(r"minor|child|under[\s-]?(age|18)", re.IGNORECASE)
+
+
+# For ordering: child safety before everything else.
+CHILD_SAFETY_FIRST = case((SafetyCase.category == "minor_safety", 0), else_=1)
+
+
+def category_for(reason: str) -> str:
+    return "minor_safety" if _MINOR.search(reason) else "other"
+
+
+def open_case(db: AsyncSession, *, kind: str, **fields) -> SafetyCase:
+    """Add a case to the session. The caller commits."""
+    now = datetime.now(timezone.utc)
+    record = SafetyCase(
+        # 80 random bits: the number is the only key to the public status page.
+        number="YA-" + base64.b32encode(secrets.token_bytes(10)).decode("ascii"),
+        kind=kind,
+        created_at=now,
+        due_at=now + REMOVAL_WINDOW if kind == "removal_request" else None,
+        **fields,
+    )
+    db.add(record)
+    return record
+
+
+async def user_report_snapshot(
+    db: AsyncSession, *, reporter: User, target: User
+) -> dict:
+    """The reported profile and the latest messages between the two members."""
+    profile = await db.scalar(select(Profile).where(Profile.user_id == target.id))
+    messages = (
+        await db.scalars(
+            select(Message)
+            .join(Match, Match.id == Message.match_id)
+            .where(
+                or_(
+                    and_(Match.user_a == reporter.id, Match.user_b == target.id),
+                    and_(Match.user_a == target.id, Match.user_b == reporter.id),
+                )
+            )
+            .order_by(Message.created_at.desc())
+            .limit(MESSAGES_KEPT)
+        )
+    ).all()
+    return {
+        "member": {
+            "id": str(target.id),
+            "display_name": target.display_name,
+            "email": target.email,
+            "bio": profile.bio if profile else None,
+            "photos": list(profile.photos or []) if profile else [],
+        },
+        "messages": [
+            {
+                "id": str(item.id),
+                "from_reported_member": item.sender_id == target.id,
+                "content": item.content,
+                "sent_at": item.created_at.isoformat(),
+            }
+            for item in reversed(messages)
+        ],
+    }
+
+
+def post_snapshot(post: Post, author: User | None) -> dict:
+    return {
+        "member": {
+            "id": str(post.author_id),
+            "display_name": author.display_name if author else None,
+            "email": author.email if author else None,
+        },
+        "posts": [{"id": str(post.id), "title": post.title, "body": post.body}],
+    }
+
+
+async def other_case_hiding(
+    db: AsyncSession, user_id: uuid.UUID, *, except_case: uuid.UUID | None = None
+) -> SafetyCase | None:
+    query = select(SafetyCase).where(
+        SafetyCase.subject_user_id == user_id, SafetyCase.account_hidden.is_(True)
+    )
+    if except_case:
+        query = query.where(SafetyCase.id != except_case)
+    return (await db.scalars(query.limit(1))).first()
+
+
+async def must_keep_account(db: AsyncSession, user_id: uuid.UUID) -> bool:
+    """True while an open child-safety case or a records hold covers the account."""
+    held = await db.scalar(
+        select(SafetyCase.id)
+        .where(
+            SafetyCase.subject_user_id == user_id,
+            or_(
+                and_(
+                    SafetyCase.category == "minor_safety", SafetyCase.status == "open"
+                ),
+                SafetyCase.hold_until > datetime.now(timezone.utc),
+            ),
+        )
+        .limit(1)
+    )
+    return held is not None

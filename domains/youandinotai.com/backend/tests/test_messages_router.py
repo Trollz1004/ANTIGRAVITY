@@ -333,6 +333,36 @@ def test_ws_chat_full_roundtrip(client, db_session_factory, clean_connections):
     assert stored[0].content == "live hi"
 
 
+def test_open_chat_closes_when_the_account_is_hidden(
+    client, db_session_factory, clean_connections
+):
+    alice, bob = _make_user(), _make_user()
+    match = _make_match(alice, bob)
+    seed(
+        alice,
+        bob,
+        verified_profile(alice),
+        verified_profile(bob),
+        match,
+        db_session_factory=db_session_factory,
+    )
+    token = create_access_token(str(alice.id))
+
+    async def _hide():
+        async with db_session_factory() as session:
+            (await session.get(User, alice.id)).is_active = False
+            await session.commit()
+
+    with _patched_session_local(db_session_factory):
+        with client.websocket_connect(
+            f"/api/v1/ws/chat/{match.id}?token={token}"
+        ) as ws:
+            asyncio.run(_hide())
+            ws.send_text(json.dumps({"type": "message", "content": "still here"}))
+            with pytest.raises(WebSocketDisconnect):
+                ws.receive_text()
+
+
 def test_ws_chat_rejects_non_member(client, db_session_factory, clean_connections):
     alice, bob, eve = _make_user(), _make_user(), _make_user()
     match = _make_match(alice, bob)

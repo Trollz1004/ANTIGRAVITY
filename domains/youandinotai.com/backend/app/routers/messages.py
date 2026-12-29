@@ -184,6 +184,14 @@ async def websocket_chat(
             if msg_data.get("type") == "message":
                 # Save to DB
                 async with SessionLocal() as db:
+                    if not await db.scalar(
+                        select(User.is_active).where(User.id == user.id)
+                    ):
+                        await websocket.close(
+                            code=status.WS_1008_POLICY_VIOLATION,
+                            reason="Account is inactive",
+                        )
+                        break
                     msg = Message(
                         id=uuid.uuid4(),
                         match_id=uuid.UUID(match_id),

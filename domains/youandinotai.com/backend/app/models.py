@@ -1,7 +1,7 @@
 """SQLAlchemy ORM models for the YouAndINotAI platform."""
 
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 
 from sqlalchemy import (
     JSON,
@@ -748,3 +748,53 @@ from app.models_refresh_token import RefreshToken  # noqa: F401, E402
 
 # Import webhook retry models for table creation and scheduler access
 from app.webhook_retry import WebhookDeadLetter, WebhookRetryQueue  # noqa: F401, E402
+
+
+class SafetyCase(Base):
+    """One safety report or picture-removal request, and what was done about it.
+
+    ``subject_user_id`` is deliberately not a foreign key: the record has to
+    outlive the account it is about.
+    """
+
+    __tablename__ = "safety_cases"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    number: Mapped[str] = mapped_column(String(32), unique=True, nullable=False)
+    # user_report, post_report or removal_request
+    kind: Mapped[str] = mapped_column(String(32), nullable=False)
+    category: Mapped[str] = mapped_column(String(32), default="other", nullable=False)
+    status: Mapped[str] = mapped_column(String(16), default="open", nullable=False)
+    outcome: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    subject_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), nullable=True, index=True
+    )
+    contact: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    details: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    # Copies made when the report came in, and originals of removed content.
+    snapshot: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    actions: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
+    account_hidden: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    ncmec_report_number: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    hold_until: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+    due_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    alerted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    reminded_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    closed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )

@@ -13,6 +13,7 @@ from app.config import get_settings
 from app.database import get_db
 from app.models import SupportTicket, User, UserBlock, UserReport
 from app.moderation import close_active_matches_for_block
+from app.safety_cases import category_for, open_case, user_report_snapshot
 from app.schemas import (
     SafetyBlockedUserResponse,
     SafetyBlockRequest,
@@ -181,6 +182,24 @@ async def report_user(
         support_ticket_id=ticket.id,
     )
     db.add(report)
+    open_case(
+        db,
+        kind="user_report",
+        category=category_for(payload.reason),
+        subject_user_id=target.id,
+        contact=user.email,
+        details={
+            "reporter_id": str(user.id),
+            "report_id": str(report.id),
+            "reason": payload.reason,
+            "details": payload.details,
+            "source": payload.source,
+            "incident_date": payload.incidentDate,
+            "urgency": payload.urgency,
+            "context": [key for key, on in payload.context.items() if on],
+        },
+        snapshot=await user_report_snapshot(db, reporter=user, target=target),
+    )
     await db.commit()
     await db.refresh(report)
     await db.refresh(ticket)

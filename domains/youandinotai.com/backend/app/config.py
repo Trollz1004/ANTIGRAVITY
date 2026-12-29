@@ -175,7 +175,8 @@ class Settings(BaseSettings):
     max_file_upload_size: int = 10_485_760  # 10 MB for file uploads
     max_json_depth: int = 10  # max nested object/array levels
 
-    # File upload settings
+    # File upload settings. Off until uploaded pictures can be checked.
+    uploads_enabled: bool = False
     upload_max_size_mb: int = 10
     upload_allowed_types: str = (
         "image/jpeg,image/png,image/gif,application/pdf,text/plain"

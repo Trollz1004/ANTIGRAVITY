@@ -68,7 +68,6 @@ export function SafetyDrawer({
         details: data.details.trim() || null,
         source,
         incidentDate: data.incidentDate || null,
-        evidence: data.evidence || [],
         urgency: data.urgency || 'medium',
         context: data.context || {},
       });
@@ -202,7 +201,6 @@ export function SafetyDrawer({
                         reason,
                         details,
                         incidentDate: '',
-                        evidence: [],
                         urgency: 'medium',
                         context: {},
                       })
@@ -214,6 +212,13 @@ export function SafetyDrawer({
                     {loadingAction === 'report' ? 'Sending...' : 'Quick Submit'}
                   </button>
                 </div>
+                <p className="mt-4 text-sm font-bold text-[#111111]">
+                  Intimate picture of you posted without your consent?{' '}
+                  <a href="/remove-image" className="underline">
+                    Ask us to remove it
+                  </a>
+                  .
+                </p>
               </section>
 
               <div className="space-y-6">

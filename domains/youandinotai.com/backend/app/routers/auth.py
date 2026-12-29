@@ -32,11 +32,13 @@ from app.error_responses import (
     ErrorCode,
     bad_request,
     conflict,
+    forbidden,
     not_found,
     unauthorized,
 )
 from app.models import Profile, User, VerificationEvent
 from app.rate_limit_redis import enforce_route_rate_limit
+from app.safety_cases import other_case_hiding
 from app.schemas import (
     AuthBetaAccessRequest,
     AuthForgotPasswordRequest,
@@ -406,6 +408,8 @@ async def beta_access(
         await db.commit()
         await db.refresh(user)
     elif not user.is_active:
+        if await other_case_hiding(db, user.id):
+            raise forbidden(message="Account is inactive")
         dob = user.date_of_birth or payload.date_of_birth
         if dob is None:
             raise bad_request(

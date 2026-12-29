@@ -43,13 +43,13 @@ describe('Date app refund policy, terms, and privacy match the code', () => {
     );
   });
 
-  it('TERMS_OF_SERVICE.md removes statements contradicted by the code and keeps effective date + November 21, 2026 last updated', () => {
+  it('TERMS_OF_SERVICE.md removes statements contradicted by the code and keeps effective date + December 29, 2026 last updated', () => {
     const termsDoc = readFrontendDoc('TERMS_OF_SERVICE.md');
 
     expect(termsDoc).toContain(
       '**Effective Date:** March 30, 2026 (previously updated November 13, 2026)'
     );
-    expect(termsDoc).toContain('**Last Updated:** November 21, 2026');
+    expect(termsDoc).toContain('**Last Updated:** December 29, 2026');
 
     expect(termsDoc).not.toContain(
       'verified badges are only assigned after the Bot-Shield flow is completed'
@@ -61,13 +61,13 @@ describe('Date app refund policy, terms, and privacy match the code', () => {
     expect(termsDoc).toContain('badge turns off');
   });
 
-  it('PRIVACY_POLICY.md removes unbacked data collection, hosting, and Gemini matchmaking claims and keeps effective date + November 21, 2026 last updated', () => {
+  it('PRIVACY_POLICY.md removes unbacked data collection, hosting, and Gemini matchmaking claims and keeps effective date + December 29, 2026 last updated', () => {
     const privacyDoc = readFrontendDoc('PRIVACY_POLICY.md');
 
     expect(privacyDoc).toContain(
       '**Effective Date:** March 30, 2026 (previously updated November 13, 2026)'
     );
-    expect(privacyDoc).toContain('**Last Updated:** November 21, 2026');
+    expect(privacyDoc).toContain('**Last Updated:** December 29, 2026');
 
     expect(privacyDoc).not.toMatch(/sexual orientation/i);
     expect(privacyDoc).not.toMatch(/GitHub Pages\s*\/\s*GCP Cloud Run/i);
@@ -110,7 +110,7 @@ describe('Date app refund policy, terms, and privacy match the code', () => {
       getByText('Terms of Service', { selector: 'div[role="dialog"] button' })
     );
     expect(dialog.textContent).toContain(
-      'Effective: April 2026 · Last Updated: November 21, 2026'
+      'Effective: April 2026 · Last Updated: December 29, 2026'
     );
 
     fireEvent.click(

@@ -13,6 +13,7 @@ import { Register } from './app/pages/Register';
 import { ForgotPassword } from './app/pages/ForgotPassword';
 import { ResetPassword } from './app/pages/ResetPassword';
 import { Creators } from './app/pages/Creators';
+import { RemoveImage } from './app/pages/RemoveImage';
 import { AuthGuard } from './app/AuthGuard';
 import { AppShell } from './app/AppShell';
 import { Matches } from './app/pages/Matches';
@@ -63,6 +64,8 @@ const LazyVideoLobby = lazy(() => import('./app/pages/VideoLobby'));
 const LazyFounderAffiliates = lazy(
   () => import('./app/pages/FounderAffiliates')
 );
+
+const LazySafetyDesk = lazy(() => import('./app/pages/SafetyDesk'));
 
 function PageErrorFallback({
   errorId,
@@ -193,6 +196,7 @@ createRoot(document.getElementById('root')!).render(
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/creators" element={<Creators />} />
+            <Route path="/remove-image" element={<RemoveImage />} />
 
             {/* Authenticated app routes */}
             <Route element={<AuthGuard />}>
@@ -571,6 +575,24 @@ createRoot(document.getElementById('root')!).render(
                     >
                       <Suspense fallback={<SkeletonLoader />}>
                         <LazyVideoLobby />
+                      </Suspense>
+                    </ErrorBoundary>
+                  }
+                />
+                <Route
+                  path="/app/admin/safety"
+                  element={
+                    <ErrorBoundary
+                      boundaryName="page:safety-desk"
+                      fallback={(errorId, reset) => (
+                        <PageErrorFallback
+                          errorId={errorId}
+                          resetError={reset}
+                        />
+                      )}
+                    >
+                      <Suspense fallback={<SkeletonLoader />}>
+                        <LazySafetyDesk />
                       </Suspense>
                     </ErrorBoundary>
                   }

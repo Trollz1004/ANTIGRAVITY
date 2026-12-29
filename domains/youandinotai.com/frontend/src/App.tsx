@@ -34,7 +34,7 @@ const LEGAL_DOCS: Record<
 > = {
   terms: {
     title: 'Terms of Service',
-    updated: 'Effective: April 2026 · Last Updated: November 21, 2026',
+    updated: 'Effective: April 2026 · Last Updated: December 29, 2026',
     sections: [
       {
         h: '1. 18+ Eligibility',
@@ -46,7 +46,7 @@ const LEGAL_DOCS: Record<
       },
       {
         h: '3. Community Conduct & Safety',
-        p: 'Respectful adult conduct is required across all profiles, messages, and boards. Members can use built-in safety controls from any profile, message thread, or board.',
+        p: 'Respectful adult conduct is required across all profiles, messages, and boards. Members can use built-in safety controls from any profile, message thread, or board. Posting an intimate picture of someone without their consent is not allowed. Anyone can ask us to remove one at youandinotai.com/remove-image, and we remove it within 48 hours of a complete request.',
       },
       {
         h: '4. Operator & Governing Law',
@@ -56,7 +56,7 @@ const LEGAL_DOCS: Record<
   },
   privacy: {
     title: 'Privacy Policy',
-    updated: 'Effective: April 2026 · Last Updated: November 21, 2026',
+    updated: 'Effective: April 2026 · Last Updated: December 29, 2026',
     sections: [
       {
         h: '1. Data We Collect',
@@ -68,7 +68,7 @@ const LEGAL_DOCS: Record<
       },
       {
         h: '3. Data Copy Requests & 30-Day Account Deletion',
-        p: 'Authenticated members can request a copy of their account data, update location sharing, or start the 30-day account deletion clock directly inside the Privacy Center (/app/privacy) or by emailing contact@youandinotai.com. The founder sends the copy to the member on request.',
+        p: 'Authenticated members can request a copy of their account data, update location sharing, or start the 30-day account deletion clock directly inside the Privacy Center (/app/privacy) or by emailing contact@youandinotai.com. The founder sends the copy to the member on request. Safety reports, and what they were about, are kept after an account is deleted for as long as safety or the law requires.',
       },
     ],
   },
@@ -236,6 +236,9 @@ export function PublicSupportPage() {
             <a href="/blog/" className="ds-btn-ghost">
               Dating Safety &amp; Verification Guides
             </a>
+            <Link to="/remove-image" className="ds-btn-ghost">
+              Remove an Intimate Picture
+            </Link>
             <a href="mailto:contact@youandinotai.com" className="ds-btn-ghost">
               <Mail size={16} /> contact@youandinotai.com
             </a>
@@ -1428,6 +1431,14 @@ export function LandingPage() {
                   >
                     Refund Policy
                   </button>
+                </li>
+                <li>
+                  <Link
+                    to="/remove-image"
+                    className="inline-flex min-h-[44px] min-w-[44px] items-center py-2 text-[16px] text-[#F4F1EA] no-underline hover:text-[#FFD21E]"
+                  >
+                    Remove an intimate picture
+                  </Link>
                 </li>
               </ul>
             </div>
