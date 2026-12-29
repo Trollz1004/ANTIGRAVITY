@@ -126,6 +126,25 @@ def test_client_ip_ignores_spoofed_forwarded_values():
         assert _client_ip(request) == "127.0.0.1"
 
 
+def test_client_ip_counts_each_visitor_behind_the_tunnel():
+    """The tunnel runs on this PC, so its calls come from the server's own address."""
+    with patch("app.rate_limit_redis.get_settings", return_value=_settings()):
+        for visitor in ("203.0.113.7", "203.0.113.8"):
+            request = _make_request(
+                "10.1.1.5",
+                {"cf-connecting-ip": visitor, "x-real-ip": "9.9.9.9"},
+            )
+            request.scope["server"] = ("10.1.1.5", 8000)
+            assert _client_ip(request) == visitor
+
+
+def test_client_ip_ignores_headers_from_another_pc():
+    with patch("app.rate_limit_redis.get_settings", return_value=_settings()):
+        request = _make_request("10.1.1.6", {"cf-connecting-ip": "203.0.113.7"})
+        request.scope["server"] = ("10.1.1.5", 8000)
+        assert _client_ip(request) == "10.1.1.6"
+
+
 def test_client_ip_returns_unknown_without_client():
     with patch("app.rate_limit_redis.get_settings", return_value=_settings()):
         assert _client_ip(_make_request(None)) == "unknown"

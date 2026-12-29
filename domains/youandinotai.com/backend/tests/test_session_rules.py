@@ -1,5 +1,6 @@
 """Which sessions the API and its live connections accept."""
 
+import asyncio
 import uuid
 from datetime import date
 from unittest.mock import patch
@@ -7,7 +8,12 @@ from unittest.mock import patch
 import pytest
 from starlette.websockets import WebSocketDisconnect
 
-from app.auth import create_access_token, create_refresh_token, hash_password
+from app.auth import (
+    create_access_token,
+    create_refresh_token,
+    hash_password,
+    revoke_all_user_tokens,
+)
 from app.config import get_settings
 from app.models import Match, User
 from app.routers import messages as messages_module
@@ -141,3 +147,42 @@ def test_operator_addresses_are_not_open_for_sign_up(client, monkeypatch):
         },
     )
     assert response.status_code == 409, response.text
+
+
+def test_an_older_session_does_not_end_a_newer_one(client, db_session_factory):
+    """A device still holding a session from before a reset only signs itself out."""
+    first = google(client, "two@example.com").json()
+
+    async def _end_all():
+        async with db_session_factory() as db:
+            await revoke_all_user_tokens(db, uuid.UUID(first["user_id"]))
+
+    asyncio.run(_end_all())
+    second = google(client, "two@example.com").json()
+
+    renew = "/api/v1/auth/refresh"
+    old = client.post(renew, json={"refresh_token": first["refresh_token"]})
+    assert old.status_code == 401
+    new = client.post(renew, json={"refresh_token": second["refresh_token"]})
+    assert new.status_code == 200, new.text
+
+
+def test_an_open_chat_ends_with_its_session(client, db_session_factory):
+    alice, bob = member("alice@example.com"), member()
+    match = Match(id=uuid.uuid4(), user_a=alice.id, user_b=bob.id, status="active")
+    seed(alice, bob, match, db_session_factory=db_session_factory)
+    url = f"/api/v1/ws/chat/{match.id}?token="
+    old = create_access_token(str(alice.id), password_hash=alice.password_hash)
+    bobs = create_access_token(str(bob.id), password_hash=bob.password_hash)
+    with patch.object(messages_module, "SessionLocal", db_session_factory):
+        with (
+            client.websocket_connect(url + old) as before,
+            client.websocket_connect(url + bobs) as other,
+        ):
+            # Linking Google starts the account fresh, as a password reset does.
+            linked = google(client, "alice@example.com")
+            assert linked.status_code == 200, linked.text
+            other.send_text('{"type": "message", "content": "hello"}')
+            assert "hello" in other.receive_text()
+            with pytest.raises(WebSocketDisconnect):
+                before.receive_text()

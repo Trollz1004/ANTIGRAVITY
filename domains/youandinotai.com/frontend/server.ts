@@ -207,6 +207,7 @@ const COLORS = [
 ];
 
 const MAX_FORCE_FIELDS = 200;
+const MAX_FORCE_FIELDS_EACH = 20;
 
 function readPosition(value: unknown): Vector3 | null {
   const { x, y, z } = (value ?? {}) as Partial<Vector3>;
@@ -235,6 +236,9 @@ export async function startServer(
   const env = opts.env ?? process.env;
   const listenPort = opts.port ?? Number(env.PORT || FLEET_FRONTEND.port);
   const app = express();
+  // The tunnel calls this server from the house network; the visitor's own
+  // address is the last one it reports.
+  app.set('trust proxy', ['loopback', 'linklocal', 'uniquelocal']);
   const server = http.createServer(app);
 
   // WebSocket Server
@@ -292,7 +296,9 @@ export async function startServer(
         } else if (
           data.type === 'add_force' &&
           (data.forceType === 'attractor' || data.forceType === 'repulsor') &&
-          forceFields.size < MAX_FORCE_FIELDS
+          forceFields.size < MAX_FORCE_FIELDS &&
+          [...forceFields.values()].filter(f => f.ownerId === id).length <
+            MAX_FORCE_FIELDS_EACH
         ) {
           const forceId = uuidv4();
           const force: ForceField = {

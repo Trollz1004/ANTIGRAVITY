@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.database import get_db
 from app.error_responses import ErrorCode, bad_request
+from app.live_connections import close_live_connections
 from app.models import User
 from app.models_password_reset import PasswordResetToken
 from app.models_refresh_token import RefreshToken
@@ -310,7 +311,15 @@ async def rotate_refresh_token(
             detail="Refresh token expired",
         )
 
-    # Reuse detection: if the token was already revoked, someone is reusing it
+    # Ended with every other session, by a password reset for example: the
+    # device holding it signs in again, and newer sessions go on.
+    if stored_token.revoked_at is not None and stored_token.replaced_by is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Session ended. Please sign in again.",
+        )
+
+    # Reuse detection: a token that was already swapped for a newer one
     if stored_token.revoked_at is not None:
         # Potential token theft — revoke ALL tokens for this user
         await revoke_all_user_tokens(db, user_id)
@@ -335,7 +344,7 @@ async def rotate_refresh_token(
 
 async def revoke_all_user_tokens(db: AsyncSession, user_id: uuid.UUID) -> int:
     """
-    Revoke all active refresh tokens for a user.
+    Revoke all active refresh tokens for a user and end their open chats.
     Called on token reuse detection or explicit logout-all.
     Returns the number of tokens revoked.
     """
@@ -353,6 +362,7 @@ async def revoke_all_user_tokens(db: AsyncSession, user_id: uuid.UUID) -> int:
         token.revoked_at = now
         count += 1
     await db.commit()
+    await close_live_connections(user_id)
     return count
 
 

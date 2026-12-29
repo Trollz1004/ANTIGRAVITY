@@ -152,7 +152,12 @@ def _client_ip(request: Request) -> str:
     if direct_host:
         try:
             remote = ip_address(direct_host)
-            if any(remote in net for net in trusted):
+            # The tunnel runs on this PC and calls the server at its own address.
+            own_address = (request.scope.get("server") or ("",))[0] == direct_host
+            if own_address or any(remote in net for net in trusted):
+                visitor = _validated_ip(request.headers.get("cf-connecting-ip"))
+                if visitor:
+                    return visitor
                 real_ip = _validated_ip(request.headers.get("x-real-ip"))
                 if real_ip:
                     return real_ip
