@@ -72,3 +72,6 @@ yarn.lock
 .tmp/
 
 .pytest_tmp/
+
+# Member data exports
+exports/

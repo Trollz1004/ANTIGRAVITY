@@ -463,7 +463,9 @@ def test_beta_sign_in_does_not_reopen_a_hidden_account(client, factory, monkeypa
 
 def purge(factory, monkeypatch):
     from app import scheduler
+    from app.config import get_settings
 
+    monkeypatch.setattr(get_settings(), "account_removal_enabled", True)
     monkeypatch.setattr(scheduler, "SessionLocal", factory)
     asyncio.run(scheduler.purge_deleted_accounts())
 
