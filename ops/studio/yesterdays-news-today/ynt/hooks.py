@@ -17,6 +17,7 @@ from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
 from .show import SHOW as CONFIG
+from .sources import SourceProblem, read, story_key
 from .text import clean_html, clean_summary, guard_hits, house_hits, sentences_of, title_similarity, words
 
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) YesterdaysNewsToday/1.0"
@@ -27,6 +28,7 @@ class Feed(NamedTuple):
     url: str
     cleared: bool = False      # its terms were read, quoted on the pull request, and allow this use
     feed_only: bool = False    # its terms allow only the feed's own headline and summary, with a link
+    fields: dict | None = None # a JSON service's own names for things (ynt/sources.py)
 
 
 # Free to read, no sign-in. Order is priority: the first story of each feed comes before any second one.
@@ -50,7 +52,7 @@ FEEDS = [
     Feed("ScienceDaily", "https://www.sciencedaily.com/rss/top/science.xml", feed_only=True),
 ]
 if CONFIG.feeds is not None:     # a buyer's own show.json: only their feeds, each marked permitted by them
-    FEEDS = [Feed(name, url, cleared=True) for name, url in CONFIG.feeds]
+    FEEDS = [Feed(name, url, cleared=True, fields=CONFIG.fields.get(name)) for name, url in CONFIG.feeds]
 CLEARED_SOURCES = frozenset(f.name for f in FEEDS if f.cleared)
 FEED_ONLY_SOURCES = frozenset(f.name for f in FEEDS if f.feed_only)
 
@@ -167,6 +169,11 @@ def same_day(dt: datetime, target: date, tz=None) -> bool:
     match too, so a story is never called yesterday's when it was already today here.
     """
     return dt.date() == target and local_date(dt, tz) == target
+
+
+def in_days(check, stamp, target: date, tz=None, days: int = CONFIG.days) -> bool:
+    """check (on_story_day, same_day or page_on_day) for any of the show's days, the last of which is target."""
+    return any(check(stamp, target - timedelta(days=back), tz) for back in range(days))
 
 
 _UTC_STAMP_RE = re.compile(r"\d{1,2}:\d{2}[^\n]{0,20}(?:Z|[+-]00:?00|\bGMT|\bUTC)$")
@@ -293,7 +300,7 @@ def select_candidates(items: list[dict], target: date, banned_re=None, avoid_re=
             continue
         if not it.get("title") or not it.get("url") or not it.get("published"):
             continue
-        if not on_story_day(it["published"], target, tz):
+        if not in_days(on_story_day, it["published"], target, tz):
             continue
         host = _host(it["url"])
         if any(host == h or host.endswith("." + h) for h in PAYWALLED_HOSTS):
@@ -306,7 +313,7 @@ def select_candidates(items: list[dict], target: date, banned_re=None, avoid_re=
             continue
         if len(words(it.get("summary", ""))) < 12:
             continue
-        key = it["url"].split("?")[0].rstrip("/")
+        key = story_key(it["url"])
         if key in seen_urls or any(title_similarity(it["title"], t) > 0.85 for t in seen_titles):
             continue
         seen_urls.add(key)
@@ -371,7 +378,7 @@ def lead_overlap(sentence: str, page_text: str) -> float:
 
 
 def fetch_bytes(url: str, timeout: int = 25, max_bytes: int = 6_000_000) -> tuple[int, str, bytes, str]:
-    req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,application/xml"})
+    req = Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,application/xhtml+xml,application/xml,application/json;q=0.9,*/*;q=0.8"})
     with urlopen(req, timeout=timeout) as r:
         status, final = r.status, r.geturl()
         raw = r.read(max_bytes)
@@ -408,11 +415,11 @@ def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
     page_dates = [x for x in facts["dates"] if parse_date(x)]
     if page_dates:
         # The first date is the most authoritative one (article:published_time before the rest).
-        checks["dated_story_day"] = page_on_day(page_dates[0], target, tz)
+        checks["dated_story_day"] = in_days(page_on_day, page_dates[0], target, tz)
         if not checks["dated_story_day"]:
             notes.append(f"page states {parse_date(page_dates[0]).isoformat()}, not {target.isoformat()}")
     else:
-        checks["dated_story_day"] = bool(item.get("published")) and same_day(item["published"], target, tz)
+        checks["dated_story_day"] = bool(item.get("published")) and in_days(same_day, item["published"], target, tz)
         notes.append("page shows no date of its own; feed date used")
     checks["no_paywall"] = not facts["paywall"]
     # The page's own title and description are only checked against the house rule; none of it is spoken.
@@ -441,20 +448,24 @@ def check_story(item: dict, target: date, fetcher=fetch, tz=None) -> dict:
     return rec
 
 
-def load_feeds(feeds=FEEDS, log=print, feed_fetcher=fetch_bytes) -> list[dict]:
-    """Items from every cleared feed. A feed whose source is not cleared is never fetched."""
+def load_feeds(feeds=FEEDS, log=print, feed_fetcher=fetch_bytes, report: list | None = None) -> list[dict]:
+    """Items from every cleared source. A source that is not cleared is never fetched. One that fails never
+    stops the others; report gets one line in plain words for each."""
+    report = [] if report is None else report
     items: list[dict] = []
     for feed in feeds:
         if not feed.cleared:
             log(f"feed {feed.name}: not fetched; its terms are not cleared for this show")
             continue
         try:
-            status, _final, raw, _charset = feed_fetcher(feed.url)
-            got = parse_feed(raw, feed.name)
-            log(f"feed {feed.name}: HTTP {status}, {len(got)} items")
+            got = read(feed, feed_fetcher)
             items += got
+            report.append({"source": feed.name, "ok": True, "line": f"{len(got)} stories read"})
+        except SourceProblem as exc:
+            report.append({"source": feed.name, "ok": False, "line": str(exc)})
         except Exception as exc:
-            log(f"feed {feed.name}: skipped ({type(exc).__name__}: {exc})")
+            report.append({"source": feed.name, "ok": False, "line": f"it could not be read ({type(exc).__name__})"})
+        log(f"source {feed.name}: {report[-1]['line']}")
     return items
 
 
@@ -464,7 +475,8 @@ def feed_for(url: str, feeds=FEEDS) -> Feed | None:
 
 
 def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, fetcher=fetch,
-           feed_fetcher=fetch_bytes, wanted_urls: list[str] | None = None, tz=None) -> tuple[list[dict], list[dict]]:
+           feed_fetcher=fetch_bytes, wanted_urls: list[str] | None = None, tz=None,
+           used: set[str] = frozenset(), report: list | None = None) -> tuple[list[dict], list[dict]]:
     """Checked hooks for the story day, and the ones that failed with the reason.
 
     With wanted_urls (a hand-picked script), exactly those stories are checked, in that order. A
@@ -474,7 +486,8 @@ def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, 
         feed = feed_for(u, feeds)
         if feed is not None and not feed.cleared:
             raise RuntimeError(f"story {u} is from {feed.name}, whose terms are not cleared for this show")
-    items = load_feeds(feeds, log=log, feed_fetcher=feed_fetcher)
+    report = [] if report is None else report
+    items = load_feeds(feeds, log=log, feed_fetcher=feed_fetcher, report=report)
     if wanted_urls:
         by_url = {it["url"].split("?")[0].rstrip("/"): it for it in items}
         cands = []
@@ -484,7 +497,7 @@ def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, 
                 raise RuntimeError(f"story {u} is not in today's feeds, so it cannot be checked")
             cands.append(it)
     else:
-        cands = select_candidates(items, target, banned_re=banned_re, tz=tz,
+        cands = select_candidates([i for i in items if story_key(i["url"]) not in used], target, banned_re=banned_re, tz=tz,
                                   cleared=frozenset(f.name for f in feeds if f.cleared))
         log(f"{len(cands)} candidate stories dated {target.isoformat()}")
     checked, rejected = [], []
@@ -496,4 +509,28 @@ def gather(target: date, need: int = 3, banned_re=None, feeds=FEEDS, log=print, 
         (checked if rec["checked"] else rejected).append(rec)
         if not wanted_urls and len(checked) >= need:
             break
+    for r in report:
+        if r["ok"]:
+            r["line"] = _source_line(r["source"], items, checked, rejected, cands, target, used, tz)
     return checked, rejected
+
+
+def _source_line(name: str, items, checked, rejected, cands, target: date, used, tz) -> str:
+    """What came of one source that answered, in plain words."""
+    own = [i for i in items if i["source"] == name]
+    good, bad = (sum(r["source"] == name for r in rs) for rs in (checked, rejected))
+    if good:
+        return f"{good} good {'story' if good == 1 else 'stories'}"
+    fresh = [i for i in own if i.get("published") and in_days(on_story_day, i["published"], target, tz)]
+    if not fresh:
+        dated = [i["published"] for i in own if i.get("published")]
+        newest = local_date(max(dated), tz) if dated else None
+        return ("works, but none of its stories has a date" if newest is None else
+                f"works, but has nothing new. Its newest story is from {newest.strftime('%B')} {newest.day}, {newest.year}")
+    if bad:
+        return f"{bad} new, but not used: the story's own page did not match. sources.json says why"
+    if any(c["source"] == name for c in cands):
+        return "has new stories that were not needed"
+    if all(story_key(i["url"]) in used for i in fresh):
+        return "works, but its new stories were already in an earlier video"
+    return f"{len(fresh)} new, but not used: on a topic the show skips, or too short"

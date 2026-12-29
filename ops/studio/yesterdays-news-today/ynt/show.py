@@ -6,6 +6,10 @@ A show.json in the studio folder (the --home folder) gives the show its own name
    "hashtags": ["LakeCountyMinute", "LocalNews"],
    "feeds": [{"name": "My Blog", "url": "https://example.com/feed/", "permission": true}]}
 
+Each address may be a news feed, a website that has one, or a JSON data service (ynt/sources.py). For a
+service with unusual names, "fields" says which is which: {"list": "data.rows", "title": "head"}.
+"days": 7 takes stories from the last seven days, for a weekly show. Without it, only the day before.
+
 "permission": true is the owner saying they read that source's terms, and that the terms allow its feed,
 the automatic look at each story page, and use on their channel. A feed without it stops the run.
 A bad show.json stops the run too: it never falls back to another show's name.
@@ -18,6 +22,8 @@ import re
 from pathlib import Path
 from typing import NamedTuple
 
+from .sources import FIELD_NAMES
+
 DEFAULT_NAME = "Yesterday's News Today"
 DEFAULT_TAGS = ("YesterdaysNewsToday", "GoodNews", "DailyNews")
 LINE_MAX = 15       # letters that fit on one line of the opening card
@@ -28,6 +34,8 @@ class Show(NamedTuple):
     heading: list[str]
     hashtags: str
     feeds: list[tuple[str, str]] | None     # None: the built-in feeds
+    fields: dict[str, dict] = {}            # source name: its own field names
+    days: int = 1                           # how many days of stories, ending the day before the run
 
     @property
     def slug(self) -> str:
@@ -59,14 +67,22 @@ def parse(data: dict) -> Show:
     feeds = data.get("feeds")
     if not isinstance(feeds, list) or not feeds:
         raise ValueError("show.json needs at least one feed")
-    out = []
+    days = data.get("days", 1)
+    if type(days) is not int or not 1 <= days <= 7:
+        raise ValueError("show.json: days must be a number from 1 to 7")
+    out, fields = [], {}
     for f in feeds:
         if not isinstance(f, dict) or not f.get("name") or not str(f.get("url", "")).startswith("https://"):
             raise ValueError("show.json: every feed needs a name and an https address")
         if f.get("permission") is not True:
             raise ValueError(f"show.json: set permission to true for {f['name']} once you have read its terms")
+        own = f.get("fields", {})
+        if not isinstance(own, dict) or not all(k in FIELD_NAMES and isinstance(v, str) and v for k, v in own.items()):
+            raise ValueError(f"show.json: fields for {f['name']} may only name: {', '.join(FIELD_NAMES)}")
         out.append((str(f["name"]), str(f["url"])))
-    return Show(name, heading_lines(name), " ".join("#" + t for t in tags), out)
+        if own:
+            fields[str(f["name"])] = own
+    return Show(name, heading_lines(name), " ".join("#" + t for t in tags), out, fields, days)
 
 
 def load(home: str | None) -> Show:
