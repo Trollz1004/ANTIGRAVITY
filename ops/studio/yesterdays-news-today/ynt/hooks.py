@@ -38,7 +38,7 @@ class Feed(NamedTuple):
 # permission, with NASA acknowledged as the source, and its robots.txt (https://www.nasa.gov/robots.txt)
 # allows all agents. The show reads NASA's text and uses no NASA images or logos; every description credits
 # NASA and links the story's own page.
-# The other four stay off under the head chef's hold on PR #834 (2026-12-05) until their terms are read
+# The other four stay off until their terms are read
 # and cleared. ScienceDaily's terms (https://www.sciencedaily.com/terms.htm) allow only the headlines and
 # summaries its feed gives, unedited and with a link, so it is feed_only: if it is ever cleared, nothing
 # from its pages goes into a script and no model rewrites its text.

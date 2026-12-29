@@ -1,4 +1,4 @@
-"""Yesterday's News Today: the daily episode pipeline that runs on the studio node.
+"""Yesterday's News Today: the daily episode pipeline that runs on one Windows PC.
 
 Hooks are pulled from public feeds and checked against their own pages, a script is drafted
 and gated, a local open-source voice reads it, the frames are drawn here, ffmpeg encodes,

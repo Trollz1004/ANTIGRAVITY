@@ -1,5 +1,5 @@
 <#
-Yesterday's News Today: registers the daily task on the studio node (STUDIO-4070TI).
+Yesterday's News Today: registers the daily task.
 
 The task runs every morning, hidden, whether or not anyone is signed in. It uses an S4U logon, so
 no password is stored and nothing appears on the desktop: no window, no focus change. It runs at
@@ -42,9 +42,9 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $pythonw = Join-Path $StudioHome 'venv\Scripts\pythonw.exe'
-$entry = Join-Path $StudioHome 'repo\ops\studio\yesterdays-news-today\run_daily.py'
+$entry = Join-Path $PSScriptRoot 'run_daily.py'
 foreach ($p in @($pythonw, $entry)) {
-    if (-not (Test-Path $p)) { throw "missing $p : run setup_studio.ps1 and clone the repo into $StudioHome\repo first" }
+    if (-not (Test-Path $p)) { throw "missing $p : run setup_studio.ps1 first" }
 }
 
 $me = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name

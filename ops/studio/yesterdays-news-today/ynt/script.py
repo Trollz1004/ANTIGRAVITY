@@ -30,7 +30,7 @@ LABEL_MAX = 85                       # longest on-screen label; tests/test_rende
 NEAR_REPEAT = 0.6                    # title_similarity at which two lines say the same thing
 HARD_LIMIT_SECONDS = 60.0            # the finished video must stay under this
 MAX_SECONDS = 58.5                   # the budget the narration plans to, leaving margin
-# Kokoro af_heart at speed 1.0 reads a steady 13.7 to 13.8 letters and digits a second (STUDIO-4070TI:
+# Kokoro af_heart at speed 1.0 reads a steady 13.7 to 13.8 letters and digits a second (measured on one PC:
 # 587 in 42.7 s on 2026-12-04, 759 in 54.9 s on 2026-12-08), while words per second swung from 3.0 to
 # 2.4 with long words. Length is planned by letters, a little slow on purpose.
 CHARS_PER_SECOND = 13.0

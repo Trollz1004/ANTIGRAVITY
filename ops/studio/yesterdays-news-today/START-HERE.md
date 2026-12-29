@@ -8,37 +8,31 @@ Setup takes about 10 minutes and about 3 GB of space. You copy and paste each st
 
 - It needs two good stories from the day before. If it can't find two, it makes no video that day and tells you why.
 - **NASA news alone usually isn't enough on weekends and holidays.** Add more feeds if you want a video every day.
-- It skips stories about crime, death, health and elections.
+- It skips stories about violence, death, health and elections. It also skips stories about children, schools, hospitals and charity.
 - Use only feeds you own or have permission to use.
 
-## 1. Get three free programs
+## 1. Unpack it
+
+Save `DailyNewsVideoMaker.zip` in your Downloads folder. Then paste this:
 
 ```powershell
-winget install --exact --id Git.Git
-winget install --exact --id Python.Python.3.12 --scope user
-winget install --exact --id Gyan.FFmpeg
-```
-
-You need Python 3.12 even if you have a newer Python. Now **close PowerShell and open it again**, so it can find them.
-
-## 2. Download the video maker
-
-```powershell
-mkdir "$env:USERPROFILE\NewsVideo"
+Expand-Archive "$env:USERPROFILE\Downloads\DailyNewsVideoMaker.zip" "$env:USERPROFILE"
 cd "$env:USERPROFILE\NewsVideo"
-git clone --filter=blob:none --sparse https://github.com/Trollz1004/ANTIGRAVITY.git repo
-git -C repo sparse-checkout set ops/studio/yesterdays-news-today .githooks
 ```
 
-## 3. Set it up
+You now have a folder called `NewsVideo`. Everything stays in there.
+
+## 2. Set it up
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File repo\ops\studio\yesterdays-news-today\setup_studio.ps1 -StudioHome "$env:USERPROFILE\NewsVideo" -Apply
+powershell -ExecutionPolicy Bypass -File app\setup.ps1 -Apply
 ```
 
-This gets the voice, the caption tool and the fonts. All of them are free. It is finished when the last line starts with `done`. If a program from step 1 is missing, it stops and says which one.
+It needs two free programs, Python 3.12 and ffmpeg. If you don't have one, it stops and shows you the command that gets it. Paste that command, wait for it to finish, then run the setup line again. If you already have them, it leaves them alone. The Python command puts 3.12 next to any other Python you have and doesn't change which one your PC uses.
 
-## 4. Name your show
+Then it gets the voice, the caption tool and the fonts. You may see a warning or two on the way. **If the last line starts with `[setup]` and says `done`, it worked.** You can ignore the warnings. One of them asks for an `HF_TOKEN`. You don't need one.
+
+## 3. Name your show
 
 ```powershell
 notepad "$env:USERPROFILE\NewsVideo\show.json"
@@ -58,11 +52,11 @@ Say yes to making a new file. Paste this in, change it to yours, and save:
 - NASA's feed is a good first test. To add your own site, put a comma after the NASA line and add another line like it.
 - `"permission": true` is you saying that you read that site's terms and they allow this. A feed without it stops the run.
 
-## 5. Make a video
+## 4. Make a video
 
 ```powershell
 cd "$env:USERPROFILE\NewsVideo"
-.\venv\Scripts\python.exe repo\ops\studio\yesterdays-news-today\run_daily.py --home "$env:USERPROFILE\NewsVideo"
+.\venv\Scripts\python.exe app\run_daily.py
 ```
 
 It shows each step as it works. It took 3 minutes on our test PC. At the end it names the folder with your video, title, description and cover picture.
@@ -72,10 +66,28 @@ It shows each step as it works. It took 3 minutes on our test PC. At the end it 
 
 When you post it, tell the site that the voice is made by a computer, if it asks.
 
-## Updates
+## 5. Make one every day by itself (if you want)
 
-Your copy stays as it is. It never changes by itself. To get the newest version, add `--update` to the end of the step 5 command.
+Press Start, type `PowerShell`, right-click it and pick **Run as administrator**. Then paste this. Change `05:00` to the time you want:
+
+```powershell
+cd "$env:USERPROFILE\NewsVideo"
+powershell -ExecutionPolicy Bypass -File app\schedule.ps1 -At 05:00 -Apply
+```
+
+It runs hidden. No window opens. If the PC is off at that time, it runs when the PC is next on. Look for the new video in `NewsVideo\out`.
+
+To stop it, paste this in the same kind of window:
+
+```powershell
+Unregister-ScheduledTask -TaskName 'DailyNewsVideo' -Confirm:$false
+```
+
+## Good to know
+
+- Your copy never changes by itself.
+- `LICENSE.txt` says what you may do with it. `PARTS.txt` lists the free parts it downloads and who made them.
 
 ## Stuck?
 
-Email joshlcoleman@gmail.com. Send the words from `FAILED.txt`, or the last lines PowerShell showed.
+Email contact@youandinotai.com. That is our company inbox. Send the words from `FAILED.txt`, or the last lines PowerShell showed.

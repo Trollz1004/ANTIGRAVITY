@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Yesterday's News Today: the daily entry point on the studio node (STUDIO-4070TI).
+"""Yesterday's News Today: the daily entry point.
 
-The daily scheduled task runs this with the studio's own pythonw.exe, hidden, whether or not
+The daily scheduled task runs this with the setup's own pythonw.exe, hidden, whether or not
 anyone is signed in:
 
   "%USERPROFILE%\\studio\\yesterdays-news-today\\venv\\Scripts\\pythonw.exe" "%USERPROFILE%\\studio\\yesterdays-news-today\\repo\\ops\\studio\\yesterdays-news-today\\run_daily.py"
 
-With no show.json it first moves the studio's copy of the repo to origin/main once main carries this
+With no show.json it first moves this copy of the repo to origin/main once main carries this
 pipeline (current beats existing). With a show.json the code stays as it is unless --update is given.
+The buyer's copy (ynt/edition.py) always needs a show.json and never updates itself.
 Then it runs the episode for today in a child process with the fresh code.
 Output: %USERPROFILE%\\studio\\yesterdays-news-today\\out\\<run day>\\ with READY.txt or FAILED.txt.
 It never uploads anything.
@@ -19,11 +20,15 @@ import os
 import shutil
 import subprocess
 import sys
+import threading
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parents[2]
+REPO = HERE.parents[2] if len(HERE.parents) > 2 else HERE
+sys.path.insert(0, str(HERE))
+from ynt.edition import BUYER  # noqa: E402
+
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 # The scheduled task stops after two hours. The episode gets 100 minutes, so a stuck run still ends
 # with a FAILED.txt written here instead of being cut off with no note at all.
@@ -71,8 +76,8 @@ def self_update(log_path: Path) -> None:
 
 
 def wants_update(args, show) -> bool:
-    """The studio's own show follows origin/main. A show with its own show.json changes only when asked."""
-    if args.no_update:
+    """The built-in show follows origin/main. A show with its own show.json changes only when asked."""
+    if args.no_update or BUYER:
         return False
     return args.update or show.feeds is None
 
@@ -103,12 +108,24 @@ def _failed(out: Path, run_day: date, step: str, reason: str, log_path: Path) ->
     write_failed(out, run_day, step, reason, log_path)
 
 
+def _pass_on(lines) -> None:
+    for line in lines:
+        say(line.decode("utf-8", "replace").rstrip())
+
+
 def run_episode(child: list[str], out: Path, run_day: date, log_path: Path,
                 limit: float = CHILD_LIMIT_SECONDS) -> int:
     """Run the episode in a child process. A child past the time limit is stopped with all it started,
     and a child that ends without explaining itself gets a FAILED.txt, so every run ends in
     READY.txt or FAILED.txt."""
-    proc = subprocess.Popen(child, creationflags=NO_WINDOW)
+    # The child has no window of its own, so its lines are passed on here, one by one, to a person watching.
+    watched = sys.stdout is not None
+    proc = subprocess.Popen(child, creationflags=NO_WINDOW, env=dict(os.environ, PYTHONIOENCODING="utf-8"),
+                            stdout=subprocess.PIPE if watched else None,
+                            stderr=subprocess.STDOUT if watched else None)
+    reader = threading.Thread(target=_pass_on, args=(proc.stdout,), daemon=True) if watched else None
+    if reader:
+        reader.start()
     try:
         rc = proc.wait(timeout=limit)
     except subprocess.TimeoutExpired:
@@ -123,6 +140,8 @@ def run_episode(child: list[str], out: Path, run_day: date, log_path: Path,
             _failed(out, run_day, "time limit",
                     f"the run took longer than {minutes:g} minutes and was stopped before it finished", log_path)
         return 3
+    if reader:
+        reader.join(timeout=10)
     if rc not in (0, 2) and not (out / "FAILED.txt").exists():
         _failed(out, run_day, "start", f"the run stopped with exit code {rc} before it could explain", log_path)
     return rc
@@ -150,8 +169,13 @@ def main() -> int:
     log_path = Path(args.log) if args.log else home / "logs" / f"run-{run_day.isoformat()}-{datetime.now():%H%M%S}.log"
 
     sys.path.insert(0, str(HERE))
+    if args.update and BUYER:
+        say("This copy does not update itself. Nothing was changed. Run it again without --update.")
+        return 2
     try:
-        from ynt.show import SHOW  # (a bad show.json stops the run here, in plain words)
+        from ynt.show import SHOW, need_own_show  # (a bad show.json stops the run here, in plain words)
+        if BUYER:
+            need_own_show(home)
     except (ValueError, OSError) as exc:
         out = Path(args.out_dir) if args.out_dir else home / "out" / run_day.isoformat()
         out.mkdir(parents=True, exist_ok=True)
@@ -186,7 +210,7 @@ def main() -> int:
     from ynt.pipeline import run
     from ynt.tools import lower_own_priority
     lower_own_priority()
-    return run(home, run_day, story_day, REPO / ".githooks" / "pre-commit-canonical", log_path,
+    return run(home, run_day, story_day, None if BUYER else REPO / ".githooks" / "pre-commit-canonical", log_path,
                script_file=Path(args.script) if args.script else None, force=args.force,
                out_dir=Path(args.out_dir) if args.out_dir else None)
 
