@@ -23,6 +23,7 @@ SETTINGS = SimpleNamespace(
 def folder(tmp_path, monkeypatch):
     monkeypatch.setenv("ORC_BOOKINGS_DIR", str(tmp_path))
     monkeypatch.setattr(booking_mail, "get_settings", lambda: SETTINGS)
+    monkeypatch.setattr(booking_mail, "_next_try", 0.0)
     return tmp_path
 
 
@@ -75,6 +76,9 @@ def test_failed_send_is_tried_again(folder, monkeypatch):
     assert asyncio.run(booking_mail.email_new_bookings()) == 0
     assert booking_mail.last_result == "failed: OSError"
     monkeypatch.setattr(booking_mail, "_deliver_email", lambda *_: None)
+    # Not straight away: a failure waits before the next try.
+    assert asyncio.run(booking_mail.email_new_bookings()) == 0
+    monkeypatch.setattr(booking_mail, "_next_try", 0.0)
     assert asyncio.run(booking_mail.email_new_bookings()) == 1
     assert booking_mail.last_result == "ok"
 
