@@ -37,12 +37,24 @@ class BuyerZip(unittest.TestCase):
                          ["requirements.txt", "run_daily.py", "schedule.ps1", "setup.ps1", "ynt"])
 
     def test_a_private_name_stops_the_build(self):
-        for bad in ("Josh", "the T5500", "STUDIO-4070TI", "someone@gmail.com", r"C:\Users\someone", "192.168.1.2"):
+        for bad in ("Josh", "Claude", "ANTHROPIC_API_KEY", "the T5500", "STUDIO-4070TI", "someone@gmail.com", r"C:\Users\someone", "192.168.1.2"):
             with tempfile.TemporaryDirectory() as out, \
                     mock.patch.object(bz, "contents", return_value={"NewsVideo/a.txt": f"x {bad}"}):
                 with self.assertRaises(ValueError, msg=bad):
                     bz.build(Path(out))
                 self.assertEqual(list(Path(out).iterdir()), [])
+
+    def test_finished_files_never_show_the_user_folder(self):
+        from ynt.paths import shown
+        with mock.patch.dict(os.environ, {"USERPROFILE": r"C:\Users\Pat Lee", "YNT_HOME": r"C:\Users\Pat Lee\NewsVideo"}):
+            for text, want in (
+                    (r"C:\Users\Pat Lee\NewsVideo\out\a.mp4", r"NewsVideo\out\a.mp4"),
+                    (r"[Errno 2] 'c:\\Users\\Pat Lee\\NewsVideo\\out'", r"[Errno 2] 'NewsVideo\\out'"),
+                    ("C:/Users/Pat Lee/NewsVideo/out", "NewsVideo/out"),
+                    (r"C:\Users\Pat Lee\Downloads", r"%USERPROFILE%\Downloads"),
+                    (r"C:\Users\Pat Lee\NewsVideo2\x", r"%USERPROFILE%\NewsVideo2\x"),
+                    ("a line with no path", "a line with no path")):
+                self.assertEqual(shown(text), want)
 
     def test_a_draft_license_is_never_sold(self):
         files = {f"{bz.TOP}/LICENSE.txt": bz.DRAFT}

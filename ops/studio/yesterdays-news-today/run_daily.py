@@ -28,6 +28,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2] if len(HERE.parents) > 2 else HERE
 sys.path.insert(0, str(HERE))
 from ynt.edition import BUYER  # noqa: E402
+from ynt.paths import shown  # noqa: E402
 
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 # The scheduled task stops after two hours. The episode gets 100 minutes, so a stuck run still ends
@@ -45,7 +46,7 @@ def studio_home(arg: str | None) -> Path:
 
 def note(log_path: Path, text: str) -> None:
     with open(log_path, "a", encoding="utf-8") as f:
-        f.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} INFO {text}\n")
+        f.write(f"{datetime.now():%Y-%m-%d %H:%M:%S} INFO {shown(text)}\n")
 
 
 def self_update(log_path: Path) -> None:
@@ -179,7 +180,7 @@ def main() -> int:
     except (ValueError, OSError) as exc:
         out = Path(args.out_dir) if args.out_dir else home / "out" / run_day.isoformat()
         out.mkdir(parents=True, exist_ok=True)
-        (out / "FAILED.txt").write_text(f"The show settings could not be used.\n{exc}\n", encoding="utf-8")
+        (out / "FAILED.txt").write_text(f"The show settings could not be used.\n{shown(exc)}\n", encoding="utf-8")
         note(log_path, f"show settings: {exc}")
         say(f"The show settings could not be used. {exc}")
         return 2

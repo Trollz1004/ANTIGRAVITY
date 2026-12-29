@@ -29,6 +29,9 @@ FILES = {
     "requirements.lock.txt": "app/requirements.txt",     # the exact set that is known to work
 }
 
+# Only our own show uses these.
+LEFT_OUT = {"ai_draft.py"}
+
 # Our own show's names become the product's. Longest first.
 SWAPS = [
     (r"studio\\yesterdays-news-today\\repo\\ops\\studio\\yesterdays-news-today", r"NewsVideo\\app"),
@@ -44,9 +47,9 @@ SWAPS = [
     ("register_task.ps1", "schedule.ps1"),
 ]
 
-# Never in a buyer's copy: people, PCs, private addresses, sign-ins, user folders.
+# Never in a buyer's copy: people, PCs, private addresses, sign-ins, user folders, AI companies' names.
 PRIVATE = re.compile(
-    r"josh|coleman|trollz|t5500|4070|alienware|antigravity|paperclip|head chef|opsis|kraken|fable"
+    r"josh|coleman|trollz|t5500|4070|alienware|antigravity|paperclip|head chef|opsis|kraken|fable|claude|anthropic"
     r"|\b(?:192\.168|10\.\d+|127\.0)\.\d+\.\d+|localhost|[a-z]:\\+users\\+\w|@gmail\.com"
     r"|yesterdays.?news.?today|yesterday's news today", re.I)
 
@@ -67,7 +70,8 @@ def plain_text(markdown: str) -> str:
 
 
 def contents() -> dict[str, str]:
-    sources = {**FILES, **{f"ynt/{p.name}": f"app/ynt/{p.name}" for p in sorted((HERE / "ynt").glob("*.py"))}}
+    sources = {**FILES, **{f"ynt/{p.name}": f"app/ynt/{p.name}" for p in sorted((HERE / "ynt").glob("*.py"))
+                          if p.name not in LEFT_OUT}}
     out = {}
     for src, dst in sources.items():
         text = (HERE / src).read_text(encoding="utf-8")

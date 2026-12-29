@@ -16,10 +16,11 @@ from urllib.parse import urlparse
 
 from . import __version__
 from . import hooks as hk
-from .script import (MAX_SECONDS, build_description, build_title, draft_claude, draft_template,
+from .script import (MAX_SECONDS, build_description, build_title, draft_template,
                      fixed_seconds, gate_public_text, gate_script, load_script, next_speed, segments_of,
-                     stories_for_model, total_words)
+                     total_words)
 from .edition import BUYER
+from .paths import shown
 from .show import SHOW as CONFIG
 from .text import load_guard_regex
 
@@ -33,18 +34,25 @@ class StepFailed(Exception):
         self.step, self.reason = step, reason
 
 
+class _FileFormatter(logging.Formatter):
+    """For the log file: with the error's full trace, and no user folder name."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        return shown(super().format(record))
+
+
 class _PlainFormatter(logging.Formatter):
     """For a person watching: the message alone. The error's full trace goes to the log file."""
 
     def format(self, record: logging.LogRecord) -> str:
-        return f"{self.formatTime(record, self.datefmt)} {record.getMessage()}"
+        return shown(f"{self.formatTime(record, self.datefmt)} {record.getMessage()}")
 
 
 def setup_logging(log_path: Path) -> None:
     log.setLevel(logging.INFO)
     log.handlers.clear()
     fh = logging.FileHandler(log_path, encoding="utf-8")
-    fh.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s", "%Y-%m-%d %H:%M:%S"))
+    fh.setFormatter(_FileFormatter("%(asctime)s %(levelname)s %(message)s", "%Y-%m-%d %H:%M:%S"))
     log.addHandler(fh)
     if sys.stderr is not None:
         sh = logging.StreamHandler(sys.stderr)
@@ -133,6 +141,21 @@ def _check_times(segs, cues=(), settle: float = 0.35, fps: int = 30) -> list[flo
     return out
 
 
+def _model_draft(stories, story_day: date, work: Path, guard) -> dict | None:
+    """Our own show's draft from a model, or None when the plain template should write it."""
+    from .ai_draft import draft, stories_for_model
+    # A feed-only source's stories never reach the model; the template reads them word for word.
+    first = stories_for_model(stories)
+    script = draft(first, story_day, work, log=log.info) if len(first) >= 2 else None
+    if script:
+        # The draft covers one story per label; every line must rest on its own source sentence.
+        problems = gate_script(script, first[:len(script["labels"])], story_day, guard)
+        if problems:
+            log.info("drafter: the model's draft failed the gates (%s); using the plain template", "; ".join(problems[:4]))
+            return None
+    return script
+
+
 def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log_path: Path,
         script_file: Path | None = None, force: bool = False, out_dir: Path | None = None) -> int:
     out = out_dir or home / "out" / run_day.isoformat()
@@ -180,16 +203,8 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log
         if hand:
             script = hand
         else:
-            # A feed-only source's stories never reach the model; the template reads them word for word.
-            first = stories_for_model(stories)
             # The buyer's copy uses no AI account, theirs or anyone's: always the plain template.
-            script = draft_claude(first, story_day, work, log=log.info) if len(first) >= 2 and not BUYER else None
-            if script:
-                # The draft covers one story per label; every line must rest on its own source sentence.
-                problems = gate_script(script, first[:len(script["labels"])], story_day, guard)
-                if problems:
-                    log.info("drafter: claude draft failed the gates (%s); using the plain template", "; ".join(problems[:4]))
-                    script = None
+            script = None if BUYER else _model_draft(stories, story_day, work, guard)
             if not script:
                 script = draft_template(stories, story_day, guard)
         if not script:
@@ -297,9 +312,9 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log
         problems = ck.evaluate(info, loud, wer)
         report = {
             "run_day": run_day.isoformat(), "story_day": story_day.isoformat(), "version": __version__,
-            "video": str(video), "video_file": video.name, "sha256": file_sha256(video),
+            "video": shown(video, home), "video_file": video.name, "sha256": file_sha256(video),
             "probe": info, "loudness": loud,
-            "transcript_word_error_rate": wer, "frames": frame_paths, "voice": voice.name, "speed": speed,
+            "transcript_word_error_rate": wer, "frames": [shown(p, home) for p in frame_paths], "voice": voice.name, "speed": speed,
             "drafted_by": script.get("drafted_by"), "words": total_words(sentences),
             "caption_words_timed_from_voice": hits, "problems": problems, "uploaded": False,
             "seconds_taken": round(time.time() - t0, 1),
@@ -332,6 +347,6 @@ def write_failed(out: Path, run_day: date, step: str, reason: str, log_path: Pat
     _write(out / "FAILED.txt",
            f"{CONFIG.name} for {run_day.isoformat()} did not finish.\n"
            f"Step: {step}\n"
-           f"What went wrong: {reason}\n"
-           f"Full log: {log_path}\n"
+           f"What went wrong: {shown(reason)}\n"
+           f"Full log: {shown(log_path)}\n"
            f"Nothing was uploaded. This program never uploads; you post the videos yourself.\n")

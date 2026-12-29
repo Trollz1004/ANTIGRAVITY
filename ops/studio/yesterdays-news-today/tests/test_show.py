@@ -41,12 +41,12 @@ class ShowTests(unittest.TestCase):
         """In a fresh process: the owner's feeds replace the built-in ones, and no old name is left."""
         with tempfile.TemporaryDirectory() as home:
             Path(home, "show.json").write_text(json.dumps(GOOD), encoding="utf-8")
-            code = ("from datetime import date\nfrom ynt import hooks, script\n"
+            code = ("from datetime import date\nfrom ynt import ai_draft, hooks, script\n"
                     "print([f.name for f in hooks.FEEDS], sorted(hooks.CLEARED_SOURCES))\n"
                     "print(script.intro_line(2, date(2026, 12, 28)))\n"
                     "st = [{'title': 'A', 'source': 'My Blog', 'url': 'https://example.com/a'}] * 2\n"
                     "print(script.build_description({}, st, date(2026, 12, 28)))\n"
-                    "print(script.CLAUDE_INSTRUCTIONS.format(show=script.SHOW, intro='', outro=''))\n")
+                    "print(ai_draft.CLAUDE_INSTRUCTIONS.format(show=script.SHOW, intro='', outro=''))\n")
             r = subprocess.run([sys.executable, "-c", code], cwd=HERE, capture_output=True, text=True,
                                env={**os.environ, "YNT_HOME": home})
             self.assertEqual(r.returncode, 0, r.stderr)
