@@ -3,7 +3,6 @@
 import asyncio
 import uuid
 from datetime import datetime, timedelta, timezone
-from unittest.mock import AsyncMock, patch
 
 from app.auth import get_current_user
 from app.main import app
@@ -138,22 +137,18 @@ class TestReporting:
         seed(alice, bob, db_session_factory=db_session_factory)
         app.dependency_overrides[get_current_user] = override_user(alice)
         try:
-            with patch(
-                "app.routers.safety.notify_support_ticket", new=AsyncMock()
-            ) as notify:
-                resp = client.post(
-                    f"/api/v1/safety/users/{bob.id}/report",
-                    json={
-                        "reason": "harassment",
-                        "details": "Sent threats in chat",
-                        "source": "chat",
-                    },
-                )
+            resp = client.post(
+                f"/api/v1/safety/users/{bob.id}/report",
+                json={
+                    "reason": "harassment",
+                    "details": "Sent threats in chat",
+                    "source": "chat",
+                },
+            )
             assert resp.status_code == 201, resp.text
             data = resp.json()
             assert data["status"] == "reported"
             assert data["reported_user_id"] == str(bob.id)
-            notify.assert_awaited_once()
 
             async def _rows():
                 from sqlalchemy import select

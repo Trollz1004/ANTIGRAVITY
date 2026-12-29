@@ -512,94 +512,186 @@ def test_deletion_waits_while_records_must_be_kept(factory, monkeypatch, fields,
 # ── Alerts ──
 
 
+class Phone:
+    """Stands in for Telegram: keeps what it was sent, or answers with a failure."""
+
+    def __init__(self):
+        self.sent = []
+        self.failure = ""
+
+    async def __call__(self, text, _settings):
+        if not self.failure:
+            self.sent.append(text)
+        return self.failure
+
+
 @pytest.fixture()
-def alerts(factory, monkeypatch):
+def emails(monkeypatch):
     sent = []
-    monkeypatch.setattr(safety_alerts, "SessionLocal", factory)
     monkeypatch.setattr(safety_alerts, "_smtp_is_configured", lambda _s: True)
     monkeypatch.setattr(
         safety_alerts, "_deliver_email", lambda message, _s: sent.append(message)
     )
-    monkeypatch.setattr(safety_alerts, "_next_try", 0.0)
-    monkeypatch.setattr(safety_alerts, "last_result", "not run yet")
     return sent
 
 
+@pytest.fixture()
+def phone(factory, monkeypatch, emails):
+    fake = Phone()
+    monkeypatch.setattr(safety_alerts, "SessionLocal", factory)
+    monkeypatch.setattr(safety_alerts, "send_telegram", fake)
+    monkeypatch.setattr(safety_alerts, "telegram_is_configured", lambda _s: True)
+    monkeypatch.setattr(safety_alerts, "_next_try", 0.0)
+    monkeypatch.setattr(safety_alerts, "last_result", "not run yet")
+    return fake
+
+
 def run_alerts():
+    safety_alerts._next_try = 0.0
     return asyncio.run(safety_alerts.send_safety_alerts())
 
 
-def test_new_case_is_emailed_once_without_personal_details(client, factory, alerts):
+def change_case(factory, **fields):
+    async def change():
+        async with factory() as session:
+            for case in (await session.scalars(select(SafetyCase))).all():
+                for name, value in fields.items():
+                    setattr(case, name, value)
+            await session.commit()
+
+    asyncio.run(change())
+
+
+def hours(number):
+    return datetime.now(timezone.utc) + timedelta(hours=number)
+
+
+def test_new_case_goes_to_telegram_once_and_never_to_email(
+    client, factory, phone, emails
+):
     client.post(REMOVAL, json=GOOD_REQUEST)
     assert run_alerts() == 1
     assert run_alerts() == 0
     assert safety_alerts.last_result == "ok"
-    text = alerts[0].get_body(("plain",)).get_content()
-    assert only_case(factory).number in text
-    assert "Pat Example" not in alerts[0].as_string()
-    assert "Orlando" not in alerts[0].as_string()
+    assert only_case(factory).alerted_at is not None
+    assert only_case(factory).number in phone.sent[0]
+    assert "Pat Example" not in phone.sent[0]
+    assert "Orlando" not in phone.sent[0]
+    assert emails == []
 
 
-def test_a_request_still_open_after_a_day_is_emailed_again(client, factory, alerts):
+def test_a_request_still_open_after_a_day_is_sent_again(client, factory, phone):
     client.post(REMOVAL, json=GOOD_REQUEST)
     run_alerts()
-
-    async def age():
-        async with factory() as session:
-            case = (await session.scalars(select(SafetyCase))).one()
-            case.due_at = datetime.now(timezone.utc) + timedelta(hours=20)
-            await session.commit()
-
-    asyncio.run(age())
+    change_case(factory, due_at=hours(20))
     assert run_alerts() == 1
     assert run_alerts() == 0
-    assert "REMINDER" in alerts[1]["Subject"]
+    assert "REMINDER" in phone.sent[1]
 
 
-def test_child_safety_comes_first(client, factory, signed_in, operator, alerts):
+def test_child_safety_comes_first(client, signed_in, operator, phone):
     client.post(REMOVAL, json=GOOD_REQUEST)
     client.post(REMOVAL, json={**GOOD_REQUEST, "under_18": True})
     assert run_alerts() == 2
-    assert "CHILD SAFETY" in alerts[0]["Subject"]
+    assert "CHILD SAFETY" in phone.sent[0]
     signed_in(operator)
     listed = [case["category"] for case in client.get(CASES).json()]
     assert listed == ["minor_safety", "intimate_image"]
 
 
-def test_failed_alert_is_tried_again_and_shown_on_health(client, alerts, monkeypatch):
+def test_refused_alert_keeps_waiting_and_shows_on_health(
+    client, factory, phone, emails
+):
+    client.post(REMOVAL, json=GOOD_REQUEST)
+    phone.failure = "Telegram answered 403"
+    assert run_alerts() == 0
+    assert client.get("/api/v1/health").json()["safetyAlerts"] == (
+        "1 waiting, Telegram answered 403"
+    )
+    assert only_case(factory).alerted_at is None
+    assert emails == []  # an hour has not passed
+    phone.failure = ""
+    # A failure waits before the next try.
+    assert asyncio.run(safety_alerts.send_safety_alerts()) == 0
+    assert run_alerts() == 1
+    assert safety_alerts.last_result == "ok"
+
+
+def test_email_is_the_last_resort_and_does_not_count_as_told(
+    client, factory, phone, emails
+):
+    client.post(REMOVAL, json=GOOD_REQUEST)
+    client.post(REMOVAL, json=GOOD_REQUEST)
+    change_case(factory, created_at=hours(-2))
+    phone.failure = "Telegram is not set up"
+    assert run_alerts() == 0
+    assert run_alerts() == 0
+    assert len(emails) == 2  # one per case, however often Telegram fails
+    assert "Pat Example" not in emails[0].as_string()
+    assert safety_alerts.last_result == (
+        "2 waiting, Telegram is not set up, 2 emailed instead"
+    )
+    # One more when the deadline is a day away.
+    change_case(factory, due_at=hours(20))
+    run_alerts()
+    run_alerts()
+    assert len(emails) == 4
+    assert "REMINDER" in emails[2]["Subject"]
+    phone.failure = ""
+    assert run_alerts() == 2
+
+
+def test_failed_backup_email_is_tried_again(client, factory, phone, monkeypatch):
     def fail(_message, _settings):
         raise OSError("no")
 
     client.post(REMOVAL, json=GOOD_REQUEST)
+    change_case(factory, created_at=hours(-2))
+    phone.failure = "Telegram is not set up"
     monkeypatch.setattr(safety_alerts, "_deliver_email", fail)
-    assert run_alerts() == 0
-    assert client.get("/api/v1/health").json()["safetyAlerts"] == (
-        "1 waiting, failed: OSError"
+    run_alerts()
+    assert safety_alerts.last_result == (
+        "1 waiting, Telegram is not set up, email failed: OSError"
     )
-    monkeypatch.setattr(safety_alerts, "_deliver_email", lambda *_: None)
-    assert run_alerts() == 0  # waits first
-    monkeypatch.setattr(safety_alerts, "_next_try", 0.0)
-    assert run_alerts() == 1
+    sent = []
+    monkeypatch.setattr(
+        safety_alerts, "_deliver_email", lambda message, _s: sent.append(message)
+    )
+    run_alerts()
+    assert len(sent) == 1
 
 
-def test_phone_alert_counts_when_email_is_off(client, factory, alerts, monkeypatch):
-    async def phone(*, message, settings):
-        assert "Pat Example" not in message
+def test_health_says_so_when_telegram_is_not_set_up(client, phone, monkeypatch):
+    monkeypatch.setattr(safety_alerts, "telegram_is_configured", lambda _s: False)
+    run_alerts()
+    assert safety_alerts.last_result == "nothing waiting, Telegram is not set up"
+
+
+def test_member_report_sends_one_alert_without_the_reporter(
+    client, factory, signed_in, phone, monkeypatch
+):
+    from app import support_service
+
+    tickets = []
+
+    async def ticket_alert(*, message, settings):
+        tickets.append(message)
         return True
 
-    client.post(REMOVAL, json=GOOD_REQUEST)
-    monkeypatch.setattr(safety_alerts, "_smtp_is_configured", lambda _s: False)
-    monkeypatch.setattr(safety_alerts, "_send_telegram_support_alert", phone)
+    monkeypatch.setattr(support_service, "_send_telegram_support_alert", ticket_alert)
+    monkeypatch.setattr(support_service, "_send_whatsapp_support_alert", ticket_alert)
+    reporter, target = make_user("reporter@example.com"), make_user("t@example.com")
+    seed(reporter, target, db_session_factory=factory)
+    signed_in(reporter)
+    response = client.post(
+        f"/api/v1/safety/users/{target.id}/report",
+        json={"reason": "harassment", "details": "private words", "source": "chat"},
+    )
+    assert response.status_code == 201
     assert run_alerts() == 1
-    assert only_case(factory).alerted_at is not None
-
-
-def test_no_channel_leaves_the_case_waiting(client, factory, alerts, monkeypatch):
-    client.post(REMOVAL, json=GOOD_REQUEST)
-    monkeypatch.setattr(safety_alerts, "_smtp_is_configured", lambda _s: False)
-    assert run_alerts() == 0
-    assert safety_alerts.last_result == "1 waiting, no alert channel is set up"
-    assert only_case(factory).alerted_at is None
+    assert tickets == []
+    assert "reporter@example.com" not in phone.sent[0]
+    assert "private words" not in phone.sent[0]
 
 
 # ── File uploads ──

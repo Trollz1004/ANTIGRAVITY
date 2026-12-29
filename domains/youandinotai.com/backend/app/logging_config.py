@@ -219,7 +219,8 @@ def setup_logging(
         logging.getLogger(module_name).setLevel(module_level.upper())
 
     # Suppress overly noisy third-party loggers
-    for noisy in ("hpack", "httpcore", "botocore", "boto3"):
+    # httpx logs whole addresses, and a Telegram address holds the bot token.
+    for noisy in ("hpack", "httpcore", "httpx", "botocore", "boto3"):
         logging.getLogger(noisy).setLevel("WARNING")
 
 

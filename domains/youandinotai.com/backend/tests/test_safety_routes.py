@@ -3,7 +3,6 @@
 import asyncio
 import uuid
 from datetime import datetime, timezone
-from unittest.mock import AsyncMock
 
 from sqlalchemy import select
 
@@ -166,17 +165,10 @@ def test_blocked_match_rejects_message_access(client, db_session_factory):
         app.dependency_overrides.pop(get_current_user, None)
 
 
-def test_report_user_creates_report_and_support_ticket(
-    client, db_session_factory, monkeypatch
-):
-    from app.routers import safety as safety_router
-
+def test_report_user_creates_report_and_support_ticket(client, db_session_factory):
     reporter = _make_user(email="reporter@example.com", display_name="Reporter")
     target = _make_user(email="report_target@example.com", display_name="Reported User")
     seed(reporter, target, db_session_factory=db_session_factory)
-
-    notify_mock = AsyncMock(return_value=True)
-    monkeypatch.setattr(safety_router, "notify_support_ticket", notify_mock)
 
     app.dependency_overrides[get_current_user] = override_user(reporter)
     try:
@@ -205,16 +197,11 @@ def test_report_user_creates_report_and_support_ticket(
         assert reports[0].reason == "harassment"
         assert len(tickets) == 1
         assert tickets[0].category == "safety"
-        notify_mock.assert_awaited_once()
     finally:
         app.dependency_overrides.pop(get_current_user, None)
 
 
-def test_report_board_post_creates_support_ticket(
-    client, db_session_factory, monkeypatch
-):
-    from app.routers import boards as boards_router
-
+def test_report_board_post_creates_support_ticket(client, db_session_factory):
     reporter = _make_user(email="board_reporter@example.com", display_name="Reporter")
     author = _make_user(email="board_author@example.com", display_name="Board Author")
     board = Board(
@@ -228,9 +215,6 @@ def test_report_board_post_creates_support_ticket(
         body="Bad content",
     )
     seed(reporter, author, board, post, db_session_factory=db_session_factory)
-
-    notify_mock = AsyncMock(return_value=True)
-    monkeypatch.setattr(boards_router, "notify_support_ticket", notify_mock)
 
     app.dependency_overrides[get_current_user] = override_user(reporter)
     try:
@@ -254,6 +238,5 @@ def test_report_board_post_creates_support_ticket(
         assert len(tickets) == 1
         assert tickets[0].category == "safety"
         assert "board post report" in tickets[0].subject.lower()
-        notify_mock.assert_awaited_once()
     finally:
         app.dependency_overrides.pop(get_current_user, None)
