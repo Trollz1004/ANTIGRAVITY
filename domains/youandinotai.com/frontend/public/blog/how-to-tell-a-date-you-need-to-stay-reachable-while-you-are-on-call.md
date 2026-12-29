@@ -53,8 +53,8 @@ A real on-call schedule has clear hours and a real job behind it. Be careful if 
 
 ## Meet people who respect your time
 
-On youandinotai.com, members earn a Verified Human badge after a one dollar check.
+On YouAndINotAI, members earn a Verified Human badge after a one dollar check.
 
-Create an account: https://youandinotai.com/register
+[Create your free account](https://youandinotai.com/register).
 
-youandinotai.com is for adults 18 and over.
+YouAndINotAI is for adults 18 and over.

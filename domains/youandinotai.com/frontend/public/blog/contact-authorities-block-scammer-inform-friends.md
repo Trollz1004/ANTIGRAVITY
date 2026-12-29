@@ -1,6 +1,6 @@
 ---
 title: 'Contact the authorities, block the scammer, and inform your friend groups or networks'
-description: 'What to do after a dating app scam: report to law enforcement, block the scammer across all channels, and let your friends and online communities know so they can avoid the same trap.'
+description: 'After a dating app scam: report it to law enforcement, block the scammer on every channel, and warn your friends so they can avoid the same trap.'
 date: 2026-12-22
 keyword: 'what to do after a dating app scam report block inform friends'
 canonical: 'https://youandinotai.com/blog/contact-authorities-block-scammer-inform-friends/'

@@ -40,6 +40,6 @@ If the room is too loud to talk, suggest a change of scenery early. You do not h
 
 ## Meeting people who want the same pace
 
-On [youandinotai.com](https://youandinotai.com/register), members earn a Verified Human badge after a one dollar check.
+On [the YouAndINotAI site](https://youandinotai.com/register), members earn a Verified Human badge after a one dollar check.
 
-youandinotai.com is for adults 18 and over.
+YouAndINotAI is for adults 18 and over.

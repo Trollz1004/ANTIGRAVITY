@@ -50,7 +50,7 @@ Sometimes a host or server asks about the dog at the door.
 1. Let the handler answer staff questions if they want to handle it themselves.
 2. If the venue refuses entry or makes a scene, you can leave and pick another spot nearby.
 3. Keep your own way home so either of you can end the date early if things feel off.
-4. Tell a friend where you are meeting and when you expect to be done.
+4. Give a friend the name of the place and the time you plan to leave.
 
 If your match gets upset about the dog, ignores your boundaries, or pressures you to leave the dog outside, end the date. You can block and report them in the app. You can report a scam at [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
 

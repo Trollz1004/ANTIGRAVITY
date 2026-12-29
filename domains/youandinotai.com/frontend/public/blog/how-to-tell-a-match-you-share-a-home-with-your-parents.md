@@ -45,4 +45,4 @@ Sharing a house with family means you may want more privacy when getting to know
 1. Meet at coffee shops, parks, museums, or casual restaurants where you can talk comfortably.
 2. Suggest daytime or early evening plans if your household has quiet hours.
 3. Let your match know when you are ready to introduce them to your family, rather than rushing into a home visit.
-4. Use [YouAndINotAI](https://youandinotai.com/register) to meet real people, where members earn a Verified Human badge after a one dollar check.
+4. Use [the YouAndINotAI app](https://youandinotai.com/register) to meet real people, where members earn a Verified Human badge after a one dollar check.

@@ -42,6 +42,6 @@ Sometimes a person moves fast or misses the cue. If they step in anyway, you can
 
 Once you have said your line, move right into the next topic. Ask how their drive was, point out the table, or say goodnight and head to your car. Moving on quickly shows there is no hard feeling.
 
-If you are looking to meet people who value clear boundaries, youandinotai.com offers a Verified Human badge after a one dollar check. Create an account at https://youandinotai.com/register.
+If you are looking to meet people who value clear boundaries, YouAndINotAI offers a Verified Human badge after a one dollar check. You can [create your free account](https://youandinotai.com/register).
 
-youandinotai.com is for adults 18 and over.
+YouAndINotAI is for adults 18 and over.

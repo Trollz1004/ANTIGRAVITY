@@ -43,4 +43,4 @@ A respectful match will accept your boundary without mocking it or trying to tal
 
 1. Notice if they listen and respect your preference, or if they insist on surprising you anyway.
 2. Be cautious if someone uses a birthday as an excuse to ask for money, gift cards, or personal favors, and report any scam attempt to [ReportFraud.ftc.gov](https://reportfraud.ftc.gov/).
-3. Use [YouAndINotAI](https://youandinotai.com/register) to meet real people, where members earn a Verified Human badge after a one dollar check.
+3. Use [the YouAndINotAI app](https://youandinotai.com/register) to meet real people, where members earn a Verified Human badge after a one dollar check.

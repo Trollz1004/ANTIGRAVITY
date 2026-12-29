@@ -44,7 +44,7 @@ If they keep doing it after you say that, you do not owe them a first date. You 
 One polite reminder should be enough. If your date keeps correcting you anyway, or acts annoyed that you spoke up, it is fine to wrap things up.
 
 1. "I do not think we are clicking, so I am going to head out."
-2. "Thanks for meeting up, but I am going to call it a night."
+2. "Thanks for the company. I am going to head home now."
 
 Pay for your own order if you want a clean exit, and leave when you feel ready. Good dating starts with basic respect.
 

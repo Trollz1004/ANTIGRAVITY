@@ -45,4 +45,4 @@ If you ever lose money to a scammer, report it at [ReportFraud.ftc.gov](https://
 
 Once you share your plans, let the other person react honestly. They might want to keep seeing you for the time you have left, or they might decide to step back. Both answers are fair.
 
-On youandinotai.com, members receive a Verified Human badge after a one dollar check. You can join on the [sign-up page](https://youandinotai.com/register).
+On YouAndINotAI, members receive a Verified Human badge after a one dollar check. You can join on the [sign-up page](https://youandinotai.com/register).

@@ -32,6 +32,6 @@ If a match turns a forgotten jacket into a request for money, a favor, or a gift
 
 Hold the jacket in a closet for two weeks. Send one follow-up message after a few days if they missed the first one. If they still do not answer, you do not have to keep it forever.
 
-On [youandinotai.com](https://youandinotai.com/register), members earn a Verified Human badge after a one dollar check.
+On [the YouAndINotAI site](https://youandinotai.com/register), members earn a Verified Human badge after a one dollar check.
 
-youandinotai.com is for adults 18 and over.
+YouAndINotAI is for adults 18 and over.

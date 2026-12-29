@@ -54,8 +54,8 @@ If either person pressures you to pick sides or asks you to keep secrets from th
 
 ## Meet real people on your own terms
 
-On youandinotai.com, members can earn a Verified Human badge after a one dollar check.
+On YouAndINotAI, members can earn a Verified Human badge after a one dollar check.
 
-Create an account: https://youandinotai.com/register
+[Create your free account](https://youandinotai.com/register).
 
-youandinotai.com is for adults 18 and over.
+YouAndINotAI is for adults 18 and over.
