@@ -42,6 +42,12 @@ def _settings(**overrides) -> Settings:
     return Settings(**base)
 
 
+@pytest.fixture(autouse=True)
+def _no_saved_mail_key(monkeypatch, tmp_path):
+    """A key saved on this PC must not send these tests to the real service."""
+    monkeypatch.setenv("MAIL_KEY_FILE", str(tmp_path / "none"))
+
+
 class TestSmtpConfigured:
     def test_fully_configured(self):
         assert _smtp_is_configured(_settings()) is True
@@ -334,9 +340,16 @@ class TestResendKey:
         assert plain.call_args.args == ("smtp.example.com", 587)
         tls.assert_not_called()
 
-    def test_bad_goodbye_after_sending_is_not_a_failure(self, monkeypatch, tmp_path):
-        monkeypatch.setenv("MAIL_KEY_FILE", str(tmp_path / "none"))
+    def test_bad_goodbye_after_sending_is_not_a_failure(self):
         with patch("app.email_service.smtplib.SMTP") as plain:
             plain.return_value.__exit__.side_effect = OSError("closed")
             _deliver_email(MagicMock(), _settings())
         plain.return_value.__enter__.return_value.send_message.assert_called_once()
+
+    def test_saved_key_is_enough_without_smtp_settings(self, monkeypatch, tmp_path):
+        message, tls, _ = self._send(
+            monkeypatch, tmp_path, "saved-key", smtp_host="", email_from_address=""
+        )
+        assert _smtp_is_configured(_settings(smtp_host="")) is True
+        assert tls.call_args.args == ("smtp.resend.com", 465)
+        assert "noreply@youandinotai.com" in message["From"]

@@ -12,7 +12,7 @@ from app.auth import require_founder_or_admin
 from app.cache import redis_health_check
 from app.config import get_settings
 from app.database import check_db_health, get_db
-from app.email_service import _smtp_is_configured
+from app.email_service import _mail_key_file, _smtp_is_configured
 from app.env_health import get_backend_env_light
 from app.error_responses import internal_error
 from app.models import User
@@ -66,6 +66,8 @@ def _square_signature_configured() -> bool:
 
 def _mail_status() -> str:
     current = settings
+    if _mail_key_file():
+        return "on"
     if not hasattr(current, "smtp_host"):
         current = get_settings()
     elif not getattr(current, "smtp_host", "") and not getattr(

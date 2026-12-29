@@ -15,7 +15,27 @@ from app.config import Settings
 logger = logging.getLogger(__name__)
 
 
+def _mail_key_file() -> Path | None:
+    """The mail key the owner saved with ops/t5500/turn-on-mail.cmd, if there is one.
+
+    It lives outside the repo and is looked up on every send, so saving a new key
+    needs no restart. With no file, the SMTP settings are used.
+    """
+    override = os.environ.get("MAIL_KEY_FILE", "").strip()
+    shared = os.environ.get("PROGRAMDATA", "").strip()
+    if override:
+        path = Path(override)
+    elif shared:
+        path = Path(shared) / "Antigravity" / "secrets" / "resend-mail-key.txt"
+    else:
+        return None
+    return path if path.is_file() else None
+
+
 def _smtp_is_configured(settings: Settings) -> bool:
+    if _mail_key_file():
+        return True
+
     has_host = bool(str(getattr(settings, "smtp_host", "") or "").strip())
     has_from = bool(str(getattr(settings, "email_from_address", "") or "").strip())
     has_user = bool(str(getattr(settings, "smtp_username", "") or "").strip())
@@ -236,31 +256,15 @@ def _build_waitlist_notification_html(
 """.strip()
 
 
-def _resend_key() -> str:
-    """Read the mail key the owner saved with ops/t5500/turn-on-mail.cmd.
-
-    The key lives in its own file outside the repo. It is read on every send, so
-    saving a new one needs no restart. No file means the SMTP settings are used.
-    """
-    override = os.environ.get("MAIL_KEY_FILE", "").strip()
-    shared = os.environ.get("PROGRAMDATA", "").strip()
-    if override:
-        path = Path(override)
-    elif shared:
-        path = Path(shared) / "Antigravity" / "secrets" / "resend-mail-key.txt"
-    else:
-        return ""
-    # utf-8-sig: Windows tools may put a byte order mark at the start.
-    return path.read_text(encoding="utf-8-sig").strip() if path.is_file() else ""
-
-
 def _deliver_email(message: EmailMessage, settings: Settings) -> None:
     host, port = settings.smtp_host, int(settings.smtp_port)
     username, password = settings.smtp_username, settings.smtp_password
     step = "key"
     sent = False
     try:
-        key = _resend_key()
+        key_file = _mail_key_file()
+        # utf-8-sig: Windows tools may put a byte order mark at the start.
+        key = key_file.read_text(encoding="utf-8-sig").strip() if key_file else ""
         if key:
             host, port, username, password = "smtp.resend.com", 465, "resend", key
             # Resend only sends from the domain that was verified there.

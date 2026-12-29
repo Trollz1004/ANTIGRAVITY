@@ -29,13 +29,20 @@ if (-not $key.StartsWith('re_')) {
 }
 
 New-Item -ItemType Directory -Force -Path $folder | Out-Null
-[IO.File]::WriteAllText($file, $key)
-
-# Only this user, the system and administrators may read it.
-$me = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-icacls.exe $file /inheritance:r /grant:r "*${me}:F" '*S-1-5-18:F' '*S-1-5-32-544:F' | Out-Null
-if ($LASTEXITCODE -ne 0) {
-    Write-Host '  Saved, but the file could not be locked to your account.' -ForegroundColor Red
+# Lock an empty file first, then write the key, then swap it in. A failure
+# leaves any older key as it was.
+$new = Join-Path $folder ('mail-key-' + [Guid]::NewGuid().ToString('N') + '.tmp')
+try {
+    [IO.File]::WriteAllText($new, '')
+    # Only this user, the system and administrators may read it.
+    $me = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+    icacls.exe $new /inheritance:r /grant:r "*${me}:F" '*S-1-5-18:F' '*S-1-5-32-544:F' | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'the file could not be locked to your account' }
+    [IO.File]::WriteAllText($new, $key)
+    Move-Item -LiteralPath $new -Destination $file -Force
+} catch {
+    if (Test-Path -LiteralPath $new) { Remove-Item -LiteralPath $new -Force }
+    Write-Host "  Not saved: $($_.Exception.Message)" -ForegroundColor Red
     exit 1
 }
 Write-Host '  Saved. Email turns on by itself in about 15 minutes.' -ForegroundColor Green
