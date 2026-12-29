@@ -141,3 +141,7 @@ async def test_the_one_link_is_offered_until_it_is_paid(square, monkeypatch, sta
     else:
         assert answer.status_code == 503
         assert "contact@youandinotai.com" in answer.text
+
+
+def test_the_shop_ships_with_a_link_per_buyer():
+    assert shop.LINK_PER_BUYER is True
