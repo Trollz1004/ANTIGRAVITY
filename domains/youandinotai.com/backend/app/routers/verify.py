@@ -371,14 +371,11 @@ async def submit_challenge(
                 db_user.bot_shield_verified = True
             await db.commit()
             if not was_verified:
-                try:
-                    await send_welcome_email(
-                        recipient_email=user.email,
-                        display_name=user.display_name,
-                        settings=settings,
-                    )
-                except Exception as exc:
-                    logger.error("Welcome email failed: %s", type(exc).__name__)
+                await send_welcome_email(
+                    recipient_email=user.email,
+                    display_name=user.display_name,
+                    settings=settings,
+                )
         return ChallengeResult(
             passed=True,
             trust_score=await _calculate_trust_score(user, db),
@@ -728,7 +725,6 @@ async def refund_verification(
             user=locked_user,
             payment_event=payment_event,
             square_refund_id=refund_id,
-            member_asked=True,
         )
         user.bot_shield_verified = False
         await mark_revenue_allocation_refunded(

@@ -591,10 +591,8 @@ def test_commit_integrity_error_returns_duplicate_ack(client, db_session_factory
     )
     seed(duplicate_row, db_session_factory=db_session_factory)
 
-    # Not there at the first look, there once the save has collided.
     with patch(
-        "app.routers.webhooks.webhook_event_exists",
-        new=AsyncMock(side_effect=[False, True]),
+        "app.routers.webhooks.webhook_event_exists", new=AsyncMock(return_value=False)
     ):
         resp = client.post(
             "/api/v1/webhooks/square-payment",

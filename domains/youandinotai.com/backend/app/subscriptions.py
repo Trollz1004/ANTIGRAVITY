@@ -38,34 +38,6 @@ def build_subscription_expiry(
     return start + duration
 
 
-def apply_plan(user: User, tier: str, *, activated_at: datetime) -> None:
-    """Give the member a plan they paid for.
-
-    A Royalty Card stays when a smaller plan is paid later. Prepaid time is
-    added to the prepaid time that is left, under the longer plan's name. Any
-    other plan is replaced by the new one.
-    """
-    current = (
-        str(user.subscription_tier or "").strip()
-        if user_has_active_subscription(user, now=activated_at)
-        else ""
-    )
-    if current == "royalty":
-        return
-    start = activated_at
-    if tier in PREPAID_SUBSCRIPTION_DURATIONS and current in (
-        PREPAID_SUBSCRIPTION_DURATIONS
-    ):
-        start = normalize_datetime(user.subscription_expires_at) or activated_at
-        user.subscription_tier = max(
-            current, tier, key=PREPAID_SUBSCRIPTION_DURATIONS.__getitem__
-        )
-    else:
-        user.subscription_tier = tier
-    user.subscription_active = True
-    user.subscription_expires_at = build_subscription_expiry(tier, activated_at=start)
-
-
 def user_has_active_subscription(
     user: User,
     *,

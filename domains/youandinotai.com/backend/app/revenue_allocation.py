@@ -172,11 +172,6 @@ async def reserve_revenue_allocation(
         )
     )
     if existing:
-        # An earlier event may not have said whose payment it was, or for what.
-        if existing.user_id is None:
-            existing.user_id = user_id
-        if existing.payment_tier == "unknown" and payment_tier:
-            existing.payment_tier = payment_tier
         return existing
 
     resolved_payer_type = payer_type or classify_payer_type(square_payment_id)
@@ -204,14 +199,8 @@ async def mark_revenue_allocation_refunded(
     *,
     square_payment_id: str | None,
     square_refund_id: str | None = None,
-    refunded_cents: int | None = None,
 ) -> list[RevenueAllocation]:
-    """Mark matching RevenueAllocation row(s) for ``square_payment_id`` as refunded.
-
-    ``refunded_cents`` below the row's amount marks it ``part_refunded``.
-    Returns the rows this call moved to ``refunded``, so a repeated event
-    returns nothing.
-    """
+    """Mark matching RevenueAllocation row(s) for ``square_payment_id`` as refunded."""
     cleaned_id = str(square_payment_id or "").strip()
     if not cleaned_id:
         return []
@@ -226,15 +215,8 @@ async def mark_revenue_allocation_refunded(
             )
         ).all()
     )
-    newly_refunded = []
     for row in rows:
+        row.status = "refunded"
         if cleaned_refund_id is not None:
             row.square_refund_id = cleaned_refund_id
-        if row.status == "refunded":
-            continue
-        if refunded_cents is not None and refunded_cents < row.gross_amount_cents:
-            row.status = "part_refunded"
-            continue
-        row.status = "refunded"
-        newly_refunded.append(row)
-    return newly_refunded
+    return rows

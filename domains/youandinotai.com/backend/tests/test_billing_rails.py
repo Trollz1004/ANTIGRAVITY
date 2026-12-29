@@ -399,7 +399,7 @@ def test_cashapp_falls_back_to_square_link(client, billing_user):
     assert response.json()["checkout_url"] == "https://square.link/u/cashapp"
 
 
-def test_cashapp_offers_no_second_way_to_pay_while_square_is_down(
+def test_cashapp_falls_back_to_cashtag_deep_link(
     client, billing_user, db_session_factory
 ):
     user_id, headers = billing_user()
@@ -408,32 +408,6 @@ def test_cashapp_offers_no_second_way_to_pay_while_square_is_down(
         patch(
             "app.checkout_sessions.create_square_payment_link_details",
             AsyncMock(return_value=SquareLinkResult(error="transient")),
-        ),
-        # Nothing reaches the real Square: the paid-check lookup finds nothing.
-        patch(
-            "app.checkout_sessions.list_square_payments",
-            AsyncMock(return_value=[]),
-        ),
-    ):
-        response = client.post(
-            "/api/v1/billing/cashapp/checkout",
-            headers=headers,
-            json={"tier": "founding_member"},
-        )
-
-    assert response.status_code == 503, response.text
-    assert "cash.app" not in response.text
-
-
-def test_cashapp_falls_back_to_cashtag_deep_link(
-    client, billing_user, db_session_factory
-):
-    user_id, headers = billing_user()
-    with (
-        _patch_settings(square_access_token="", cashapp_cashtag="$YouAndINotAI"),
-        patch(
-            "app.checkout_sessions.create_square_payment_link_details",
-            AsyncMock(return_value=SquareLinkResult(error="unconfigured")),
         ),
         # Nothing reaches the real Square: the paid-check lookup finds nothing.
         patch(
