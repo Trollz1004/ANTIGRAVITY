@@ -220,8 +220,21 @@ function updateBookingNotified(bookingId, notified) {
   }
 }
 
+// Booking IDs the date app API emailed to the owner (app/booking_mail.py).
+function readEmailedBookingIds() {
+  try {
+    const ids = JSON.parse(fs.readFileSync(path.join(BOOKINGS_DIR, 'emailed.json'), 'utf8'));
+    return new Set(Array.isArray(ids) ? ids : []);
+  } catch {
+    return new Set();
+  }
+}
+
 function countUnnotifiedBookings() {
-  return readBookings().filter((b) => b && b.status !== 'CANCELLED' && b.notified !== true).length;
+  const emailed = readEmailedBookingIds();
+  return readBookings().filter(
+    (b) => b && b.status !== 'CANCELLED' && b.notified !== true && !emailed.has(b.bookingId),
+  ).length;
 }
 
 function bookingCreatedDayInFlorida(booking) {
