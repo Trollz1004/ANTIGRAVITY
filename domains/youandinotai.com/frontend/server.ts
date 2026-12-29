@@ -206,6 +206,15 @@ const COLORS = [
   '#FF4500', // Orange Red
 ];
 
+const MAX_FORCE_FIELDS = 200;
+
+function readPosition(value: unknown): Vector3 | null {
+  const { x, y, z } = (value ?? {}) as Partial<Vector3>;
+  return [x, y, z].every(Number.isFinite)
+    ? { x: x as number, y: y as number, z: z as number }
+    : null;
+}
+
 function broadcast(data: any, excludeId?: string) {
   const message = JSON.stringify(data);
   for (const [id, ws] of clients.entries()) {
@@ -229,7 +238,7 @@ export async function startServer(
   const server = http.createServer(app);
 
   // WebSocket Server
-  const wss = new WebSocketServer({ server });
+  const wss = new WebSocketServer({ server, maxPayload: 4096 });
 
   wss.on('connection', ws => {
     const id = uuidv4();
@@ -265,25 +274,34 @@ export async function startServer(
       id
     );
 
+    // A bad frame closes that one connection ('close' follows and cleans up).
+    ws.on('error', () => undefined);
+
     ws.on('message', message => {
       try {
         const data = JSON.parse(message.toString());
+        const position = readPosition(data?.position);
+        if (!position) return;
 
         if (data.type === 'cursor') {
           const p = players.get(id);
           if (p) {
-            p.position = data.position;
+            p.position = position;
             p.lastUpdate = Date.now();
           }
-        } else if (data.type === 'add_force') {
+        } else if (
+          data.type === 'add_force' &&
+          (data.forceType === 'attractor' || data.forceType === 'repulsor') &&
+          forceFields.size < MAX_FORCE_FIELDS
+        ) {
           const forceId = uuidv4();
           const force: ForceField = {
             id: forceId,
-            position: data.position,
+            position,
             type: data.forceType,
             ownerId: id,
             createdAt: Date.now(),
-            color: data.color,
+            color,
           };
           forceFields.set(forceId, force);
 
@@ -293,8 +311,8 @@ export async function startServer(
             force,
           });
         }
-      } catch (e) {
-        console.error('Invalid message', e);
+      } catch {
+        // not JSON: ignore it
       }
     });
 

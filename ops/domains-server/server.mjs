@@ -10,6 +10,7 @@ import http from 'node:http';
 import { createServer as createServerFor } from 'node:http';
 import fs from 'node:fs';
 import fsp from 'node:fs/promises';
+import net from 'node:net';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -110,7 +111,22 @@ function clientIp(req) {
   return viaTunnel && req.headers['cf-connecting-ip'] ? String(req.headers['cf-connecting-ip']) : remote;
 }
 
-function bookingAllowed(ip, now = Date.now()) {
+// One home or phone line holds a whole IPv6 /64, so limits count the network.
+function visitorKey(address) {
+  const [, prefix, ip] = /^(mailin:)?(?:::ffff:(?=\d+\.))?(.*)$/is.exec(String(address));
+  if (net.isIPv6(ip) && !ip.includes('.')) {
+    const [head, tail] = ip.toLowerCase().split('%')[0].split('::');
+    const start = head ? head.split(':') : [];
+    const end = tail ? tail.split(':') : [];
+    const zeros = tail === undefined ? 0 : 8 - start.length - end.length;
+    const groups = [...start, ...Array(zeros).fill('0'), ...end].slice(0, 4);
+    return `${prefix || ''}${groups.map((g) => parseInt(g, 16).toString(16)).join(':')}::/64`;
+  }
+  return `${prefix || ''}${ip}`;
+}
+
+function bookingAllowed(address, now = Date.now()) {
+  const ip = visitorKey(address);
   const hits = (bookHits.get(ip) || []).filter((t) => now - t < BOOK_WINDOW_MS);
   if (hits.length >= BOOK_LIMIT) {
     bookHits.set(ip, hits);
@@ -169,6 +185,10 @@ export function parseRange(header, size) {
   return start < size ? { start, end } : null;
 }
 
+function oneLine(value) {
+  return String(value).replace(/\s+/g, ' ').trim();
+}
+
 function hostOnly(hostHeader) {
   if (!hostHeader) return '';
   return hostHeader.split(',')[0].trim().split(':')[0].toLowerCase();
@@ -212,24 +232,49 @@ function readBookings() {
   }
 }
 
+// Rewrites only the one booking's line, through a temporary file, so every
+// other line stays exactly as it was even if the write is interrupted.
 function updateBookingNotified(bookingId, notified) {
+  const tmp = `${BOOKINGS_JSONL}.${process.pid}.tmp`;
   try {
-    const list = readBookings();
     let changed = false;
-    const updated = list.map((b) => {
-      if (b && b.bookingId === bookingId) {
-        changed = true;
-        return { ...b, notified: Boolean(notified) };
-      }
-      return b;
-    });
+    const lines = fs
+      .readFileSync(BOOKINGS_JSONL, 'utf8')
+      .split('\n')
+      .map((line) => {
+        if (!line.includes(bookingId)) return line;
+        try {
+          const row = JSON.parse(line);
+          if (row.bookingId !== bookingId || row.notified === Boolean(notified)) return line;
+          changed = true;
+          return JSON.stringify({ ...row, notified: Boolean(notified) });
+        } catch {
+          return line;
+        }
+      });
     if (changed) {
-      fs.writeFileSync(BOOKINGS_JSONL, `${updated.map((b) => JSON.stringify(b)).join('\n')}\n`, 'utf8');
+      fs.writeFileSync(tmp, lines.join('\n'), 'utf8');
+      fs.renameSync(tmp, BOOKINGS_JSONL);
       bookingCache = { mtimeMs: -1, size: -1, list: [] };
     }
   } catch {
-    // keep going if file update fails
+    // The booking is already saved; only its notice mark is missing.
+    fs.rmSync(tmp, { force: true });
   }
+}
+
+// The booking is already saved, so the customer waits only a moment for the
+// owner's notice. A slower one carries on, and is marked when it is done.
+async function sendNotice(booking) {
+  const done = notifyBooking(booking, { logDir: BOOKINGS_DIR })
+    .catch(() => false)
+    .then((ok) => {
+      booking.notified = Boolean(ok);
+      updateBookingNotified(booking.bookingId, booking.notified);
+    });
+  let timer;
+  await Promise.race([done, new Promise((resolve) => (timer = setTimeout(resolve, 1500)))]);
+  clearTimeout(timer);
 }
 
 // Booking IDs the date app API emailed to the owner (app/booking_mail.py).
@@ -244,9 +289,8 @@ function readEmailedBookingIds() {
 
 function countUnnotifiedBookings() {
   const emailed = readEmailedBookingIds();
-  return readBookings().filter(
-    (b) => b && b.status !== 'CANCELLED' && b.notified !== true && !emailed.has(b.bookingId),
-  ).length;
+  return readBookings().filter((b) => b && b.status !== 'CANCELLED' && b.notified !== true && !emailed.has(b.bookingId))
+    .length;
 }
 
 function bookingCreatedDayInFlorida(booking) {
@@ -451,7 +495,8 @@ function validBookingDate(date) {
 }
 
 function extractPickupZip(rawZip, city, address) {
-  for (const src of [rawZip, city, address]) {
+  // A street address can start with a five-digit house number; that is no ZIP.
+  for (const src of [rawZip, city, String(address || '').replace(/^\s*\d+/, '')]) {
     const matches = String(src || '').match(/\b(\d{5})(?:-\d{4})?\b/g);
     if (matches && matches.length > 0) {
       return matches[matches.length - 1].slice(0, 5);
@@ -465,12 +510,16 @@ function sendJson(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
+function isInside(rootAbs, filePath) {
+  return filePath === rootAbs || filePath.startsWith(rootAbs + path.sep);
+}
+
 async function resolveFile(docRootAbs, urlPath) {
   let cleanPath = decodeURIComponent(urlPath.split('?')[0]);
   if (cleanPath === '/' || cleanPath === '') cleanPath = '/index.html';
 
   const requested = path.normalize(path.join(docRootAbs, cleanPath));
-  if (!requested.startsWith(docRootAbs)) {
+  if (!isInside(docRootAbs, requested)) {
     return null; // traversal attempt
   }
 
@@ -488,7 +537,7 @@ async function resolveFile(docRootAbs, urlPath) {
     const last = path.basename(cleanPath);
     if (!last.includes('.')) {
       const htmlCandidate = `${requested.replace(/[\\/]+$/, '')}.html`;
-      if (htmlCandidate.startsWith(docRootAbs)) {
+      if (isInside(docRootAbs, htmlCandidate)) {
         try {
           const htmlStat = await fsp.stat(htmlCandidate);
           if (htmlStat.isFile()) return htmlCandidate;
@@ -731,10 +780,7 @@ const server = http.createServer(async (req, res) => {
         }
       }
 
-      const field = (key, fallback = '', max = 500) =>
-        String(body[key] ?? fallback)
-          .trim()
-          .slice(0, max);
+      const field = (key, fallback = '', max = 500) => oneLine(body[key] ?? fallback).slice(0, max);
       const fullName = field('fullName', '', 120) || field('name', '', 120);
       const email = field('email', '', 200);
       const state = field('state', '', 60);
@@ -821,9 +867,7 @@ const server = http.createServer(async (req, res) => {
         // secondary inquiry file failure must never abort a saved booking
       }
 
-      const notified = await notifyBooking(booking, { logDir: BOOKINGS_DIR }).catch(() => false);
-      booking.notified = Boolean(notified);
-      updateBookingNotified(bookingId, booking.notified);
+      await sendNotice(booking);
       recordBooking(STATS_DIR);
 
       sendJson(res, 200, {
@@ -895,8 +939,9 @@ const server = http.createServer(async (req, res) => {
         }
         throw err;
       }
-      const field = (key, fallback = '', max = 500) =>
-        String(body[key] ?? fallback)
+      const field = (key, fallback = '', max = 500) => oneLine(body[key] ?? fallback).slice(0, max);
+      const longField = (key, max) =>
+        String(body[key] ?? '')
           .trim()
           .slice(0, max);
       const rawServiceType = field('serviceType', 'dropoff').toLowerCase();
@@ -910,15 +955,16 @@ const server = http.createServer(async (req, res) => {
       const email = field('email', '', 200);
       const date = field('date', '', 10);
       const slotCode = field('slotCode', '', 20);
-      const slotLabel = field('slotLabel', slotCode, 60);
+      const slotLabel =
+        (serviceType === 'pickup' ? PICKUP_SLOTS : DROPOFF_SLOTS).find((s) => s.code === slotCode)?.label || slotCode;
       const deviceCount = field('deviceCount', '1-5', 20);
-      const deviceList = field('deviceList', '', 2000);
+      const deviceList = longField('deviceList', 2000);
       const organization = field('organization', '', 200);
       const address = field('address', '', 200);
       const city = field('city', '', 100);
       const rawZip = field('zip', '', 10);
       const zip = serviceType === 'pickup' ? extractPickupZip(rawZip, city, address) || rawZip : rawZip;
-      const notes = field('notes', '', 2000);
+      const notes = longField('notes', 2000);
 
       if (!fullName || !phone || !date || !slotCode || !deviceList) {
         sendJson(res, 400, {
@@ -1033,9 +1079,7 @@ const server = http.createServer(async (req, res) => {
         // secondary inquiry file failure must never abort a saved booking
       }
 
-      const notified = await notifyBooking(booking, { logDir: BOOKINGS_DIR }).catch(() => false);
-      booking.notified = Boolean(notified);
-      updateBookingNotified(bookingId, booking.notified);
+      await sendNotice(booking);
       recordBooking(STATS_DIR);
 
       const googleCalendarUrl = buildGoogleCalendarUrl(booking);
@@ -1060,7 +1104,7 @@ const server = http.createServer(async (req, res) => {
 
     if (isBookingHost && urlPath === '/api/calendar.ics' && req.method === 'GET') {
       const id = String(parsedUrl.searchParams.get('id') || '').trim();
-      const found = /^OR-\d{8}-[0-9A-F]{4,16}$/.test(id)
+      const found = /^OR-\d{8}-[0-9A-F]{16}$/.test(id)
         ? readBookings().find((b) => b.bookingId === id && isScheduledSlotBooking(b))
         : null;
       if (!found) {
