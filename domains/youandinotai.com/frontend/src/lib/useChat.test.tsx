@@ -123,6 +123,49 @@ describe('useChat plain message protocol', () => {
     expect(result.current.messages.map(m => m.id)).toEqual(['live']);
   });
 
+  const row = (n: number) => ({
+    id: `m${n}`,
+    sender_id: 'user-b',
+    content: `message ${n}`,
+    created_at: new Date(Date.UTC(2026, 11, 29, 17, 0, n)).toISOString(),
+  });
+  const rows = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => row(from + i));
+
+  it('keeps older messages in place when the server sends only the newest', async () => {
+    vi.mocked(api.get).mockResolvedValue(rows(1, 50));
+    vi.mocked(api.post).mockResolvedValue({});
+    const { result } = renderHook(() => useChat('match-123'));
+    await waitFor(() => expect(result.current.connected).toBe(true));
+    vi.mocked(api.get).mockResolvedValue(rows(2, 51));
+    act(() =>
+      MockWebSocket.instances[0].onmessage?.({
+        data: JSON.stringify({ type: 'message', ...row(51) }),
+      })
+    );
+    await act(async () => result.current.sendMessage('hello'));
+    expect(result.current.messages.map(m => m.id)).toEqual(
+      rows(1, 51).map(m => m.id)
+    );
+  });
+
+  it('does not let a slow older answer undo a newer one', async () => {
+    vi.mocked(api.get).mockResolvedValue([]);
+    const { result } = renderHook(() => useChat('match-123'));
+    await waitFor(() => expect(result.current.connected).toBe(true));
+    let answer: (list: unknown[]) => void = () => {};
+    vi.mocked(api.get)
+      .mockReturnValueOnce(new Promise(r => (answer = r)) as never)
+      .mockResolvedValueOnce([row(1)]);
+    await act(async () => {
+      const slow = result.current.loadHistory('match-123');
+      await result.current.loadHistory('match-123');
+      answer([]);
+      await slow;
+    });
+    expect(result.current.messages.map(m => m.id)).toEqual(['m1']);
+  });
+
   it('ignores an answer for a chat that was already left', async () => {
     let answer: (rows: unknown[]) => void = () => {};
     vi.mocked(api.get).mockReturnValueOnce(

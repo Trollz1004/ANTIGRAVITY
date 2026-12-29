@@ -61,9 +61,15 @@ function parseFrontMatter(raw: string): {
   return { meta, body: raw.slice(match[0].length) };
 }
 
-// The closing lines that name the site (sign up, who it is for) are the same
-// on many posts on purpose. Everything else has to be written for its own post.
+// The closing lines (the sign-up link, who the site is for) are the same on many
+// posts on purpose. Everything else has to be written for its own post.
 const NAMES_THE_SITE = /youandinotai|bot-shield badge/i;
+const isClosingLine = (block: string) =>
+  NAMES_THE_SITE.test(block) &&
+  (block.includes('](') ||
+    /^(youandinotai is for adults|members get the bot-shield badge|on youandinotai, members (carry|can earn) )/i.test(
+      block
+    ));
 
 // "ReportFraud.ftc.gov" is the name people know that agency's site by.
 const AGENCY_SITE_NAME = /^[a-z0-9]+(?:\.[a-z0-9]+)*\.gov$/i;
@@ -165,7 +171,7 @@ describe('blog posts front matter and three new guides', () => {
       ).toBeGreaterThanOrEqual(4);
 
       for (const block of blocks) {
-        if (NAMES_THE_SITE.test(block)) continue;
+        if (isClosingLine(block)) continue;
         const normalized = block.replace(/\s+/g, ' ').trim().toLowerCase();
         expect(
           seenParagraphs.has(normalized),

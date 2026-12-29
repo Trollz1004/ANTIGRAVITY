@@ -63,6 +63,8 @@ export function useChat(matchId: string | null) {
   const mountedRef = useRef(true);
   const openChat = useRef<string | null>(null);
   const liveIds = useRef(new Set<string>());
+  const asked = useRef(0);
+  const shown = useRef(0);
 
   // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -74,6 +76,7 @@ export function useChat(matchId: string | null) {
   }, []);
 
   const loadHistory = useCallback(async (id: string) => {
+    const turn = ++asked.current;
     try {
       const history = await api.get<
         Array<{
@@ -85,6 +88,8 @@ export function useChat(matchId: string | null) {
       >(`/messages/${id}`);
 
       if (openChat.current !== id) return; // The person has moved on.
+      if (turn < shown.current) return; // A newer answer is already shown.
+      shown.current = turn;
 
       const decoded: ChatMessage[] = history.map(m => ({
         ...m,
@@ -92,16 +97,27 @@ export function useChat(matchId: string | null) {
         encrypted: false,
       }));
 
-      // A live message can arrive while this answer is on its way. Keep it.
+      // The answer holds the newest messages only. Keep the older ones already
+      // shown, and any live message that arrived while it was on its way.
       const known = new Set(decoded.map(m => m.id));
-      setMessages(prev => [
-        ...decoded,
-        ...prev.filter(m => !known.has(m.id) && liveIds.current.has(m.id)),
-      ]);
+      const start = decoded.length
+        ? Date.parse(decoded[0].created_at)
+        : -Infinity;
+      setMessages(prev => {
+        const rest = prev.filter(m => !known.has(m.id));
+        const isOlder = (m: ChatMessage) => Date.parse(m.created_at) < start;
+        return [
+          ...rest.filter(isOlder),
+          ...decoded,
+          ...rest.filter(m => !isOlder(m) && liveIds.current.has(m.id)),
+        ];
+      });
       setHistoryFailed(false);
     } catch {
       // New messages still stream in; the page says the older ones are missing.
-      if (openChat.current === id) setHistoryFailed(true);
+      if (openChat.current === id && turn > shown.current) {
+        setHistoryFailed(true);
+      }
     }
   }, []);
 
