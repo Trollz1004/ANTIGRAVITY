@@ -350,13 +350,13 @@
                   </button>
                 </div>
               </div>
-              <div class="date-strip" id="date-strip" role="listbox" aria-label="Available dates" tabindex="-1"></div>
+              <div class="date-strip" id="date-strip" role="group" aria-label="Available dates" tabindex="-1"></div>
 
               <div class="calendar-grid-label">
                 <span id="slot-heading-text">2. Select a 30-Minute Sorrento Drop-Off Window</span>
                 <span id="selected-slot-display" style="color: var(--accent); font-size: 1rem"></span>
               </div>
-              <div class="slot-strip" id="slot-strip" role="listbox" aria-label="Available time windows"></div>
+              <div class="slot-strip" id="slot-strip" role="group" aria-label="Available time windows"></div>
 
               <div class="calendar-grid-label">
                 <span>3. Your Contact &amp; Electronics Details</span>
@@ -458,6 +458,7 @@
 
               <div
                 id="booking-error"
+                role="alert"
                 style="display: none; margin-top: 14px; color: #ffd21e; font-weight: 700; font-size: 1rem"
               ></div>
 
@@ -1099,7 +1100,7 @@
 
             <h2>Coverage &amp; Hours at a Glance</h2>
             <p>
-              The basics of Sorrento drop-off, Central Florida pickup and mail-in.
+              The basics of Sorrento drop-off and Central Florida pickup.
             </p>
 
             <div class="telemetry-meters-grid" id="telemetry-meters-grid">
@@ -1138,13 +1139,13 @@
 
               <div class="telemetry-meter-card">
                 <div class="telemetry-meter-top">
-                  <span class="telemetry-meter-num" data-count-target="3">3</span>
+                  <span class="telemetry-meter-num" data-count-target="2">2</span>
                   <span class="telemetry-meter-unit">WAYS TO HAND OFF</span>
                 </div>
                 <div class="telemetry-meter-bar">
                   <div class="telemetry-meter-fill" data-meter-fill="1"></div>
                 </div>
-                <p class="telemetry-meter-caption">Sorrento drop-off, Central Florida pickup, or US mail-in for small devices.</p>
+                <p class="telemetry-meter-caption">Drop-off in Sorrento, or pickup in Central Florida.</p>
               </div>
             </div>
 
@@ -1354,14 +1355,6 @@
                 "@type": "Service",
                 "name": "Free Electronics Pickup",
                 "description": "Schedule a free pickup of old electronics across Lake, Orange, and Seminole Counties in Central Florida."
-              }
-            },
-            {
-              "@type": "Offer",
-              "itemOffered": {
-                "@type": "Service",
-                "name": "US Mail-In Electronics Recycling",
-                "description": "Mail in phones, tablets, laptops and small electronics from anywhere in the United States. The sender pays the postage."
               }
             }
           ]
@@ -1667,7 +1660,7 @@
             }
 
             let flightT = 0; // 0 = settled, >0 = entering mid-flight, <0 = exiting
-            if (isScheduler) {
+            if (isScheduler || rect.height > vh * 0.7) {
               if (rect.top > vh * 0.58) {
                 flightT = Math.min(Math.max((rect.top - vh * 0.58) / (vh * 0.36), 0), 1);
               } else if (rect.bottom < vh * 0.36) {
@@ -2461,7 +2454,7 @@
         function isSlotElapsed(dateIso, slotCode, nowInput) {
           if (!dateIso || !slotCode) return false;
           const ny = getNewYorkNowParts(nowInput);
-          const todayIso = (upcomingDays && upcomingDays[0] && upcomingDays[0].iso) || ny.iso;
+          const todayIso = ny.iso;
           if (dateIso < todayIso) return true;
           if (dateIso > todayIso) return false;
           const m = String(slotCode).match(/^(\d{2}):(\d{2})\s*-\s*(\d{2}):(\d{2})$/);
@@ -2500,6 +2493,7 @@
           'bf-devices'
         ];
         let restoringDraft = true;
+        let submitting = false;
 
         function isSlotTaken(code) {
           return bookedSlots.some(function (b) {
@@ -2508,7 +2502,7 @@
         }
 
         function extractPickupZip(cityText, addressText, explicitZip) {
-          const sources = [explicitZip || '', cityText || '', addressText || ''];
+          const sources = [explicitZip || '', cityText || '', String(addressText || '').replace(/^\s*\d+/, '')];
           for (let i = 0; i < sources.length; i++) {
             const matches = String(sources[i]).match(/\b(\d{5})(?:-\d{4})?\b/g);
             if (matches && matches.length > 0) {
@@ -2556,7 +2550,7 @@
                 if (el) el.value = draft[id];
               }
             });
-            if (draft.serviceType === 'pickup' || draft.serviceType === 'dropoff') {
+            if (!initialService && (draft.serviceType === 'pickup' || draft.serviceType === 'dropoff')) {
               setServiceType(draft.serviceType);
             }
             updateFieldHelp();
@@ -2629,13 +2623,26 @@
           selectionSummary.textContent = 'Selected: ' + serviceName + ' · ' + dayText + ' · ' + slotText;
         }
 
+        // Rebuilding a strip removes the button in use, so hand focus to its replacement.
+        function keepFocus(strip, hadFocus) {
+          if (!hadFocus || typeof strip.querySelector !== 'function') return;
+          const chosen = strip.querySelector('.selected');
+          if (chosen) chosen.focus();
+        }
+
+        function holdsFocus(strip) {
+          return typeof strip.contains === 'function' && strip.contains(document.activeElement);
+        }
+
         function renderDates() {
+          const hadFocus = holdsFocus(dateStrip);
           dateStrip.innerHTML = '';
           const visibleDays = upcomingDays.slice(datePageOffset, datePageOffset + 7);
           visibleDays.forEach(function (d) {
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'date-pill' + (d.iso === selectedDate ? ' selected' : '');
+            btn.setAttribute('aria-pressed', String(d.iso === selectedDate));
             btn.innerHTML = '<span class="dow">' + d.dow + '</span><span class="dom">' + d.dom + '</span>';
             btn.addEventListener('click', function () {
               userPickedDate = true;
@@ -2648,6 +2655,7 @@
             });
             dateStrip.appendChild(btn);
           });
+          keepFocus(dateStrip, hadFocus);
           if (datePageToggleLabel) {
             datePageToggleLabel.textContent = datePageOffset === 0 ? 'Next 7 Days' : 'First 7 Days';
           }
@@ -2709,6 +2717,7 @@
             selectedSlotCode = preferred ? preferred.code : '';
             selectedSlotLabel = preferred ? preferred.label : '';
           }
+          const hadFocus = holdsFocus(slotStrip);
           slotStrip.innerHTML = '';
           const openSlots = slots.filter(function (s) {
             return !isSlotUnavailable(s.code);
@@ -2739,6 +2748,7 @@
             btn.type = 'button';
             btn.disabled = isUnavailable;
             btn.className = 'slot-btn' + (s.code === selectedSlotCode && !isUnavailable ? ' selected' : '');
+            btn.setAttribute('aria-pressed', String(s.code === selectedSlotCode && !isUnavailable));
             btn.textContent = isTaken ? s.label + ' (Booked)' : isElapsed ? s.label + ' (Passed)' : s.label;
             btn.addEventListener('click', function () {
               if (isUnavailable) return;
@@ -2752,12 +2762,13 @@
             });
             slotStrip.appendChild(btn);
           });
+          keepFocus(slotStrip, hadFocus);
           slotCodeInput.value = selectedSlotCode;
           slotLabelInput.value = selectedSlotLabel;
           selectedSlotDisplay.textContent = selectedSlotCode
             ? selectedSlotLabel
             : 'No windows left on this day — choose another date';
-          submitBtn.disabled = !selectedSlotCode;
+          submitBtn.disabled = submitting || !selectedSlotCode;
           updateSelectionSummary();
         }
 
@@ -2784,6 +2795,13 @@
           saveDraft();
         }
 
+        function serviceTypeFromHash() {
+          const hash = String(window.location.hash || '').toLowerCase();
+          if (hash.includes('pickup')) return 'pickup';
+          if (hash.includes('dropoff') || hash.includes('drop-off')) return 'dropoff';
+          return null;
+        }
+
         function serviceTypeFromLocation() {
           const searchParams = new URLSearchParams(window.location.search || '');
           const fromQuery = (
@@ -2794,10 +2812,7 @@
           ).toLowerCase();
           if (fromQuery === 'pickup') return 'pickup';
           if (fromQuery === 'dropoff' || fromQuery === 'drop-off') return 'dropoff';
-          const hash = String(window.location.hash || '').toLowerCase();
-          if (hash.includes('pickup')) return 'pickup';
-          if (hash.includes('dropoff') || hash.includes('drop-off')) return 'dropoff';
-          return null;
+          return serviceTypeFromHash();
         }
 
         tabDropoff.addEventListener('click', function () {
@@ -2890,8 +2905,17 @@
         if (wipeSelect) wipeSelect.addEventListener('change', updateFieldHelp);
         if (typeof window.addEventListener === 'function') {
           window.addEventListener('hashchange', function () {
-            const nextService = serviceTypeFromLocation();
+            const nextService = serviceTypeFromHash();
             if (nextService) setServiceType(nextService);
+          });
+        }
+
+        // A tab left open overnight still shows yesterday's days until it reloads them.
+        if (typeof document.addEventListener === 'function') {
+          document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && upcomingDays[0] && upcomingDays[0].iso !== getNewYorkNowParts().iso) {
+              loadBookingConfig();
+            }
           });
         }
 
@@ -2924,6 +2948,7 @@
               }
             }
             document.getElementById('booking-confirm-box').style.display = 'none';
+            form.style.display = '';
             renderSlots();
             document.getElementById('date-strip').focus();
           });
@@ -2984,6 +3009,7 @@
             return;
           }
 
+          submitting = true;
           submitBtn.disabled = true;
           if (submitBtnLabel) submitBtnLabel.textContent = 'Scheduling...';
 
@@ -3013,6 +3039,7 @@
             .then(function (outcome) {
               const status = outcome.status;
               const res = outcome.res;
+              submitting = false;
               submitBtn.disabled = false;
               if (submitBtnLabel) {
                 submitBtnLabel.textContent = 'Confirm Appointment';
@@ -3021,7 +3048,7 @@
                 errBox.textContent =
                   (res && res.error) || 'Could not complete booking. Please call or text (321) 396-2008.';
                 errBox.style.display = 'block';
-                if (status === 409 || (res && /just booked/i.test(String(res.error || '')))) {
+                if (status === 409 || status === 400 || (res && /just booked/i.test(String(res.error || '')))) {
                   loadBookingConfig();
                 }
                 return;
@@ -3044,10 +3071,12 @@
               confirmGcalBtn.href = res.googleCalendarUrl;
               confirmIcsBtn.href = res.icsUrl;
               confirmSmsBtn.href = res.smsUrl;
+              form.style.display = 'none';
               confirmBox.style.display = 'block';
               confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             })
             .catch(function () {
+              submitting = false;
               submitBtn.disabled = false;
               if (submitBtnLabel) {
                 submitBtnLabel.textContent = 'Confirm Appointment';
