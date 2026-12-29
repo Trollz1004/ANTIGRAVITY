@@ -134,4 +134,19 @@ describe('Creators page (/creators)', () => {
       screen.getByText(/I earn money when you sign up through this link/i)
     ).toBeTruthy();
   });
+
+  it('lets a creator claim the name by email so payouts have an owner', () => {
+    renderPage();
+    expect(screen.queryByRole('link', { name: /claim this name/i })).toBeNull();
+    fireEvent.change(screen.getByLabelText(/your name/i), {
+      target: { value: 'maya-rose' },
+    });
+    const href = screen
+      .getByRole('link', { name: /claim this name/i })
+      .getAttribute('href');
+    expect(href).toMatch(/^mailto:contact@youandinotai\.com\?subject=/);
+    expect(decodeURIComponent(href || '')).toContain(
+      'https://youandinotai.com/c/maya-rose'
+    );
+  });
 });

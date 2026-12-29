@@ -4,6 +4,15 @@ import { buildCreatorLink, drawQr, toShortName } from '../../lib/creatorLink';
 
 const DISCLOSURE_LINE = 'I earn money when you sign up through this link.';
 
+/** Opens the creator's own mail app, so we learn who is behind a short name. */
+function buildClaimEmail(url: string) {
+  const subject = encodeURIComponent('Creator link: ' + url);
+  const body = encodeURIComponent(
+    `Hi, this is my creator link: ${url}\n\nPlease tie it to this email address.`
+  );
+  return `mailto:contact@youandinotai.com?subject=${subject}&body=${body}`;
+}
+
 /**
  * Public page: anyone types a short name and gets their link and QR code.
  * Uses the same generator as public/affiliate-links.html (see lib/creatorLink).
@@ -88,6 +97,10 @@ export function Creators() {
             A member is counted for you when they sign up on the same phone or
             computer where they opened your link.
           </li>
+          <li>
+            Email us your name before you post. That is how we know who to pay.
+            If two people want one name, the first email gets it.
+          </li>
           <li>Payouts are sent by the founder.</li>
           <li>
             Say clearly in your posts that you earn from sign-ups. You can copy
@@ -161,6 +174,12 @@ export function Creators() {
                   {copied ? 'Copied' : ''}
                 </span>
               </div>
+              <a
+                href={buildClaimEmail(url)}
+                className="ds-btn-ghost mt-4 inline-flex min-h-[52px] items-center"
+              >
+                Email us to claim this name
+              </a>
               <canvas
                 ref={canvasRef}
                 width={240}
