@@ -8,8 +8,8 @@ import pytest
 
 from app.config import get_settings
 from app.main import app
-from app.routers import shop
 from app.rate_limit_redis import reset_test_rate_limits
+from app.routers import shop
 from tests.fake_square import FakeSquare
 
 SQUARE = "http://fake-square.test"
