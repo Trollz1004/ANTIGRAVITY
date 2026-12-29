@@ -11,10 +11,13 @@ def shown(text: object, home: Path | str | None = None) -> str:
     starting with %USERPROFILE%. It also catches paths written with doubled or forward slashes."""
     out = str(text)
     home = home or os.environ.get("YNT_HOME")
-    swaps = [(str(home), re.split(r"[\\/]+", str(home).rstrip("\\/"))[-1])] if home else []
     user = os.environ.get("USERPROFILE") or os.environ.get("HOME")
-    if user:
-        swaps.append((user, "%USERPROFILE%"))
+    swaps = [(user, "%USERPROFILE%")] if user else []
+    if home:
+        parts = [re.split(r"[\\/]+", str(p).rstrip("\\/").lower()) for p in (home, user or "")]
+        # The longer path goes first: a show folder that is, or holds, the user folder must not hide it.
+        first = 0 if parts[1][:len(parts[0])] != parts[0] else len(swaps)
+        swaps.insert(first, (str(home), re.split(r"[\\/]+", str(home).rstrip("\\/"))[-1]))
     for path, name in swaps:
         parts = [re.escape(p) for p in re.split(r"[\\/]+", path.rstrip("\\/"))]
         if len([p for p in parts if p]) > 1:        # never a bare drive or the root

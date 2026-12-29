@@ -16,11 +16,12 @@ from urllib.parse import urlparse
 
 from . import __version__
 from . import hooks as hk
-from .script import (MAX_SECONDS, build_description, build_title, draft_template,
+from .script import (MAX_SECONDS, build_description, build_title, days_text, draft_template,
                      fixed_seconds, gate_public_text, gate_script, load_script, next_speed, segments_of,
                      total_words)
 from .edition import BUYER
 from .paths import shown
+from .sources import remember, used_before
 from .show import SHOW as CONFIG
 from .text import load_guard_regex
 
@@ -58,10 +59,6 @@ def setup_logging(log_path: Path) -> None:
         sh = logging.StreamHandler(sys.stderr)
         sh.setFormatter(_PlainFormatter(datefmt="%H:%M:%S"))
         log.addHandler(sh)
-
-
-def _date_text(d: date) -> str:
-    return f"{d.strftime('%A')}, {d.strftime('%B')} {d.day}, {d.year}"
 
 
 def _write(path: Path, text: str) -> None:
@@ -104,9 +101,9 @@ def _segments(sentences, spans, duration, fonts, stories, labels, story_day):
         k = sentences[g[0]]["story"]
         start, end = bounds[gi], bounds[gi + 1]
         if k == 0 and gi == 0:
-            els = list_card(fonts, _date_text(story_day), CONFIG.heading, labels, None)
+            els = list_card(fonts, days_text(story_day), CONFIG.heading, labels, None)
             if max(e.y + e.image.height for e in els) > CAP_TOP - 30:
-                els = list_card(fonts, _date_text(story_day), None, labels, None)
+                els = list_card(fonts, days_text(story_day), None, labels, None)
             segs.append(Segment("intro", start, end, els))
         elif k == 0:
             names = list(dict.fromkeys(st["source"] for st in stories))
@@ -186,17 +183,22 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log
         hand = load_script(script_file) if script_file else None
         # Five checked stories: the drafters use three, and the plain template has spares when a
         # story's headline or summary is one it may not read.
+        found: list[dict] = []
         checked, rejected = hk.gather(story_day, need=5, banned_re=guard, log=log.info,
+                                      used=used_before(home, run_day), report=found,
                                       wanted_urls=hand["story_urls"] if hand else None)
         sources = [{k: r.get(k) for k in ("source", "title", "url", "published", "page_title", "page_dates",
                                           "checked", "checks", "notes")} for r in checked + rejected]
         _write(out / "sources.json", json.dumps(sources, indent=2))
+        said = "\n".join(f"- {r['source']}: {r['line']}" for r in found)
+        _write(out / "sources.txt", f"Where the stories came from, {days_text(story_day)}\n{said}\n")
         _write(work / "hooks-full.json", json.dumps(checked, indent=2))
         if hand and rejected:
             raise StepFailed(step, "a hand-picked story failed its source check: "
                              + "; ".join(f"{r['title']} ({', '.join(k for k, v in r['checks'].items() if not v)})" for r in rejected))
         if len(checked) < 2:
-            raise StepFailed(step, f"only {len(checked)} stories dated {story_day} passed the source check")
+            raise StepFailed(step, f"it needs two good stories from {days_text(story_day)} and found "
+                             f"{['none', 'one'][len(checked)]}. What each source said:\n{said}")
         stories = checked
 
         step = "script"
@@ -278,7 +280,8 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log
         from .render import FPS, Fonts, Scene, cover, encode, thumbnail
         fonts = Fonts(home / "assets" / "fonts")
         segs = _segments(sentences, spans, duration, fonts, stories, labels, story_day)
-        short_date = f"{story_day.strftime('%b')} {story_day.day}, {story_day.year}"
+        short_date = days_text(story_day, month="%b") if CONFIG.days > 1 else (
+            f"{story_day.strftime('%b')} {story_day.day}, {story_day.year}")
         scene = Scene(fonts, segs, cues, duration, short_date)
         video = out / f"{SHOW_FILE}-{run_day.isoformat()}.mp4"
         t_render = time.time()
@@ -286,8 +289,8 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log
                progress=lambda i, n: log.info("render: frame %d of %d", i, n))
         log.info("render: %d frames in %.0f s, fonts %s", scene.frame_count(), time.time() - t_render,
                  ", ".join(sorted(fonts.used)))
-        cover(fonts, _date_text(story_day), labels, out / "cover.png", header_date=short_date)
-        thumbnail(fonts, _date_text(story_day), script.get("thumb_text") or labels[0], len(stories) - 1,
+        cover(fonts, days_text(story_day), labels, out / "cover.png", header_date=short_date)
+        thumbnail(fonts, days_text(story_day), script.get("thumb_text") or labels[0], len(stories) - 1,
                   out / "thumbnail.png")
 
         step = "title and description"
@@ -324,7 +327,10 @@ def run(home: Path, run_day: date, story_day: date, guard_file: Path | None, log
             raise StepFailed(step, "; ".join(problems))
         _write(out / "READY.txt",
                f"Ready to watch: {video.name} ({info['duration']:.1f} s, {info['width']}x{info['height']}), "
-               f"stories from {_date_text(story_day)}. Checks passed. Nothing was uploaded: you post it yourself.\n")
+               f"stories from {days_text(story_day)}. Checks passed. Nothing was uploaded: you post it yourself.\n"
+               + "".join(f"Look at this source: {r['source']}: {r['line']}\n" for r in found if not r["ok"]))
+        if out_dir is None:
+            remember(home, run_day, [st["url"] for st in stories])
         log.info("READY: %s (%.1f s, %.1f LUFS, transcript differs by %.1f%%) in %.0f s", video,
                  info["duration"], loud["integrated_lufs"], (wer or 0) * 100, time.time() - t0)
         return 0

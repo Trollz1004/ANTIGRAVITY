@@ -6,10 +6,10 @@ Setup takes about 10 minutes and about 3 GB of space. You copy and paste each st
 
 ## Know this first
 
-- It needs two good stories from the day before. If it can't find two, it makes no video that day and tells you why.
-- **NASA news alone usually isn't enough on weekends and holidays.** Add more feeds if you want a video every day.
+- It needs two good stories. If it can't find two, it makes no video that day and tells you what each source said. It never makes a story up.
+- **NASA news alone usually isn't enough on weekends and holidays.** Add more sources, or let it look back a few days. "Pick your sources" below shows how.
 - It skips stories about violence, death, health and elections. It also skips stories about children, schools, hospitals and charity.
-- Use only feeds you own or have permission to use.
+- Use only sources you own or have permission to use.
 - It works best with your own news. YouTube says a channel that only reads out other people's feeds can't earn money there. `LICENSE.txt` has the link.
 
 ## 1. Unpack it
@@ -56,7 +56,38 @@ Say yes to making a new file. Paste this in, change it to yours, and save:
 
 - The name must fit on two lines of 15 letters.
 - NASA's feed is a good first test. To add your own site, put a comma after the NASA line and add another line like it.
-- `"permission": true` is you saying that you read that site's terms and they allow this. A feed without it stops the run.
+- `"permission": true` is you saying that you read that site's terms and they allow this. A source without it stops the run.
+
+### Pick your sources
+
+You can have as many as you want in one show. Give each one a name and an address that starts with `https://`. The program works out what kind it is:
+
+- **Your own website.** Give the address of its front page or blog. If the site has a news feed, the program finds it.
+- **Any news feed.** RSS and Atom both work.
+- **A data service (an API) that answers in JSON and needs no key.** Most WordPress sites have one at `/wp-json/wp/v2/posts`.
+
+This show has two sources and looks back seven days:
+
+```json
+{"name": "Lake County Minute",
+ "days": 7,
+ "feeds": [
+   {"name": "NASA", "url": "https://www.nasa.gov/news-release/feed/", "permission": true},
+   {"name": "NASA Science", "url": "https://science.nasa.gov/wp-json/wp/v2/posts", "permission": true}
+ ]}
+```
+
+- `"days"` can be 1 to 7. Leave it out and the show uses only the day before. With more days the video says "from the last seven days". A story is never used in two videos.
+- Every story needs a headline, a link to its own page, a date and at least one full sentence.
+- If a data service uses names the program doesn't know, it tells you the names it found. Then you say which is which:
+
+```json
+{"name": "Lake County Minute",
+ "feeds": [
+   {"name": "My Service", "url": "https://example.com/api/stories", "permission": true,
+    "fields": {"list": "data.rows", "title": "head", "link": "page", "date": "day", "summary": "words"}}
+ ]}
+```
 
 ## 4. Make a video
 
@@ -69,6 +100,7 @@ It shows each step as it works. It took 3 minutes on our test PC. At the end it 
 
 - `READY.txt` in that folder means the video passed its checks. Watch and listen to it before you post it.
 - `FAILED.txt` means there is no video today. It says why in plain words.
+- `sources.txt` says what came from each source. If one is down or has moved, it says so, and the others still count.
 
 When you post it, tell the site that the voice is made by a computer, if it asks.
 

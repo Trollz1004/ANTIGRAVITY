@@ -50,6 +50,10 @@ The audio is normalised to about -14 LUFS, with true peaks kept below -1 dBTP. A
 
 Run any of the three setup or registration scripts without `-Apply` to check inputs and print its plan without changing the machine.
 
+## Sources in a show of your own
+
+A `show.json` can name several sources. `ynt/sources.py` looks at what each address answers with: an RSS or Atom feed, a JSON data service, or a web page whose own feed it then reads (same site only). `"fields"` names a service's own fields when the usual names don't fit. `"days"` (1 to 7) says how many days of stories to use. Links used in a finished video go into `used-stories.txt` and are not used on another day. `sources.txt` in each day's folder says what came from each source, and a source that fails never stops the others. Our own show runs on the same code with its built-in list, which still has only NASA cleared.
+
 ## Setting up the studio
 
 Run `setup_studio.ps1 -Apply` once on STUDIO-4070TI. It builds a Python 3.12 venv (with the `py` launcher when it has 3.12, otherwise the per-user Python 3.12 under `%LOCALAPPDATA%\Programs\Python\Python312`) with the packages in `requirements.txt` (the exact set that made the first episode is in `requirements.lock.txt`), downloads the Kokoro model files (pinned by SHA-256), the faster-whisper small.en model and the two fonts. Everything is free and open source; no account or key is involved.

@@ -82,6 +82,9 @@ class ShowTests(unittest.TestCase):
         guide = (HERE / "START-HERE.md").read_text(encoding="utf-8")
         example = guide.split("```json")[1].split("```")[0]
         self.assertEqual(show.parse(json.loads(example)).feeds, [("NASA", "https://www.nasa.gov/news-release/feed/")])
+        for more in guide.split("```json")[2:]:
+            got = show.parse(json.loads(more.split("```")[0]))
+            self.assertTrue(got.feeds)
 
 
 if __name__ == "__main__":

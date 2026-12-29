@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import math
 import re
-from datetime import date
+from datetime import date, timedelta
 from itertools import combinations
 from pathlib import Path
 
@@ -107,8 +107,21 @@ def count_word(n: int) -> str:
     return NUMBER_NAMES.get(n, str(n))
 
 
+def days_text(story_day: date, days: int = CONFIG.days, month: str = "%B") -> str:
+    """The show's days as they are written: 'Monday, December 28, 2026' or 'December 22 to 28, 2026'."""
+    end = f"{story_day.strftime(month)} {story_day.day}, {story_day.year}"
+    if days == 1:
+        return f"{story_day.strftime('%A')}, {end}"
+    first = story_day - timedelta(days=days - 1)
+    start = f"{first.strftime(month)} {first.day}"
+    if first.year != story_day.year:
+        return f"{start}, {first.year} to {end}"
+    return f"{start} to {end}" if first.month != story_day.month else f"{start} to {story_day.day}, {story_day.year}"
+
+
 def intro_line(n: int, story_day: date) -> str:
-    return f"This is {SHOW}. Here are {count_word(n)} stories from {spoken_date(story_day)}."
+    when = spoken_date(story_day) if CONFIG.days == 1 else f"the last {count_word(CONFIG.days)} days"
+    return f"This is {SHOW}. Here are {count_word(n)} stories from {when}."
 
 
 # No promise of a next episode: there is none on weekends and holidays.
@@ -323,7 +336,10 @@ def draft_template(stories: list[dict], story_day: date, guard_re=None) -> dict 
     # item such as a monthly puzzle never pushes out a release.
     picked.sort(key=lambda p: -min(len(p["leads"]), 3))
     for count in (3, 2):
-        for combo in list(combinations(range(len(picked)), count))[:20]:
+        # A show with several sources should sound like it: sets from more sources are tried first.
+        sets = sorted(combinations(range(len(picked)), count),
+                      key=lambda c: -len({picked[i]["story"].get("source") for i in c}))
+        for combo in sets[:20]:
             use = [picked[i] for i in combo]
             draft = _fit(use, story_day)
             if draft and not gate_script(draft, [p["story"] for p in use], story_day, guard_re):
@@ -449,7 +465,7 @@ def gate_script(script: dict, stories: list[dict], story_day: date, guard_re) ->
     if order != [0] + list(range(1, n + 1)) + [0]:
         problems.append(f"the stories must come once each, in order, between the opening and closing lines (got {order})")
     own_lines = show_lines(n, story_day)
-    allowed_show_numbers = {str(story_day.day), str(story_day.year), str(n)}
+    allowed_show_numbers = {str(story_day.day), str(story_day.year), str(n), str(CONFIG.days)}
     for s in sents:
         k, t = s["story"], s["text"]
         if not isinstance(k, int) or not 0 <= k <= n:
@@ -531,7 +547,7 @@ def narration_lines(voice_name: str | None) -> list[str]:
 def build_description(script: dict, stories: list[dict], story_day: date, voice_name: str | None = None) -> str:
     n = len(stories)
     lines = [
-        f"{SHOW} for {story_day.strftime('%A')}, {story_day.strftime('%B')} {story_day.day}, {story_day.year}: "
+        f"{SHOW} for {days_text(story_day)}: "
         f"{count_word(n)} stories, each checked against its own page before it was voiced.",
         "",
     ]
