@@ -11,7 +11,7 @@ describe('lib/screenshot-health.mjs — targets', () => {
     const t = loadTargets(DEFAULT_TARGETS_PATH)
     const ids = t.map((x) => x.id)
     for (const id of ['jarvis', 'domains-server', 'dashboard-aidoesitall', 'youandinotai', 'untilnokidinneed', 'untilnokidinneed-dao', 'dream-online-net', 'onlinerecycle-net']) expect(ids).toContain(id)
-    // ai-solutions.store is retired (2026-12-28): a dead domain must not be watched as if it were live.
+    // The old store domain is retired (2026-12-28): do not watch it as if it were live.
     expect(ids).not.toContain('ai-solutions-store')
     for (const x of t) { expect(x.id).toMatch(/^[a-z0-9-]+$/); expect(x.url).toMatch(/^https?:\/\//); expect(typeof x.identity).toBe('string') }
     expect(t.find((x) => x.id === 'dashboard-aidoesitall').access).toBe(true)
