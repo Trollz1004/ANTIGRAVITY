@@ -67,7 +67,7 @@ class SecretRotator:
         """
         if not self.apply_changes:
             logger.info(
-                f"[Dry-run] Would update '{secret_name}' in config file."
+                "[Dry-run] Would update this setting in the config file."
             )
             self.manager._log_audit(
                 secret_name,
@@ -122,7 +122,7 @@ class SecretRotator:
 
         # For the purpose of this script, we'll simulate the update for the audit log.
         logger.warning(
-            f"  [MANUAL ACTION REQUIRED/IMPROVEMENT] Automatic config file update for '{secret_name}' not fully implemented within this script due to complexity of dynamic string replacement in Python code. New value generated (not shown). Please manually update {self.config_file_path}."
+            f"  [MANUAL ACTION REQUIRED/IMPROVEMENT] Automatic config file update not fully implemented within this script due to complexity of dynamic string replacement in Python code. New value generated (not shown). Please manually update {self.config_file_path}."
         )
         self.manager._log_audit(
             secret_name,
@@ -157,7 +157,7 @@ class SecretRotator:
             "current_jwt_secret_placeholder"  # This needs to be dynamically extracted
         )
 
-        logger.info(f"New JWT Secret for '{secret_name}' generated (not shown)")
+        logger.info("New JWT Secret generated (not shown)")
         self.secrets_to_rotate.append(
             {
                 "name": secret_name,
@@ -273,7 +273,7 @@ class SecretRotator:
                     continue
 
             new_key = generate_webhook_key()
-            logger.info(f"New Webhook Signature Key for '{secret_name}' generated (not shown)")
+            logger.info("New Webhook Signature Key generated (not shown)")
             logger.info(
                 "This key must be updated in the Square Developer Dashboard for the respective webhook, and then in your environment configuration (.env file or deployment system)."
             )
@@ -326,7 +326,7 @@ class SecretRotator:
                 logger.info(
                     f"Generated new key for '{secret_name}'. This key must be updated in the respective provider's dashboard/console, and then in your environment configuration (.env file or deployment system)."
                 )
-                logger.info(f"New Key for '{secret_name}' generated (not shown)")
+                logger.info("New Key generated (not shown)")
                 self.secrets_to_rotate.append(
                     {
                         "name": secret_name,
