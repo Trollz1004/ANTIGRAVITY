@@ -8,6 +8,9 @@ on:
     paths:
       - 'ops/t5500/**'
       - 'ops/fleet/**'
+      - 'domains/youandinotai.com/frontend/server.ts'
+      - 'domains/youandinotai.com/frontend/server.socket.test.mjs'
+      - 'domains/youandinotai.com/frontend/package*.json'
       - '.github/workflows/t5500-updater.yml'
 
 permissions:
@@ -25,6 +28,8 @@ jobs:
             run: powershell -NoProfile -ExecutionPolicy Bypass -File ops\t5500\test-frontend-staleness.ps1
           - part: hourly updater
             run: node --test ops/t5500/openclaw-autopull.test.mjs
+          - part: real server hand-over
+            run: cd domains\youandinotai.com\frontend && npm ci --no-audit --no-fund && node --test --test-name-pattern="waits for a busy port" server.socket.test.mjs
     name: t5500-updater (${{ matrix.part }})
     runs-on: windows-latest
     timeout-minutes: 20
