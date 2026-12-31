@@ -34,8 +34,12 @@ function Save-Version([string]$version, [string]$guard = '') {
         Put 'vendor\guard\package.json' ('{"name":"guard","version":"' + $guard + '.0.0","type":"module","main":"index.js"}')
         $body = if ($guard -eq '2') { "if (port === $LivePort) { console.error('guard 2 refuses the live port'); process.exit(3); }" } else { '' }
         Put 'vendor\guard\index.js' "export const release = '$guard'; export function check(port) { $body }"
-        Remove-Item (Join-Path $Fe 'package-lock.json') -ErrorAction SilentlyContinue
-        Run $Fe 'npm install --package-lock-only --no-audit --no-fund'
+        # Made in an empty folder: next to the installed packages npm would repeat the old versions.
+        $tmp = Join-Path $Root ('lock-' + $version)
+        New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+        foreach ($n in 'package.json', '.npmrc', 'vendor') { Copy-Item -LiteralPath (Join-Path $Fe $n) -Destination $tmp -Recurse }
+        Run $tmp 'npm install --package-lock-only --no-audit --no-fund'
+        Copy-Item -LiteralPath (Join-Path $tmp 'package-lock.json') -Destination $Fe -Force
     }
     Run $Repo2 'git add -A'
     Run $Repo2 ('git -c user.name=Test -c user.email=test@example.com commit -q -m v' + $version)
@@ -126,11 +130,11 @@ server.listen(port, '0.0.0.0');
     # A folder where the failure note goes: writing it fails, as it would on a full disk.
     New-Item -ItemType Directory -Force -Path (Join-Path $WorkDir 'last-failed.txt') | Out-Null
     $r = Update-Site
-    Check 'old version is back even when the failure note cannot be written' ((Wait-Page 'index-two.js') -and (Get-Page) -match 'guard=1') (Get-Page)
+    Check 'old version is back even when the failure note cannot be written' ($r.Text -match 'the old version is back' -and (Wait-Page 'index-two.js') -and (Get-Page) -match 'guard=1') (Get-Page)
     Remove-Item -Recurse -Force (Join-Path $WorkDir 'last-failed.txt')
     if (-not (Get-Page)) { Restore-FrontendLeftBehind $Repo2 }
     $r = Update-Site
-    Check 'old version is back with its old packages' ($r.Code -eq 1 -and (Wait-Page 'index-two.js') -and (Get-Page) -match 'guard=1') (Get-Page)
+    Check 'old version is back with its old packages' ($r.Code -eq 1 -and $r.Text -match 'the old version is back' -and (Wait-Page 'index-two.js') -and (Get-Page) -match 'guard=1') (Get-Page)
     $r = Update-Site
     Check 'failed copies do not pile up' (@(Get-ChildItem $WorkDir -Directory -Filter 'failed-*').Count -le 2) "found $(@(Get-ChildItem $WorkDir -Directory -Filter 'failed-*').Count)"
     $script:Starts = 0
@@ -148,7 +152,7 @@ server.listen(port, '0.0.0.0');
     Save-Version 'four' '3'
     $busy = [IO.File]::Open((Join-Path $Fe 'node_modules\guard\index.js'), 'Open', 'Read', 'Read')
     $r = Update-Site
-    Check 'old version is started again' ($r.Code -eq 1 -and (Wait-Page 'index-two.js')) (Get-Page)
+    Check 'old version is started again' ($r.Code -eq 1 -and $r.Text -match 'the old version is back' -and (Wait-Page 'index-two.js')) (Get-Page)
     $busy.Dispose()
 
     Write-Host '-- 6. Power lost halfway through a swap'
