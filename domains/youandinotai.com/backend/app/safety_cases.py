@@ -37,6 +37,7 @@ _MINOR = re.compile(r"minor|child|under[\s-]?(age|18)", re.IGNORECASE)
 
 
 # For ordering: child safety before everything else.
+NEW_DETAILS = "new_details"
 CHILD_SAFETY_FIRST = case((SafetyCase.category == "minor_safety", 0), else_=1)
 
 
@@ -80,6 +81,9 @@ async def add_support_message(
             SafetyCase.contact == user.email,
         )
         .order_by(CHILD_SAFETY_FIRST, SafetyCase.created_at)
+        # Held until the commit, so an alert going out now is not marked as
+        # covering words it was sent without.
+        .with_for_update()
     )
     for record in open_cases:
         kept = record.details
@@ -94,7 +98,10 @@ async def add_support_message(
             "ticket_ids": [*kept["ticket_ids"], str(ticket_id)],
         }
         if new:
-            record.alerted_at = None  # The operator hears about it again.
+            # The operator hears about it again, by email too if Telegram is down.
+            record.alerted_at = None
+            now = datetime.now(timezone.utc).isoformat()
+            record.actions = [*record.actions, {"action": NEW_DETAILS, "at": now}]
         return
     open_case(
         db,

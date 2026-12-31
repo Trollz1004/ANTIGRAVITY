@@ -23,7 +23,7 @@ from app.email_service import (
     _waitlist_operator_recipients,
 )
 from app.models import SafetyCase
-from app.safety_cases import CHILD_SAFETY_FIRST
+from app.safety_cases import CHILD_SAFETY_FIRST, NEW_DETAILS
 from app.telegram import NOT_SET_UP, send_telegram, telegram_is_configured
 
 logger = logging.getLogger(__name__)
@@ -73,16 +73,24 @@ def _backup_email(subject: str, lines: list[str], settings):
 
 
 async def _email_waiting_cases(db, cases, settings) -> str:
-    """One backup email per case and one per reminder. Returns a note for /health."""
+    """One backup email per case, per later message and per reminder.
+
+    Returns a note for /health.
+    """
     emailed = 0
     now = datetime.now(timezone.utc)
     for case in cases:
-        opened, due = _utc(case.created_at), _utc(case.due_at)
-        if now - opened < BACKUP_EMAIL_AFTER:
+        waiting_since, done_since, due = _utc(case.created_at), [], _utc(case.due_at)
+        for done in case.actions:
+            if done.get("action") == NEW_DETAILS:
+                waiting_since, done_since = datetime.fromisoformat(done["at"]), []
+            else:
+                done_since.append(done.get("action"))
+        if now - waiting_since < BACKUP_EMAIL_AFTER:
             continue
         last_day = due is not None and due < now + REMIND_BEFORE
         name = "backup_reminder_email" if last_day else "backup_email"
-        if not any(done.get("action") == name for done in case.actions):
+        if name not in done_since:
             subject, lines = alert_lines(case, reminder=last_day)
             if not _smtp_is_configured(settings):
                 return ", email is not set up"
@@ -94,7 +102,7 @@ async def _email_waiting_cases(db, cases, settings) -> str:
                 step = f" at {exc.mail_step}" if hasattr(exc, "mail_step") else ""
                 return f", email failed: {type(exc).__name__}{step}"
             # The owner may have acted on the case while the email was going out.
-            await db.refresh(case)
+            await db.refresh(case, with_for_update=True)
             case.actions = [*case.actions, {"action": name, "at": now.isoformat()}]
             await db.commit()
         emailed += 1
@@ -134,7 +142,8 @@ async def send_safety_alerts() -> int:
         ).all()
         failure = ""
         for case in cases[:MAX_PER_PASS]:
-            subject, lines = alert_lines(case, reminder=bool(case.alerted_at))
+            reminder, told = bool(case.alerted_at), case.details
+            subject, lines = alert_lines(case, reminder=reminder)
             failure = await send_telegram("\n".join([subject, *lines]), settings)
             if failure:
                 _next_try = time.monotonic() + RETRY_SECONDS
@@ -143,9 +152,13 @@ async def send_safety_alerts() -> int:
                 )
                 logger.error("Safety alert not sent: %s", failure)
                 break
-            if case.alerted_at:
+            # The member may have written more while the alert was going out. Then
+            # the case stays waiting, and the next pass tells the owner again.
+            await db.refresh(case, with_for_update=True)
+            if reminder:
                 case.reminded_at = now
-            case.alerted_at = now
+            if case.details == told:
+                case.alerted_at = now
             await db.commit()
             sent += 1
     if failure:

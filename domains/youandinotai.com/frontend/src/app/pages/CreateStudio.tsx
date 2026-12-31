@@ -92,7 +92,8 @@ export function CreateStudio() {
             </div>
             <p className="mb-6 max-w-xs text-sm text-[var(--km-muted)]">
               Start with your profile. You can also turn one photo into a soft
-              moving portrait to save. The photo stays on your device.
+              moving portrait and save a still picture of it. The photo stays on
+              your device.
             </p>
             <div className="flex flex-col gap-3 w-full max-w-xs">
               <Link
@@ -116,8 +117,9 @@ export function CreateStudio() {
             <ImageIcon className="mb-3 text-[var(--km-muted)]" size={36} />
             <div className="mb-2 text-sm font-semibold">Image studio</div>
             <p className="mb-6 max-w-xs text-sm text-[var(--km-muted)]">
-              Turn one of your photos into a soft moving portrait and save it.
-              It is made on your device and is not added to your profile.
+              Turn one of your photos into a soft moving portrait and save a
+              still picture of it. It is made on your device and is not added to
+              your profile.
             </p>
             <Link to="/app/avatar" className="km-btn-gradient no-underline">
               Animate my photo

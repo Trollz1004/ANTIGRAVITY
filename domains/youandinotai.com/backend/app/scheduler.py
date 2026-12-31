@@ -132,7 +132,10 @@ async def purge_deleted_accounts():
             due = 0
             for log_id in log_ids:
                 log = await db.get(DataPrivacyLog, log_id)
-                if log is not None and not await must_keep_account(db, log.user_id):
+                member = await db.get(User, log.user_id) if log else None
+                if log is None or (member and is_founder_or_admin(member)):
+                    continue
+                if not await must_keep_account(db, log.user_id):
                     due += 1
         logger.warning(
             "Account removal is off: %d account(s) would be removed tonight.", due

@@ -68,7 +68,7 @@ const LEGAL_DOCS: Record<
       },
       {
         h: '3. Data Copy Requests & 30-Day Account Deletion',
-        p: 'Authenticated members can request a copy of their account data, update location sharing, or start the 30-day account deletion clock directly inside the Privacy Center (/app/privacy) or by emailing contact@youandinotai.com. The founder sends the copy to the member on request. Safety reports, and what they were about, are kept after an account is deleted for as long as safety or the law requires. A deletion waits while a safety report that involves the account is open.',
+        p: 'Authenticated members can request a copy of their account data, update location sharing, or start the 30-day account deletion clock directly inside the Privacy Center (/app/privacy) or by emailing contact@youandinotai.com. The founder sends the copy to the member on request. Safety reports, and what they were about, are kept after an account is deleted for as long as safety or the law requires. A deletion waits while a safety report is open about the account, or about a member it exchanged messages or comments with.',
       },
     ],
   },
