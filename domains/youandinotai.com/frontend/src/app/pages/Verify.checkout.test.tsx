@@ -228,6 +228,10 @@ describe('Verify, $1 checkout', () => {
     expect(
       await findByRole('heading', { name: 'You already paid.' })
     ).toBeDefined();
+    expect(document.body.textContent).toContain('Your $1 is paid.');
+    expect(document.body.textContent).not.toContain(
+      'finish the $1 Square payment'
+    );
     expect(getByRole('button', { name: /Start Verification/i })).toBeDefined();
     expect(queryByRole('button', { name: /Pay \$1/ })).toBeNull();
     expect(queryByRole('link', { name: /Pay \$1/ })).toBeNull();

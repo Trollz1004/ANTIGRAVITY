@@ -104,7 +104,7 @@ export function AppShell() {
                 to="/app/verify"
                 className="mt-1 block text-xs font-semibold text-[#FFD21E] hover:underline"
               >
-                Finish your $1 human check
+                Finish your human check
               </NavLink>
             )}
           </div>
@@ -162,7 +162,7 @@ export function AppShell() {
               to="/app/verify"
               className="shrink-0 font-semibold text-[#FFD21E] hover:underline"
             >
-              Finish your $1 human check
+              Finish your human check
             </NavLink>
           </div>
         )}
