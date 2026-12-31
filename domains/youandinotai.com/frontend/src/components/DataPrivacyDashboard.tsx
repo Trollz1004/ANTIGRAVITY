@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 import { BlockedPeople } from '../app/components/BlockedPeople';
 import { api } from '../lib/api';
+import { downloadExport } from '../lib/data-export';
 import { formatBioForDisplay } from '../lib/profileBio';
 
 interface AuthMeResponse {
@@ -51,6 +52,7 @@ interface PrivacyMyDataResponse {
   match_count: number | null;
   photos_count: number | null;
   pending_requests: PrivacyRequest[];
+  last_export?: PrivacyRequest | null;
 }
 
 interface PrivacyActionResponse {
@@ -64,6 +66,12 @@ const actionLabels: Record<string, string> = {
   export_requested: 'Data export',
   delete_requested: 'Account deletion',
   location_disabled: 'Location tracking disabled',
+};
+
+const exportNotes: Record<string, string> = {
+  fetched: 'Your last copy was downloaded. You can request a new one.',
+  expired: 'Your last copy is no longer available. You can request a new one.',
+  failed: 'Your last copy could not be made. Please request it again.',
 };
 
 function formatDateTime(value: string | null | undefined): string {
@@ -85,6 +93,7 @@ export default function DataPrivacyDashboard() {
   const [requestState, setRequestState] = useState({
     export: false,
     delete: false,
+    keep: false,
     location: false,
   });
   const [confirmation, setConfirmation] = useState<string | null>(null);
@@ -156,7 +165,7 @@ export default function DataPrivacyDashboard() {
   }, []);
 
   async function handleAction(
-    key: 'export' | 'delete' | 'location',
+    key: 'export' | 'delete' | 'keep' | 'location',
     endpoint: string,
     successMessage: (response: PrivacyActionResponse) => string
   ) {
@@ -184,8 +193,36 @@ export default function DataPrivacyDashboard() {
     }
   }
 
+  async function handleDownload(requestId: string) {
+    setRequestState(current => ({ ...current, export: true }));
+    setError(null);
+    setConfirmation(null);
+
+    try {
+      const copy = await api.get<Record<string, unknown>>(
+        `/privacy/export/${requestId}`
+      );
+      downloadExport(copy);
+      setConfirmation('Your copy has been downloaded.');
+      await loadMyData();
+    } catch (err) {
+      console.error(err);
+      await loadMyData();
+      setError(
+        'Your copy could not be downloaded. Please try again or request a new one.'
+      );
+    } finally {
+      setRequestState(current => ({ ...current, export: false }));
+    }
+  }
+
   const hasPendingExport = data?.pending_requests.some(
-    request => request.action === 'export_requested'
+    request =>
+      request.action === 'export_requested' && request.status === 'pending'
+  );
+  const readyExport = data?.pending_requests.find(
+    request =>
+      request.action === 'export_requested' && request.status === 'ready'
   );
   const hasPendingDelete = data?.pending_requests.some(
     request => request.action === 'delete_requested'
@@ -357,7 +394,10 @@ export default function DataPrivacyDashboard() {
                       </div>
                       {request.scheduled_for && (
                         <div className="mt-1 font-mono text-xs text-[#9DA3AA]">
-                          Scheduled for {formatDateTime(request.scheduled_for)}
+                          {request.status === 'ready'
+                            ? 'Available until'
+                            : 'Scheduled for'}{' '}
+                          {formatDateTime(request.scheduled_for)}
                         </div>
                       )}
                     </div>
@@ -374,12 +414,14 @@ export default function DataPrivacyDashboard() {
                 degradedMode || requestState.export || Boolean(hasPendingExport)
               }
               onClick={() =>
-                handleAction(
-                  'export',
-                  '/privacy/export',
-                  () =>
-                    'Data copy requested. The founder sends your copy to you.'
-                )
+                readyExport
+                  ? handleDownload(readyExport.id)
+                  : handleAction(
+                      'export',
+                      '/privacy/export',
+                      () =>
+                        'Data copy requested. You can download it on this page, usually within an hour.'
+                    )
               }
               className="rounded-xl border border-[#3A3F45] bg-[#1A1E25] p-5 text-left transition hover:border-[#FFD21E] disabled:cursor-not-allowed disabled:opacity-60"
             >
@@ -387,14 +429,19 @@ export default function DataPrivacyDashboard() {
                 Request My Data
               </div>
               <div className="mt-2 font-display text-lg font-bold text-[#F4F1EA]">
-                Request a copy
+                {readyExport ? 'Download your copy' : 'Request a copy'}
               </div>
               <p className="mt-2 text-sm text-[#C9CBCE]">
                 {degradedMode
                   ? 'Temporarily unavailable until the privacy service is restored.'
-                  : hasPendingExport
-                    ? 'An export is already pending.'
-                    : 'Request a copy of your current profile, matches, and stored activity summary.'}
+                  : readyExport
+                    ? `Your copy is ready. Download it before ${formatDateTime(
+                        readyExport.scheduled_for
+                      )}.`
+                    : hasPendingExport
+                      ? 'An export is already pending.'
+                      : (exportNotes[data.last_export?.status ?? ''] ??
+                        'Request a copy of your current profile, matches, and stored activity summary.')}
               </p>
             </button>
 
@@ -450,6 +497,23 @@ export default function DataPrivacyDashboard() {
               </p>
             </button>
           </div>
+
+          {hasPendingDelete && !degradedMode && (
+            <button
+              type="button"
+              disabled={requestState.keep}
+              onClick={() =>
+                void handleAction(
+                  'keep',
+                  '/privacy/delete/cancel',
+                  () => 'The deletion request is cancelled. Your account stays.'
+                )
+              }
+              className="ds-btn-signal min-h-[44px] w-full px-5 py-3.5 text-sm"
+            >
+              Keep my account
+            </button>
+          )}
         </>
       )}
 
@@ -466,8 +530,8 @@ export default function DataPrivacyDashboard() {
             </h3>
             <p className="mt-3 text-sm leading-6 text-[#C9CBCE]">
               Your account will be scheduled for deletion 30 days from
-              confirmation. During that window, the request remains pending and
-              can be reviewed before the final purge job runs.
+              confirmation. Until then you can come back here and choose Keep my
+              account.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
               <button

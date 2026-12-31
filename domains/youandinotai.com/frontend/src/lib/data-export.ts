@@ -16,7 +16,10 @@ export interface ExportData {
 /**
  * Downloads a JSON blob to the user's machine.
  */
-export function downloadExport(data: ExportData, filename?: string) {
+export function downloadExport(
+  data: ExportData | Record<string, unknown>,
+  filename?: string
+) {
   const blob = new Blob([JSON.stringify(data, null, 2)], {
     type: 'application/json',
   });

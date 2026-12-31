@@ -19,6 +19,13 @@ depends_on: Union[str, Sequence[str], None] = None
 
 
 def upgrade() -> None:
+    # The model takes these column names from the same place.
+    from app.allocation_compat import (
+        ACCOUNTING_LANE_COLUMN,
+        ACCOUNTING_RESERVE_CENTS_COLUMN,
+        ACCOUNTING_RESERVE_PERCENT_COLUMN,
+    )
+
     op.create_table(
         "revenue_allocations",
         sa.Column("id", sa.UUID(), nullable=False),
@@ -35,11 +42,16 @@ def upgrade() -> None:
             nullable=False,
         ),
         sa.Column("gross_amount_cents", sa.Integer(), nullable=False),
-        sa.Column("_amount_cents", sa.Integer(), nullable=False),
+        sa.Column(ACCOUNTING_RESERVE_CENTS_COLUMN, sa.Integer(), nullable=False),
         sa.Column("operating_amount_cents", sa.Integer(), nullable=False),
-        sa.Column("_percent", sa.Integer(), server_default="10", nullable=False),
         sa.Column(
-            "beneficiary_lane",
+            ACCOUNTING_RESERVE_PERCENT_COLUMN,
+            sa.Integer(),
+            server_default="10",
+            nullable=False,
+        ),
+        sa.Column(
+            ACCOUNTING_LANE_COLUMN,
             sa.String(length=100),
             server_default="kids_support",
             nullable=False,

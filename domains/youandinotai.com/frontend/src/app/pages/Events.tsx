@@ -112,8 +112,8 @@ export function Events() {
           <div className="app-kicker mb-3">Plans</div>
           <h1 className="app-title">plans and safety.</h1>
           <p className="app-subtitle mt-4">
-            Turn a good chat into a clear plan: public place, time, meetup
-            details, and a check-in path.
+            Post a plan with a public place and a time. Other members can see it
+            and join.
           </p>
         </div>
         <button
@@ -128,20 +128,21 @@ export function Events() {
         <div className="glass-strong glass-highlight rounded-[1.8rem] p-5">
           <ShieldCheck size={22} className="mb-3 text-[#ff4f00]" />
           <h2 className="text-lg font-black uppercase tracking-tight text-[#111111]">
-            Share date
+            Seen by members
           </h2>
           <p className="mt-2 text-sm font-medium leading-6 text-[#5c594f]">
-            Keep first meetup details in one card so a trusted contact can see
-            when, where, and who.
+            Every plan here is on one shared list. Other members can see its
+            title, details, place, and time.
           </p>
         </div>
         <div className="glass-strong glass-highlight rounded-[1.8rem] p-5">
           <Clock size={22} className="mb-3 text-[#ff4f00]" />
           <h2 className="text-lg font-black uppercase tracking-tight text-[#111111]">
-            Check-in
+            Tell a friend
           </h2>
           <p className="mt-2 text-sm font-medium leading-6 text-[#5c594f]">
-            Add a private reminder after the meetup window starts.
+            Before you go, text someone you trust where you will be and when you
+            will be back. The app does not do this for you.
           </p>
         </div>
         <div className="glass-strong glass-highlight rounded-[1.8rem] p-5">
@@ -150,8 +151,8 @@ export function Events() {
             Low pressure
           </h2>
           <p className="mt-2 text-sm font-medium leading-6 text-[#5c594f]">
-            Group plans and public events can reduce first-date pressure after
-            the core chat flow is stable.
+            A group plan in a public place can take the pressure off a first
+            meeting.
           </p>
         </div>
       </section>
@@ -167,7 +168,7 @@ export function Events() {
           <textarea
             value={description}
             onChange={e => setDescription(e.target.value)}
-            placeholder="What is the plan and safety context?"
+            placeholder="What is the plan?"
             rows={3}
             className="app-textarea input-glow"
           />
@@ -192,6 +193,10 @@ export function Events() {
             placeholder="Max attendees (optional)"
             className="app-input input-glow"
           />
+          <p className="text-sm font-medium leading-6 text-[#5c594f]">
+            Other members can see this plan. Do not write a home address, a
+            phone number, or anything private.
+          </p>
           <button
             onClick={createEvent}
             className="app-button-dark px-6 py-3 text-sm"

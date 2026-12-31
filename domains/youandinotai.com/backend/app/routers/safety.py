@@ -25,8 +25,9 @@ router = APIRouter(prefix="/safety")
 
 
 async def _get_target_user(user_id: uuid.UUID, db: AsyncSession) -> User:
+    """Hidden members count too: one can come back, and a block must hold then."""
     target = await db.get(User, user_id)
-    if not target or not target.is_active:
+    if not target:
         raise HTTPException(status_code=404, detail="User not found")
     return target
 
@@ -154,7 +155,7 @@ async def report_user(
         customer_email=user.email,
         customer_message=payload.details or payload.reason,
         bot_response="A safety report was submitted for moderation review.",
-        escalation_reason=f"user_report:{payload.reason}",
+        escalation_reason=f"user_report:{payload.reason}"[:100],
         transcript=[
             {"role": "user", "content": payload.details or payload.reason},
             {
@@ -183,12 +184,13 @@ async def report_user(
     open_case(
         db,
         kind="user_report",
-        category=category_for(payload.reason),
+        category=category_for(payload.reason, payload.details),
         subject_user_id=target.id,
         contact=user.email,
         details={
             "reporter_id": str(user.id),
             "report_id": str(report.id),
+            "ticket_ids": [str(ticket.id)],
             "reason": payload.reason,
             "details": payload.details,
             "source": payload.source,

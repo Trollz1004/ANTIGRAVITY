@@ -56,7 +56,7 @@ const LEGAL_DOCS: Record<
   },
   privacy: {
     title: 'Privacy Policy',
-    updated: 'Effective: April 2026 · Last Updated: December 29, 2026',
+    updated: 'Effective: April 2026 · Last Updated: December 31, 2026',
     sections: [
       {
         h: '1. Data We Collect',
@@ -64,11 +64,11 @@ const LEGAL_DOCS: Record<
       },
       {
         h: '2. How Your Data Is Used',
-        p: 'Your data is used solely to deliver YouAndINotAI product features, verify human accounts, process account-bound checkout sessions, and protect member safety.',
+        p: 'Your data is used to deliver YouAndINotAI product features, verify human accounts, process account-bound checkout sessions, and protect member safety.',
       },
       {
         h: '3. Data Copy Requests & 30-Day Account Deletion',
-        p: 'Authenticated members can request a copy of their account data, update location sharing, or start the 30-day account deletion clock directly inside the Privacy Center (/app/privacy) or by emailing contact@youandinotai.com. The founder sends the copy to the member on request. Safety reports, and what they were about, are kept after an account is deleted for as long as safety or the law requires.',
+        p: 'Authenticated members can request a copy of their account data, update location sharing, or start the 30-day account deletion clock directly inside the Privacy Center (/app/privacy) or by emailing contact@youandinotai.com. The copy is made within about an hour. The member can download it in the Privacy Center for 7 days. Safety reports, and what they were about, are kept after an account is deleted for as long as safety or the law requires. A deletion waits while a safety report is open about the account, about a member it exchanged messages with, or about someone who commented on its posts.',
       },
     ],
   },
@@ -283,9 +283,9 @@ export function PublicSupportPage() {
               Data Copy &amp; 30-Day Deletion
             </h2>
             <p className="mt-3 text-[16px] leading-[1.55] text-[#F4F1EA]">
-              Request a copy of your account data (the founder sends it on
-              request), update location sharing, or start the 30-day account
-              deletion clock inside{' '}
+              Request a copy of your account data (ready to download in the
+              Privacy Center, usually within an hour), update location sharing,
+              or start the 30-day account deletion clock inside{' '}
               <Link
                 to="/app/privacy"
                 className="inline-flex min-h-[44px] min-w-[44px] items-center text-[#FFD21E] underline"
@@ -936,9 +936,9 @@ export function LandingPage() {
                       Direct Safety Controls
                     </h3>
                     <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
-                      One-tap block and report controls across discovery
-                      profiles, direct message threads, topic boards, and the
-                      USA group chat.
+                      Block and report controls on discovery profiles, direct
+                      messages, and topic boards. The USA group chat has a
+                      report button on every message.
                     </p>
                   </div>
                   <div className="mt-4">
@@ -958,9 +958,10 @@ export function LandingPage() {
                       Data Copy &amp; 30-Day Deletion
                     </h3>
                     <p className="mt-2 text-xl leading-[1.5] text-[#F4F1EA]">
-                      Request a copy of your account data (the founder sends it
-                      on request), manage location sharing, or schedule full
-                      30-day account deletion anytime.
+                      Request a copy of your account data (ready to download in
+                      the Privacy Center, usually within an hour), manage
+                      location sharing, or schedule full 30-day account deletion
+                      anytime.
                     </p>
                   </div>
                   <div className="mt-4 flex flex-col gap-2">

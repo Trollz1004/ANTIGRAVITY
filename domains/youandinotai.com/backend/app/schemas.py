@@ -116,8 +116,13 @@ class UserMeResponse(BaseModel):
 # ── Profile ──
 
 
+# The profile page joins four answers into the bio: 500 and 220 characters, two
+# short choices, and their labels.
+BIO_MAX = 1000
+
+
 class ProfileUpdateRequest(BaseModel):
-    bio: str | None = Field(None, max_length=500)
+    bio: str | None = Field(None, max_length=BIO_MAX)
     age: int | None = Field(None, ge=18, le=120)
     date_of_birth: date | None = None
     gender: str | None = Field(None, max_length=50)
@@ -473,6 +478,8 @@ class PrivacyMyDataResponse(BaseModel):
     match_count: int
     photos_count: int
     pending_requests: list[PrivacyRequestResponse]
+    # The newest export request in any state: pending, ready, fetched, expired, failed.
+    last_export: PrivacyRequestResponse | None = None
 
 
 class PrivacyActionResponse(BaseModel):
@@ -551,6 +558,13 @@ class SupportChatRequest(BaseModel):
     force_ticket: bool = False
 
 
+class SupportTranscriptItem(BaseModel):
+    """A stored line. Safety reports also keep one written by the app."""
+
+    role: str
+    content: str
+
+
 class SupportTicketResponse(BaseModel):
     id: uuid.UUID
     status: str
@@ -560,7 +574,7 @@ class SupportTicketResponse(BaseModel):
     customer_message: str
     bot_response: str | None = None
     escalation_reason: str | None = None
-    transcript: list[SupportChatMessage] = Field(default_factory=list)
+    transcript: list[SupportTranscriptItem] = Field(default_factory=list)
     created_at: datetime
     updated_at: datetime
     model_config = ConfigDict(from_attributes=True)

@@ -28,7 +28,6 @@ def upgrade() -> None:
         sa.Column("challenge_token", sa.String(length=255), nullable=True),
         sa.Column("status", sa.String(length=20), nullable=False),
         sa.Column("trust_score", sa.Float(), nullable=True),
-        sa.Column("stripe_checkout_id", sa.String(length=255), nullable=True),
         sa.Column("amount_cents", sa.Integer(), nullable=True),
         sa.Column(
             "created_at",

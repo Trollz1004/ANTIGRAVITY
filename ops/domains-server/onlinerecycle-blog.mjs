@@ -20,6 +20,12 @@ const HTML_ENTITY_MAP = {
   '&apos;': "'",
 };
 
+// A Windows checkout writes these files with CRLF. The markers below look for LF,
+// so every file is read as LF and the page comes out the same on any machine.
+function readText(file) {
+  return fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+}
+
 function decodeEntities(str) {
   return String(str || '').replace(/&(?:amp|nbsp|middot|copy|quot|#39|apos);/g, (e) => HTML_ENTITY_MAP[e] ?? e);
 }
@@ -63,7 +69,7 @@ function parseExistingIndexSections(siteDir) {
   const map = new Map();
   if (!fs.existsSync(indexPath)) return map;
 
-  const raw = fs.readFileSync(indexPath, 'utf8');
+  const raw = readText(indexPath);
   const overviewEndMarker = '      </section>\n';
   const overviewStart = raw.indexOf('<section class="stage-stop legal-stop" id="blog-overview"');
   const overviewEnd =
@@ -111,7 +117,7 @@ function parseExistingSitemapLastmods(siteDir) {
   const map = new Map();
   if (!fs.existsSync(sitemapPath)) return map;
 
-  const raw = fs.readFileSync(sitemapPath, 'utf8');
+  const raw = readText(sitemapPath);
   const urlRe = /<url>([\s\S]*?)<\/url>/gi;
   let m;
   while ((m = urlRe.exec(raw)) !== null) {
@@ -158,7 +164,7 @@ export function discoverOnlineRecycleBlogPosts(siteDir = DEFAULT_SITE_DIR) {
 
   return files.map((file) => {
     const fullPath = path.join(blogDir, file);
-    const raw = fs.readFileSync(fullPath, 'utf8');
+    const raw = readText(fullPath);
     const rawTitleMatch = raw.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
     const rawH1Match = raw.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i);
     const titleText = decodeEntities((rawTitleMatch?.[1] ?? rawH1Match?.[1] ?? '').replace(/\s+/g, ' ').trim());
@@ -280,7 +286,7 @@ function renderPostSection(post, index) {
 export function buildOnlineRecycleBlogIndex(siteDir = DEFAULT_SITE_DIR) {
   const posts = discoverOnlineRecycleBlogPosts(siteDir);
   const indexPath = path.join(siteDir, 'blog', 'index.html');
-  const template = fs.readFileSync(indexPath, 'utf8');
+  const template = readText(indexPath);
 
   const overviewEndMarker = '      </section>\n';
   const overviewStart = template.indexOf('<section class="stage-stop legal-stop" id="blog-overview"');

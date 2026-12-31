@@ -42,7 +42,7 @@ def upgrade() -> None:
         sa.Column("email", sa.String(length=255), nullable=False),
         sa.Column("password_hash", sa.String(length=255), nullable=False),
         sa.Column("display_name", sa.String(length=100), nullable=False),
-        sa.Column("stripe_customer_id", sa.String(length=255), nullable=True),
+        sa.Column("square_customer_id", sa.String(length=255), nullable=True),
         sa.Column("bot_shield_verified", sa.Boolean(), nullable=False),
         sa.Column("subscription_tier", sa.String(length=50), nullable=True),
         sa.Column("subscription_active", sa.Boolean(), nullable=False),
@@ -64,7 +64,7 @@ def upgrade() -> None:
     op.create_table(
         "webhook_events",
         sa.Column("id", sa.UUID(), nullable=False),
-        sa.Column("stripe_event_id", sa.String(length=255), nullable=False),
+        sa.Column("event_source_id", sa.String(length=255), nullable=False),
         sa.Column("event_type", sa.String(length=100), nullable=False),
         sa.Column("payload", sa.JSON(), nullable=False),
         sa.Column("processed", sa.Boolean(), nullable=False),
@@ -77,9 +77,9 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id"),
     )
     op.create_index(
-        op.f("ix_webhook_events_stripe_event_id"),
+        op.f("ix_webhook_events_event_source_id"),
         "webhook_events",
-        ["stripe_event_id"],
+        ["event_source_id"],
         unique=True,
     )
     op.create_table(
@@ -299,7 +299,7 @@ def downgrade() -> None:
     op.drop_table("matches")
     op.drop_table("events")
     op.drop_index(
-        op.f("ix_webhook_events_stripe_event_id"), table_name="webhook_events"
+        op.f("ix_webhook_events_event_source_id"), table_name="webhook_events"
     )
     op.drop_table("webhook_events")
     op.drop_index(op.f("ix_users_email"), table_name="users")
