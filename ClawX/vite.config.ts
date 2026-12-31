@@ -26,9 +26,9 @@ export default defineConfig(({ mode }) => {
       sourcemap: false,
       rollupOptions: {
         output: {
-          manualChunks: {
-            vendor: ['react', 'react-dom', 'recharts'],
-            ai: ['@google/genai'],
+          manualChunks(id: string) {
+            if (/node_modules\/(react|react-dom|recharts)\//.test(id)) return 'vendor';
+            if (id.includes('node_modules/@google/genai/')) return 'ai';
           },
         },
       },
