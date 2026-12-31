@@ -76,24 +76,34 @@ function Switch-BackendVenv([string]$RepoRoot, [string]$Wanted = '') {
     } finally { $lock.Dispose() }
 }
 
-# Takes a swap back: the set before is live again and the new one waits beside it. Returns nothing
-# when it worked, otherwise the reason. The API must be stopped first.
-function Undo-BackendVenvSwitch([string]$RepoRoot) {
+# Takes a swap back: the set before is live again and the new one waits beside it, or in $Aside when
+# that is given. Returns nothing when it worked, otherwise the reason. The API must be stopped first.
+function Undo-BackendVenvSwitch([string]$RepoRoot, [string]$Aside = '') {
     $v = Get-BackendVenvPaths $RepoRoot
+    $newPlace = if ($Aside) { $Aside } else { $v.Next }
     if (-not (Test-Path -LiteralPath $v.Previous)) { return 'the earlier packages are not there' }
     $lock = Lock-BackendVenv $RepoRoot
     if (-not $lock) { return 'another program is changing the packages' }
     $moved = $false
     try {
-        Move-BackendVenv $v.Live $v.Next
+        Move-BackendVenv $v.Live $newPlace
         $moved = $true
         Move-BackendVenv $v.Previous $v.Live
         return ''
     } catch {
         $why = $_.Exception.Message
-        if ($moved -and -not (Test-Path -LiteralPath $v.Live)) { try { Move-BackendVenv $v.Next $v.Live } catch {} }
+        if ($moved -and -not (Test-Path -LiteralPath $v.Live)) { try { Move-BackendVenv $newPlace $v.Live } catch {} }
         return $why
     } finally { $lock.Dispose() }
+}
+
+# Stops what was started from the live set since then. An API that hangs before it opens its port still
+# keeps the folder in use, and nobody finds it by its port.
+function Stop-BackendVenvStarted([string]$RepoRoot, [datetime]$Since) {
+    $inside = (Get-BackendVenvPaths $RepoRoot).Live + [IO.Path]::DirectorySeparatorChar
+    Get-Process -ErrorAction SilentlyContinue | Where-Object {
+        $_.Path -and $_.Path.StartsWith($inside, [StringComparison]::OrdinalIgnoreCase) -and $_.StartTime -ge $Since
+    } | Stop-Process -Force -ErrorAction SilentlyContinue
 }
 
 # After a power cut between the two moves there is no live set, only the one before.

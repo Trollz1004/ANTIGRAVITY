@@ -2392,9 +2392,13 @@ test('openclaw-autopull.ps1 keeps the marker while the earlier packages cannot b
     assert.match(res.stdout, /SKIP: an earlier update stopped halfway and its packages could not be put back yet/, `${res.stderr}\n${res.stdout}`);
     assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), fx.before);
     assert.equal(fs.existsSync(path.join(stateDirOf(fx), 'pull-in-progress.state')), true);
+    const note = path.join(stateDirOf(fx), 'held.txt');
+    assert.match(fs.readFileSync(note, 'utf8'), /could not be put back yet/);
     fs.rmdirSync(held);
     const again = await runAutopullAsync(fx.cloneDir, args);
     assert.equal(fx.packages('.venv'), 'old', `${again.stderr}\n${again.stdout}`);
+    assert.doesNotMatch(fs.readFileSync(note, 'utf8'), /could not be put back/);
+    assert.match(fs.readFileSync(note, 'utf8'), /are back; the update goes in on the next pass/);
     assert.equal(fs.existsSync(path.join(stateDirOf(fx), 'pull-in-progress.state')), false);
   } finally {
     fs.rmSync(fx.root, { recursive: true, force: true });
@@ -2645,5 +2649,140 @@ test('reinstall-backend-packages.ps1 stops when another run is already making a 
     assert.notEqual(res.status, 0);
   } finally {
     fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+// Runs the whole of reinstall-backend-packages.ps1 -Apply with stand-ins for everything outside the
+// test folder: Python, the port, the clock, and starting or stopping a program. Nothing live is touched.
+function runReinstall(fx, { onLoad = '', onStart = '' } = {}) {
+  writeRepoFile(fx.cloneDir, 'backend/.venv/Scripts/python.exe', 'old');
+  const script = [
+    "$ErrorActionPreference = 'Stop'",
+    `function FakePython {
+      $global:LASTEXITCODE = 0
+      if ($args[1] -eq 'venv') { [void][IO.Directory]::CreateDirectory((Join-Path $args[2] 'Scripts')); [IO.File]::WriteAllText((Join-Path $args[2] 'Scripts/python.exe'), 'new') }
+      if ($args[0] -eq '-c') { ${onLoad}; $global:LASTEXITCODE = 0 }
+    }`,
+    'function FakeTar { & tar @args }',
+    `function Start-Process { Write-Host 'API STARTED'; ${onStart} }`,
+    "function Stop-Process { Write-Host 'PROCESS STOPPED' }",
+    "function Get-NetTCPConnection { Write-Host 'PORT LOOKED AT' }",
+    'function Start-Sleep { }',
+    '$global:Clock = [datetime]::Now',
+    "function Get-Date([string]$Format) { if ($Format) { return $global:Clock.ToString($Format) }; $global:Clock = $global:Clock.AddSeconds(20); return $global:Clock }",
+    '. $env:VENV_SCRIPT',
+    '$v = Get-BackendVenvPaths $env:FX_CLONE',
+    'Set-Alias $v.LivePython FakePython',
+    'Set-Alias $v.NextPython FakePython',
+    "if (-not $env:SystemRoot) { $env:SystemRoot = '/none'; Set-Alias (Join-Path $env:SystemRoot 'System32\\tar.exe') FakeTar }",
+    '& $env:REINSTALL_SCRIPT -Apply -RepoPath $env:FX_CLONE',
+    'exit $LASTEXITCODE',
+  ].join('\n');
+  const res = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script], {
+    encoding: 'utf8',
+    windowsHide: true,
+    env: {
+      ...process.env,
+      FX_CLONE: fx.cloneDir,
+      VENV_SCRIPT: path.join(HERE, 'backend-venv.ps1'),
+      REINSTALL_SCRIPT: path.join(HERE, 'reinstall-backend-packages.ps1'),
+      GIT_AUTHOR_NAME: 'Test Author', GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test Author', GIT_COMMITTER_EMAIL: 'test@example.com',
+    },
+  });
+  const dir = path.join(fx.cloneDir, 'backend');
+  const setIn = (name) => fs.readFileSync(path.join(dir, name, 'Scripts', 'python.exe'), 'utf8');
+  return { status: res.status, said: `${res.stdout}\n${res.stderr}`, dir, setIn };
+}
+const reinstallFiles = { 'domains/youandinotai.com/backend/requirements.txt': 'a==1\n' };
+
+test('reinstall-backend-packages.ps1 makes one commit its source from the start', () => {
+  const fx = createGitFixture(reinstallFiles);
+  try {
+    const run = runReinstall(fx);
+    assert.match(run.said, new RegExp(`the app from ${git(fx.cloneDir, ['rev-parse', 'HEAD'])}`), run.said);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('reinstall-backend-packages.ps1 changes nothing live when other packages were asked for meanwhile', () => {
+  const fx = createGitFixture(reinstallFiles);
+  try {
+    const run = runReinstall(fx, {
+      onLoad: "[IO.File]::WriteAllText((Join-Path $env:FX_CLONE 'domains/youandinotai.com/backend/requirements.txt'), 'a==2'); & git -C $env:FX_CLONE commit -q -a -m next",
+    });
+    assert.match(run.said, /FAILED before anything live was touched: .*another version/, run.said);
+    assert.doesNotMatch(run.said, /PORT LOOKED AT|API STARTED|PROCESS STOPPED/);
+    assert.equal(run.setIn('.venv'), 'old');
+    assert.notEqual(run.status, 0);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('reinstall-backend-packages.ps1 puts the old set back and keeps the one that did not answer', () => {
+  const fx = createGitFixture(reinstallFiles);
+  try {
+    const run = runReinstall(fx);
+    assert.equal(run.setIn('.venv'), 'old', run.said);
+    const kept = fs.readdirSync(run.dir).filter((f) => f.startsWith('.venv-failed-'));
+    assert.equal(kept.length, 1);
+    assert.equal(run.setIn(kept[0]), 'new');
+    assert.equal(run.said.match(/API STARTED/g).length, 2);
+    assert.match(run.said, /API answering with the old set/);
+    assert.notEqual(run.status, 0);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('reinstall-backend-packages.ps1 starts nothing and says so when the old set cannot be put back', () => {
+  const fx = createGitFixture(reinstallFiles);
+  try {
+    // Another program takes the lock while the new set is being tried.
+    const run = runReinstall(fx, {
+      onStart: "$l = Join-Path $env:FX_CLONE 'logs/autopull/venv-switch.lock'; if (Test-Path -LiteralPath $l -PathType Leaf) { [IO.File]::Delete($l) }; [void][IO.Directory]::CreateDirectory($l)",
+    });
+    assert.equal(run.setIn('.venv'), 'new', run.said);
+    assert.equal(run.said.match(/API STARTED/g).length, 1, run.said);
+    assert.doesNotMatch(run.said, /answering with the old set/);
+    assert.match(run.said, /FAILED: the old set could not be put back \(another program is changing the packages\)/);
+    assert.notEqual(run.status, 0);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('backend-venv.ps1 stops only what was started from the live set since the given time', async () => {
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'backend-venv-')));
+  const python = path.join(root, 'backend', '.venv', 'Scripts', 'python.exe');
+  fs.mkdirSync(path.dirname(python), { recursive: true });
+  fs.copyFileSync(process.execPath, python);
+  const child = spawn(python, ['-e', 'setInterval(() => {}, 1000)'], { stdio: 'ignore', windowsHide: true });
+  const ended = new Promise((resolve) => child.once('exit', resolve));
+  try {
+    await new Promise((resolve, reject) => { child.once('spawn', resolve); child.once('error', reject); });
+    const res = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', [
+      '. $env:VENV_SCRIPT',
+      'Stop-BackendVenvStarted $env:VENV_ROOT (Get-Date).AddHours(1)',
+      "'before=' + [bool](Get-Process -Id $env:CHILD -ErrorAction SilentlyContinue)",
+      'Stop-BackendVenvStarted $env:VENV_ROOT (Get-Date).AddHours(-1)',
+    ].join('\n')], {
+      encoding: 'utf8',
+      windowsHide: true,
+      env: { ...process.env, VENV_ROOT: root, CHILD: String(child.pid), VENV_SCRIPT: path.join(HERE, 'backend-venv.ps1') },
+    });
+    assert.match(res.stdout, /before=True/, res.stderr);
+    assert.equal(res.stderr.trim(), '');
+    const late = Symbol('still running');
+    let timer;
+    const how = await Promise.race([ended, new Promise((resolve) => { timer = setTimeout(resolve, 10000, late); })]);
+    clearTimeout(timer);
+    assert.notEqual(how, late);
+  } finally {
+    child.kill('SIGKILL');
+    await ended;
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
   }
 });

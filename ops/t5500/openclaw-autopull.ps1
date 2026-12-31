@@ -706,6 +706,8 @@ if ($unfinished -and $Apply) {
         } else {
             # The API is starting on them now, so the update itself waits for the next pass.
             $skipMsg = 'SKIP: an earlier update stopped halfway. The earlier version and its packages are back; the update goes in on the next pass.'
+            # Replaces the note of an earlier pass that could not put them back.
+            Write-AutopullState $HeldFile 'An update stopped halfway. The earlier version and its packages are back; the update goes in on the next pass.'
         }
         Write-AutopullSkip -Message $skipMsg
         Write-Output $skipMsg

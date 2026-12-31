@@ -106,6 +106,11 @@ New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $ref = if ($Commit) { $Commit } else { 'HEAD' }
 
 try {
+    # One commit from here on, even when an update moves HEAD meanwhile.
+    $ref = [string](& git -C $Repo rev-parse --verify "$ref^{commit}")
+    if ($LASTEXITCODE -ne 0 -or -not $ref) { throw 'could not read the commit from git' }
+    $ref = $ref.Trim()
+
     Write-Host "[1/5] Writing down the packages in use ..."
     & $Venv.LivePython -m pip freeze | Out-File -FilePath (Join-Path $logDir "backend-pip-freeze-$timestamp.txt") -Encoding utf8
     if ($LASTEXITCODE -ne 0) { throw "pip freeze failed with exit code $LASTEXITCODE" }
@@ -176,6 +181,13 @@ function Start-Api([datetime]$since) {
     return $false
 }
 
+# The set must still fit the code the API is about to start from.
+$current = [string](& git -C $Repo rev-parse 'HEAD:domains/youandinotai.com/backend/requirements.txt')
+if ($LASTEXITCODE -ne 0 -or $current.Trim() -ne $wanted.Trim()) {
+    Write-Host 'FAILED before anything live was touched: the code here now asks for another version of the packages. Run this again.'
+    exit 1
+}
+
 Write-Host "[5/5] Swapping the sets and starting the API ..."
 $since = Get-Date
 Stop-Api
@@ -191,12 +203,16 @@ if (Start-Api $since) {
 }
 
 Write-Host "The API did not answer with the new set. Putting the old one back ..."
+$tried = $since
 $since = Get-Date
 Stop-Api
+Stop-BackendVenvStarted $Repo $tried
 $failed = Join-Path (Split-Path $Venv.Live) ('.venv-failed-' + $timestamp)
-try {
-    Move-BackendVenv $Venv.Live $failed
-    Move-BackendVenv $Venv.Previous $Venv.Live
-} catch { Write-Host ('Could not swap back: ' + $_.Exception.Message) }
+$problem = Undo-BackendVenvSwitch $Repo $failed
+if ($problem) {
+    # Not started again: it would run on the set that has just failed.
+    Write-Host "FAILED: the old set could not be put back ($problem). It is still in $($Venv.Previous), and the API was not started again."
+    exit 1
+}
 Write-Host ("FAILED: the new set is kept in $failed. API answering with the old set: " + (Start-Api $since))
 exit 1
