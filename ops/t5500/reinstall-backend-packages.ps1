@@ -1,14 +1,17 @@
-# Reinstall pinned DateApp backend packages into the T5500 production virtualenv (post-PR 406).
+# Install the pinned date app API packages on the T5500 without touching the set in use until the
+# new one is proven.
 #
-# Default (no -Apply): read-only dry-run. Reads domains\youandinotai.com\backend\requirements.txt,
-# prints the pinned package counts, and prints the exact pip + health probe commands for T5500.
-# With -Apply (for the Judge on T5500): snapshots pip freeze to logs\, runs pip install --no-input -r,
-# verifies dependency consistency with pip check, restarts the API if needed, and probes health.
+# Default (no -Apply): prints the pinned packages and the steps, changes nothing.
+# With -Apply: makes a fresh set in backend\.venv-next, runs pip check, loads the app with it, then
+# stops the API, swaps the sets (the old one is kept as backend\.venv-previous), starts the API and
+# waits for a process that started after the swap. If that one does not answer, the old set goes back.
+# With -Apply -PrepareOnly: stops after the new set is made and checked. The hourly update uses this.
+# -Commit takes requirements.txt and the app from that commit instead of the files on disk.
 param(
     [switch]$Apply,
-    [switch]$RestartApi,
+    [switch]$PrepareOnly,
+    [string]$Commit = '',
     [string]$RepoPath = '',
-    [string]$VenvPython = 'C:\ANTIGRAVITY\backend\.venv\Scripts\python.exe',
     [string]$HealthUrl = 'http://192.168.0.15:8000/api/v1/health'
 )
 
@@ -25,7 +28,8 @@ $Repo = if ($RepoPath) {
 
 $RequirementsRel  = 'domains\youandinotai.com\backend\requirements.txt'
 $RequirementsPath = Join-Path $Repo $RequirementsRel
-$ProdRequirements = Join-Path 'C:\ANTIGRAVITY' $RequirementsRel
+. (Join-Path $PSScriptRoot 'backend-venv.ps1')
+$Venv = Get-BackendVenvPaths $Repo
 
 if (-not (Test-Path $RequirementsPath)) {
     Write-Error "requirements.txt not found at $RequirementsPath"
@@ -37,15 +41,14 @@ $activeSpecs = @($rawLines | ForEach-Object { $_.Trim() } | Where-Object { $_ -a
 $exactPinned = @($activeSpecs | Where-Object { $_ -match '==' })
 $rangePinned = @($activeSpecs | Where-Object { $_ -notmatch '==' })
 
-$timestamp    = Get-Date -Format 'yyyyMMdd-HHmmss'
-$snapshotPath = "C:\ANTIGRAVITY\logs\backend-pip-freeze-$timestamp.txt"
+$timestamp   = Get-Date -Format 'yyyyMMdd-HHmmss'
 
 Write-Host "=================================================================="
-Write-Host " T5500 DateApp Backend Pinned Packages Reinstall (Post-PR 406)"
+Write-Host " T5500 date app API packages"
 Write-Host "=================================================================="
 Write-Host ("Mode:                " + $(if ($Apply) { 'APPLY (live T5500 execution)' } else { 'DRY-RUN (read-only plan; pass -Apply on T5500)' }))
 Write-Host ("Repository Root:     " + $Repo)
-Write-Host ("Target Venv Python:  " + $VenvPython)
+Write-Host ("Target Venv Python:  " + $Venv.LivePython)
 Write-Host ("Requirements File:   " + $RequirementsRel)
 Write-Host ("Total Package Specs: " + $activeSpecs.Count + " (" + $exactPinned.Count + " exact == pins, " + $rangePinned.Count + " floor/unpinned specs)")
 Write-Host ("Health Probe URL:    " + $HealthUrl)
@@ -64,80 +67,127 @@ if (-not $Apply) {
         }
     }
     Write-Host ""
-    Write-Host "-- Commands that -Apply will run on T5500 --"
-    Write-Host ("  1. & `"" + $VenvPython + "`" -m pip freeze | Out-File -FilePath `"" + $snapshotPath + "`" -Encoding utf8")
-    Write-Host ("  2. & `"" + $VenvPython + "`" -m pip install --no-input -r `"" + $ProdRequirements + "`"")
-    Write-Host ("  3. & `"" + $VenvPython + "`" -m pip check")
-    Write-Host ("  4. Invoke-WebRequest -Uri `"" + $HealthUrl + "`" -UseBasicParsing -TimeoutSec 15")
+    Write-Host "-- What -Apply does --"
+    Write-Host ("  1. Make a new package set in " + $Venv.Next)
+    Write-Host "  2. pip install --no-input -r requirements.txt, then pip check, into the new set only"
+    Write-Host "  3. Load the app once with the new set"
+    if ($PrepareOnly) {
+        Write-Host "  Then stop: -PrepareOnly leaves the API and its packages as they are"
+    } else {
+        Write-Host ("  4. Stop the API, swap the sets (the old one stays in " + $Venv.Previous + "), start the API")
+        Write-Host ("  5. Wait for a newly started API at " + $HealthUrl + "; put the old set back if it does not answer")
+    }
     Write-Host "=================================================================="
     exit 0
 }
 
-if (-not (Test-Path $VenvPython)) {
-    Write-Error "Target venv Python not found at $VenvPython"
+if (-not (Test-Path -LiteralPath $Venv.LivePython)) {
+    Write-Error "The live packages were not found at $($Venv.LivePython)"
     exit 1
 }
 
+# Programs write notes to stderr, which Windows PowerShell turns into errors under Stop.
+function Invoke-Tool([string]$What, [string]$Exe, [string[]]$ToolArgs) {
+    $ErrorActionPreference = 'Continue'
+    & $Exe @ToolArgs 2>&1 | ForEach-Object { Write-Host ('  ' + $_) }
+    if ($LASTEXITCODE -ne 0) { throw "$What failed with exit code $LASTEXITCODE" }
+}
+
 $logDir = Join-Path $Repo 'logs'
+$tryDir = Join-Path $logDir 'backend-try'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
-$localSnapshot = Join-Path $logDir ("backend-pip-freeze-" + $timestamp + ".txt")
+$ref = if ($Commit) { $Commit } else { 'HEAD' }
 
-Write-Host "[1/4] Snapshotting current pip freeze to $localSnapshot ..."
-& $VenvPython -m pip freeze | Out-File -FilePath $localSnapshot -Encoding utf8
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "pip freeze failed with exit code $LASTEXITCODE"
-    exit $LASTEXITCODE
-}
+try {
+    Write-Host "[1/5] Writing down the packages in use ..."
+    & $Venv.LivePython -m pip freeze | Out-File -FilePath (Join-Path $logDir "backend-pip-freeze-$timestamp.txt") -Encoding utf8
 
-Write-Host "[2/4] Installing pinned requirements from $RequirementsPath ..."
-& $VenvPython -m pip install --no-input -r $RequirementsPath
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "pip install failed with exit code $LASTEXITCODE"
-    exit $LASTEXITCODE
-}
+    Write-Host "[2/5] Taking requirements.txt and the app from $ref ..."
+    if (Test-Path -LiteralPath $tryDir) { Remove-Item -LiteralPath $tryDir -Recurse -Force }
+    New-Item -ItemType Directory -Force -Path $tryDir | Out-Null
+    $tar = Join-Path $logDir 'backend-try.tar'
+    Invoke-Tool 'git archive' 'git' @('-C', $Repo, 'archive', '--format=tar', '-o', $tar, $ref, 'domains/youandinotai.com/backend')
+    Invoke-Tool 'unpacking' (Join-Path $env:SystemRoot 'System32\tar.exe') @('-xf', $tar, '-C', $tryDir)
+    $tryApp = Join-Path $tryDir 'domains\youandinotai.com\backend'
+    $wanted = [string](& git -C $Repo rev-parse "${ref}:domains/youandinotai.com/backend/requirements.txt")
+    if ($LASTEXITCODE -ne 0 -or -not $wanted) { throw 'could not read requirements.txt from git' }
 
-Write-Host "[3/4] Running pip check ..."
-& $VenvPython -m pip check
-if ($LASTEXITCODE -ne 0) {
-    Write-Error "pip check reported broken dependencies (exit code $LASTEXITCODE)"
-    exit $LASTEXITCODE
-}
+    Write-Host "[3/5] Making the new set in $($Venv.Next) ..."
+    if (Test-Path -LiteralPath $Venv.Next) { Remove-Item -LiteralPath $Venv.Next -Recurse -Force }
+    Invoke-Tool 'making the new set' $Venv.LivePython @('-m', 'venv', $Venv.Next)
+    Invoke-Tool 'pip install' $Venv.NextPython @('-m', 'pip', 'install', '--no-input', '--disable-pip-version-check', '-r', (Join-Path $tryApp 'requirements.txt'))
+    Invoke-Tool 'pip check' $Venv.NextPython @('-m', 'pip', 'check')
 
-function Test-ApiHealth([string]$url) {
+    Write-Host "[4/5] Loading the app once with the new set ..."
+    # No live settings here: this only proves that every package the app needs is there.
+    $savedEnv = $env:APP_ENV; $savedSign = $env:JWT_SECRET
+    Push-Location $tryApp
     try {
-        $resp = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec 15
-        return ($resp.StatusCode -eq 200 -and $resp.Content -match '"db_connected"\s*:\s*true')
-    } catch {
-        return $false
-    }
+        $env:APP_ENV = 'test'
+        $env:JWT_SECRET = [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')  # made up, for this one try
+        Invoke-Tool 'loading the app' $Venv.NextPython @('-c', 'import app.main')
+    } finally { Pop-Location; $env:APP_ENV = $savedEnv; $env:JWT_SECRET = $savedSign }
+    [IO.File]::WriteAllText((Join-Path $Venv.Next 'prepared-for.txt'), $wanted.Trim())
+} catch {
+    Write-Host ("FAILED before anything live was touched: " + $_.Exception.Message)
+    exit 1
 }
 
-if ($RestartApi -or -not (Test-ApiHealth $HealthUrl)) {
-    Write-Host "Restarting DateApp API (:8000) via tab-dateapp-api.ps1 ..."
+if ($PrepareOnly) {
+    Write-Host "READY: the new set is made and checked. The API still runs on the old one."
+    exit 0
+}
+
+function Get-ApiProcess {
+    $conn = Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($conn) { return Get-Process -Id $conn.OwningProcess -ErrorAction SilentlyContinue }
+}
+
+function Stop-Api {
     Get-NetTCPConnection -LocalPort 8000 -State Listen -ErrorAction SilentlyContinue | ForEach-Object {
         Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue
     }
     Start-Sleep -Seconds 2
-    $apiLauncher = Join-Path $Repo 'scripts\fables-house\tab-dateapp-api.ps1'
-    if (Test-Path $apiLauncher) {
-        Start-Process -FilePath powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $apiLauncher) -WindowStyle Hidden
-    }
-    $waited = 0
-    while ($waited -lt 45 -and -not (Test-ApiHealth $HealthUrl)) {
-        Start-Sleep -Seconds 3
-        $waited += 3
-    }
 }
 
-Write-Host "[4/4] Probing DateApp API health at $HealthUrl ..."
-$healthResp = Invoke-WebRequest -Uri $HealthUrl -UseBasicParsing -TimeoutSec 15
-Write-Host ("  HTTP " + $healthResp.StatusCode + " " + $healthResp.Content)
-if ($healthResp.StatusCode -ne 200 -or $healthResp.Content -notmatch '"db_connected"\s*:\s*true') {
-    Write-Error "Health probe did not confirm db_connected=true"
+# True only when a process that started after $since answers. The one from before proves nothing.
+function Start-Api([datetime]$since) {
+    $launcher = Join-Path $Repo 'scripts\fables-house\tab-dateapp-api.ps1'
+    Start-Process -FilePath powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$launcher`"") -WindowStyle Hidden
+    $end = (Get-Date).AddSeconds(90)
+    while ((Get-Date) -lt $end) {
+        Start-Sleep -Seconds 3
+        $proc = Get-ApiProcess
+        if (-not $proc -or $proc.StartTime -lt $since) { continue }
+        try {
+            $resp = Invoke-WebRequest -Uri $HealthUrl -UseBasicParsing -TimeoutSec 15
+            if ($resp.StatusCode -eq 200 -and $resp.Content -match '"db_connected"\s*:\s*true') { return $true }
+        } catch {}
+    }
+    return $false
+}
+
+Write-Host "[5/5] Swapping the sets and starting the API ..."
+$since = Get-Date
+Stop-Api
+$problem = Switch-BackendVenv $Repo
+if ($problem) {
+    $back = Start-Api $since
+    Write-Host ("FAILED: the new set could not be put in place ($problem). The old set stays; API answering: $back")
     exit 1
 }
+if (Start-Api $since) {
+    Write-Host "SUCCESS: a newly started API answers with the new packages."
+    exit 0
+}
 
-Write-Host "=================================================================="
-Write-Host " SUCCESS: Pinned backend packages installed and API health verified"
-Write-Host "=================================================================="
-exit 0
+Write-Host "The API did not answer with the new set. Putting the old one back ..."
+$since = Get-Date
+Stop-Api
+$failed = Join-Path (Split-Path $Venv.Live) ('.venv-failed-' + $timestamp)
+try {
+    Move-BackendVenv $Venv.Live $failed
+    Move-BackendVenv $Venv.Previous $Venv.Live
+} catch { Write-Host ('Could not swap back: ' + $_.Exception.Message) }
+Write-Host ("FAILED: the new set is kept in $failed. API answering with the old set: " + (Start-Api $since))
+exit 1

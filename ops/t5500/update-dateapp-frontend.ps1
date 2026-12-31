@@ -55,8 +55,10 @@ function Clear-WorkFolder([string]$path) {
     if (-not (Test-Path -LiteralPath $path)) { return }
     $full = [IO.Path]::GetFullPath($path)
     if (-not $full.StartsWith([IO.Path]::GetFullPath($Work) + '\', [StringComparison]::OrdinalIgnoreCase)) { throw "refusing to clear $full" }
-    $link = Join-Path $full 'domains\youandinotai.com\frontend\node_modules'
-    if ((Test-Path -LiteralPath $link) -and ((Get-Item -LiteralPath $link -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { [IO.Directory]::Delete($link) }
+    foreach ($name in 'node_modules', 'dist') {
+        $link = Join-Path $full "domains\youandinotai.com\frontend\$name"
+        if ((Test-Path -LiteralPath $link) -and ((Get-Item -LiteralPath $link -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) { [IO.Directory]::Delete($link) }
+    }
     & cmd.exe /d /c rd /s /q "`"$full`"" 2>$null
     if (Test-Path -LiteralPath $full) { throw "could not clear $full" }
 }
@@ -111,6 +113,39 @@ function Wait-Version([int]$onPort, [string]$asset, [int]$seconds, [int]$notPid 
     return $false
 }
 
+function Copy-Settings([string]$to) {
+    # Git does not carry these. A link, so no second copy of a settings file exists.
+    foreach ($name in '.env', '.env.local', '.env.production.local') {
+        if (Test-Path -LiteralPath (Join-Path $Live $name)) { New-Item -ItemType HardLink -Path (Join-Path $to $name) -Target (Join-Path $Live $name) | Out-Null }
+    }
+}
+
+function Export-Version([string]$commit, [string]$to) {
+    New-Item -ItemType Directory -Force -Path $to | Out-Null
+    $tar = Join-Path $Work 'src.tar'
+    & git -C $Repo archive --format=tar -o $tar $commit 'domains/youandinotai.com/frontend' 'content/blog' 'ops/fleet' 'ops/agents'
+    if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }
+    & (Join-Path $env:SystemRoot 'System32\tar.exe') -xf $tar -C $to
+    if ($LASTEXITCODE -ne 0) { throw 'could not unpack the copy' }
+}
+
+# The hourly pull has already changed the server files in the repo, so the old pages and packages
+# are started with the server files of their own commit. dist and node_modules stay the live ones.
+function New-PutBackCopy {
+    $mark = Join-Path $Live 'dist\build-commit.txt'
+    if (-not (Test-Path -LiteralPath $mark)) { return $Live }
+    $commit = [IO.File]::ReadAllText($mark).Trim()
+    if ($commit -notmatch '^[0-9a-f]{7,40}$') { return $Live }
+    $copy = Join-Path $Work ('put-back-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    Export-Version $commit $copy
+    $fe = Join-Path $copy 'domains\youandinotai.com\frontend'
+    Copy-Settings $fe
+    foreach ($name in 'node_modules', 'dist') {
+        New-Item -ItemType Junction -Path (Join-Path $fe $name) -Target (Join-Path $Live $name) | Out-Null
+    }
+    return $fe
+}
+
 $NeedPackages = -not (Test-PackagesCurrent)
 if (-not $Apply) {
     Say "would build $Short in $Work and swap it in on port $Port"
@@ -129,19 +164,11 @@ try {
     # 1. The committed files only, so local edits never go live.
     Clear-WorkFolder $Side
     Get-ChildItem -LiteralPath $Work -Directory -Filter 'failed-*' | Sort-Object Name -Descending | Select-Object -Skip 1 | ForEach-Object { Clear-WorkFolder $_.FullName }
+    # The newest may still be running the site.
+    Get-ChildItem -LiteralPath $Work -Directory -Filter 'put-back-*' | Sort-Object Name -Descending | Select-Object -Skip 1 | ForEach-Object { Clear-WorkFolder $_.FullName }
     if ((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Work))).AvailableFreeSpace -lt 3GB) { throw 'less than 3 GB free on the disk' }
-    New-Item -ItemType Directory -Force -Path $Side | Out-Null
-    $tar = Join-Path $Work 'src.tar'
-    & git -C $Repo archive --format=tar -o $tar $Head 'domains/youandinotai.com/frontend' 'content/blog' 'ops/fleet'
-    if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }
-    & (Join-Path $env:SystemRoot 'System32\tar.exe') -xf $tar -C $Side
-    if ($LASTEXITCODE -ne 0) { throw 'could not unpack the side copy' }
-
-    # Vite reads VITE_ settings from these, and git does not carry them. A link, so no second copy
-    # of a settings file exists.
-    foreach ($name in '.env', '.env.local', '.env.production.local') {
-        if (Test-Path -LiteralPath (Join-Path $Live $name)) { New-Item -ItemType HardLink -Path (Join-Path $SideFe $name) -Target (Join-Path $Live $name) | Out-Null }
-    }
+    Export-Version $Head $Side
+    Copy-Settings $SideFe
 
     # 2. Packages.
     $sideModules = Join-Path $SideFe 'node_modules'
@@ -237,7 +264,16 @@ try {
             } catch { Say ('could not put back ' + $pair[1] + ': ' + $_.Exception.Message) }
         }
         try {
-            if (-not (Get-Owner $Port)) { $null = Start-Version $Live $Port (Join-Path $Work 'site-put-back.log') }
+            if (-not (Get-Owner $Port)) {
+                $from = $Live
+                try { $from = New-PutBackCopy } catch { Say ('could not copy the old server files, using the ones in the repo: ' + $_.Exception.Message) }
+                $null = Start-Version $from $Port (Join-Path $Work 'site-put-back.log')
+                if ($from -ne $Live -and -not (Wait-Version $Port 'assets/index-' 45)) {
+                    $own = Get-Owner $Port
+                    if ($own) { Stop-Process -Id $own -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 300 }
+                    $null = Start-Version $Live $Port (Join-Path $Work 'site-put-back-2.log')
+                }
+            }
             Say $(if (Wait-Version $Port 'assets/index-' 45) { 'the old version is back' } else { 'the old version did not answer, the keepalive takes over' })
         } catch { Say ('could not start the old version, the keepalive takes over: ' + $_.Exception.Message) }
     }

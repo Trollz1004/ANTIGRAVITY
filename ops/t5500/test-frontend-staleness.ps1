@@ -363,8 +363,9 @@ try {
     function Start-Process { $script:Kept += [string]$env:DATEAPP_KEEP_BUILD }
     & $feStage.Heal
     Assert-Condition "Scenario 13h: A down, stale site starts on the build it has" ($script:Kept[0] -eq '1' -and (Test-Path (Join-Path $mockFe 'dist\index.html')))
+    $script:SideStarts = 0
     & $feStage.Heal
-    Assert-Condition "Scenario 13i: If that did not help, the next heal builds" ($script:Kept.Count -eq 2 -and -not $script:Kept[1] -and -not (Test-Path (Join-Path $mockFe 'dist\index.html')))
+    Assert-Condition "Scenario 13i: If that did not help, the next heal builds beside it and keeps the pages it has" ($script:SideStarts -eq 1 -and (Test-Path (Join-Path $mockFe 'dist\index.html'))) "starts=$($script:SideStarts)"
     Remove-Item function:Start-Process
     ${function:Test-Port} = $realPort
     $Repo = $savedRepo4

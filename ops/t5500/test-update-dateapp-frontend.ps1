@@ -66,7 +66,7 @@ function Stop-Site { Get-NetTCPConnection -LocalPort $LivePort, $SparePort -Stat
 
 try {
     New-Item -ItemType Directory -Force -Path $Fe | Out-Null
-    foreach ($d in 'content\blog', 'ops\fleet') { New-Item -ItemType Directory -Force -Path (Join-Path $Repo2 $d) | Out-Null; [IO.File]::WriteAllText((Join-Path $Repo2 "$d\keep.txt"), 'x') }
+    foreach ($d in 'content\blog', 'ops\fleet', 'ops\agents') { New-Item -ItemType Directory -Force -Path (Join-Path $Repo2 $d) | Out-Null; [IO.File]::WriteAllText((Join-Path $Repo2 "$d\keep.txt"), 'x') }
     [IO.File]::WriteAllText((Join-Path $Repo2 '.gitignore'), "node_modules`n/domains/youandinotai.com/frontend/dist`n.env`nlogs`n")
     Put 'package.json' '{"name":"stand-in","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"guard":"file:vendor/guard","tsx":"file:vendor/tsx"}}'
     Put '.npmrc' 'install-links=true'
@@ -109,6 +109,7 @@ server.listen(port, '0.0.0.0');
     Write-Host '-- 1. Nothing running yet, no packages'
     $r = Update-Site
     Check 'first version goes live' ($r.Code -eq 0 -and (Wait-Page 'index-one.js'))
+    Check 'the trial had the helper files the live server loads' (Test-Path (Join-Path $WorkDir 'src\ops\agents\keep.txt'))
     Check 'untracked settings file reaches the build' ((Get-Page) -match 'setting=kept') (Get-Page)
 
     Write-Host '-- 2. Normal update, polled throughout'
@@ -127,6 +128,16 @@ server.listen(port, '0.0.0.0');
     $held = [IO.File]::Open((Join-Path $WorkDir 'build.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
     $r = Update-Site; $held.Dispose()
     Check 'the second run steps aside' ($r.Code -eq 0 -and $r.Text -match 'another side build')
+
+    Write-Host '-- 3b. The new server file itself dies on the live port'
+    # The hourly pull has already put that file in the repo, so the old pages need their own one back.
+    $goodServer = [IO.File]::ReadAllText((Join-Path $Fe 'server.mjs'))
+    Put 'server.mjs' $goodServer.Replace('check(port);', "check(port); if (port === $LivePort) process.exit(4);")
+    Save-Version 'bad-server'
+    $r = Update-Site
+    Check 'the old version is back with its own server file' ($r.Code -eq 1 -and $r.Text -match 'the old version is back' -and (Wait-Page 'index-two.js')) (Get-Page)
+    Check 'the live pages and packages are still in place' ((Test-Path (Join-Path $Fe 'dist\index.html')) -and (Test-Path (Join-Path $Fe 'node_modules\guard\index.js')))
+    Put 'server.mjs' $goodServer
 
     Write-Host '-- 4. New packages die on the live port'
     Save-Version 'three' '2'

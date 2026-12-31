@@ -454,7 +454,7 @@ test(
       const dryFrontend = await runAutopullAsync(fxFrontend.cloneDir);
       assert.equal(dryFrontend.status, 0, `Frontend dry-run failed: ${dryFrontend.stderr}\n${dryFrontend.stdout}`);
       assert.match(dryFrontend.stdout, /DRY-RUN/i);
-      assert.match(dryFrontend.stdout, /git pull --ff-only/i);
+      assert.match(dryFrontend.stdout, /git merge --ff-only [0-9a-f]{40}/i);
       assert.match(dryFrontend.stdout, /keepalive rebuilds/i);
       assert.doesNotMatch(dryFrontend.stdout, /stop-port:8000|stop-port:9160|ANTIGRAVITY Mission Control/i);
       assert.equal(git(fxFrontend.cloneDir, ['rev-parse', 'HEAD']), oldHead);
@@ -495,7 +495,7 @@ test(
       const dryAll = await runAutopullAsync(fxAll.cloneDir);
       assert.equal(dryAll.status, 0, `All-services dry-run failed: ${dryAll.stderr}\n${dryAll.stdout}`);
       assert.match(dryAll.stdout, /DRY-RUN/i);
-      assert.match(dryAll.stdout, /git pull --ff-only/i);
+      assert.match(dryAll.stdout, /git merge --ff-only [0-9a-f]{40}/i);
       assert.match(dryAll.stdout, /8000/);
       assert.match(dryAll.stdout, /9160/);
       assert.match(dryAll.stdout, /ANTIGRAVITY Mission Control/);
@@ -2110,5 +2110,131 @@ test('openclaw-autopull.ps1 starts the date app API again itself right after sto
       } catch {}
     }
     fs.rmSync(fx.root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  }
+});
+
+const stateDirOf = (fx) => path.join(fx.cloneDir, 'logs', 'autopull');
+const quietArgs = ['-Apply', '-SkipProcessStop', '-NodeHost', LOCAL_BIND_HOST, '-FallbackHost', LOCAL_BIND_HOST, '-WaitTimeoutSeconds', '2', '-PollIntervalMs', '150'];
+
+test('openclaw-autopull.ps1 does nothing while the keepalive is paused with ops\\t5500\\PAUSE', { concurrency: true }, async () => {
+  const fx = createGitFixture();
+  try {
+    const before = git(fx.cloneDir, ['rev-parse', 'HEAD']);
+    pushUpstreamCommit(fx.seedDir, { 'odysseus/note.txt': 'v2\n' });
+    writeRepoFile(fx.cloneDir, 'ops/t5500/PAUSE', 'paused\n');
+    const res = await runAutopullAsync(fx.cloneDir, quietArgs);
+    assert.equal(res.status, 0, res.stderr);
+    assert.match(res.stdout, /SKIP: ops\\t5500\\PAUSE exists/);
+    assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), before);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('openclaw-autopull.ps1 repairs a pull that stopped halfway, keeps what it replaces, then updates', { concurrency: true }, async () => {
+  const fx = createGitFixture();
+  try {
+    const before = git(fx.cloneDir, ['rev-parse', 'HEAD']);
+    const next = pushUpstreamCommit(fx.seedDir, { 'odysseus/note.txt': 'v2\n', 'odysseus/new.txt': 'new\n' });
+    // What a power cut leaves: one file changed, one added, an old lock and the marker.
+    writeRepoFile(fx.cloneDir, 'odysseus/note.txt', 'half');
+    writeRepoFile(fx.cloneDir, 'odysseus/new.txt', 'ha');
+    writeRepoFile(fx.cloneDir, 'odysseus/mine.txt', 'not part of the update\n');
+    const lock = path.join(fx.cloneDir, '.git', 'index.lock');
+    fs.writeFileSync(lock, '');
+    const old = new Date(Date.now() - 60 * 60 * 1000);
+    fs.utimesSync(lock, old, old);
+    fs.mkdirSync(stateDirOf(fx), { recursive: true });
+    fs.writeFileSync(
+      path.join(stateDirOf(fx), 'pull-in-progress.state'),
+      JSON.stringify({ oldCommit: before, newCommit: next, added: ['odysseus/new.txt'], changed: ['odysseus/note.txt'] }),
+    );
+    const res = await runAutopullAsync(fx.cloneDir, quietArgs);
+    assert.equal(res.status, 0, `${res.stderr}\n${res.stdout}`);
+    assert.match(res.stdout, /Repaired a pull that had stopped halfway/);
+    assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), next);
+    assert.equal(fs.readFileSync(path.join(fx.cloneDir, 'odysseus', 'new.txt'), 'utf8').trim(), 'new');
+    assert.equal(fs.existsSync(path.join(fx.cloneDir, 'odysseus', 'mine.txt')), true);
+    assert.equal(fs.existsSync(path.join(stateDirOf(fx), 'pull-in-progress.state')), false);
+    const kept = fs.readdirSync(stateDirOf(fx)).find((f) => f.startsWith('interrupted-'));
+    assert.equal(fs.readFileSync(path.join(stateDirOf(fx), kept, 'odysseus', 'note.txt'), 'utf8'), 'half');
+    assert.equal(fs.readFileSync(path.join(stateDirOf(fx), kept, 'odysseus', 'new.txt'), 'utf8'), 'ha');
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('openclaw-autopull.ps1 leaves a halfway pull alone while a fresh git lock says git may still be working', { concurrency: true }, async () => {
+  const fx = createGitFixture();
+  try {
+    const before = git(fx.cloneDir, ['rev-parse', 'HEAD']);
+    const next = pushUpstreamCommit(fx.seedDir, { 'odysseus/note.txt': 'v2\n' });
+    writeRepoFile(fx.cloneDir, 'odysseus/note.txt', 'half');
+    fs.writeFileSync(path.join(fx.cloneDir, '.git', 'index.lock'), '');
+    fs.mkdirSync(stateDirOf(fx), { recursive: true });
+    fs.writeFileSync(path.join(stateDirOf(fx), 'pull-in-progress.state'), JSON.stringify({ oldCommit: before, newCommit: next, added: [], changed: ['odysseus/note.txt'] }));
+    const res = await runAutopullAsync(fx.cloneDir, quietArgs);
+    assert.match(res.stdout, /could not be repaired yet/);
+    assert.equal(fs.readFileSync(path.join(fx.cloneDir, 'odysseus', 'note.txt'), 'utf8'), 'half');
+    assert.equal(fs.existsSync(path.join(fx.cloneDir, '.git', 'index.lock')), true);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('openclaw-autopull.ps1 tries an unproven restart again when nothing new came in, and stops after three', { concurrency: true }, async () => {
+  const fx = createGitFixture();
+  try {
+    const pending = path.join(stateDirOf(fx), 'pending-restart.state');
+    fs.mkdirSync(stateDirOf(fx), { recursive: true });
+    fs.writeFileSync(pending, JSON.stringify({ services: ['date-app-api'], tries: 1 }));
+    const dry = await runAutopullAsync(fx.cloneDir, []);
+    assert.match(dry.stdout, /Would try these restarts again: date-app-api/);
+    fs.writeFileSync(pending, JSON.stringify({ services: ['date-app-api'], tries: 3 }));
+    const done = await runAutopullAsync(fx.cloneDir, quietArgs);
+    assert.equal(done.status, 0, done.stderr);
+    assert.match(done.stdout, /already at HEAD/);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('openclaw-autopull.ps1 holds an update whose new backend packages cannot be made ready, and leaves the running files alone', { concurrency: true }, async () => {
+  const fx = createGitFixture({ 'domains/youandinotai.com/backend/requirements.txt': 'a==1\n' });
+  try {
+    const before = git(fx.cloneDir, ['rev-parse', 'HEAD']);
+    pushUpstreamCommit(fx.seedDir, { 'domains/youandinotai.com/backend/requirements.txt': 'a==2\n' });
+    // Not a real Python, so making the new set fails at once.
+    writeRepoFile(fx.cloneDir, 'backend/.venv/Scripts/python.exe', 'x');
+    fs.appendFileSync(path.join(fx.cloneDir, '.git', 'info', 'exclude'), '.venv*/\n');
+    const res = await runAutopullAsync(fx.cloneDir, quietArgs);
+    assert.equal(res.status, 0, `${res.stderr}\n${res.stdout}`);
+    assert.match(res.stdout, /could not be made ready/);
+    assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), before);
+    assert.match(fs.readFileSync(path.join(stateDirOf(fx), 'held.txt'), 'utf8'), /held back/);
+    assert.equal(fs.existsSync(path.join(fx.cloneDir, 'backend/.venv/Scripts/python.exe')), true);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('openclaw-autopull.ps1 swaps in packages made ready for exactly this requirements.txt, then updates', { concurrency: true }, async () => {
+  const rel = 'domains/youandinotai.com/backend';
+  const fx = createGitFixture({ [`${rel}/requirements.txt`]: 'a==1\n' });
+  const port = await getFreePort();
+  try {
+    const next = pushUpstreamCommit(fx.seedDir, { [`${rel}/requirements.txt`]: 'a==2\n' });
+    const blob = git(fx.seedDir, ['rev-parse', `HEAD:${rel}/requirements.txt`]);
+    writeRepoFile(fx.cloneDir, 'backend/.venv/Scripts/python.exe', 'old');
+    writeRepoFile(fx.cloneDir, 'backend/.venv-next/Scripts/python.exe', 'new');
+    writeRepoFile(fx.cloneDir, 'backend/.venv-next/prepared-for.txt', blob);
+    fs.appendFileSync(path.join(fx.cloneDir, '.git', 'info', 'exclude'), '.venv*/\n');
+    const res = await runAutopullAsync(fx.cloneDir, [...quietArgs, '-BackendPort', String(port)]);
+    assert.match(res.stdout, /Put the new backend packages in place/, `${res.stderr}\n${res.stdout}`);
+    assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), next);
+    assert.equal(fs.readFileSync(path.join(fx.cloneDir, 'backend', '.venv/Scripts/python.exe'), 'utf8'), 'new');
+    assert.equal(fs.readFileSync(path.join(fx.cloneDir, 'backend', '.venv-previous/Scripts/python.exe'), 'utf8'), 'old');
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
   }
 });

@@ -1,0 +1,55 @@
+# backend-venv.ps1 - the date app API's packages: the live set, the next one made beside it, and the
+# one before. Dot-sourced by openclaw-autopull.ps1, reinstall-backend-packages.ps1 and keepalive.ps1.
+# A set can be moved because the API is started as "python.exe -m uvicorn", never through a launcher
+# that remembers its folder.
+
+function Get-BackendVenvPaths([string]$RepoRoot) {
+    $dir = Join-Path $RepoRoot 'backend'
+    return [pscustomobject]@{
+        Live       = Join-Path $dir '.venv'
+        LivePython = Join-Path $dir '.venv\Scripts\python.exe'
+        Next       = Join-Path $dir '.venv-next'
+        NextPython = Join-Path $dir '.venv-next\Scripts\python.exe'
+        Previous   = Join-Path $dir '.venv-previous'
+    }
+}
+
+# The git id of the requirements.txt a set was made and checked for, or nothing.
+function Get-BackendVenvPrepared([string]$VenvDir) {
+    $mark = Join-Path $VenvDir 'prepared-for.txt'
+    if (-not (Test-Path -LiteralPath $mark)) { return '' }
+    return [IO.File]::ReadAllText($mark).Trim()
+}
+
+function Move-BackendVenv([string]$From, [string]$To) {
+    for ($i = 1; ; $i++) {
+        try { [IO.Directory]::Move($From, $To); return } catch { if ($i -ge 20) { throw }; Start-Sleep -Milliseconds 250 }
+    }
+}
+
+# Puts the next set in place. Returns nothing when it worked. Otherwise it returns the reason, with
+# the old set back where it was. The API must be stopped first.
+function Switch-BackendVenv([string]$RepoRoot) {
+    $v = Get-BackendVenvPaths $RepoRoot
+    if (-not (Test-Path -LiteralPath $v.NextPython)) { return 'the new packages are not there' }
+    $moved = $false
+    try {
+        if (Test-Path -LiteralPath $v.Previous) { Remove-Item -LiteralPath $v.Previous -Recurse -Force -ErrorAction Stop }
+        Move-BackendVenv $v.Live $v.Previous
+        $moved = $true
+        Move-BackendVenv $v.Next $v.Live
+        return ''
+    } catch {
+        $why = $_.Exception.Message
+        if ($moved) { Restore-BackendVenvLeftBehind $RepoRoot }
+        return $why
+    }
+}
+
+# After a power cut between the two moves there is no live set, only the one before.
+function Restore-BackendVenvLeftBehind([string]$RepoRoot) {
+    $v = Get-BackendVenvPaths $RepoRoot
+    if (-not (Test-Path -LiteralPath $v.Live) -and (Test-Path -LiteralPath $v.Previous)) {
+        try { Move-BackendVenv $v.Previous $v.Live } catch {}
+    }
+}
