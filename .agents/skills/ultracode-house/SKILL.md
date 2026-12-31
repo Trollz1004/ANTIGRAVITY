@@ -36,7 +36,7 @@ Status words only: UP, DOWN, WRONG SERVICE, AUTH MISSING, AUTH REJECTED, NOT CON
 | Alienware | 192.168.0.40 | Workshop node. 100% in-house DREAM Engine `:9180`, LeadGen Desk `:8392`, Media/TTS `:8391`, OPSis Studio `:8390`, Free Claude Code `:8082`, Live NPC Lab `:9127`, DreamOps Bridge `:9133`, Swarm Command `:8000`, Ollama `:11434`, Preview `:4315`, Panda Router `:8765`, Obsidian MCP `:27200` / REST `:27123` | runs by ruling |
 | Legacy retired hosts | none | `NODES_OFF` retired third-node hardware (decommissioned) | OFF BY RULING. Never start. Never probe |
 | Pi | no address on record | Pi CLI (`pi`), Joshua's shell for API lanes. Game repo `adapters/pi/manifest.yaml` lists cli `pi`, health `pi --version` | no host, port or config on record. NOT CONFIGURED as probe |
-| Cloud | claude.ai | Claude Code cloud sessions. Eye in the sky: `https://dashboard.aidoesitall.website/` | egress denied public hosts. Node facts UNVERIFIED from here |
+| Cloud | claude.ai | Claude Code cloud sessions. The old cloud dashboard address is retired (domain expired 2026-11-11) | egress denied public hosts. Node facts UNVERIFIED from here |
 | public-web | internet | `nodes.mjs` node for landing pages (`youandinotai.com`, `onlinerecycle.net`, `dream-online.net`) | probed by identity on 443, never a fault of a LAN node |
 
 - No API key on any node for Gemini or Claude official lanes.
@@ -48,7 +48,7 @@ Status words only: UP, DOWN, WRONG SERVICE, AUTH MISSING, AUTH REJECTED, NOT CON
 | Name | Address | What | Verify |
 |---|---|---|---|
 | Mission OS | `http://192.168.0.15:3130/` T5500 | Canonical Mission Agent OS, wheel, `/marketing`, journals | `/api/mos-state.json` identity, then a frame |
-| Eye in the sky, cloud | `https://dashboard.aidoesitall.website/` | Cloud dashboard behind Cloudflare Access, one-time PIN mailed to Joshua | correct outside state = Access sign-in page |
+| Eye in the sky, cloud | none | Retired: its domain expired 2026-11-11. Send nothing to the old address | not reachable |
 | Cockpit | `http://192.168.0.15:3130/cockpit/` | operator view. Code `tools/cockpit/` | frame. CRD links need `tools/cockpit/cockpit.local.json` (gitignored) |
 | Domains server | `http://192.168.0.15:9160/` | vhost static sites by Host header | `/health` says `domains-server`, then a frame |
 | Hermes dashboard | `http://192.168.0.15:9119/` | Hermes UI + API gateway `:8643` | `/api/health` ok true plus version |
@@ -94,7 +94,7 @@ Fleet memory MCP (`ai-memory`) runs on T5500 `http://192.168.0.15:49374`. OPSis 
 | Fact | Value |
 |---|---|
 | Fleet `ai-memory` URL | `http://192.168.0.15:49374` (`scope='global'`), shared across T5500 & Alienware |
-| OPSis `/mcp` URL | `http://192.168.0.15:3130/mcp` (or TLS `https://dashboard.aidoesitall.website/mcp` behind Access) |
+| OPSis `/mcp` URL | `http://192.168.0.15:3130/mcp` |
 | Gate | `OPSIS_MCP_TOKEN` in node repo `.env`. Unset = 503. Wrong/missing bearer = 401. Output redacted |
 | Tools | `node_health`, `triggers`, `proposals`, `bridges`, `runbook`, `state_record`, `boardroom`, `backup_health`, `house_map` |
 

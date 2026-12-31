@@ -10,11 +10,11 @@ describe('lib/screenshot-health.mjs — targets', () => {
   it('ships a real target file with the dashboards and every domain, ids safe for a URL segment', () => {
     const t = loadTargets(DEFAULT_TARGETS_PATH)
     const ids = t.map((x) => x.id)
-    for (const id of ['jarvis', 'domains-server', 'dashboard-aidoesitall', 'youandinotai', 'untilnokidinneed', 'untilnokidinneed-dao', 'dream-online-net', 'onlinerecycle-net']) expect(ids).toContain(id)
-    // The old store domain is retired (2026-12-28): do not watch it as if it were live.
+    for (const id of ['jarvis', 'domains-server', 'youandinotai', 'untilnokidinneed', 'untilnokidinneed-dao', 'dream-online-net', 'onlinerecycle-net']) expect(ids).toContain(id)
+    // The old store and dashboard domains are gone: do not watch them as if they were live.
     expect(ids).not.toContain('ai-solutions-store')
     for (const x of t) { expect(x.id).toMatch(/^[a-z0-9-]+$/); expect(x.url).toMatch(/^https?:\/\//); expect(typeof x.identity).toBe('string') }
-    expect(t.find((x) => x.id === 'dashboard-aidoesitall').access).toBe(true)
+    expect(ids).not.toContain('dashboard-aidoesitall')
     // Joshua, 2026-09-28: LAN endpoints (192.168.0.x) always, never localhost.
     for (const x of t) expect(x.url).not.toMatch(/127\.0\.0\.1|localhost/)
   })

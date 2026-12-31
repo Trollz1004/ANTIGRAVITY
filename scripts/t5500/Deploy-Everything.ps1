@@ -432,8 +432,7 @@ $httpProbes = @(
   'https://api.youandinotai.com',
   'https://paperclip-hq.youandinotai.com',
   'https://mcp.youandinotai.com',
-  'https://onlinerecycle.org',
-  'https://dashboard.aidoesitall.website'
+  'https://onlinerecycle.org'
 )
 foreach ($u in $httpProbes) {
   if (Test-HttpOk -Url $u) {

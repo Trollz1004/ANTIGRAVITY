@@ -1,9 +1,11 @@
 # Campaign: Business Exchange — B2B Marketplace
 
-**URL:** https://aidoesitall.website
+> **Retired.** aidoesitall.website expired on 2026-11-11 and no longer resolves. This draft is kept as a record. Do not run it.
+
+**URL:** aidoesitall.website (retired)
 **Type:** B2B services, referrals, and business sales marketplace
 **Campaign owner:** CEO-OpenRouter Free Models via OpenCode
-**Status:** Draft
+**Status:** Retired draft
 
 ---
 

@@ -23,7 +23,7 @@ Use these files first:
 | `youandinotai.com`              | Human-first social platform           | Live   |
 | `onlinerecycle.org`             | Electronics recycler / service lane   | Live   |
 | `ai-solutions.store`            | Old AI storefront, domain not renewed | Retired |
-| `dashboard.aidoesitall.website` | Authenticated business-access gateway | Live   |
+| `dashboard.aidoesitall.website` | Old access gateway, domain expired    | Retired |
 | `mcp.youandinotai.com`          | Private PaperClip workspace           | Live   |
 
 ## Node Inventory

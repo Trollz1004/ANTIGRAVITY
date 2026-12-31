@@ -155,7 +155,6 @@ OWNED_AUTOMATION_TARGETS = {
     "owned_sites": [
         "youandinotai.com",
         "onlinerecycle.org",
-        "dashboard.aidoesitall.website",
     ],
     "internal_outputs": [
         "CodeX/state/marketing",

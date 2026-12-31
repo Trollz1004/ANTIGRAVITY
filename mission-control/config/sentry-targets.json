@@ -228,16 +228,6 @@
           "note": "Stray A record to a Cloudflare IP with no zone behind it (error 1001) as of 2026-09-03."
         },
         {
-          "id": "dashboardaccess",
-          "label": "dashboard.aidoesitall.website (Cloudflare Access)",
-          "kind": "http",
-          "url": "https://dashboard.aidoesitall.website/",
-          "identity": "Cloudflare Access",
-          "public": true,
-          "fix": null,
-          "note": "Added 2026-09-18. Deliberately gated behind Cloudflare Access (ops/heartbeat/t5500-health.ps1's Test-AccessGate uses the same marker plus cloudflareaccess.com / One-time PIN / Sign in with). Seeing the Access sign-in page IS the healthy state here, not a broken one \u2014 a real dashboard response would mean the gate fell off."
-        },
-        {
           "id": "collective",
           "label": "Open Collective \u00b7 dream-online",
           "kind": "http",
