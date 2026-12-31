@@ -11,6 +11,7 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from sqlalchemy import delete, select
 
 from app import booking_mail, safety_alerts, webhook_retry
+from app.auth import is_founder_or_admin
 from app.config import get_settings
 from app.database import SessionLocal
 from app.logging_config import resolve_log_file
@@ -131,7 +132,10 @@ async def purge_deleted_accounts():
             due = 0
             for log_id in log_ids:
                 log = await db.get(DataPrivacyLog, log_id)
-                if log is not None and not await must_keep_account(db, log.user_id):
+                member = await db.get(User, log.user_id) if log else None
+                if log is None or (member and is_founder_or_admin(member)):
+                    continue
+                if not await must_keep_account(db, log.user_id):
                     due += 1
         logger.warning(
             "Account removal is off: %d account(s) would be removed tonight.", due
@@ -146,6 +150,10 @@ async def purge_deleted_accounts():
                 # Held until the end, so the member can't take it back halfway.
                 log = await db.get(DataPrivacyLog, log_id, with_for_update=True)
                 if log is None or log.status != "pending":
+                    continue
+                member = await db.get(User, log.user_id)
+                if member and is_founder_or_admin(member):
+                    logger.warning("An operator account is never removed.")
                     continue
                 if await must_keep_account(db, log.user_id):
                     # Stays pending, so the deletion runs once the hold ends.

@@ -85,6 +85,7 @@ export default function DataPrivacyDashboard() {
   const [requestState, setRequestState] = useState({
     export: false,
     delete: false,
+    keep: false,
     location: false,
   });
   const [confirmation, setConfirmation] = useState<string | null>(null);
@@ -156,7 +157,7 @@ export default function DataPrivacyDashboard() {
   }, []);
 
   async function handleAction(
-    key: 'export' | 'delete' | 'location',
+    key: 'export' | 'delete' | 'keep' | 'location',
     endpoint: string,
     successMessage: (response: PrivacyActionResponse) => string
   ) {
@@ -450,6 +451,23 @@ export default function DataPrivacyDashboard() {
               </p>
             </button>
           </div>
+
+          {hasPendingDelete && !degradedMode && (
+            <button
+              type="button"
+              disabled={requestState.keep}
+              onClick={() =>
+                void handleAction(
+                  'keep',
+                  '/privacy/delete/cancel',
+                  () => 'The deletion request is cancelled. Your account stays.'
+                )
+              }
+              className="ds-btn-signal min-h-[44px] w-full px-5 py-3.5 text-sm"
+            >
+              Keep my account
+            </button>
+          )}
         </>
       )}
 
@@ -466,8 +484,8 @@ export default function DataPrivacyDashboard() {
             </h3>
             <p className="mt-3 text-sm leading-6 text-[#C9CBCE]">
               Your account will be scheduled for deletion 30 days from
-              confirmation. During that window, the request remains pending and
-              can be reviewed before the final purge job runs.
+              confirmation. Until then you can come back here and choose Keep my
+              account.
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-end">
               <button

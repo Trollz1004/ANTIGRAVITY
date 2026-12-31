@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth import is_founder_or_admin, require_founder_or_admin
 from app.config import get_settings
 from app.database import get_db
+from app.live_connections import close_live_connections
 from app.models import (
     Comment,
     Message,
@@ -22,9 +23,12 @@ from app.models import (
     SafetyCase,
     SupportTicket,
     User,
+    UserReport,
+    VerificationEvent,
 )
 from app.rate_limit_redis import enforce_route_rate_limit
 from app.safety_cases import CHILD_SAFETY_FIRST, open_case, other_case_hiding
+from app.verification_service import BOT_SHIELD_CENTS, has_completed_payment
 
 router = APIRouter(prefix="/safety")
 
@@ -280,7 +284,11 @@ async def _hide_account(db: AsyncSession, case: SafetyCase, payload: HideAccount
         if user_id != case.subject_user_id:
             raise HTTPException(409, "This case already hides another account")
         return
-    target = await db.get(User, user_id) if user_id else None
+    held = case.category == "minor_safety" or case.hold_until
+    if held and case.subject_user_id not in (None, user_id):
+        # The records hold follows the case's member, so it can't move.
+        raise HTTPException(409, "This case is about another account")
+    target = await db.get(User, user_id, with_for_update=True) if user_id else None
     if not target:
         raise HTTPException(404, "Account not found")
     if is_founder_or_admin(target):
@@ -304,11 +312,24 @@ async def _restore_account(db: AsyncSession, case: SafetyCase):
     if not case.account_hidden:
         raise HTTPException(409, "This case is not hiding an account")
     case.account_hidden = False
-    target = await db.get(User, case.subject_user_id)
+    target = await db.get(User, case.subject_user_id, with_for_update=True)
     if target and not await other_case_hiding(db, target.id, except_case=case.id):
         before = case.details["before_hiding"]
         target.is_active = before["active"]
-        target.bot_shield_verified = before["badge"]
+        paid_back = await db.scalar(
+            select(VerificationEvent.id)
+            .where(
+                VerificationEvent.user_id == target.id,
+                VerificationEvent.challenge_type == "payment",
+                VerificationEvent.status == "refunded",
+                VerificationEvent.amount_cents == BOT_SHIELD_CENTS,
+            )
+            .limit(1)
+        )
+        # A $1 refunded in the meantime ends the badge, unless another holds it.
+        target.bot_shield_verified = before["badge"] and (
+            paid_back is None or await has_completed_payment(db, target.id)
+        )
 
 
 async def _remove_content(db: AsyncSession, case: SafetyCase, payload: RemoveContent):
@@ -362,7 +383,7 @@ async def act_on_case(
     operator: User = Depends(require_founder_or_admin),
     db: AsyncSession = Depends(get_db),
 ):
-    case = await db.get(SafetyCase, case_id)
+    case = await db.get(SafetyCase, case_id, with_for_update=True)
     if not case:
         raise HTTPException(status_code=404, detail="Case not found")
     now = datetime.now(timezone.utc)
@@ -384,6 +405,10 @@ async def act_on_case(
             ticket = await db.get(SupportTicket, uuid.UUID(ticket_id))
             if ticket:
                 ticket.status = "closed"
+        if report_id := case.details.get("report_id"):
+            report = await db.get(UserReport, uuid.UUID(report_id))
+            if report:
+                report.status = "closed"
     case.actions = [
         *case.actions,
         {
@@ -393,4 +418,6 @@ async def act_on_case(
         },
     ]
     await db.commit()
+    if isinstance(payload, HideAccount):
+        await close_live_connections(case.subject_user_id)
     return case

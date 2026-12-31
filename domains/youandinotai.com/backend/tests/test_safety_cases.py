@@ -22,6 +22,7 @@ from app.models import (
     SafetyCase,
     User,
 )
+from app.safety_cases import add_support_message
 from tests.helpers import override_user, seed, verified_profile
 
 REMOVAL = "/api/v1/safety/removal-requests"
@@ -475,7 +476,8 @@ def purge(factory, monkeypatch):
     [
         ({"category": "minor_safety"}, True),
         ({"category": "minor_safety", "status": "closed"}, False),
-        ({"category": "other"}, False),
+        ({"category": "other"}, True),
+        ({"category": "other", "status": "closed"}, False),
         ({"category": "other", "status": "closed", "hold_days": 5}, True),
         ({"category": "other", "status": "closed", "hold_days": -5}, False),
     ],
@@ -661,6 +663,87 @@ def test_failed_backup_email_is_tried_again(client, factory, phone, monkeypatch)
     )
     run_alerts()
     assert len(sent) == 1
+
+
+def write_to_support(factory, user, text):
+    async def _write():
+        async with factory() as session:
+            await add_support_message(
+                session, user=user, ticket_id=uuid.uuid4(), written=[text]
+            )
+            await session.commit()
+
+    asyncio.run(_write())
+
+
+def test_a_later_message_gets_its_own_backup_email(client, factory, phone, emails):
+    member = make_user("writer@example.com")
+    seed(member, db_session_factory=factory)
+    write_to_support(factory, member, "first words")
+    change_case(factory, created_at=hours(-5))
+    phone.failure = "Telegram is not set up"
+    run_alerts()
+    run_alerts()
+    assert len(emails) == 1
+    write_to_support(factory, member, "second words")
+    run_alerts()
+    assert len(emails) == 1  # an hour has not passed since the second message
+    actions = only_case(factory).actions
+    actions[-1] = {**actions[-1], "at": hours(-2).isoformat()}
+    change_case(factory, actions=actions)
+    run_alerts()
+    run_alerts()
+    assert len(emails) == 2
+
+
+def test_a_message_written_during_the_email_gets_its_own(
+    client, factory, phone, monkeypatch
+):
+    member = make_user("writer@example.com")
+    seed(member, db_session_factory=factory)
+    write_to_support(factory, member, "first words")
+    change_case(factory, created_at=hours(-5))
+    phone.failure = "Telegram is not set up"
+    sent = []
+
+    def slow_email(message, _settings):
+        sent.append(message)
+        if len(sent) == 1:
+            write_to_support(factory, member, "second words")
+
+    monkeypatch.setattr(safety_alerts, "_deliver_email", slow_email)
+    run_alerts()
+    later = [
+        {**done, "at": hours(-2).isoformat()} for done in only_case(factory).actions
+    ]
+    change_case(factory, actions=later)
+    run_alerts()
+    run_alerts()
+    assert len(sent) == 2
+
+
+def test_a_message_written_during_the_alert_is_told_too(
+    client, factory, phone, monkeypatch
+):
+    member = make_user("writer@example.com")
+    seed(member, db_session_factory=factory)
+    write_to_support(factory, member, "first words")
+
+    async def slow_phone(message, settings):
+        if not phone.sent:
+            async with factory() as session:
+                await add_support_message(
+                    session, user=member, ticket_id=uuid.uuid4(), written=["more"]
+                )
+                await session.commit()
+        return await phone(message, settings)
+
+    monkeypatch.setattr(safety_alerts, "send_telegram", slow_phone)
+    run_alerts()
+    assert only_case(factory).alerted_at is None
+    assert run_alerts() == 1
+    assert run_alerts() == 0
+    assert len(phone.sent) == 2
 
 
 def test_health_says_so_when_telegram_is_not_set_up(client, phone, monkeypatch):

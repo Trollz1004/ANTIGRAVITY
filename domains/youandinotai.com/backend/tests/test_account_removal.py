@@ -108,6 +108,16 @@ async def test_switched_off_it_only_says_how_many(due, caplog):
     assert "@" not in caplog.text
 
 
+async def test_the_count_leaves_out_operator_accounts(due, caplog, monkeypatch):
+    factory, ids = due
+    async with factory() as session:
+        email = (await session.get(User, ids[1])).email
+    monkeypatch.setattr(get_settings(), "support_operator_emails", email)
+    with caplog.at_level(logging.WARNING, logger=scheduler_mod.logger.name):
+        await scheduler_mod.purge_deleted_accounts()
+    assert "1 account(s) would be removed" in caplog.text
+
+
 async def test_switched_on_due_accounts_are_removed_one_by_one(due, monkeypatch):
     factory, ids = due
     monkeypatch.setattr(get_settings(), "account_removal_enabled", True)

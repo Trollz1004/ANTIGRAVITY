@@ -315,7 +315,7 @@ async def report_post(
         customer_email=user.email,
         customer_message=payload.details or payload.reason,
         bot_response="A board post safety report was submitted for moderation review.",
-        escalation_reason=f"board_post:{payload.reason}",
+        escalation_reason=f"board_post:{payload.reason}"[:100],
         transcript=[
             {"role": "user", "content": payload.details or payload.reason},
             {
@@ -332,11 +332,12 @@ async def report_post(
     open_case(
         db,
         kind="post_report",
-        category=category_for(payload.reason),
+        category=category_for(payload.reason, payload.details),
         subject_user_id=post.author_id,
         contact=user.email,
         details={
             "reporter_id": str(user.id),
+            "ticket_ids": [str(ticket.id)],
             "reason": payload.reason,
             "details": payload.details,
         },

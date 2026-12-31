@@ -78,18 +78,14 @@ async def update_my_profile(
 ) -> ProfileResponse:
     profile = await _get_or_create_profile(db, user)
 
-    if payload.bio is not None:
-        profile.bio = payload.bio
+    # An answer sent empty was cleared by the member; one not sent stays.
+    for name in ("bio", "gender", "looking_for", "location"):
+        if name in payload.model_fields_set:
+            setattr(profile, name, getattr(payload, name))
     if payload.age is not None:
         profile.age = payload.age
     if payload.date_of_birth is not None:
         _apply_date_of_birth(user, profile, payload.date_of_birth)
-    if payload.gender is not None:
-        profile.gender = payload.gender
-    if payload.looking_for is not None:
-        profile.looking_for = payload.looking_for
-    if payload.location is not None:
-        profile.location = payload.location
     if payload.interests is not None:
         profile.interests = payload.interests
 
