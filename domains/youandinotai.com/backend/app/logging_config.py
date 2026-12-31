@@ -154,10 +154,13 @@ def resolve_log_file(log_file: Optional[str] = None) -> Optional[str]:
     """Pick the log file path, or None when disk logging should stay off.
 
     An explicit path is always used. With no path given, the default file is
-    used only when its folder already exists.
+    used only when its folder already exists, and never when APP_ENV is "test":
+    a trial start beside the live API must not hold the live API's log open.
     """
     if log_file is not None:
         return log_file or None
+    if os.environ.get("APP_ENV", "").strip().lower() == "test":
+        return None
     if os.path.isdir(os.path.dirname(DEFAULT_LOG_FILE)):
         return DEFAULT_LOG_FILE
     return None
@@ -174,7 +177,8 @@ def setup_logging(
         level: Root logging level (DEBUG, INFO, WARNING, ERROR, CRITICAL)
         use_json: Whether to output logs in JSON format (default: True)
         log_file: File path to write logs to. Defaults to the rotating
-            dateapp-api.log when its folder exists, and stays off otherwise.
+            dateapp-api.log when its folder exists, and stays off otherwise
+            and in a trial start (APP_ENV=test).
     """
     root_logger = logging.getLogger()
     root_logger.setLevel(level.upper())
