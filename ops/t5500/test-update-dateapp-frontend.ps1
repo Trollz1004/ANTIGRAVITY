@@ -55,6 +55,7 @@ function Update-Site {
     if (-not $p.WaitForExit(300000)) { throw 'the updater hung' }
     $text = (Get-Content $out -Raw) + (Get-Content ($out + '.err') -Raw)
     Write-Host ($text -replace '(?m)^', '      | ')
+    if ($p.ExitCode -ne 0) { Get-ChildItem $WorkDir -File -Filter '*.log*' | Where-Object { $_.Length -gt 0 } | ForEach-Object { Write-Host "      > $($_.Name): $((Get-Content $_.FullName -Tail 12) -join ' / ')" } }
     return [pscustomobject]@{ Code = $p.ExitCode; Text = $text }
 }
 function Stop-Site { Get-NetTCPConnection -LocalPort $LivePort, $SparePort -State Listen -ErrorAction SilentlyContinue | ForEach-Object { Stop-Process -Id $_.OwningProcess -Force -ErrorAction SilentlyContinue }; Start-Sleep 1 }
