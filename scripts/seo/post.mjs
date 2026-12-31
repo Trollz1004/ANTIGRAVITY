@@ -115,6 +115,10 @@ function parseFrontmatter(raw) {
 }
 
 function stripQuotes(s) {
+  if (s.length > 1 && s.startsWith('"') && s.endsWith('"')) {
+    // Double-quoted titles can hold escaped quotes: read them as written.
+    try { return JSON.parse(s); } catch { return s.slice(1, -1); }
+  }
   if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
     return s.slice(1, -1);
   }
