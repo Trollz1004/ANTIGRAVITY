@@ -650,6 +650,23 @@ function Repair-AutopullUnfinishedPull($Marker) {
     return ''
 }
 
+function Start-AutopullBackend {
+    $apiStartScript = Join-Path $RepoPath 'scripts\fables-house\tab-dateapp-api.ps1'
+    if (Test-Path -LiteralPath $apiStartScript) {
+        Start-Process -FilePath powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $apiStartScript) -WindowStyle Hidden
+    }
+}
+
+# True when the packages of an update that never got in are live beside the old code. Without an
+# earlier set there is nothing to go back to, and the update itself is the way out.
+function Test-AutopullPackagesAhead($Marker) {
+    if (-not $Marker.packages) { return $false }
+    if ((Invoke-Git @('rev-parse', 'HEAD')).Output -ne [string]$Marker.oldCommit) { return $false }
+    $venv = Get-BackendVenvPaths $RepoPath
+    return ((Get-BackendVenvPrepared $venv.Live) -eq [string]$Marker.packages -and (Test-Path -LiteralPath $venv.Previous))
+}
+
+if ($Apply) { Restore-BackendVenvLeftBehind $RepoPath }
 $unfinished = Read-AutopullState $PullMarker
 if ($unfinished -and $Apply) {
     $problem = Repair-AutopullUnfinishedPull $unfinished
@@ -659,12 +676,28 @@ if ($unfinished -and $Apply) {
         Write-Output $skipMsg
         exit 0
     }
+    if (Test-AutopullPackagesAhead $unfinished) {
+        # Before the fetch: old code must not stay on new packages because GitHub is out of reach.
+        $apiStop = Stop-AutopullPortOwner -Port $BackendPort
+        $undoProblem = if ($apiStop.StopRefused) { 'the running API could not be stopped' } else { Undo-BackendVenvSwitch $RepoPath }
+        if (-not $undoProblem) { Remove-Item -LiteralPath $PullMarker -Force }
+        if (-not $apiStop.StopRefused) { Start-AutopullBackend }
+        if ($undoProblem) {
+            Write-AutopullState $HeldFile "The last update stopped halfway and the earlier backend packages could not be put back yet: $undoProblem."
+            $skipMsg = "SKIP: an earlier update stopped halfway and its packages could not be put back yet: $undoProblem"
+        } else {
+            # The API is starting on them now, so the update itself waits for the next pass.
+            $skipMsg = 'SKIP: an earlier update stopped halfway. The earlier version and its packages are back; the update goes in on the next pass.'
+        }
+        Write-AutopullSkip -Message $skipMsg
+        Write-Output $skipMsg
+        exit 0
+    }
     Remove-Item -LiteralPath $PullMarker -Force
     Write-Output 'Repaired a pull that had stopped halfway.'
 } elseif ($unfinished) {
     Write-Output 'Would first repair a pull that stopped halfway.'
 }
-if ($Apply) { Restore-BackendVenvLeftBehind $RepoPath }
 
 if (-not $SkipFetch) {
     $fetchRes = Invoke-Git @('fetch', $Remote, $Branch, '--quiet')
@@ -1093,13 +1126,6 @@ if ($frontendChanged) {
 $PullTimeUtc = (Get-Date).ToUniversalTime()
 $PullIsoTime = $PullTimeUtc.ToString('o')
 
-function Start-AutopullBackend {
-    $apiStartScript = Join-Path $RepoPath 'scripts\fables-house\tab-dateapp-api.ps1'
-    if (Test-Path -LiteralPath $apiStartScript) {
-        Start-Process -FilePath powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $apiStartScript) -WindowStyle Hidden
-    }
-}
-
 # Takes back the notes of a pull that did not start.
 function Undo-AutopullNotes {
     Remove-Item -LiteralPath $PullMarker -Force -ErrorAction SilentlyContinue
@@ -1131,7 +1157,7 @@ try {
         $statusLines = @((Invoke-Git @('-c', 'core.quotepath=false', 'diff', '--no-renames', '--name-status', "$OldCommit..$NewCommit")).Output -split "`r?`n" | Where-Object { $_ })
         $addedFiles = @($statusLines | Where-Object { $_ -match '^A\t' } | ForEach-Object { $_.Substring(2) } | Where-Object { -not (Test-Path -LiteralPath (Join-Path $RepoPath $_)) })
         $otherFiles = @($statusLines | Where-Object { $_ -notmatch '^A\t' } | ForEach-Object { $_.Substring(2) })
-        Write-AutopullState $PullMarker ([ordered]@{ oldCommit = $OldCommit; newCommit = $NewCommit; added = $addedFiles; changed = $otherFiles }) -Required
+        Write-AutopullState $PullMarker ([ordered]@{ oldCommit = $OldCommit; newCommit = $NewCommit; packages = $(if ($SwapVenv) { $wantedPackages } else { '' }); added = $addedFiles; changed = $otherFiles }) -Required
     }
 } catch {
     $skipMsg = 'SKIP: could not write down what this update is about to do, so nothing was changed: ' + $_.Exception.Message
@@ -1167,13 +1193,12 @@ if (-not $RetryOnly) {
         Write-AutopullSkip -Message $failMsg
         Write-Output ("ERROR: " + $failMsg)
         if ($SwapVenv) {
-            # The API needs the old files and their own packages back before it can start again. If the
-            # files cannot be put back yet the marker stays and the next pass tries again.
+            # The API needs the old files and their own packages back before it can start again. If
+            # either cannot be put back yet the marker stays and the next pass tries again.
             $filesProblem = Repair-AutopullUnfinishedPull (Read-AutopullState $PullMarker)
             if ($filesProblem) {
                 Write-Output "ERROR: the files could not be put back yet: $filesProblem"
             } else {
-                Remove-Item -LiteralPath $PullMarker -Force -ErrorAction SilentlyContinue
                 Write-Output 'Put the earlier files back.'
             }
             # The keepalive may have started the API again in the meantime.
@@ -1183,6 +1208,7 @@ if (-not $RetryOnly) {
                 Write-Output "ERROR: the earlier backend packages could not be put back: $undoProblem"
                 Write-AutopullState $HeldFile "The last update failed and the earlier backend packages could not be put back: $undoProblem."
             } else {
+                if (-not $filesProblem) { Remove-Item -LiteralPath $PullMarker -Force -ErrorAction SilentlyContinue }
                 Write-Output 'Put the earlier backend packages back.'
                 Write-AutopullState $HeldFile 'The last update failed. The earlier version and its packages are back.'
             }

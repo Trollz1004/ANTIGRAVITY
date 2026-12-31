@@ -2297,6 +2297,63 @@ test('openclaw-autopull.ps1 puts the earlier packages back when the update fails
   }
 });
 
+// What a power cut leaves between the package swap and the new files: new packages, old code, the marker.
+function cutPowerAfterSwap(fx) {
+  const dir = path.join(fx.cloneDir, 'backend');
+  fs.renameSync(path.join(dir, '.venv'), path.join(dir, '.venv-previous'));
+  fs.renameSync(path.join(dir, '.venv-next'), path.join(dir, '.venv'));
+  const packages = fs.readFileSync(path.join(dir, '.venv', 'prepared-for.txt'), 'utf8').trim();
+  fs.mkdirSync(stateDirOf(fx), { recursive: true });
+  fs.writeFileSync(
+    path.join(stateDirOf(fx), 'pull-in-progress.state'),
+    JSON.stringify({ oldCommit: fx.before, newCommit: fx.next, packages, added: [], changed: ['domains/youandinotai.com/backend/requirements.txt'] }),
+  );
+}
+
+test('openclaw-autopull.ps1 puts the earlier packages back after a power cut, even when GitHub cannot be reached', { concurrency: true }, async () => {
+  const fx = createSwapFixture();
+  try {
+    cutPowerAfterSwap(fx);
+    const url = git(fx.cloneDir, ['remote', 'get-url', 'origin']);
+    git(fx.cloneDir, ['remote', 'set-url', 'origin', path.join(fx.root, 'not-there')]);
+    const args = [...quietArgs, '-BackendPort', String(await getFreePort())];
+    const res = await runAutopullAsync(fx.cloneDir, args);
+    assert.equal(res.status, 0, `${res.stderr}\n${res.stdout}`);
+    assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), fx.before);
+    assert.equal(fx.packages('.venv'), 'old', res.stdout);
+    assert.equal(fx.packages('.venv-next'), 'new');
+    assert.equal(fs.existsSync(path.join(stateDirOf(fx), 'pull-in-progress.state')), false);
+    git(fx.cloneDir, ['remote', 'set-url', 'origin', url]);
+    const again = await runAutopullAsync(fx.cloneDir, args);
+    assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), fx.next, `${again.stderr}\n${again.stdout}`);
+    assert.equal(fx.packages('.venv'), 'new');
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('openclaw-autopull.ps1 keeps the marker while the earlier packages cannot be put back, and tries again', { concurrency: true }, async () => {
+  const fx = createSwapFixture();
+  let held;
+  try {
+    cutPowerAfterSwap(fx);
+    // A folder in the way of the lock file stands for another program holding it.
+    held = path.join(fx.cloneDir, 'logs', 'autopull', 'venv-switch.lock');
+    fs.mkdirSync(held, { recursive: true });
+    const args = [...quietArgs, '-BackendPort', String(await getFreePort())];
+    const res = await runAutopullAsync(fx.cloneDir, args);
+    assert.match(res.stdout, /SKIP: an earlier update stopped halfway and its packages could not be put back yet/, `${res.stderr}\n${res.stdout}`);
+    assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), fx.before);
+    assert.equal(fs.existsSync(path.join(stateDirOf(fx), 'pull-in-progress.state')), true);
+    fs.rmdirSync(held);
+    const again = await runAutopullAsync(fx.cloneDir, args);
+    assert.equal(fx.packages('.venv'), 'old', `${again.stderr}\n${again.stdout}`);
+    assert.equal(fs.existsSync(path.join(stateDirOf(fx), 'pull-in-progress.state')), false);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
 test('openclaw-autopull.ps1 changes nothing when it cannot write down what it is about to do', { concurrency: true }, async () => {
   const fx = createSwapFixture();
   try {
