@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import and_, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Profile, User, VerificationEvent
@@ -131,6 +131,18 @@ async def has_passed_liveness(db: AsyncSession, user_id: uuid.UUID) -> bool:
     return event is not None
 
 
+async def has_started_verification(db: AsyncSession, user_id: uuid.UUID) -> bool:
+    """True when the member ever opened the timed question or a checkout."""
+    return (
+        await db.scalar(
+            select(VerificationEvent.id)
+            .where(VerificationEvent.user_id == user_id)
+            .limit(1)
+        )
+        is not None
+    )
+
+
 async def has_completed_payment(db: AsyncSession, user_id: uuid.UUID) -> bool:
     """True when the member's $1 Bot-Shield payment is on record.
 
@@ -187,7 +199,14 @@ async def revoke_user_verification_for_refund(
     user: User | None = None,
     payment_event: VerificationEvent | None = None,
     square_refund_id: str | None = None,
+    member_asked: bool = False,
 ) -> bool:
+    """Mark one $1 payment refunded and turn the badge off when nothing holds it.
+
+    A refund made in Square for a second $1 leaves the badge on, because the
+    other $1 is still paid. ``member_asked`` is the member's own refund request:
+    it always ends the badge, and no other $1 can bring it back.
+    """
     if payment_event is None:
         cleaned_id = str(square_payment_id or "").strip()
         if not cleaned_id:
@@ -213,27 +232,22 @@ async def revoke_user_verification_for_refund(
     if cleaned_refund_id is not None:
         payment_event.square_refund_id = cleaned_refund_id
 
-    extra_payments = list(
-        (
-            await db.scalars(
-                select(VerificationEvent)
-                .where(VerificationEvent.user_id == payment_event.user_id)
-                .where(VerificationEvent.challenge_type == "payment")
-                .where(VerificationEvent.status == "completed")
-                .where(
-                    (VerificationEvent.amount_cents == BOT_SHIELD_CENTS)
-                    | (VerificationEvent.amount_cents.is_(None))
-                )
+    # Another $1 that was paid and not refunded still holds the badge.
+    await db.flush()
+    if member_asked:
+        await db.execute(
+            update(VerificationEvent)
+            .where(VerificationEvent.user_id == payment_event.user_id)
+            .where(VerificationEvent.challenge_type == "payment")
+            .where(VerificationEvent.status == "completed")
+            .where(
+                (VerificationEvent.amount_cents == BOT_SHIELD_CENTS)
+                | (VerificationEvent.amount_cents.is_(None))
             )
-        ).all()
-    )
-    for row in extra_payments:
-        row.status = "refunded"
-        if (
-            cleaned_refund_id is not None
-            and getattr(row, "square_refund_id", None) is None
-        ):
-            row.square_refund_id = cleaned_refund_id
+            .values(status="refunded", square_refund_id=cleaned_refund_id)
+        )
+    elif await has_completed_payment(db, payment_event.user_id):
+        return True
 
     target_user = user
     if target_user is None or target_user.id != payment_event.user_id:

@@ -44,8 +44,16 @@ from app.revenue_allocation import (
     reserve_revenue_allocation,
 )
 from app.schemas import WebhookAckResponse
-from app.subscriptions import build_subscription_expiry, utc_now
+from app.square_checkout import get_square_payment
+from app.subscriptions import (
+    apply_plan,
+    normalize_datetime,
+    sync_subscription_state,
+    user_has_active_subscription,
+    utc_now,
+)
 from app.verification_service import (
+    lock_user_for_verification,
     promote_user_verification_if_ready,
     revoke_user_verification_for_refund,
 )
@@ -171,6 +179,46 @@ def _resolve_square_signature_material(
 
 
 _STARTUP_WEBHOOK_WARNING_LOGGED = False
+
+
+def check_square_payment_notice(
+    payload: bytes,
+    square_signature: str | None,
+    *,
+    settings: Any,
+    request_url: str,
+) -> None:
+    """Accept a payment notice signed with a Square key on file, or raise.
+
+    Square signs the address it was given together with the body. Either
+    configured key may be the one for the live subscription. The address may be
+    the configured one or the public https form of the one this notice came to:
+    behind the tunnel the app itself sees http.
+    """
+    first_key, notification_url = _resolve_square_signature_material(
+        settings, "payment"
+    )
+    shared_key = str(getattr(settings, "square_webhook_signature_key", "") or "")
+    keys = list(dict.fromkeys(k for k in (first_key, shared_key.strip()) if k))
+    addresses = [request_url]
+    if request_url.startswith("http://"):
+        addresses.append("https://" + request_url.removeprefix("http://"))
+    refusal: HTTPException | None = None
+    for key in keys or [""]:
+        for address in addresses:
+            try:
+                _verify_square_signature(
+                    payload,
+                    square_signature,
+                    signature_key=key,
+                    notification_url=notification_url,
+                    request_url=address,
+                )
+                return
+            except HTTPException as exc:
+                refusal = exc
+    assert refusal is not None
+    raise refusal
 
 
 def _log_startup_webhook_config_warning(settings: Any | None = None) -> None:
@@ -453,6 +501,64 @@ async def _plan_already_applied(
     )
 
 
+async def _apply_refund(
+    db: AsyncSession,
+    *,
+    payment_id: str,
+    refund_id: str | None,
+    refunded_cents: int | None,
+) -> None:
+    """Record a refund and end what the payment gave. Repeating it is harmless.
+
+    ``refunded_cents`` is None when all of it went back or was never taken.
+    """
+    refunded_rows = await mark_revenue_allocation_refunded(
+        db,
+        square_payment_id=payment_id,
+        square_refund_id=refund_id,
+        refunded_cents=refunded_cents,
+    )
+    await revoke_user_verification_for_refund(
+        db,
+        square_payment_id=payment_id,
+        square_refund_id=refund_id,
+    )
+    for row in refunded_rows:
+        if row.payment_tier in PLAN_TIERS and row.user_id is not None:
+            await _end_refunded_plan(db, row)
+
+
+async def _end_refunded_plan(db: AsyncSession, refunded: RevenueAllocation) -> None:
+    """Take back one refunded plan and keep the member's other paid plans."""
+    await db.flush()
+    user = await lock_user_for_verification(db, refunded.user_id)
+    if user is None or not user_has_active_subscription(user):
+        return
+    still_paid = (
+        await db.scalars(
+            select(RevenueAllocation)
+            .where(RevenueAllocation.user_id == user.id)
+            .where(RevenueAllocation.payment_tier.in_(PLAN_TIERS))
+            .where(RevenueAllocation.status != "refunded")
+            .order_by(RevenueAllocation.created_at)
+        )
+    ).all()
+    if user.subscription_tier not in {
+        refunded.payment_tier,
+        *(row.payment_tier for row in still_paid),
+    }:
+        return  # A plan these payments did not give.
+    user.subscription_active = False
+    user.subscription_expires_at = None
+    for row in still_paid:
+        apply_plan(
+            user,
+            row.payment_tier,
+            activated_at=normalize_datetime(row.created_at) or utc_now(),
+        )
+    sync_subscription_state(user)
+
+
 async def _mark_checkout_session_paid(
     db: AsyncSession,
     *,
@@ -543,18 +649,18 @@ async def square_payment_webhook(
                 detail="webhook verification not configured",
             )
         try:
-            _verify_square_signature(
+            check_square_payment_notice(
                 payload,
                 square_signature,
-                signature_key=signature_key,
-                notification_url=notification_url,
+                settings=settings,
                 request_url=str(request.url).split("?", 1)[0],
             )
         except HTTPException as exc:
             logger.warning(
-                "Square payment webhook signature check failed (skipping sigfail-* DB write): detail=%s payload_bytes=%d",
+                "Square payment webhook signature check failed (skipping sigfail-* DB write): detail=%s payload_bytes=%d path=%s",
                 exc.detail,
                 len(payload),
+                request.url.path,
             )
             raise
 
@@ -587,11 +693,17 @@ async def square_payment_webhook(
             settings=settings,
         )
         await db.commit()
-    except IntegrityError:
-        # Duplicate-delivery race: a concurrent worker already recorded this
-        # event id. Acknowledge it as a duplicate instead of returning a 500.
+    except IntegrityError as exc:
         await db.rollback()
-        return WebhookAckResponse(event_id=event_id, processed=True, duplicate=True)
+        if await webhook_event_exists(db, event_id):
+            # Duplicate-delivery race: a concurrent worker already recorded
+            # this event id. Acknowledge it instead of returning a 500.
+            return WebhookAckResponse(event_id=event_id, processed=True, duplicate=True)
+        logger.error("Square event was not saved; asking Square to send it again")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Event not saved. Send it again.",
+        ) from exc
 
     return WebhookAckResponse(event_id=event_id, processed=True, duplicate=False)
 
@@ -685,15 +797,11 @@ async def _process_square_payment_event(
                 else str(payment_obj.get("refund_id") or "").strip()
             ) or None
             if payment_id:
-                await mark_revenue_allocation_refunded(
+                await _apply_refund(
                     db,
-                    square_payment_id=payment_id,
-                    square_refund_id=payment_refund_id,
-                )
-                await revoke_user_verification_for_refund(
-                    db,
-                    square_payment_id=payment_id,
-                    square_refund_id=payment_refund_id,
+                    payment_id=payment_id,
+                    refund_id=payment_refund_id,
+                    refunded_cents=refunded_amount_cents or None,
                 )
             logger.info(
                 "Square payment marked refunded: payment_id=%s status=%s refunded_cents=%s event_id=%s",
@@ -712,6 +820,10 @@ async def _process_square_payment_event(
             )
             proof_label = extract_payment_proof_label(payment_obj)
             observed_at = utc_now()
+            if user:
+                # One payment at a time for each member, on what is saved now.
+                await db.flush()
+                user = await lock_user_for_verification(db, user.id)
             plan_already_applied = await _plan_already_applied(
                 db,
                 square_payment_id=payment_id,
@@ -735,7 +847,28 @@ async def _process_square_payment_event(
                 paid_at=observed_at,
             )
 
-            if user and tier:
+            # An old event can arrive after the money went back. Square's own
+            # answer says so; without an answer the event is taken as it is.
+            current = (
+                await get_square_payment(payment_id, settings=settings)
+                if user and tier and event_source == "square"
+                else None
+            )
+            sent_back = int(
+                ((current or {}).get("refunded_money") or {}).get("amount") or 0
+            )
+
+            if payment_amount_cents and sent_back >= payment_amount_cents:
+                await db.flush()
+                await _apply_refund(
+                    db, payment_id=payment_id, refund_id=None, refunded_cents=None
+                )
+                logger.info(
+                    "Square payment was already refunded: payment_id=%s event_id=%s",
+                    payment_id,
+                    event_id,
+                )
+            elif user and tier:
                 if plan_already_applied:
                     logger.info(
                         "Square payment already applied: user=%s tier=%s payment_id=%s event_id=%s",
@@ -754,9 +887,7 @@ async def _process_square_payment_event(
                         bound_event.completed_at = observed_at
                         bound_event.square_payment_id = payment_id
                         bound_event.amount_cents = payment_amount_cents
-                    user.subscription_tier = tier
-                    user.subscription_active = True
-                    user.subscription_expires_at = None
+                    apply_plan(user, tier, activated_at=observed_at)
                     logger.info(
                         "Royalty payment completed: user=%s event=%s proof=%s",
                         user.id,
@@ -764,12 +895,7 @@ async def _process_square_payment_event(
                         proof_label,
                     )
                 elif tier in {"founding_member", "3_month", "12_month"}:
-                    user.subscription_tier = tier
-                    user.subscription_active = True
-                    user.subscription_expires_at = build_subscription_expiry(
-                        tier,
-                        activated_at=observed_at,
-                    )
+                    apply_plan(user, tier, activated_at=observed_at)
                     if (
                         bound_event
                         and checkout_data
@@ -826,11 +952,15 @@ async def _process_square_payment_event(
                     was_verified = user.bot_shield_verified
                     promoted = await promote_user_verification_if_ready(db, user)
                     if payment_amount_cents == 100 and promoted and not was_verified:
-                        await send_welcome_email(
-                            recipient_email=user.email,
-                            display_name=user.display_name,
-                            settings=settings,
-                        )
+                        # A mail problem never undoes a payment.
+                        try:
+                            await send_welcome_email(
+                                recipient_email=user.email,
+                                display_name=user.display_name,
+                                settings=settings,
+                            )
+                        except Exception as exc:
+                            logger.error("Welcome email failed: %s", type(exc).__name__)
                 else:
                     logger.warning(
                         "Bot-Shield payment ignored because checkout binding failed: user=%s event_id=%s payment_id=%s checkout_ref=%s liveness_bound=%s",
@@ -874,15 +1004,16 @@ async def _process_square_payment_event(
         refund_payment_id = str(refund_obj.get("payment_id") or "").strip()
         refund_status = str(refund_obj.get("status") or "").upper()
         if refund_status == "COMPLETED" and refund_payment_id:
-            await mark_revenue_allocation_refunded(
+            refund_money = refund_obj.get("amount_money") or {}
+            await _apply_refund(
                 db,
-                square_payment_id=refund_payment_id,
-                square_refund_id=refund_id,
-            )
-            await revoke_user_verification_for_refund(
-                db,
-                square_payment_id=refund_payment_id,
-                square_refund_id=refund_id,
+                payment_id=refund_payment_id,
+                refund_id=refund_id,
+                refunded_cents=(
+                    int(refund_money.get("amount") or 0) or None
+                    if isinstance(refund_money, dict)
+                    else None
+                ),
             )
             logger.info(
                 "Square refund completed: payment_id=%s event_type=%s event_id=%s",

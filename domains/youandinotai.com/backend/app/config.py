@@ -36,6 +36,8 @@ class Settings(BaseSettings):
         ""  # Pre-configured Square payment link for $1 Bot-Shield
     )
     bot_shield_refund_enabled: bool = False
+    # Off: the nightly job only says how many accounts are due for removal.
+    account_removal_enabled: bool = False
     square_subscription_payment_link: str = (
         ""  # Pre-configured Square payment link for subscriptions
     )

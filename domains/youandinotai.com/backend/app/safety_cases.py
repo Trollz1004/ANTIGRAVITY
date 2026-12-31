@@ -15,6 +15,24 @@ from app.models import Match, Message, Post, Profile, SafetyCase, User
 
 REMOVAL_WINDOW = timedelta(hours=48)
 MESSAGES_KEPT = 50
+_AGE = (
+    r"(1[0-7]|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen)"
+    r"(?! (years?|yrs?) (older|younger|sober|into|away|ago|in)\b)"
+)
+_PERSON_IS = (
+    r"\b(i'?m|i am|(s?he|they|who|member|user|person|girl|boy)( ?is|'?s| ?are|'?re| was| were))"
+    r"( only| just| actually| really| still| about)*"
+)
+# Someone says that they, or another member, are not an adult.
+UNDER_18 = re.compile(
+    r"\bminors?\b(?! (problem|issue|bug|glitch|thing|detail|change|error|question|typo|fix|point|league)s?\b)"
+    r"|\bunder[- ]?(age|aged|18|eighteen)\b"
+    rf"|{_PERSON_IS} {_AGE}(?=$|[.,!?;]| (and|but|so|on|years?|yrs?|yo|y/o)\b)"
+    rf"|\b{_AGE}[ -]?(years?|yrs?)[ -]old\b|\b{_AGE} ?(yo|y/o)\b|\baged? {_AGE}(?=$|[^\w-])"
+    rf"|{_PERSON_IS} in (junior |senior )?(high|middle|elementary) school\b"
+    r"|(?<!my )\b(child|teen|teenager)\b.{0,20}\b(on (here|(this|the|your) (app|site))|account)\b",
+    re.IGNORECASE,
+)
 _MINOR = re.compile(r"minor|child|under[\s-]?(age|18)", re.IGNORECASE)
 
 
@@ -23,7 +41,8 @@ CHILD_SAFETY_FIRST = case((SafetyCase.category == "minor_safety", 0), else_=1)
 
 
 def category_for(reason: str) -> str:
-    return "minor_safety" if _MINOR.search(reason) else "other"
+    told = reason.replace("\u2019", "'")
+    return "minor_safety" if _MINOR.search(told) or UNDER_18.search(told) else "other"
 
 
 def open_case(db: AsyncSession, *, kind: str, **fields) -> SafetyCase:

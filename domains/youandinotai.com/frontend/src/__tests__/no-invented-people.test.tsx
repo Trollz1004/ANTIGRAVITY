@@ -137,10 +137,10 @@ describe('AppShell status label follows bot_shield_verified', () => {
 
     expect(container.textContent).toContain('Verified');
     expect(container.textContent).not.toContain('Verified Member');
-    expect(screen.queryByText(/Finish your \$1 human check/i)).toBeNull();
+    expect(screen.queryByText(/Finish your human check/i)).toBeNull();
   });
 
-  it('shows "Finish your $1 human check" link to /app/verify when bot_shield_verified is false', () => {
+  it('shows "Finish your human check" link to /app/verify when bot_shield_verified is false', () => {
     vi.spyOn(authModule, 'useAuth').mockReturnValue({
       user: {
         id: 'user-2',
@@ -163,7 +163,7 @@ describe('AppShell status label follows bot_shield_verified', () => {
     );
 
     const links = screen.getAllByRole('link', {
-      name: /Finish your \$1 human check/i,
+      name: /Finish your human check/i,
     });
     expect(links.length).toBeGreaterThan(0);
     expect(links[0].getAttribute('href')).toBe('/app/verify');

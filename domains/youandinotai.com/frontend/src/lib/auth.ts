@@ -15,7 +15,7 @@ import {
   normalizeSignupSource,
 } from './signupSource';
 
-interface User {
+export interface User {
   id?: string;
   user_id: string;
   email: string;

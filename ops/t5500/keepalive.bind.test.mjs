@@ -244,9 +244,9 @@ test('keepalive.ps1 obsidian and hermes stages: loopback fallback works without 
   assert.doesNotMatch(keepaliveSrc, /if\s*\(-not\s+\$ok\s+-and\s+-not\s+\$obsTok\)/);
   assert.match(keepaliveSrc, /if\s*\(-not\s+\$ok\)\s*\{\s*\$loopbackHost\s*=\s*'127\.0\.0\.1'/);
 
-  // hermes-support.ps1 must fall back to 127.0.0.1 for Ollama (:11434) and DateApp API (:8000) when FLEET_SHARED_TOKEN is unset
-  assert.match(hermesSupportSrc, /FLEET_SHARED_TOKEN/);
-  assert.match(hermesSupportSrc, /127\.0\.0\.1/);
+  // hermes-support.ps1 answers through the hosted router, never a local model (Josh, 2026-12-29)
+  assert.match(hermesSupportSrc, /192\.168\.0\.15:20128\/v1/);
+  assert.doesNotMatch(hermesSupportSrc, /11434|api\/generate/);
 });
 
 test('keepalive.ps1 pause file: when $Repo\\ops\\t5500\\PAUSE exists, each pass probes and logs that healing is paused and runs no heal action', () => {

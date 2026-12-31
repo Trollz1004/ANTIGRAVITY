@@ -57,6 +57,7 @@ from app.subscriptions import normalize_datetime, user_has_active_subscription
 from app.verification_service import (
     has_completed_payment,
     has_passed_liveness,
+    has_started_verification,
     lock_user_for_verification,
     promote_user_verification_if_ready,
     revoke_user_verification_for_refund,
@@ -371,11 +372,14 @@ async def submit_challenge(
                 db_user.bot_shield_verified = True
             await db.commit()
             if not was_verified:
-                await send_welcome_email(
-                    recipient_email=user.email,
-                    display_name=user.display_name,
-                    settings=settings,
-                )
+                try:
+                    await send_welcome_email(
+                        recipient_email=user.email,
+                        display_name=user.display_name,
+                        settings=settings,
+                    )
+                except Exception as exc:
+                    logger.error("Welcome email failed: %s", type(exc).__name__)
         return ChallengeResult(
             passed=True,
             trust_score=await _calculate_trust_score(user, db),
@@ -406,8 +410,8 @@ async def verification_status(
 ) -> VerificationStatus:
     """Get current verification status and trust score.
 
-    A member who passed the timed question but has no recorded $1 payment and
-    no badge yet gets a check with Square, so a payment the webhook never
+    A member who ever started the timed question but has no recorded $1 payment
+    and no badge yet gets a check with Square, so a payment the webhook never
     delivered still counts. ``bot_shield_paid`` is about the $1 only: a
     founder plan payment does not make it true.
     """
@@ -416,7 +420,7 @@ async def verification_status(
     if (
         not bot_shield_paid
         and not user.bot_shield_verified
-        and await has_passed_liveness(db, user.id)
+        and await has_started_verification(db, user.id)
     ):
         found = await confirm_paid_checkout(
             db, user=user, flow=BOT_SHIELD_FLOW, settings=get_settings()
@@ -725,6 +729,7 @@ async def refund_verification(
             user=locked_user,
             payment_event=payment_event,
             square_refund_id=refund_id,
+            member_asked=True,
         )
         user.bot_shield_verified = False
         await mark_revenue_allocation_refunded(

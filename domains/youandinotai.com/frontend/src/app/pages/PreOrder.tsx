@@ -21,7 +21,7 @@ const PLANS = [
     price: '$14.99/mo',
     blurb: 'Locked founder rate. Account-bound checkout.',
     checkout: '/app/checkout/founding_member',
-    rail: 'Square · PayPal · Cash App',
+    rail: 'Square · Cash App',
     highlight: true,
   },
   {
@@ -30,7 +30,7 @@ const PLANS = [
     price: '$39.99',
     blurb: 'Short-term founder access, one payment.',
     checkout: '/app/checkout/3_month',
-    rail: 'Square · PayPal · Cash App',
+    rail: 'Square · Cash App',
     highlight: false,
   },
   {
@@ -39,7 +39,7 @@ const PLANS = [
     price: '$99.99',
     blurb: 'Best value for full-year founder access.',
     checkout: '/app/checkout/12_month',
-    rail: 'Square · PayPal · Cash App',
+    rail: 'Square · Cash App',
     highlight: false,
   },
   {
@@ -79,8 +79,8 @@ export function PreOrder() {
         Verified-human dating with discovery, messaging, topic boards, and the
         USA group chat is live now. Complete your{' '}
         <strong className="text-[var(--km-text)]">$1 Bot-Shield</strong> human
-        check first, then choose a locked founder rate. Payments: Square primary
-        · PayPal · Cash App Business. No Stripe.
+        check first, then choose a locked founder rate. Payments: Square or Cash
+        App. No Stripe.
       </p>
 
       <section className="km-card km-card-glow mt-6 p-5">

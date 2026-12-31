@@ -22,6 +22,7 @@ import pytest
 from freezegun import freeze_time
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
+from app.config import get_settings
 from app.database import Base
 from app.models import (
     DataPrivacyLog,
@@ -29,6 +30,12 @@ from app.models import (
     User,
     VerificationEvent,
 )
+
+
+@pytest.fixture(autouse=True)
+def _removal_switched_on(monkeypatch):
+    monkeypatch.setattr(get_settings(), "account_removal_enabled", True)
+
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 

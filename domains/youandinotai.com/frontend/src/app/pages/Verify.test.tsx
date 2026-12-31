@@ -118,7 +118,7 @@ describe('Verify after $1 payment', () => {
     });
 
     expect(getAllByText('Verified').length).toBeGreaterThanOrEqual(2);
-    expect(queryByText('Finish your $1 human check')).toBeNull();
+    expect(queryByText('Finish your human check')).toBeNull();
     expect(queryByText(/Start Verification/i)).toBeNull();
   });
 
@@ -647,7 +647,7 @@ describe('Verify after $1 payment', () => {
 
     const askButton = getByRole('button', { name: 'Give me my $1 back' });
     expect(askButton).toBeDefined();
-    expect(queryByText('Finish your $1 human check')).toBeNull();
+    expect(queryByText('Finish your human check')).toBeNull();
 
     // First click asks once to confirm on the page without calling POST /verify/refund or opening a browser dialog
     await act(async () => {
@@ -681,7 +681,7 @@ describe('Verify after $1 payment', () => {
     expect(confirmSpy).not.toHaveBeenCalled();
     expect(alertSpy).not.toHaveBeenCalled();
     expect(
-      getAllByText('Finish your $1 human check').length
+      getAllByText('Finish your human check').length
     ).toBeGreaterThanOrEqual(1);
   });
 
