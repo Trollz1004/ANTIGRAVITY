@@ -28,14 +28,14 @@
     ],
     "Wednesday": [
       {
-        "title": "ai-solutions.store product copy pass",
+        "title": "Yesterday's News Today product copy pass",
         "agent": "hermes",
-        "prompt": "Write improved product-page copy for ai-solutions.store's 'Yesterday's News Today' daily AI news brief SKU: headline, 3 benefit bullets (truthful — it is an automated daily brief generated from public RSS sources), pricing blurb slot, FAQ (5 Q&As including 'is this AI-generated?' answered honestly YES). Output as File: content/store/news-droid-copy.md"
+        "prompt": "Write improved product-page copy for the 'Yesterday's News Today' daily AI news brief SKU: headline, 3 benefit bullets (truthful — it is an automated daily brief generated from public RSS sources), pricing blurb slot, FAQ (5 Q&As including 'is this AI-generated?' answered honestly YES). Output as File: content/store/news-droid-copy.md"
       },
       {
         "title": "Claude Droid outreach — niche newsletters",
         "agent": "hermes",
-        "prompt": "Write 3 cold-outreach drafts offering the automated daily news brief (ai-solutions.store) as white-label content for small newsletter operators. Honest framing: AI-generated, human-reviewable, delivered daily. Subject + <120 words each. Output as File: outreach/news-droid-newsletters.md"
+        "prompt": "Write 3 cold-outreach drafts offering the automated daily news brief as white-label content for small newsletter operators. Honest framing: AI-generated, human-reviewable, delivered daily. Subject + <120 words each. Output as File: outreach/news-droid-newsletters.md"
       }
     ],
     "Thursday": [

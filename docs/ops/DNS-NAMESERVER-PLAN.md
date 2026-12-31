@@ -1,5 +1,7 @@
 # DNS / Nameserver Plan — 14 domains (registrar: IONOS)
 
+> **Note, 2026-12-31:** ai-solutions.store was not renewed and no longer opens. The lines below that call it live were true on 2026-09-03 only.
+
 **Status:** Read-only research, 2026-09-03. Nothing here was committed or executed. Every claim below is labeled **VERIFIED** (command run, shown) or **UNVERIFIED** (no credential to check it).
 
 ## Why this exists

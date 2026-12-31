@@ -228,14 +228,6 @@
           "note": "Stray A record to a Cloudflare IP with no zone behind it (error 1001) as of 2026-09-03."
         },
         {
-          "id": "storesite",
-          "label": "ai-solutions.store",
-          "kind": "http",
-          "url": "https://ai-solutions.store/",
-          "public": true,
-          "fix": null
-        },
-        {
           "id": "dashboardaccess",
           "label": "dashboard.aidoesitall.website (Cloudflare Access)",
           "kind": "http",

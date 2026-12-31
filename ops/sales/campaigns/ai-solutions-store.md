@@ -1,9 +1,11 @@
 # Campaign: AI Solutions Store Product Launches
 
-**Store:** https://ai-solutions.store
+> **Retired.** ai-solutions.store was not renewed and no longer opens. This draft is kept as a record. Do not run it.
+
+**Store:** ai-solutions.store (retired)
 **Company:** Trash or Treasure Online Recycler LLC
 **Campaign owner:** CEO-OpenRouter Free Models via OpenCode
-**Status:** Draft
+**Status:** Retired draft
 
 ---
 

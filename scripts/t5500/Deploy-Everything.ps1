@@ -433,7 +433,6 @@ $httpProbes = @(
   'https://paperclip-hq.youandinotai.com',
   'https://mcp.youandinotai.com',
   'https://onlinerecycle.org',
-  'https://ai-solutions.store',
   'https://dashboard.aidoesitall.website'
 )
 foreach ($u in $httpProbes) {
