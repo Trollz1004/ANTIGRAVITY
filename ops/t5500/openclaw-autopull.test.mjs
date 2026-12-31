@@ -1791,12 +1791,16 @@ if (fs.readFileSync(${JSON.stringify(starts)}, 'utf8') === 'start\\n') {
 `);
     fs.writeFileSync(path.join(dir, 'npx.cmd'), `@"${process.execPath}" "${path.join(dir, 'server.cjs')}"\r\n`);
     const before = fs.statSync(tab).size;
+    // Some shells tell Windows not to look in the current folder, so the stand-in goes first in PATH.
+    const env = { ...process.env, DATEAPP_KEEP_BUILD: '1', DATEAPP_SERVE_FROM: '', NoDefaultCurrentDirectoryInExePath: '1' };
+    const pathKey = Object.keys(env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH';
+    env[pathKey] = `${dir};${env[pathKey] ?? ''}`;
     const run = spawnSync('cmd.exe', ['/d', '/c', tab], {
       cwd: dir,
       encoding: 'utf8',
       windowsHide: true,
       timeout: 60000,
-      env: { ...process.env, DATEAPP_KEEP_BUILD: '1', DATEAPP_SERVE_FROM: '' },
+      env,
     });
     assert.ok(fs.existsSync(starts), `the stand-in server never started: ${run.stdout}${run.stderr}`);
     assert.ok(fs.statSync(tab).size > before, 'the file must have grown while it ran');
