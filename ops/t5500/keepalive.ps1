@@ -35,6 +35,7 @@ if (-not (Test-Path -LiteralPath $FleetHelper)) {
     $FleetHelper = Join-Path $ScriptRepo 'ops\fleet\Get-FleetEndpoint.ps1'
 }
 . $FleetHelper
+. (Join-Path $PSScriptRoot 'backend-venv.ps1')
 $T5500Ip     = Get-FleetEndpoint -NodeId 't5500' -SelectField 'Ip'
 $DomainsSvc  = Get-FleetService -ServiceId 'domains-server'
 $PauseFile   = Join-Path $Repo 'ops\t5500\PAUSE'
@@ -265,6 +266,8 @@ function Get-NsState([string]$h) {
         $parts = $h -split '\.'; $zone = if ($parts.Count -gt 2) { ($parts[-2..-1] -join '.') } else { $h }; $ns = @(Resolve-DnsName $zone -Type NS -DnsOnly -ErrorAction Stop | Where-Object { $_.Type -eq 'NS' } | ForEach-Object { $_.NameHost })
         if ($ns | Where-Object { $_ -match 'cloudflare\.com$' }) { $state = 'cloudflare' } elseif ($ns.Count -gt 0) { $state = 'other' }
     } catch {}
+    # A failed lookup is not an answer. Keep the last real one, and ask again next time.
+    if ($state -eq 'unknown') { return $(if ($hit) { $hit.State } else { $state }) }
     $script:NsCache[$h] = @{ At = Get-Date; State = $state }
     return $state
 }
@@ -287,14 +290,19 @@ function Test-Origin([hashtable]$d) {
     return $false
 }
 
+function Test-NameResolves([string]$h) {
+    try { return (@([Net.Dns]::GetHostAddresses($h)).Count -gt 0) } catch { return $false }
+}
+
 # Public hosts whose nameservers are on Cloudflare, whose origin answers, yet whose public
-# page does NOT answer: that combination is the tunnel's fault, nothing else's.
+# page does NOT answer: that combination is the tunnel's fault, nothing else's. When this PC cannot
+# even look the name up, the page was never asked for, and that says nothing about the tunnel.
 function Get-PublicFailures {
     $bad = @()
     foreach ($d in $Domains) {
-        if ((Get-NsState $d.Host) -ne 'cloudflare') { continue }
+        if ((Get-NsState $d.Host) -eq 'other') { continue }
         if (-not (Test-Origin $d)) { continue }
-        $pm = if ($d.PublicMark) { $d.PublicMark } else { $d.Mark }; if (-not (Test-Http ('https://' + $d.Host) 20 $pm)) { $bad += $d.Host }
+        $pm = if ($d.PublicMark) { $d.PublicMark } else { $d.Mark }; if (-not (Test-Http ('https://' + $d.Host) 20 $pm) -and (Test-NameResolves $d.Host)) { $bad += $d.Host }
     }
     return $bad
 }
@@ -330,6 +338,22 @@ function Get-FrontendWorkDir {
     return (Join-Path $env:LOCALAPPDATA 'Antigravity\dateapp-frontend')
 }
 
+# After a failed update the old pages run from a copy with their own server files, because the repo
+# already has the newer ones. Returns that copy while the live pages are still the ones it was made
+# for, or nothing. update-dateapp-frontend.ps1 writes the note: the commit, then the folder.
+function Get-FrontendServeFrom([string]$repoPath) {
+    try {
+        $note = Join-Path (Get-FrontendWorkDir) 'serving-from.txt'
+        $mark = Join-Path $repoPath 'domains\youandinotai.com\frontend\dist\build-commit.txt'
+        if (-not (Test-Path -LiteralPath $note) -or -not (Test-Path -LiteralPath $mark)) { return $null }
+        $lines = @([IO.File]::ReadAllLines($note))
+        if ($lines.Count -lt 2 -or $lines[0].Trim() -ne [IO.File]::ReadAllText($mark).Trim()) { return $null }
+        $dir = $lines[1].Trim()
+        if ($dir -and (Test-Path -LiteralPath (Join-Path $dir 'server.ts'))) { return $dir }
+    } catch {}
+    return $null
+}
+
 function Test-FrontendSideBuildRunning {
     $lock = Join-Path (Get-FrontendWorkDir) 'build.lock'
     if (-not (Test-Path -LiteralPath $lock)) { return $false }
@@ -354,6 +378,15 @@ function Restore-FrontendLeftBehind([string]$repoPath) {
         try { [IO.Directory]::Move($prev, $now); Log ('  put back the previous ' + $name + ' after an unfinished swap') }
         catch { Log ('  could not put back the previous ' + $name + ': ' + $_.Exception.Message) }
     }
+}
+
+# Why the newest version of the site is not live, or nothing when its last try did not fail.
+function Get-FrontendUpdateProblem {
+    $failed = Join-Path (Get-FrontendWorkDir) 'last-failed.txt'
+    if (-not (Test-Path -LiteralPath $failed -PathType Leaf)) { return $null }
+    $note = @(Get-Content -LiteralPath $failed -TotalCount 3)
+    if ($note.Count -lt 3 -or $note[0].Trim() -ne (Get-GitCommit $Repo)) { return $null }
+    return $note[2].Trim()
 }
 
 # Starts the side build and returns at once. The old version keeps serving meanwhile.
@@ -441,7 +474,11 @@ function Get-FrontendStaleness([string]$repoPath) {
     $inputs = Get-FrontendBuildInputs $repoPath
     $newest = $null
     $newestTime = [datetime]::MinValue
+    # A file dated in the future (the clock was wrong when it was written) says nothing about age,
+    # would make every new build look old, and must not hide a file that really is newer.
+    $latest = (Get-Date).ToUniversalTime().AddMinutes(5)
     foreach ($file in $inputs) {
+        if ($file.LastWriteTimeUtc -gt $latest) { continue }
         if ($file.LastWriteTimeUtc -gt $newestTime) {
             $newestTime = $file.LastWriteTimeUtc
             $newest = $file
@@ -1086,24 +1123,33 @@ $Stages = @(
                $script:FrontendRebuildPending = $false
            } elseif (-not $script:FrontendKeptBuild -and (Test-Path -LiteralPath (Join-Path $Repo 'domains\youandinotai.com\frontend\dist\index.html')) -and (Test-Path -LiteralPath (Join-Path $Repo 'domains\youandinotai.com\frontend\node_modules'))) {
                # Down and old: bring the old version up first, the side build updates it once it answers.
-               # If it does not come up, the next heal builds in place.
+               # If it does not come up, the next heal builds a new one to the side.
                Log ('  Date-app starting the build it has: ' + $stale.Reason)
                $script:FrontendKeptBuild = $true
                $script:FrontendRebuildPending = $false
                $env:DATEAPP_KEEP_BUILD = '1'
+               $from = Get-FrontendServeFrom $Repo
+               if ($from) { $env:DATEAPP_SERVE_FROM = $from; Log "  with the server files of that build, from $from" }
+           } elseif (Test-Path -LiteralPath (Join-Path $Repo 'domains\youandinotai.com\frontend\dist\index.html')) {
+               # The version it has did not come up. Keep it until a new one has passed its trial, and
+               # go on trying both: without internet or disk space there would be no page at all.
+               $script:FrontendKeptBuild = $false
+               $script:FrontendRebuildPending = $false
+               Start-FrontendSideBuild $stale
+               return
            } else {
                $script:FrontendRebuildPending = $true
                Log ('  Date-app rebuild started: ' + $stale.Reason)
-               $distIdx = Join-Path $Repo 'domains\youandinotai.com\frontend\dist\index.html'
-               Remove-Item $distIdx -Force -ErrorAction SilentlyContinue
            }
            try { Start-Process -FilePath cmd -ArgumentList @('/c', (Join-Path $Repo 'scripts\fables-house\tab-dateapp.cmd')) -WindowStyle Hidden }
-           finally { Remove-Item Env:\DATEAPP_KEEP_BUILD -ErrorAction SilentlyContinue }
+           finally { Remove-Item Env:\DATEAPP_KEEP_BUILD, Env:\DATEAPP_SERVE_FROM -ErrorAction SilentlyContinue }
        } },
 
     @{ Key = 'api'; Name = 'Date-app API :8000'; Settle = 60; Needs = @('postgres', 'redis')
        Probe = { Test-Http ('http://' + $T5500Ip + ':8000/api/v1/health') 30 '"db_connected":true' $null -AllowLoopbackFallback }
        Heal  = {
+           # A power cut while packages were being changed leaves the old set beside its place.
+           Restore-BackendVenvLeftBehind $Repo
            $py = Join-Path $Repo 'backend\.venv\Scripts\python.exe'
            $pyOk = $false
            try { $v = (& $py --version 2>&1 | Out-String); $pyOk = ($LASTEXITCODE -eq 0 -and $v -match 'Python 3') } catch {}
@@ -1330,18 +1376,24 @@ function Write-Status {
     $doms = foreach ($d in $Domains) {
         $ns = Get-NsState $d.Host
         $origin = if (Test-Origin $d) { 'OK' } else { 'DOWN' }
-        $pm = if ($d.PublicMark) { $d.PublicMark } else { $d.Mark }; $public = if ($ns -ne 'cloudflare') { 'PENDING NAMESERVERS' } elseif (Test-Http ('https://' + $d.Host) 20 $pm) { 'UP' } else { 'DOWN' }
+        $pm = if ($d.PublicMark) { $d.PublicMark } else { $d.Mark }; $public = if ($ns -eq 'other') { 'PENDING NAMESERVERS' } elseif (Test-Http ('https://' + $d.Host) 20 $pm) { 'UP' } else { 'DOWN' }
         [ordered]@{ domain = $d.Host; nameservers = $ns; origin = $origin; public = $public }
     }
     $e4 = Get-KeepaliveAgentDriftAndEnv -RepoRoot $Repo -NoWriteStatus:([bool]$DryRun -or $paused)
+    # Up, but not up to date: the site still answers with an old version, or the updater is holding back.
+    $oldVersion = Get-FrontendUpdateProblem
+    $heldFile = Join-Path $Repo 'logs\autopull\held.txt'
+    $held = if (Test-Path -LiteralPath $heldFile) { ([string](Get-Content -LiteralPath $heldFile -TotalCount 1)).Trim() } else { $null }
     $anyStageDown = @($stages | Where-Object { $_.status -ne 'UP' }).Count -gt 0
-    $nodeLight = if ($anyStageDown) { 'red' } elseif ($e4.agentDrift.driftedCount -gt 0) { 'amber' } else { 'green' }
+    $nodeLight = if ($anyStageDown) { 'red' } elseif ($e4.agentDrift.driftedCount -gt 0 -or $oldVersion -or $held) { 'amber' } else { 'green' }
     $o = [ordered]@{
         updated = (Get-Date).ToString('s')
         node = $env:COMPUTERNAME
         paused = $paused
         pauseFile = $(if ($paused) { $PauseFile } else { $null })
         nodeLight = $nodeLight
+        frontendOldVersion = $oldVersion
+        updateHeld = $held
         agentDrift = $e4.agentDrift
         envTargets = $e4.envTargets
         missionControl = $(if ($script:McPlacement) { [ordered]@{ placedOn = $script:McPlacement.PlacedNode; mode = $script:McPlacement.Mode; url = $script:McPlacement.RemoteUrl; remoteAnswers = [bool]$script:McPlacement.RemoteAnswers; remoteReason = [string]$script:McPlacement.RemoteReason } } else { $null })
@@ -1365,7 +1417,11 @@ function Invoke-Pass {
     } else {
         Remove-DuplicateTunnels
     }
-    foreach ($s in $Stages) { Invoke-Stage $s }
+    foreach ($s in $Stages) {
+        Invoke-Stage $s
+        # Tells the sentry that a long pass is still working. See openclaw-sentry.ps1.
+        try { [IO.File]::WriteAllText((Join-Path (Split-Path $StatusFile) 'keepalive-heartbeat.txt'), (Get-Date).ToString('o')) } catch {}
+    }
     Write-Status
 }
 

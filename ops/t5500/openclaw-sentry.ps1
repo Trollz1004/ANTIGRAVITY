@@ -94,13 +94,18 @@ while ($true) {
     # 1. Keepalive engine alive and fresh?
     $task = Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue
     $info = if ($task) { Get-ScheduledTaskInfo -TaskName $TaskName -ErrorAction SilentlyContinue } else { $null }
-    $age = if (Test-Path $StatusFile) { ((Get-Date) - (Get-Item $StatusFile).LastWriteTime).TotalMinutes } else { 999 }
+    # The status file is written once, at the end of a pass. A pass that starts several services can
+    # take longer than the limit, so the heartbeat after every stage counts too.
+    $age = 999
+    foreach ($sign in $StatusFile, (Join-Path (Split-Path $StatusFile) 'keepalive-heartbeat.txt')) {
+        if (Test-Path $sign) { $age = [Math]::Min($age, ((Get-Date) - (Get-Item $sign).LastWriteTime).TotalMinutes) }
+    }
     $runAge = if ($info -and $info.LastRunTime) { ((Get-Date) - $info.LastRunTime).TotalMinutes } else { 999 }
     if (-not $script:LastRestart) { $script:LastRestart = Get-Date '2000-01-01' }
     $sinceRestart = ((Get-Date) - $script:LastRestart).TotalMinutes
     if (-not $task) {
         Say "keepalive task '$TaskName' is missing on this host" 'Yellow'
-    } elseif ($task.State -ne 'Running' -or ($age -gt 8 -and $runAge -gt 8 -and $sinceRestart -gt 8)) {
+    } elseif ($task.State -ne 'Running' -or ($age -gt 12 -and $runAge -gt 8 -and $sinceRestart -gt 8)) {
         Say ("keepalive not healthy (state {0}, status {1:N0} min old, run {2:N0} min old) - restarting it" -f $task.State, $age, $runAge) 'Yellow'
         try {
             $script:LastRestart = Get-Date

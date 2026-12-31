@@ -144,7 +144,9 @@ function Process-SupportQueue {
                         status    = 'DRAFT_WAITING_APPROVAL'
                     }
 
-                    $draftObj | ConvertTo-Json -Depth 4 | Set-Content -Path $outPath -Encoding UTF8
+                    # A draft that cannot be written stops here, so the ticket stays in support-in.
+                    $draftObj | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath ($outPath + '.tmp') -Encoding UTF8 -ErrorAction Stop
+                    Move-Item -LiteralPath ($outPath + '.tmp') -Destination $outPath -ErrorAction Stop
                     Log "Drafted reply for ticket $ticketId (bring Josh in: $($answer.escalate)) -> $outName"
                 }
 
