@@ -250,6 +250,24 @@ test('blog/index.html links to all posts and matches existing posts byte-for-byt
   }
 });
 
+test('the blog index is the same whole page when the files are checked out with Windows line endings', () => {
+  const tmpSite = fs.mkdtempSync(path.join(os.tmpdir(), 'onlinerecycle-blog-crlf-'));
+  try {
+    fs.cpSync(SITE, tmpSite, { recursive: true });
+    const files = fs.readdirSync(path.join(tmpSite, 'blog')).filter((f) => f.endsWith('.html'));
+    for (const full of [...files.map((f) => path.join(tmpSite, 'blog', f)), path.join(tmpSite, 'sitemap.xml')]) {
+      fs.writeFileSync(full, fs.readFileSync(full, 'utf8').replace(/\r?\n/g, '\r\n'), 'utf8');
+    }
+    const built = buildOnlineRecycleBlogIndex(tmpSite);
+    assert.match(built, /<link rel="stylesheet" href="\/styles\.css/, 'the page keeps its styles');
+    assert.equal(findTagBlocks(built, 'main').length, 1, 'the page keeps its <main>');
+    assert.ok(built === buildOnlineRecycleBlogIndex(SITE), 'line endings do not change the index');
+    assert.ok(buildOnlineRecycleSitemap(tmpSite) === buildOnlineRecycleSitemap(SITE), 'or the sitemap');
+  } finally {
+    fs.rmSync(tmpSite, { recursive: true, force: true });
+  }
+});
+
 test('adding a new post file alone adds its title, description, and canonical to the blog index and sitemap', async () => {
   const tmpSite = fs.mkdtempSync(path.join(os.tmpdir(), 'onlinerecycle-blog-selflist-'));
   try {
