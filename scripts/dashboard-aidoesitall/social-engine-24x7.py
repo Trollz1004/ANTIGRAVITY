@@ -321,7 +321,7 @@ def _run_station2(state):
                 send_telegram(alert)
                 log.info(f"[Station 2] {len(new_charges)} new payment(s) detected!")
                 for c in new_charges:
-                    log.info(f"  ${c['amount']:.2f} — {c['product']} — {c['email']}")
+                    log.info(f"  ${c['amount']:.2f} — {c['product']}")
         else:
             log.debug("[Station 2] No new payments")
     except Exception as e:

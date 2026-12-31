@@ -1412,7 +1412,7 @@ export async function executeLiveSocialPublish({ id, platform, domain, title, bo
     );
     const mdContent = [
       '---',
-      `title: "${targetTitle.replace(/"/g, '\\"')}"`,
+      `title: ${JSON.stringify(targetTitle)}`,
       `canonical_url: "${canonical}"`,
       `tags: [${tagList.map((t) => `"${t}"`).join(', ')}]`,
       '---',

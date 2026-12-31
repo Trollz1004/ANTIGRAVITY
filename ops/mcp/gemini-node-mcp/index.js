@@ -14,7 +14,7 @@
 
 const fs = require('fs');
 const path = require('path');
-const { execSync } = require('child_process');
+const { execFileSync, execSync } = require('child_process');
 
 const REPO_ROOT = 'C:\\ANTIGRAVITY';
 const OBSIDIAN_VAULT = path.join(REPO_ROOT, 'Antigravity');
@@ -74,9 +74,12 @@ async function handleToolCall(name, args) {
         throw new Error('Missing required argument: command');
       }
       try {
-        const escaped = command.replace(/"/g, '\\"');
-        const sshCmd = `ssh alienware "${escaped}"`;
-        const output = execSync(sshCmd, { encoding: 'utf8', timeout: 30000 });
+        // No local shell: the command text reaches only the shell on the Alienware.
+        const output = execFileSync('ssh', ['alienware', '--', String(command)], {
+          encoding: 'utf8',
+          timeout: 30000,
+          windowsHide: true,
+        });
         return `[Alienware (192.168.0.40) Output]:\n${output.trim()}`;
       } catch (err) {
         return `Error running command on Alienware: ${err.message}\n${err.stdout || ''}\n${err.stderr || ''}`;
