@@ -2051,3 +2051,48 @@ test(
     }
   },
 );
+
+test('openclaw-autopull.ps1 starts the date app API again itself right after stopping it, so an update does not leave it away until the next keepalive pass', async () => {
+  const backendPort = await getFreePort();
+  const server = `const http = require('node:http'); http.createServer((_q, r) => { r.writeHead(200, { Connection: 'close' }); r.end(JSON.stringify({ status: 'ok' })); }).listen(${backendPort}, '${LOCAL_BIND_HOST}'); setTimeout(() => process.exit(0), 40000);`;
+  // Stands in for the real start script. Nothing else in this test brings the port back.
+  const fx = createGitFixture({
+    'scripts/fables-house/api-stub.cjs': server,
+    'scripts/fables-house/tab-dateapp-api.ps1': `& '${process.execPath}' (Join-Path $PSScriptRoot 'api-stub.cjs')\n`,
+  });
+  const oldOwner = spawn(process.execPath, ['-e', server], { stdio: 'ignore', windowsHide: true });
+  let newPid = 0;
+  try {
+    await waitForPortListen(backendPort);
+    pushUpstreamCommit(fx.seedDir, { 'domains/youandinotai.com/backend/app/main.py': 'print("v2")\n' });
+    const res = await runAutopullAsync(fx.cloneDir, [
+      '-Apply',
+      '-NodeHost',
+      LOCAL_BIND_HOST,
+      '-BackendPort',
+      String(backendPort),
+      '-PublicApiHealthUrl',
+      `http://${LOCAL_BIND_HOST}:${backendPort}/health`,
+      '-WaitTimeoutSeconds',
+      '15',
+      '-PollIntervalMs',
+      '150',
+    ]);
+    assert.equal(res.status, 0, `-Apply failed: ${res.stderr}\n${res.stdout}`);
+    const logDir = path.join(fx.cloneDir, 'logs', 'autopull');
+    const file = fs.readdirSync(logDir).find((f) => f.endsWith('.json'));
+    const record = JSON.parse(fs.readFileSync(path.join(logDir, file), 'utf8'));
+    const api = record.changedServices.find((s) => s.service === 'date-app-api');
+    newPid = Number(api.afterPid) || 0;
+    assert.equal(api.status, 'LIVE', JSON.stringify(api));
+    assert.equal(api.startedHere, true);
+    assert.notEqual(newPid, oldOwner.pid);
+  } finally {
+    for (const pid of [oldOwner.pid, newPid]) {
+      try {
+        if (pid) process.kill(pid, 'SIGKILL');
+      } catch {}
+    }
+    fs.rmSync(fx.root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  }
+});
