@@ -1,0 +1,38 @@
+name: t5500-updater
+
+# The T5500's site updater is Windows-only, so its tests run on Windows.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'ops/t5500/**'
+      - 'ops/fleet/**'
+      - '.github/workflows/t5500-updater.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  t5500-updater:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Swap, rollback and crash tests
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ops\t5500\test-update-dateapp-frontend.ps1
+
+      - name: Watchdog tests
+        if: always()
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File ops\t5500\test-frontend-staleness.ps1
+
+      - name: Hourly updater tests
+        if: always()
+        run: node --test ops/t5500/openclaw-autopull.test.mjs
