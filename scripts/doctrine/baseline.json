@@ -1788,10 +1788,6 @@
   },
   {
    "fact": "loopback-address",
-   "file": "ops/growth-engine/live_blitz_publisher.py"
-  },
-  {
-   "fact": "loopback-address",
    "file": "ops/hermes/DAILY-SUMMARY.md"
   },
   {
