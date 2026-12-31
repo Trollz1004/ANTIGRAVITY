@@ -27,20 +27,18 @@ if "%NEEDS_BUILD%"=="1" (
 )
 
 rem THE TUNNEL IS NOT STARTED HERE. There is no Windows service named
-rem "Cloudflared" - FABLES-HOUSE.ps1 owns the tunnel: its Cloudflared tunnel
-rem stage starts cloudflared.exe hidden (-WindowStyle Hidden) and heals it if
-rem it falls. This tab used to launch a second connector for the SAME tunnel;
-rem two connectors silently split public traffic, so a broken one only breaks
-rem half the requests, which is the worst kind of failure to diagnose.
+rem "Cloudflared": FABLES-HOUSE.ps1 starts cloudflared.exe hidden and heals it.
+rem A second connector for the same tunnel would silently split public traffic.
 rem   Check it:    Get-Process cloudflared
 rem   Restart it:  let the House heal it, or rerun FABLES-HOUSE.cmd
 echo [dateapp] tunnel is owned by FABLE'S HOUSE (not this tab).
 
-rem After a failed update the old pages need their own server files. The keepalive says where they are.
+rem After a failed update the old pages use their own server files.
 if defined DATEAPP_SERVE_FROM cd /d "%DATEAPP_SERVE_FROM%"
 
 echo [dateapp] serving production build on http://192.168.0.15:3200 (bind 0.0.0.0:3200)
 set "NODE_ENV=production"
 set "HOST=0.0.0.0"
 set "PORT=3200"
-npx tsx server.ts
+rem This file can change while it runs: put nothing after the next line.
+npx tsx server.ts & exit /b

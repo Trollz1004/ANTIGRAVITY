@@ -1763,6 +1763,49 @@ test(
   },
 );
 
+// Windows reads a .cmd file while it runs. An hourly pull can change this one under a running site,
+// and cmd.exe then carries on from its old place in the new text. So nothing may follow the server's line.
+test('tab-dateapp.cmd ends on the line that starts the server', () => {
+  const text = fs.readFileSync(path.join(REPO_ROOT, 'scripts', 'fables-house', 'tab-dateapp.cmd'), 'utf8');
+  assert.equal(text.trimEnd().split(/\r?\n/).at(-1), 'npx tsx server.ts & exit /b');
+});
+
+test('tab-dateapp.cmd starts the server once, even when the file grows while it runs', { skip: process.platform !== 'win32' && 'needs cmd.exe' }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tab-dateapp-once-'));
+  try {
+    const src = fs.readFileSync(path.join(REPO_ROOT, 'scripts', 'fables-house', 'tab-dateapp.cmd'), 'utf8');
+    const live = 'cd /d C:\\ANTIGRAVITY\\domains\\youandinotai.com\\frontend';
+    assert.ok(src.includes(live));
+    const tab = path.join(dir, 'tab.cmd');
+    const starts = path.join(dir, 'starts.txt');
+    fs.writeFileSync(tab, src.replace(live, `cd /d "${dir}"`).replace(/\r?\n/g, '\r\n'));
+    fs.mkdirSync(path.join(dir, 'dist'));
+    fs.writeFileSync(path.join(dir, 'dist', 'index.html'), 'x');
+    // The stand-in server notes its start and, the first time, makes the running file longer.
+    fs.writeFileSync(path.join(dir, 'server.cjs'), `const fs = require('fs');
+fs.appendFileSync(${JSON.stringify(starts)}, 'start\\n');
+if (fs.readFileSync(${JSON.stringify(starts)}, 'utf8') === 'start\\n') {
+  const t = fs.readFileSync(${JSON.stringify(tab)}, 'utf8');
+  fs.writeFileSync(${JSON.stringify(tab)}, t.replace('@echo off\\r\\n', '@echo off\\r\\n' + 'rem more words\\r\\n'.repeat(12)));
+}
+`);
+    fs.writeFileSync(path.join(dir, 'npx.cmd'), `@"${process.execPath}" "${path.join(dir, 'server.cjs')}"\r\n`);
+    const before = fs.statSync(tab).size;
+    const run = spawnSync('cmd.exe', ['/d', '/c', tab], {
+      cwd: dir,
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout: 60000,
+      env: { ...process.env, DATEAPP_KEEP_BUILD: '1', DATEAPP_SERVE_FROM: '' },
+    });
+    assert.ok(fs.existsSync(starts), `the stand-in server never started: ${run.stdout}${run.stderr}`);
+    assert.ok(fs.statSync(tab).size > before, 'the file must have grown while it ran');
+    assert.equal(fs.readFileSync(starts, 'utf8'), 'start\n');
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test(
   'scripts/fables-house/tab-dateapp.cmd triggers rebuild when any file under public/blog is newer than dist/index.html',
   { concurrency: true },
