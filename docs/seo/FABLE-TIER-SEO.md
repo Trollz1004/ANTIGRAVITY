@@ -4,6 +4,11 @@
 > own 5 seperate blogs on each paperclip thats 15 seo posting agents needed
 > automated on 15 accounts thats how you SEO."
 
+> **Changed 2026-12-31.** ai-solutions.store is gone for good, so the AIS brand is
+> out of `post.mjs` and its five rows are out of `schedule.json`. The AIS lines
+> below are kept as the original design only. `post.mjs` now has a `rec` brand for
+> onlinerecycle.net; it has no accounts, no tokens and no scheduled rows yet.
+
 Three brands x five syndication platforms each = 15 accounts, 15 posting
 lanes. Each brand's own site publishes a post first, at its canonical URL;
 the 15 syndicated copies each point their canonical tag back at that one URL
