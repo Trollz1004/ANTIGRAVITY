@@ -63,7 +63,7 @@ function Stop-Site { Get-NetTCPConnection -LocalPort $LivePort, $SparePort -Stat
 try {
     New-Item -ItemType Directory -Force -Path $Fe | Out-Null
     foreach ($d in 'content\blog', 'ops\fleet') { New-Item -ItemType Directory -Force -Path (Join-Path $Repo2 $d) | Out-Null; [IO.File]::WriteAllText((Join-Path $Repo2 "$d\keep.txt"), 'x') }
-    [IO.File]::WriteAllText((Join-Path $Repo2 '.gitignore'), "node_modules`ndist`n.env`nlogs`n")
+    [IO.File]::WriteAllText((Join-Path $Repo2 '.gitignore'), "node_modules`n/domains/youandinotai.com/frontend/dist`n.env`nlogs`n")
     Put 'package.json' '{"name":"stand-in","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"guard":"file:vendor/guard","tsx":"file:vendor/tsx"}}'
     Put '.npmrc' 'install-links=true'
     Put 'vendor\tsx\package.json' '{"name":"tsx","version":"1.0.0"}'

@@ -15,8 +15,19 @@ permissions:
 
 jobs:
   t5500-updater:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: swap, rollback and crash
+            run: powershell -NoProfile -ExecutionPolicy Bypass -File ops\t5500\test-update-dateapp-frontend.ps1
+          - part: watchdog
+            run: powershell -NoProfile -ExecutionPolicy Bypass -File ops\t5500\test-frontend-staleness.ps1
+          - part: hourly updater
+            run: node --test ops/t5500/openclaw-autopull.test.mjs
+    name: t5500-updater (${{ matrix.part }})
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     env:
       # The runner's own TEMP is a short 8.3 path, which the T5500 never has.
       TEMP: C:\t
@@ -32,15 +43,6 @@ jobs:
         shell: cmd
         run: if not exist C:\t mkdir C:\t
 
-      - name: Swap, rollback and crash tests
+      - name: Test
         shell: cmd
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File ops\t5500\test-update-dateapp-frontend.ps1
-
-      - name: Watchdog tests
-        if: always()
-        shell: cmd
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File ops\t5500\test-frontend-staleness.ps1
-
-      - name: Hourly updater tests
-        if: always()
-        run: node --test ops/t5500/openclaw-autopull.test.mjs
+        run: ${{ matrix.run }}
