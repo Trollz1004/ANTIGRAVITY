@@ -19,7 +19,7 @@ SQUARE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 # Square refuses these without doing anything, so a new key and body may follow.
 # Every other failure (timeouts, 5xx, 429, auth) is retried with the same key.
 _REJECTED_STATUS_CODES = frozenset({400, 404, 422})
-_LIST_PAYMENTS_MAX_PAGES = 5
+_LIST_PAYMENTS_MAX_PAGES = 20
 
 
 @dataclass(frozen=True)

@@ -181,6 +181,46 @@ def _resolve_square_signature_material(
 _STARTUP_WEBHOOK_WARNING_LOGGED = False
 
 
+def check_square_payment_notice(
+    payload: bytes,
+    square_signature: str | None,
+    *,
+    settings: Any,
+    request_url: str,
+) -> None:
+    """Accept a payment notice signed with a Square key on file, or raise.
+
+    Square signs the address it was given together with the body. Either
+    configured key may be the one for the live subscription. The address may be
+    the configured one or the public https form of the one this notice came to:
+    behind the tunnel the app itself sees http.
+    """
+    first_key, notification_url = _resolve_square_signature_material(
+        settings, "payment"
+    )
+    shared_key = str(getattr(settings, "square_webhook_signature_key", "") or "")
+    keys = list(dict.fromkeys(k for k in (first_key, shared_key.strip()) if k))
+    addresses = [request_url]
+    if request_url.startswith("http://"):
+        addresses.append("https://" + request_url.removeprefix("http://"))
+    refusal: HTTPException | None = None
+    for key in keys or [""]:
+        for address in addresses:
+            try:
+                _verify_square_signature(
+                    payload,
+                    square_signature,
+                    signature_key=key,
+                    notification_url=notification_url,
+                    request_url=address,
+                )
+                return
+            except HTTPException as exc:
+                refusal = exc
+    assert refusal is not None
+    raise refusal
+
+
 def _log_startup_webhook_config_warning(settings: Any | None = None) -> None:
     """Log one warning at startup when Square webhook verification is not configured."""
     global _STARTUP_WEBHOOK_WARNING_LOGGED
@@ -609,18 +649,18 @@ async def square_payment_webhook(
                 detail="webhook verification not configured",
             )
         try:
-            _verify_square_signature(
+            check_square_payment_notice(
                 payload,
                 square_signature,
-                signature_key=signature_key,
-                notification_url=notification_url,
+                settings=settings,
                 request_url=str(request.url).split("?", 1)[0],
             )
         except HTTPException as exc:
             logger.warning(
-                "Square payment webhook signature check failed (skipping sigfail-* DB write): detail=%s payload_bytes=%d",
+                "Square payment webhook signature check failed (skipping sigfail-* DB write): detail=%s payload_bytes=%d path=%s",
                 exc.detail,
                 len(payload),
+                request.url.path,
             )
             raise
 

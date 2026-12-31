@@ -131,6 +131,18 @@ async def has_passed_liveness(db: AsyncSession, user_id: uuid.UUID) -> bool:
     return event is not None
 
 
+async def has_started_verification(db: AsyncSession, user_id: uuid.UUID) -> bool:
+    """True when the member ever opened the timed question or a checkout."""
+    return (
+        await db.scalar(
+            select(VerificationEvent.id)
+            .where(VerificationEvent.user_id == user_id)
+            .limit(1)
+        )
+        is not None
+    )
+
+
 async def has_completed_payment(db: AsyncSession, user_id: uuid.UUID) -> bool:
     """True when the member's $1 Bot-Shield payment is on record.
 

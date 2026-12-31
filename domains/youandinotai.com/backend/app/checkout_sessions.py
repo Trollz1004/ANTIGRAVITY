@@ -27,8 +27,8 @@ Finding a payment:
 * The API first trusts its own records.
 * When they say unpaid, it asks Square: the orders behind the member's own
   sessions (RetrieveOrder, then GetPayment for each tender), then any order or
-  payment id the browser brought back from Square's redirect, then the recent
-  payments at the location for links made before sessions existed
+  payment id the browser brought back from Square's redirect, then the payments
+  since the member joined at the location for links made before sessions existed
   (ListPayments). A payment counts only when Square says it is COMPLETED, the
   amount is the flow's price, nothing was refunded, and either its signed
   checkout reference names this member and flow or its Square order is one a
@@ -423,6 +423,18 @@ def _square_round_due(user_id: uuid.UUID, flow: str) -> bool:
     )
 
 
+def lookup_begins(user: Any, *, now: datetime) -> datetime:
+    """How far back to look for a member's payment: to when they joined.
+
+    A payment can wait for months until its buyer opens the app again.
+    """
+    recent = now - LIST_LOOKUP_WINDOW
+    joined = _as_utc(user.created_at)
+    if joined is None:
+        return recent
+    return min(recent, joined - timedelta(days=1))
+
+
 async def find_paid_checkout(
     db: AsyncSession,
     *,
@@ -491,7 +503,7 @@ async def find_paid_checkout(
                 candidates.append((payment, order))
 
     if not candidates and _list_lookup_due(user_id, flow):
-        begin_time = (datetime.now(timezone.utc) - LIST_LOOKUP_WINDOW).isoformat()
+        begin_time = lookup_begins(user, now=datetime.now(timezone.utc)).isoformat()
         for payment in await list_square_payments(
             settings=settings, begin_time=begin_time
         ):
