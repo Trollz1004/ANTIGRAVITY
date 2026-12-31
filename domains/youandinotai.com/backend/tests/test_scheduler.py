@@ -14,6 +14,7 @@ Design constraints:
 
 import asyncio
 import json
+import os
 import uuid
 from datetime import datetime, timezone
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -288,7 +289,7 @@ async def test_export_missing_user_marks_log_failed(mem_session_factory):
 
 @pytest.mark.asyncio
 async def test_export_happy_path_writes_file_and_marks_completed(mem_session_factory):
-    """Successful export writes JSON file and sets log status = completed."""
+    """Successful export writes JSON file and sets log status = ready."""
     from app import scheduler as sched_mod
 
     user = _make_user("export_happy@example.com")
@@ -331,7 +332,56 @@ async def test_export_happy_path_writes_file_and_marks_completed(mem_session_fac
 
     async with mem_session_factory() as session:
         updated_log = await session.get(DataPrivacyLog, log.id)
-        assert updated_log.status == "completed"
+        assert updated_log.status == "ready"
+        assert updated_log.scheduled_for is not None
+
+
+@pytest.mark.asyncio
+async def test_export_files_are_kept_for_seven_days(
+    mem_session_factory, monkeypatch, tmp_path
+):
+    """An export past its last day is closed and its file removed; others stay."""
+    from app import scheduler as sched_mod
+
+    monkeypatch.setattr(sched_mod, "EXPORTS_DIR", str(tmp_path))
+    user = _make_user("export_age@example.com")
+    old_log = _make_privacy_log(
+        user.id,
+        action="export_requested",
+        status="ready",
+        scheduled_for=datetime(2025, 1, 8, tzinfo=timezone.utc),
+    )
+    new_log = _make_privacy_log(
+        user.id,
+        action="export_requested",
+        status="ready",
+        scheduled_for=datetime(2099, 1, 1, tzinfo=timezone.utc),
+    )
+    old_file = tmp_path / f"export_{user.id}_{old_log.id}.json"
+    new_file = tmp_path / f"export_{user.id}_{new_log.id}.json"
+    old_file.write_text("{}")
+    new_file.write_text("{}")
+    # Not one of the app's own requests, so it is not the job's to remove.
+    unknown_file = tmp_path / "export_saved_by_hand.json"
+    unknown_file.write_text("{}")
+    long_ago = datetime(2025, 1, 1, tzinfo=timezone.utc).timestamp()
+    os.utime(unknown_file, (long_ago, long_ago))
+
+    async with mem_session_factory() as session:
+        session.add(user)
+        await session.flush()
+        session.add_all([old_log, new_log])
+        await session.commit()
+
+    with patch.object(sched_mod, "SessionLocal", mem_session_factory):
+        await sched_mod.process_data_exports()
+
+    assert not old_file.exists()
+    assert new_file.exists()
+    assert unknown_file.exists()
+    async with mem_session_factory() as session:
+        assert (await session.get(DataPrivacyLog, old_log.id)).status == "expired"
+        assert (await session.get(DataPrivacyLog, new_log.id)).status == "ready"
 
 
 @pytest.mark.asyncio
@@ -956,3 +1006,37 @@ async def test_recent_payloads_with_event_source_id_schema(mem_session_factory):
             # No events in DB → empty result
             result = await recent_processed_payment_payloads(db)
     assert isinstance(result, list)
+
+
+@pytest.mark.asyncio
+async def test_copies_made_before_downloads_existed_become_ready(
+    mem_session_factory, monkeypatch, tmp_path
+):
+    """Members who asked earlier can download the copy that was made for them."""
+    from app import scheduler as sched_mod
+
+    monkeypatch.setattr(sched_mod, "EXPORTS_DIR", str(tmp_path))
+    user = _make_user("export_early@example.com")
+    kept, lost = (
+        _make_privacy_log(user.id, action="export_requested", status="completed")
+        for _ in range(2)
+    )
+    kept_file = tmp_path / f"export_{user.id}_{kept.id}.json"
+    kept_file.write_text("{}")
+    long_ago = datetime(2025, 1, 1, tzinfo=timezone.utc).timestamp()
+    os.utime(kept_file, (long_ago, long_ago))
+    async with mem_session_factory() as session:
+        session.add(user)
+        await session.flush()
+        session.add_all([kept, lost])
+        await session.commit()
+
+    with patch.object(sched_mod, "SessionLocal", mem_session_factory):
+        await sched_mod.process_data_exports()
+
+    assert kept_file.exists()
+    async with mem_session_factory() as session:
+        ready = await session.get(DataPrivacyLog, kept.id)
+        assert ready.status == "ready"
+        assert ready.scheduled_for is not None
+        assert (await session.get(DataPrivacyLog, lost.id)).status == "expired"

@@ -7,12 +7,11 @@ import { MemoryRouter } from 'react-router-dom';
 import { AppShell } from '../app/AppShell';
 
 /**
- * Three claims the date app does not deliver today (claims check, 2026-11-23):
+ * Claims the date app does not deliver today (claims check, 2026-11-23):
  *   1. local venue suggestions (no code at all)
  *   2. nearby or GPS-based meetup discovery (no coordinates in the backend)
- *   3. an account data export the member can download (no way to fetch the file)
- * What exists: members create events and RSVP; a member can request a copy of
- * their account data and the founder sends it on request.
+ * What exists: members create events and RSVP; since 2026-12-31 a member can
+ * request a copy of their account data and download it in the Privacy Center.
  */
 
 const FRONTEND_ROOT = path.resolve(__dirname, '../..');
@@ -46,13 +45,16 @@ describe('public pages claim only what the date app does today', () => {
     }
   );
 
-  it('App.tsx does not promise a downloadable export and says the founder sends the copy on request', () => {
+  it('App.tsx says where the member downloads the copy, and calls it no more than a copy', () => {
     const appTsx = read('src', 'App.tsx');
     expect(appTsx).not.toMatch(/download\s+your\s+account\s+archive/i);
     expect(appTsx).not.toMatch(/full\s+data\s+export/i);
     expect(appTsx).not.toMatch(/self-service\s+export/i);
     expect(appTsx).not.toMatch(/privacy\s+exports?/i);
-    expect(appTsx).toMatch(/founder\s+sends/i);
+    expect(appTsx).not.toMatch(/founder\s+sends/i);
+    expect(appTsx).toMatch(
+      /ready\s+to\s+download\s+in\s+the\s+Privacy\s+Center/i
+    );
   });
 
   it('the Privacy Center does not label the request as a download', () => {

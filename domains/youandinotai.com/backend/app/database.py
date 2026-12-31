@@ -15,19 +15,26 @@ _database_url = settings.primary_database_url
 if _database_url.startswith("postgresql://"):
     _database_url = _database_url.replace("postgresql://", "postgresql+asyncpg://", 1)
 
+# One save at a time can write to a file database. The others wait this long.
+_FILE_DATABASE_WAIT_SECONDS = 45
+
+
+def engine_options(database_url: str) -> dict:
+    """Return the connection settings that fit the kind of database."""
+    if database_url.startswith("sqlite"):
+        return {"connect_args": {"timeout": _FILE_DATABASE_WAIT_SECONDS}}
+    return {
+        "pool_size": settings.db_pool_size,
+        "max_overflow": settings.db_max_overflow,
+        "pool_timeout": settings.db_pool_timeout,
+        "pool_recycle": settings.db_pool_recycle,
+    }
+
+
 engine = create_async_engine(
     _database_url,
     pool_pre_ping=True,
-    **(
-        {
-            "pool_size": settings.db_pool_size,
-            "max_overflow": settings.db_max_overflow,
-            "pool_timeout": settings.db_pool_timeout,
-            "pool_recycle": settings.db_pool_recycle,
-        }
-        if not _database_url.startswith("sqlite")
-        else {}
-    ),
+    **engine_options(_database_url),
     echo_pool=settings.app_env == "development",
 )
 SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)

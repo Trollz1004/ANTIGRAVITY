@@ -1,7 +1,7 @@
 """add password_reset_tokens table
 
-Revision ID: b2c3d4e5f6a7
-Revises: a1b2c3d4e5f6
+Revision ID: b7d8e9f0a1c2
+Revises: f1a2b3c4d5e6
 Create Date: 2026-11-22 07:30:00.000000
 """
 
@@ -12,8 +12,8 @@ from sqlalchemy import inspect
 
 from alembic import op
 
-revision: str = "b2c3d4e5f6a7"
-down_revision: Union[str, None] = "a1b2c3d4e5f6"
+revision: str = "b7d8e9f0a1c2"
+down_revision: Union[str, None] = "f1a2b3c4d5e6"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

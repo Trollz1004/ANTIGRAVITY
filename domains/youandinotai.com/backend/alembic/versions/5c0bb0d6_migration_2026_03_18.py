@@ -15,7 +15,8 @@ import sqlalchemy as sa
 revision: str = "5c0bb0d6_migration_2026_03_18"
 down_revision: Union[str, None] = "d4f4ee2dc4dd"
 branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+# verification_events is created by this revision on the other branch.
+depends_on: Union[str, Sequence[str], None] = "4b5082b1640d"
 
 
 def upgrade() -> None:
