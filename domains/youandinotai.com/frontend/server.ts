@@ -566,8 +566,30 @@ export async function startServer(
   if (opts.warn !== null) {
     logStartupEnvCheck(FRONTEND_MANIFEST_DIR, env, opts.warn ?? console.warn);
   }
-  await new Promise<void>(resolve => {
-    server.listen(listenPort, bindHost, () => {
+  await new Promise<void>((resolve, reject) => {
+    // ops/t5500/update-dateapp-frontend.ps1 starts the new version while the old one still
+    // answers. The new one loads fully, then takes the port the moment the old one lets go.
+    const waitUntil =
+      env.DATEAPP_WAIT_FOR_PORT === '1' ? Date.now() + 60_000 : 0;
+    let saidWaiting = false;
+    const onError = (error: NodeJS.ErrnoException) => {
+      if (error.code !== 'EADDRINUSE' || Date.now() >= waitUntil) {
+        reject(error);
+        return;
+      }
+      if (!saidWaiting) {
+        saidWaiting = true;
+        console.log(`Ready, waiting for port ${listenPort}`);
+      }
+      setTimeout(() => server.listen(listenPort, bindHost), 100);
+    };
+    server.on('error', onError);
+    // The WebSocket server repeats every port error and would end the process without this.
+    const quiet = () => {};
+    wss.on('error', quiet);
+    server.once('listening', () => {
+      server.off('error', onError);
+      wss.off('error', quiet);
       const addr = server.address();
       const activePort =
         addr && typeof addr === 'object' ? addr.port : listenPort;
@@ -576,6 +598,7 @@ export async function startServer(
       );
       resolve();
     });
+    server.listen(listenPort, bindHost);
   });
   return { app, server, host: bindHost };
 }

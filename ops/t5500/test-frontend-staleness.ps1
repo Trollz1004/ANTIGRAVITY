@@ -228,9 +228,33 @@ try {
         & git -C $gitTemp -c user.name='Test' -c user.email='test@example.com' commit -m 'second' -q 2>&1 | Out-Null
         $c2 = Get-GitCommit $gitTemp
 
-        # Build commit is c1, repo HEAD is now c2 -> Needs rebuild!
+        # Build commit is c1 and HEAD is c2, but c2 only touched a file the site does not use.
         $sCommitDiff = Get-FrontendStaleness $gitTemp
-        Assert-Condition "Scenario 11c: Repo HEAD differs from build commit -> REBUILD NEEDED" ($sCommitDiff.NeedsRebuild -eq $true -and $sCommitDiff.Reason -match 'differs from build commit')
+        Assert-Condition "Scenario 11c: Newer commit that the site does not use -> NO REBUILD" ($sCommitDiff.NeedsRebuild -eq $false) $sCommitDiff.Reason
+
+        function Add-TestCommit([string]$rel) {
+            $full = Join-Path $gitTemp $rel
+            New-Item -ItemType Directory -Force -Path (Split-Path $full) | Out-Null
+            Set-Content -Path $full -Value ([guid]::NewGuid().ToString())
+            (Get-Item $full).LastWriteTimeUtc = (Get-Item (Join-Path $mockDist 'index.html')).LastWriteTimeUtc.AddMinutes(-5)
+            & git -C $gitTemp add $rel 2>&1 | Out-Null
+            & git -C $gitTemp -c user.name='Test' -c user.email='test@example.com' commit -m $rel -q 2>&1 | Out-Null
+        }
+
+        Add-TestCommit 'domains/youandinotai.com/frontend/src/__tests__/page.test.tsx'
+        $sTestOnly = Get-FrontendStaleness $gitTemp
+        Assert-Condition "Scenario 11d: Only a site test changed -> NO REBUILD" ($sTestOnly.NeedsRebuild -eq $false) $sTestOnly.Reason
+
+        foreach ($used in 'domains/youandinotai.com/frontend/src/App.tsx', 'domains/youandinotai.com/frontend/public/blog/post.md', 'domains/youandinotai.com/frontend/server.ts', 'domains/youandinotai.com/frontend/package-lock.json', 'ops/fleet/fleet-map.json', 'ops/agents/node-light.cjs') {
+            Record-FrontendBuildCommit $gitTemp
+            Add-TestCommit $used
+            $sUsed = Get-FrontendStaleness $gitTemp
+            Assert-Condition "Scenario 11e: $used changed -> REBUILD NEEDED" ($sUsed.NeedsRebuild -eq $true -and $sUsed.Reason -match 'differs from build commit') $sUsed.Reason
+        }
+
+        Set-Content -Path (Join-Path $mockDist 'build-commit.txt') -Value ('0' * 40)
+        $sUnknown = Get-FrontendStaleness $gitTemp
+        Assert-Condition "Scenario 11f: Unknown build commit -> REBUILD NEEDED" ($sUnknown.NeedsRebuild -eq $true) $sUnknown.Reason
     }
 
 } finally {
@@ -306,6 +330,62 @@ try {
     $Stages     = $savedStages
     $Domains    = $savedDomains
     Remove-Item -Recurse -Force $pauseTempRoot -ErrorAction SilentlyContinue
+}
+
+# -----------------------------------------------------------------------------
+# Section 4: A stale site that still answers is updated to the side, not taken down
+# -----------------------------------------------------------------------------
+Write-Host "`n-- Section 4: Stale but answering --"
+$savedWork = $env:DATEAPP_FRONTEND_WORKDIR
+$sideWork = Join-Path $env:TEMP ('dateapp-side-test-' + [guid]::NewGuid().ToString('N'))
+try {
+    $env:DATEAPP_FRONTEND_WORKDIR = $sideWork
+    $script:SideStarts = 0
+    $savedRepo4 = $Repo; $realPort = ${function:Test-Port}; $realHttp = ${function:Test-Http}; $realStale = ${function:Get-FrontendStaleness}; $realStart = ${function:Start-FrontendSideBuild}; $realPaused = ${function:Test-KeepalivePaused}; $realRecord = ${function:Record-FrontendBuildCommit}
+    function Test-Http { return $true }
+    function Test-KeepalivePaused { return $false }
+    function Record-FrontendBuildCommit { }
+    function Get-FrontendStaleness { return [pscustomobject]@{ NeedsRebuild = $true; Reason = 'test'; GitHead = 'abc' } }
+    function Start-FrontendSideBuild($stale) { $script:SideStarts++ }
+    $feStage = $Stages | Where-Object { $_.Key -eq 'frontend' }
+    $probe = & $feStage.Probe
+    Assert-Condition "Scenario 13a: Stale but answering counts as UP" ($probe -eq $true)
+    Assert-Condition "Scenario 13b: It starts one side build" ($script:SideStarts -eq 1) "starts=$($script:SideStarts)"
+
+    $Repo = Join-Path $sideWork 'repo'
+    $mockFe = Join-Path $Repo 'domains\youandinotai.com\frontend'
+    New-Item -ItemType Directory -Force -Path (Join-Path $mockFe 'node_modules'), (Join-Path $sideWork 'previous-dist') | Out-Null
+    Set-Content -Path (Join-Path $sideWork 'previous-dist\index.html') -Value 'x'
+    $null = & $feStage.Probe
+    Assert-Condition "Scenario 13g: An answering site gets its missing files back" (Test-Path (Join-Path $mockFe 'dist\index.html'))
+    $script:Kept = @()
+    function Test-Port { return $false }
+    function Start-Process { $script:Kept += [string]$env:DATEAPP_KEEP_BUILD }
+    & $feStage.Heal
+    Assert-Condition "Scenario 13h: A down, stale site starts on the build it has" ($script:Kept[0] -eq '1' -and (Test-Path (Join-Path $mockFe 'dist\index.html')))
+    & $feStage.Heal
+    Assert-Condition "Scenario 13i: If that did not help, the next heal builds" ($script:Kept.Count -eq 2 -and -not $script:Kept[1] -and -not (Test-Path (Join-Path $mockFe 'dist\index.html')))
+    Remove-Item function:Start-Process
+    ${function:Test-Port} = $realPort
+    $Repo = $savedRepo4
+
+    Assert-Condition "Scenario 13c: No lock means no side build is running" (-not (Test-FrontendSideBuildRunning))
+    $held = [IO.File]::Open((Join-Path $sideWork 'build.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
+    Assert-Condition "Scenario 13d: A held lock means one is running" (Test-FrontendSideBuildRunning)
+    Set-Content -Path (Join-Path $sideWork 'swapping') -Value 'x'
+    Assert-Condition "Scenario 13e: Healing waits while versions change over" (Test-FrontendSwapping)
+    $held.Dispose()
+    Assert-Condition "Scenario 13f: A left-over marker does not block healing" (-not (Test-FrontendSwapping))
+    Remove-Item -Recurse -Force $sideWork
+
+    $plan = & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Repo 'ops\t5500\update-dateapp-frontend.ps1') -RepoPath $Repo 2>&1 | Out-String
+    Assert-Condition "Scenario 14: Without -Apply the side build only prints its plan" ($plan -match 'nothing was changed' -and -not (Test-Path $sideWork)) $plan
+} finally {
+    $Repo = $savedRepo4; ${function:Test-Port} = $realPort
+    Remove-Item function:Start-Process -ErrorAction SilentlyContinue
+    ${function:Test-Http} = $realHttp; ${function:Get-FrontendStaleness} = $realStale; ${function:Start-FrontendSideBuild} = $realStart; ${function:Test-KeepalivePaused} = $realPaused; ${function:Record-FrontendBuildCommit} = $realRecord
+    $env:DATEAPP_FRONTEND_WORKDIR = $savedWork
+    Remove-Item -Recurse -Force $sideWork -ErrorAction SilentlyContinue
 }
 
 Write-Host "=========================================================="

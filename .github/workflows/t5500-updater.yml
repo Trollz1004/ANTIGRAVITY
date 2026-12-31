@@ -1,0 +1,63 @@
+name: t5500-updater
+
+# The T5500's site updater is Windows-only, so its tests run on Windows.
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'ops/t5500/**'
+      - 'ops/fleet/**'
+      - 'domains/youandinotai.com/frontend/server.ts'
+      - 'domains/youandinotai.com/frontend/server.socket.test.mjs'
+      - 'domains/youandinotai.com/frontend/package*.json'
+      - '.github/workflows/t5500-updater.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  t5500-updater:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: swap, rollback and crash
+            run: powershell -NoProfile -ExecutionPolicy Bypass -File ops\t5500\test-update-dateapp-frontend.ps1
+          - part: watchdog
+            run: powershell -NoProfile -ExecutionPolicy Bypass -File ops\t5500\test-frontend-staleness.ps1
+          - part: hourly updater
+            run: node --test ops/t5500/openclaw-autopull.test.mjs
+          - part: real server hand-over
+            run: cd domains\youandinotai.com\frontend && npm ci --no-audit --no-fund && node --test --test-name-pattern="waits for a busy port" server.socket.test.mjs
+    name: t5500-updater (${{ matrix.part }})
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      # The runner's own TEMP is a short 8.3 path, which the T5500 never has.
+      TEMP: C:\t
+      TMP: C:\t
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Make the temp folder
+        shell: cmd
+        run: if not exist C:\t mkdir C:\t
+
+      # The scripts ask the T5500's own address first. Give the runner that address on its loopback
+      # adapter, so each question is answered at once instead of timing out.
+      - name: Answer on the T5500's address
+        if: startsWith(matrix.part, 'swap')
+        shell: powershell
+        run: |
+          . .\ops\fleet\Get-FleetEndpoint.ps1
+          New-NetIPAddress -InterfaceAlias 'Loopback Pseudo-Interface 1' -IPAddress (Get-FleetEndpoint -NodeId 't5500' -SelectField 'Ip') -PrefixLength 32 -PolicyStore ActiveStore | Out-Null
+          Start-Sleep 3
+
+      - name: Test
+        shell: cmd
+        run: ${{ matrix.run }}

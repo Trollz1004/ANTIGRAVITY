@@ -663,6 +663,10 @@ $KeepaliveNote = "ops/t5500/keepalive.ps1 changed. The autopull never restarts s
 $frontendChanged = $false
 
 foreach ($file in $ChangedFiles) {
+    # Tests and notes never run on the live site, so they are no reason to restart it. The frontend
+    # rule matches $FrontendTestFile in keepalive.ps1, which decides the rebuild.
+    if ($file -match '^domains/youandinotai\.com/backend/(?:tests/|[^/]+\.md$)') { continue }
+    if ($file -match '^domains/youandinotai\.com/frontend/(?:.*/)?__tests__/' -or $file -match '^domains/youandinotai\.com/frontend/.*\.test\.(?:[cm]?[jt]s|tsx)$') { continue }
     if ($file -match '^domains/youandinotai\.com/backend(?:/|$)') {
         $needBackend8000 = $true
     } elseif ($file -match '^ops/domains-server(?:/|$)') {
