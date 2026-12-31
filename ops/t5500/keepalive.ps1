@@ -337,17 +337,37 @@ function Test-FrontendSideBuildRunning {
 }
 
 # The side build stops and starts :3200 itself for a moment. A heal at that moment would fight it.
+# The lock dies with the side build, so a marker left by a crash or power loss delays nothing.
 function Test-FrontendSwapping {
     $f = Join-Path (Get-FrontendWorkDir) 'swapping'
-    return ((Test-Path -LiteralPath $f) -and ((Get-Date) - (Get-Item -LiteralPath $f).LastWriteTime).TotalSeconds -lt 90)
+    return ((Test-Path -LiteralPath $f) -and (Test-FrontendSideBuildRunning) -and ((Get-Date) - (Get-Item -LiteralPath $f).LastWriteTime).TotalMinutes -lt 10)
+}
+
+# A crash or power loss halfway through a swap leaves the live packages or site moved away with
+# nothing in their place. The old ones are still in the work folder, so put them back.
+function Restore-FrontendLeftBehind([string]$repoPath) {
+    if (Test-FrontendSideBuildRunning) { return }
+    foreach ($name in 'node_modules', 'dist') {
+        $now  = Join-Path $repoPath ('domains\youandinotai.com\frontend\' + $name)
+        $prev = Join-Path (Get-FrontendWorkDir) ('previous-' + $name)
+        if ((Test-Path -LiteralPath $now) -or -not (Test-Path -LiteralPath $prev)) { continue }
+        try { [IO.Directory]::Move($prev, $now); Log ('  put back the previous ' + $name + ' after an unfinished swap') }
+        catch { Log ('  could not put back the previous ' + $name + ': ' + $_.Exception.Message) }
+    }
 }
 
 # Starts the side build and returns at once. The old version keeps serving meanwhile.
 function Start-FrontendSideBuild($stale) {
     if (Test-FrontendSideBuildRunning) { return }
+    # Line 1 is the commit, line 2 how far it got. A failed build cost visitors nothing, so try again
+    # after 30 minutes. A failed switch may have cost them the site for a moment: wait 6 hours.
     $failed = Join-Path (Get-FrontendWorkDir) 'last-failed.txt'
-    if ((Test-Path -LiteralPath $failed) -and ((Get-Date) - (Get-Item -LiteralPath $failed).LastWriteTime).TotalMinutes -lt 30 -and
-        ([string](Get-Content -LiteralPath $failed -TotalCount 1)).Trim() -eq [string]$stale.GitHead) { return }
+    if (Test-Path -LiteralPath $failed -PathType Leaf) {
+        $note = @(Get-Content -LiteralPath $failed -TotalCount 2)
+        $wait = if ($note.Count -gt 1 -and $note[1].Trim() -eq 'switch') { 360 } else { 30 }
+        if ($note.Count -gt 0 -and $note[0].Trim() -eq [string]$stale.GitHead -and
+            ((Get-Date) - (Get-Item -LiteralPath $failed).LastWriteTime).TotalMinutes -lt $wait) { return }
+    }
     Log ('  Date-app side build started, the site stays up: ' + $stale.Reason)
     $script = Join-Path $Repo 'ops\t5500\update-dateapp-frontend.ps1'
     Start-Process -FilePath powershell -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $script + '"'), '-Apply') -WindowStyle Hidden
@@ -1051,6 +1071,7 @@ $Stages = @(
        }
        Heal  = {
            if (Test-FrontendSwapping) { Log '  the side build is changing versions on :3200 - leaving it alone'; return }
+           Restore-FrontendLeftBehind $Repo
            $stale = Get-FrontendStaleness $Repo
            if (Test-Port 3200) {
                $own = (Get-NetTCPConnection -LocalPort 3200 -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1).OwningProcess

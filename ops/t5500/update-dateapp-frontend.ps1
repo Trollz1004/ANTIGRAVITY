@@ -123,16 +123,25 @@ New-Item -ItemType Directory -Force -Path $Work | Out-Null
 try { $lock = [IO.File]::Open((Join-Path $Work 'build.lock'), 'OpenOrCreate', 'ReadWrite', 'None') } catch { Write-Output 'another side build is running'; exit 0 }
 
 $new = $null; $trial = $null
-$distMoved = $false; $pkgsMoved = $false
+$oldOwner = 0
+$oldStopped = $false; $distMoved = $false; $pkgsMoved = $false
 try {
     # 1. The committed files only, so local edits never go live.
     Clear-WorkFolder $Side
+    Get-ChildItem -LiteralPath $Work -Directory -Filter 'failed-*' | Sort-Object Name -Descending | Select-Object -Skip 1 | ForEach-Object { Clear-WorkFolder $_.FullName }
+    if ((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Work))).AvailableFreeSpace -lt 3GB) { throw 'less than 3 GB free on the disk' }
     New-Item -ItemType Directory -Force -Path $Side | Out-Null
     $tar = Join-Path $Work 'src.tar'
     & git -C $Repo archive --format=tar -o $tar $Head 'domains/youandinotai.com/frontend' 'content/blog' 'ops/fleet'
     if ($LASTEXITCODE -ne 0) { throw 'git archive failed' }
     & (Join-Path $env:SystemRoot 'System32\tar.exe') -xf $tar -C $Side
     if ($LASTEXITCODE -ne 0) { throw 'could not unpack the side copy' }
+
+    # Vite reads VITE_ settings from these, and git does not carry them. A link, so no second copy
+    # of a settings file exists.
+    foreach ($name in '.env', '.env.local', '.env.production.local') {
+        if (Test-Path -LiteralPath (Join-Path $Live $name)) { New-Item -ItemType HardLink -Path (Join-Path $SideFe $name) -Target (Join-Path $Live $name) | Out-Null }
+    }
 
     # 2. Packages.
     $sideModules = Join-Path $SideFe 'node_modules'
@@ -169,7 +178,7 @@ try {
     if ($oldOwner -and (Get-Process -Id $oldOwner).ProcessName -ne 'node') { throw "port $Port is not held by node" }
     $began = Get-Date
     if ($NeedPackages) {
-        if ($oldOwner) { Stop-Process -Id $oldOwner -Force; Start-Sleep -Milliseconds 300 }
+        if ($oldOwner) { $oldStopped = $true; Stop-Process -Id $oldOwner -Force; Start-Sleep -Milliseconds 300 }
         if (Test-Path -LiteralPath (Join-Path $Live 'node_modules')) { Move-Folder (Join-Path $Live 'node_modules') $PrevPkgs }
         $pkgsMoved = $true
         Move-Folder $sideModules (Join-Path $Live 'node_modules')
@@ -187,6 +196,7 @@ try {
             Start-Sleep -Milliseconds 200
         }
         $began = Get-Date
+        $oldStopped = $true
         Stop-Process -Id $oldOwner -Force
     }
     if (-not (Wait-Version $Port $asset 45 $oldOwner $new)) { throw 'the new version did not answer' }
@@ -197,23 +207,36 @@ try {
     $why = $_.Exception.Message
     Stop-Version $trial
     Say "failed: $why"
-    [IO.File]::WriteAllText((Join-Path $Work 'last-failed.txt'), "$Head`r`n$why`r`n")
-    if ($distMoved -or $pkgsMoved) {
-        # 5. Put the old version back.
-        Stop-Version $new
-        $own = Get-Owner $Port
+    $switching = $oldStopped -or $distMoved -or $pkgsMoved
+    if ($switching) {
+        # 5. Put the old version back. Each step is tried even when the one before it failed.
+        try {
+            Stop-Version $new
+            $own = Get-Owner $Port
+            if ($own -and ($pkgsMoved -or $own -ne $oldOwner) -and (Get-Process -Id $own -ErrorAction SilentlyContinue).ProcessName -eq 'node') {
+                Stop-Process -Id $own -Force -ErrorAction SilentlyContinue
+                Start-Sleep -Milliseconds 300
+            }
+        } catch { Say ('could not stop the new version: ' + $_.Exception.Message) }
         $bad = Join-Path $Work ('failed-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-        New-Item -ItemType Directory -Force -Path $bad | Out-Null
-        if ($own -and $pkgsMoved -and (Get-Process -Id $own).ProcessName -eq 'node') { Stop-Process -Id $own -Force; $own = 0 }
         foreach ($pair in @(@($distMoved, 'dist', $PrevDist), @($pkgsMoved, 'node_modules', $PrevPkgs))) {
             if (-not $pair[0] -or -not (Test-Path -LiteralPath $pair[2])) { continue }
-            $now = Join-Path $Live $pair[1]
-            if (Test-Path -LiteralPath $now) { Move-Folder $now (Join-Path $bad $pair[1]) }
-            Move-Folder $pair[2] $now
+            try {
+                $now = Join-Path $Live $pair[1]
+                if (Test-Path -LiteralPath $now) {
+                    New-Item -ItemType Directory -Force -Path $bad | Out-Null
+                    Move-Folder $now (Join-Path $bad $pair[1])
+                }
+                Move-Folder $pair[2] $now
+            } catch { Say ('could not put back ' + $pair[1] + ': ' + $_.Exception.Message) }
         }
-        if (-not $own) { $null = Start-Version $Live $Port (Join-Path $Work 'site-put-back.log') }
-        Say $(if (Wait-Version $Port 'assets/index-' 45) { 'the old version is back' } else { 'the old version did not answer, the keepalive takes over' })
+        try {
+            if (-not (Get-Owner $Port)) { $null = Start-Version $Live $Port (Join-Path $Work 'site-put-back.log') }
+            Say $(if (Wait-Version $Port 'assets/index-' 45) { 'the old version is back' } else { 'the old version did not answer, the keepalive takes over' })
+        } catch { Say ('could not start the old version, the keepalive takes over: ' + $_.Exception.Message) }
     }
+    # Last, because a full disk makes this fail and the old version matters more.
+    try { [IO.File]::WriteAllText((Join-Path $Work 'last-failed.txt'), "$Head`r`n$(if ($switching) { 'switch' } else { 'build' })`r`n$why`r`n") } catch { Say 'could not write last-failed.txt' }
     exit 1
 } finally {
     Remove-Item -LiteralPath $Swapping -ErrorAction SilentlyContinue

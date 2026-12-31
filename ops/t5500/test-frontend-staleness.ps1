@@ -356,10 +356,9 @@ try {
     Assert-Condition "Scenario 13c: No lock means no side build is running" (-not (Test-FrontendSideBuildRunning))
     $held = [IO.File]::Open((Join-Path $sideWork 'build.lock'), 'OpenOrCreate', 'ReadWrite', 'None')
     Assert-Condition "Scenario 13d: A held lock means one is running" (Test-FrontendSideBuildRunning)
-    $held.Dispose()
     Set-Content -Path (Join-Path $sideWork 'swapping') -Value 'x'
     Assert-Condition "Scenario 13e: Healing waits while versions change over" (Test-FrontendSwapping)
-    (Get-Item (Join-Path $sideWork 'swapping')).LastWriteTime = (Get-Date).AddMinutes(-5)
+    $held.Dispose()
     Assert-Condition "Scenario 13f: A left-over marker does not block healing" (-not (Test-FrontendSwapping))
     Remove-Item -Recurse -Force $sideWork
 
