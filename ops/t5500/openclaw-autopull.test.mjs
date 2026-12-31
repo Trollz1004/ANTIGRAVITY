@@ -2361,6 +2361,8 @@ test('openclaw-autopull.ps1 puts the earlier packages back after a power cut, ev
   const fx = createSwapFixture();
   try {
     cutPowerAfterSwap(fx);
+    const note = path.join(stateDirOf(fx), 'held.txt');
+    fs.writeFileSync(note, 'Held for another reason.\n');
     const url = git(fx.cloneDir, ['remote', 'get-url', 'origin']);
     git(fx.cloneDir, ['remote', 'set-url', 'origin', path.join(fx.root, 'not-there')]);
     const args = [...quietArgs, '-BackendPort', String(await getFreePort())];
@@ -2370,6 +2372,7 @@ test('openclaw-autopull.ps1 puts the earlier packages back after a power cut, ev
     assert.equal(fx.packages('.venv'), 'old', res.stdout);
     assert.equal(fx.packages('.venv-next'), 'new');
     assert.equal(fs.existsSync(path.join(stateDirOf(fx), 'pull-in-progress.state')), false);
+    assert.equal(fs.readFileSync(note, 'utf8').trim(), 'Held for another reason.');
     git(fx.cloneDir, ['remote', 'set-url', 'origin', url]);
     const again = await runAutopullAsync(fx.cloneDir, args);
     assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), fx.next, `${again.stderr}\n${again.stdout}`);

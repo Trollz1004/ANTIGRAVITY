@@ -695,19 +695,22 @@ if ($unfinished -and $Apply) {
         exit 0
     }
     if (Test-AutopullPackagesAhead $unfinished) {
+        $stuckNote = 'The last update stopped halfway and the earlier backend packages could not be put back yet'
         # Before the fetch: old code must not stay on new packages because GitHub is out of reach.
         $apiStop = Stop-AutopullPortOwner -Port $BackendPort
         $undoProblem = if ($apiStop.StopRefused) { 'the running API could not be stopped' } else { Undo-BackendVenvSwitch $RepoPath }
         if (-not $undoProblem) { Remove-Item -LiteralPath $PullMarker -Force }
         if (-not $apiStop.StopRefused) { Start-AutopullBackend }
         if ($undoProblem) {
-            Write-AutopullState $HeldFile "The last update stopped halfway and the earlier backend packages could not be put back yet: $undoProblem."
+            Write-AutopullState $HeldFile "${stuckNote}: $undoProblem."
             $skipMsg = "SKIP: an earlier update stopped halfway and its packages could not be put back yet: $undoProblem"
         } else {
             # The API is starting on them now, so the update itself waits for the next pass.
             $skipMsg = 'SKIP: an earlier update stopped halfway. The earlier version and its packages are back; the update goes in on the next pass.'
-            # Replaces the note of an earlier pass that could not put them back.
-            Write-AutopullState $HeldFile 'An update stopped halfway. The earlier version and its packages are back; the update goes in on the next pass.'
+            # Only the note of an earlier pass that could not put them back is out of date now.
+            if ((Test-Path -LiteralPath $HeldFile) -and [IO.File]::ReadAllText($HeldFile).StartsWith($stuckNote)) {
+                Write-AutopullState $HeldFile 'An update stopped halfway. The earlier version and its packages are back; the update goes in on the next pass.'
+            }
         }
         Write-AutopullSkip -Message $skipMsg
         Write-Output $skipMsg
