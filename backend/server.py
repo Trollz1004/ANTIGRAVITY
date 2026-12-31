@@ -304,9 +304,10 @@ async def graphify_html():
         try:
             content = graphify_path.read_text()
             return Response(content=content, media_type="text/html")
-        except Exception as e:
-            return {"error": f"Could not read graphify: {e}"}
-    return {"error": "graphify-out/graph.html not found", "path": str(graphify_path)}
+        except Exception:
+            logger.exception("could not read the graphify page")
+            return {"error": "Could not read graphify"}
+    return {"error": "graphify-out/graph.html not found", "path": "graphify-out/graph.html"}
 
 @api.get("/graphify/info")
 async def graphify_info():
@@ -315,7 +316,7 @@ async def graphify_info():
     exists = graphify_path.exists()
     return {
         "graphify_enabled": exists,
-        "path": str(graphify_path),
+        "path": "graphify-out/graph.html",
         "endpoints": {
             "html": "/api/graphify/html",
             "info": "/api/graphify/info",
@@ -360,11 +361,12 @@ async def pieces_health():
             "http_status": resp.status,
             "message": "Pieces LTM MCP ready for agent skill queries"
         }
-    except Exception as e:
+    except Exception:
+        logger.exception("Pieces health check failed")
         return {
             "endpoint": "http://localhost:39300/model_context_protocol/2025-03-26/mcp",
             "status": "unreachable",
-            "error": str(e),
+            "error": "connection failed",
             "message": "Pieces LTM MCP not responding — check Pieces OS service"
         }
 

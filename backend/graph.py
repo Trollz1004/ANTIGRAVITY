@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import os
 import platform
 import socket
@@ -112,8 +113,9 @@ async def graphify_status():
                 "stale": newest_src > graph_mtime,
                 "stale_seconds": max(0, int(newest_src - graph_mtime)) if newest_src else 0,
             }
-        except Exception as exc:  # noqa: BLE001 — honest empty state
-            summary = {"error": str(exc)}
+        except Exception:  # noqa: BLE001 — honest empty state
+            logging.getLogger(__name__).exception("could not read graph.json")
+            summary = {"error": "could not read graph.json"}
 
     return {
         "installed": True,
