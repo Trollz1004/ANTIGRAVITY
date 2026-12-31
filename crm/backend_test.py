@@ -469,7 +469,7 @@ def main():
         if platforms_data:
             tester.platform_api_key = platforms_data[0].get('api_key')
             tester.platform_id = platforms_data[0].get('id')
-            print(f"   → First platform API key: {tester.platform_api_key[:20]}...")
+            print(f"   → First platform API key: {'received' if tester.platform_api_key else 'missing'}")
     
     # Test: Create a new platform
     new_platform = {
@@ -482,7 +482,7 @@ def main():
             tester.platform_api_key = created_platform.get('api_key')
             tester.platform_id = created_platform.get('id')
         print(f"   → Platform ID: {created_platform.get('id')}")
-        print(f"   → API Key: {created_platform.get('api_key')[:20]}...")
+        print(f"   → API Key: {'received' if created_platform.get('api_key') else 'missing'}")
     
     # Test: Ingest lead from platform
     if hasattr(tester, 'platform_api_key') and tester.platform_api_key:
