@@ -48,9 +48,6 @@ export function SwipeCard({ profile, onSwipe, isTop }: SwipeCardProps) {
       ? 'platinum'
       : 'gold'
     : 'unverified';
-  const profilePrompt =
-    profile.prompt ||
-    'I am here for real conversation, clear intent, and a first date that feels safe for both people.';
 
   return (
     <motion.article
@@ -142,14 +139,16 @@ export function SwipeCard({ profile, onSwipe, isTop }: SwipeCardProps) {
             </div>
           )}
 
-          <div className="mb-3 rounded-[1.25rem] border-4 border-white/70 bg-white/92 p-4 text-[#111111]">
-            <div className="text-[0.64rem] font-black uppercase tracking-[0.18em] text-[#ff4f00]">
-              Profile Answer
+          {profile.prompt && (
+            <div className="mb-3 rounded-[1.25rem] border-4 border-white/70 bg-white/92 p-4 text-[#111111]">
+              <div className="text-[0.64rem] font-black uppercase tracking-[0.18em] text-[#ff4f00]">
+                Profile Answer
+              </div>
+              <p className="mt-2 text-base font-black leading-snug">
+                {profile.prompt}
+              </p>
             </div>
-            <p className="mt-2 text-base font-black leading-snug">
-              {profilePrompt}
-            </p>
-          </div>
+          )}
 
           {profile.bio && (
             <p className="mb-3 line-clamp-2 text-sm font-medium leading-6 text-white/82">

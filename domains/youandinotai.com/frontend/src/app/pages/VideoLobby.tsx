@@ -34,9 +34,9 @@ export function VideoLobby() {
             Open chat → start video on the match thread.
           </li>
           <li className="flex gap-2">
-            <Video size={16} className="mt-0.5 shrink-0 text-sky-300" /> Powered
-            by Daily.co rooms behind{' '}
-            <code className="text-xs">/app/video/:matchId</code>.
+            <Video size={16} className="mt-0.5 shrink-0 text-sky-300" /> A call
+            goes straight between the two devices, so each device can learn the
+            other’s internet address.
           </li>
         </ul>
         <div className="mt-6 flex flex-wrap gap-2">

@@ -8,10 +8,10 @@ import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import and_, case, or_, select
+from sqlalchemy import and_, case, literal, or_, select, union
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Match, Message, Post, Profile, SafetyCase, User
+from app.models import Comment, Match, Message, Post, Profile, SafetyCase, User
 
 REMOVAL_WINDOW = timedelta(hours=48)
 MESSAGES_KEPT = 50
@@ -40,9 +40,13 @@ _MINOR = re.compile(r"minor|child|under[\s-]?(age|18)", re.IGNORECASE)
 CHILD_SAFETY_FIRST = case((SafetyCase.category == "minor_safety", 0), else_=1)
 
 
-def category_for(reason: str) -> str:
+def category_for(reason: str, details: str | None = None) -> str:
+    """``reason`` is a short choice; ``details`` are the member's own sentences."""
     told = reason.replace("\u2019", "'")
-    return "minor_safety" if _MINOR.search(told) or UNDER_18.search(told) else "other"
+    more = (details or "").replace("\u2019", "'")
+    if _MINOR.search(told) or UNDER_18.search(told) or UNDER_18.search(more):
+        return "minor_safety"
+    return "other"
 
 
 def open_case(db: AsyncSession, *, kind: str, **fields) -> SafetyCase:
@@ -89,6 +93,8 @@ async def add_support_message(
             "details": "\n\n".join([kept["details"], *new]),
             "ticket_ids": [*kept["ticket_ids"], str(ticket_id)],
         }
+        if new:
+            record.alerted_at = None  # The operator hears about it again.
         return
     open_case(
         db,
@@ -166,15 +172,25 @@ async def other_case_hiding(
 
 
 async def must_keep_account(db: AsyncSession, user_id: uuid.UUID) -> bool:
-    """True while an open child-safety case or a records hold covers the account."""
+    """True while an open case or a records hold needs what the account holds.
+
+    That covers the member, and anyone who wrote in the member's conversations
+    or under their posts, because those words go when this account goes.
+    """
+    involved = union(
+        select(literal(user_id, SafetyCase.subject_user_id.type)),
+        select(Match.user_a).where(Match.user_b == user_id),
+        select(Match.user_b).where(Match.user_a == user_id),
+        select(Comment.author_id)
+        .join(Post, Post.id == Comment.post_id)
+        .where(Post.author_id == user_id),
+    )
     held = await db.scalar(
         select(SafetyCase.id)
         .where(
-            SafetyCase.subject_user_id == user_id,
+            SafetyCase.subject_user_id.in_(involved),
             or_(
-                and_(
-                    SafetyCase.category == "minor_safety", SafetyCase.status == "open"
-                ),
+                SafetyCase.status == "open",
                 SafetyCase.hold_until > datetime.now(timezone.utc),
             ),
         )

@@ -435,11 +435,9 @@ export function Verify() {
       const issuedMs = Date.parse(data.issued_at);
       const expiresMs = Date.parse(data.expires_at);
       if (Number.isFinite(expiresMs)) {
-        const nowMs = Date.now();
-        const ttlMs =
-          Number.isFinite(issuedMs) && Math.abs(nowMs - issuedMs) >= 3600000
-            ? Math.max(0, expiresMs - issuedMs)
-            : Math.max(0, expiresMs - nowMs);
+        // Both times come from the server, so a wrong clock here changes nothing.
+        const startMs = Number.isFinite(issuedMs) ? issuedMs : Date.now();
+        const ttlMs = Math.max(0, expiresMs - startMs);
         challengeExpiryTimerRef.current = window.setTimeout(() => {
           challengeExpiryTimerRef.current = null;
           if (mountedRef.current) {

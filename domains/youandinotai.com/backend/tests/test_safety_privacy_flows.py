@@ -88,7 +88,9 @@ class TestBlocking:
         finally:
             app.dependency_overrides.pop(get_current_user, None)
 
-    def test_block_unknown_or_inactive_user_404(self, client, db_session_factory):
+    def test_block_unknown_user_404_and_hidden_member_holds(
+        self, client, db_session_factory
+    ):
         alice = _make_user("blocker")
         ghost = uuid.uuid4()
         inactive = _make_user("inactive")
@@ -107,7 +109,7 @@ class TestBlocking:
             resp = client.post(f"/api/v1/safety/users/{ghost}/block", json={})
             assert resp.status_code == 404
             resp = client.post(f"/api/v1/safety/users/{inactive.id}/block", json={})
-            assert resp.status_code == 404
+            assert resp.status_code == 200
         finally:
             app.dependency_overrides.pop(get_current_user, None)
 

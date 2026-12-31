@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth import get_current_user
+from app.auth import get_current_user, is_founder_or_admin
 from app.database import get_db
 from app.models import DataPrivacyLog, Match, Message, Profile, User
 from app.schemas import (
@@ -149,6 +149,8 @@ async def request_account_deletion(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyActionResponse:
+    if is_founder_or_admin(user):
+        raise HTTPException(status_code=400, detail="An operator account stays")
     existing = await _get_existing_pending_request(db, user.id, "delete_requested")
     if existing:
         return _action_response(existing)
@@ -161,6 +163,30 @@ async def request_account_deletion(
         scheduled_for=datetime.now(timezone.utc) + timedelta(days=30),
     )
     return _action_response(log)
+
+
+@router.post("/delete/cancel", response_model=PrivacyActionResponse)
+async def cancel_account_deletion(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> PrivacyActionResponse:
+    logs = (
+        await db.scalars(
+            select(DataPrivacyLog)
+            .where(
+                DataPrivacyLog.user_id == user.id,
+                DataPrivacyLog.action == "delete_requested",
+                DataPrivacyLog.status == "pending",
+            )
+            .with_for_update()
+        )
+    ).all()
+    if not logs:
+        raise HTTPException(status_code=404, detail="No deletion is waiting")
+    for log in logs:
+        log.status = "cancelled"
+    await db.commit()
+    return _action_response(logs[0])
 
 
 @router.post("/location/disable", response_model=PrivacyActionResponse)

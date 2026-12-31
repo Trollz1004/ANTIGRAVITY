@@ -475,7 +475,8 @@ def purge(factory, monkeypatch):
     [
         ({"category": "minor_safety"}, True),
         ({"category": "minor_safety", "status": "closed"}, False),
-        ({"category": "other"}, False),
+        ({"category": "other"}, True),
+        ({"category": "other", "status": "closed"}, False),
         ({"category": "other", "status": "closed", "hold_days": 5}, True),
         ({"category": "other", "status": "closed", "hold_days": -5}, False),
     ],

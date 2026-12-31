@@ -91,8 +91,8 @@ export function CreateStudio() {
               No Character
             </div>
             <p className="mb-6 max-w-xs text-sm text-[var(--km-muted)]">
-              Start with your real photos. Optionally animate one photo into a
-              soft looping avatar for chat — you stay verified human.
+              Start with your profile. You can also turn one photo into a soft
+              moving portrait to save. The photo stays on your device.
             </p>
             <div className="flex flex-col gap-3 w-full max-w-xs">
               <Link
@@ -116,11 +116,11 @@ export function CreateStudio() {
             <ImageIcon className="mb-3 text-[var(--km-muted)]" size={36} />
             <div className="mb-2 text-sm font-semibold">Image studio</div>
             <p className="mb-6 max-w-xs text-sm text-[var(--km-muted)]">
-              Upload profile photos. AI only helps with framing/safety checks —
-              never fakes who you are.
+              Turn one of your photos into a soft moving portrait and save it.
+              It is made on your device and is not added to your profile.
             </p>
-            <Link to="/app/profile" className="km-btn-gradient no-underline">
-              Manage photos
+            <Link to="/app/avatar" className="km-btn-gradient no-underline">
+              Animate my photo
             </Link>
           </>
         )}
