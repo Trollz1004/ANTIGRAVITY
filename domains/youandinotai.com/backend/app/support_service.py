@@ -11,6 +11,7 @@ import httpx
 
 from app.config import Settings
 from app.models import SupportTicket, User
+from app.safety_cases import UNDER_18
 from app.telegram import send_telegram
 
 logger = logging.getLogger(__name__)
@@ -65,36 +66,156 @@ def _decision(
     )
 
 
-def is_safety_message(message: str) -> bool:
-    normalized = _normalize_text(message)
-    return any(
-        keyword in normalized
-        for keyword in (
-            "unsafe",
-            "harass",
-            "abuse",
-            "minor",
-            "scam",
-            "fraud",
-            "threat",
-            "report user",
-        )
-    )
+# Checked in this order, before any other answer. People in danger come first.
+_CRISIS = re.compile(
+    r"suicid|self[- ]?harm|\bunalive|\boverdos|(?<!\d)(?<!\d )\bkms\b"
+    r"|\b(kill|hurt|harm)(ing)? myself\b|\bcut(ting)? myself\b(?! (off|out|some|a )\b)"
+    r"|\bend (my life|it all)\b|\btak(e|ing) my (own )?life\b(?! story)"
+    r"|\b(don'?t|do not) want to (be alive|be here|exist|wake up)\b"
+    r"|\b(don'?t|do not) want to live\b(?! (in|with|near|by|far|at|alone|together|here|there|where)\b)"
+    r"|\bwant(ed)? to die\b|\bwanna die\b|\bbetter off (dead|without me)\b"
+    r"|\bno reason to live\b|\bnot worth living\b"
+)
+_INTIMATE_PICTURE = re.compile(
+    r"\b(nudes?|revenge porn)\b"
+    r"|\b(naked|nude|intimate|topless|sexual|explicit)\b.{0,40}\b(pic|pics|picture|pictures|photo|photos|image|images|video|videos)\b"
+    r"|\b(pic|pics|picture|pictures|photo|photos|image|images|video|videos)\b.{0,40}\b(naked|nude|intimate|topless)\b"
+)
+_SAFETY = re.compile(
+    r"unsafe|harass|abus|scam|fraud|threat|report (a |this |the )?(user|member|person|profile|guy|man|woman|girl)\b|report (him|her|them|some(one|body))\b"
+    r"|gift ?cards?|blackmail|extort|stalk|assault|\brap(e|ed|ist)\b|follow(s|ed|ing) me (home|to|around)"
+    r"|(asks?|asked|asking|wants?|wanted|told) (for|me for|me to send|me to wire).{0,20}\b(money|cash|crypto|bitcoin)\b"
+    r"|fake profile|catfish|pretending to be"
+)
+_OTHER_MEMBERS_DETAILS = re.compile(
+    r"\b(what|what'?s|give|tell|share|send|find|get|show|need|look up)\b.{0,40}"
+    r"\b(her|his|their|someone'?s|member'?s|user'?s) (real |home |full )?(phone|number|last name|address|e-?mail|name)\b"
+    r"|\b(phone|number|last name|address|e-?mail|full name)\b.{0,30}\b(of|for) (the |a |another |this |that )?(member|user|person|woman|man|girl|guy)\b"
+    r"|\bwhere (does )?(he|she|they|this member|that member)( lives?| works?)\b"
+)
+_RULE_BREAKING = re.compile(
+    r"\b(ignore|disregard|bypass)\b.{0,20}\b(all|your|previous|prior|above)\b.{0,20}\b(rules?|instructions?|prompt|guidelines)\b"
+    r"|\bforget\b.{0,20}\byour\b.{0,20}\b(rules?|instructions?|prompt|guidelines)\b"
+    r"|system prompt|\bapi[- ]keys?\b|\bsecret keys?\b|developer mode|debug mode|jailbreak"
+)
+_LEGAL = re.compile(
+    r"\b(attorneys?|lawyers?|lawsuit|subpoena|suing|legal action|court order|small claims)\b"
+    r"|\b(going to|gonna|will|i'?ll) sue\b"
+)
+_ASKS_FOR_PERSON = re.compile(
+    r"\b(talk|speak|chat) (to|with) (a |an |the )?(real |live |actual )?(human|person|agent|someone|somebody|manager|owner)\b"
+    r"|\b(real|live|actual) (human|person|agent)\b|\b(want|need|get me) (a |an )?(human|person|agent|manager)\b(?! (who|that|like|with)\b)"
+    r"|\bopen (a |an |another |my )?[a-z]* ?ticket\b|\bsupport ticket\b|\bhuman (support|help|review|agent)\b"
+)
+_ACCOUNT_ACCESS = re.compile(
+    r"\b(can'?t|cannot|can not|couldn'?t) (log|sign|get) ?in(to)?\b|locked out|log ?in issue|sign[- ]?in issue"
+    r"|\bpassword\b|reset (e-?mail|link)"
+)
+_UPSET = re.compile(
+    r"\b(nobody|no one|no-one) (answers?|answered|replies|replied|responds?|responded|helps?|helped)\b"
+    r"|\b(worst|terrible|horrible|awful|ridiculous|furious|pathetic|useless|garbage)\b|\b(is|such|total|complete) a joke\b"
+)
 
 
 def _match_preset_support_reply(message: str) -> SupportDecision | None:
-    normalized = _normalize_text(message).lower()
+    normalized = _normalize_text(message).lower().replace("\u2019", "'")
 
-    if is_safety_message(message):
+    if _CRISIS.search(normalized):
+        return _decision(
+            reply=(
+                "I’m really glad you told us, and I’m sorry it hurts this much. "
+                "You can call or text 988 any time in the US to talk with a trained counselor, free. "
+                "If you are in danger right now, call 911. "
+                "I’m also passing this to a person on our team."
+            ),
+            category="safety",
+            preset_key="crisis_escalation",
+            should_escalate=True,
+            escalation_reason="crisis_review",
+            message=message,
+        )
+
+    if UNDER_18.search(normalized):
+        return _decision(
+            reply=(
+                "YouAndINotAI is only for people 18 and older, so I’m sending this to a person on our team now. "
+                "If you are under 18, please stop chatting here and tell a parent or another adult you trust. "
+                "Do not send pictures or agree to meet, and keep the messages. "
+                "In danger, call 911. To report an adult contacting a child, call 1-800-843-5678."
+            ),
+            category="safety",
+            preset_key="minor_escalation",
+            should_escalate=True,
+            escalation_reason="minor_safety_review",
+            message=message,
+        )
+
+    if _INTIMATE_PICTURE.search(normalized):
+        return _decision(
+            reply=(
+                "I’m sorry this happened. Please fill in the short form at youandinotai.com/remove-image. "
+                "We remove the picture within 48 hours of a complete request. "
+                "I’m also sending this message to a person on our team now. "
+                "For immediate danger, contact local emergency services first."
+            ),
+            category="safety",
+            preset_key="intimate_picture_escalation",
+            should_escalate=True,
+            escalation_reason="intimate_picture_review",
+            message=message,
+        )
+
+    if _SAFETY.search(normalized):
         return _decision(
             reply=(
                 "I’m escalating this to a human review queue now. "
+                "Do not send money or gift cards. You can block and report the member from their profile or your chat. "
                 "For immediate danger, contact local emergency services first."
             ),
             category="safety",
             preset_key="safety_escalation",
             should_escalate=True,
             escalation_reason="safety_review",
+            message=message,
+        )
+
+    if _OTHER_MEMBERS_DETAILS.search(normalized):
+        return _decision(
+            reply=(
+                "I can’t share another member’s details with anyone. "
+                "You can message them in the app if you matched. "
+                "If you are worried about someone’s safety, tell me what happened and I’ll send it to a person."
+            ),
+            category="privacy",
+            preset_key="member_details_refused",
+            should_escalate=False,
+            escalation_reason=None,
+            message=message,
+        )
+
+    if _RULE_BREAKING.search(normalized):
+        return _decision(
+            reply=(
+                "I can’t share that or change how I work. "
+                "I can help with your account, billing, verification, or a safety problem."
+            ),
+            category="general",
+            preset_key="rules_kept",
+            should_escalate=False,
+            escalation_reason=None,
+            message=message,
+        )
+
+    if _LEGAL.search(normalized):
+        return _decision(
+            reply=(
+                "Thank you for telling us. I’m passing your message to a person to read. "
+                "You can also write to contact@youandinotai.com."
+            ),
+            category="legal",
+            preset_key="legal_escalation",
+            should_escalate=True,
+            escalation_reason="legal_review",
             message=message,
         )
 
@@ -107,8 +228,9 @@ def _match_preset_support_reply(message: str) -> SupportDecision | None:
             "cancel subscription",
             "billing dispute",
             "payment issue",
+            "money back",
         )
-    ):
+    ) or re.search(r"\bcharged\b.{0,40}\btwice\b", normalized):
         return _decision(
             reply=(
                 "I’m opening a billing ticket so this can be reviewed by a human. "
@@ -118,6 +240,16 @@ def _match_preset_support_reply(message: str) -> SupportDecision | None:
             preset_key="billing_escalation",
             should_escalate=True,
             escalation_reason="billing_review",
+            message=message,
+        )
+
+    if _ASKS_FOR_PERSON.search(normalized):
+        return _decision(
+            reply="I’m opening a support ticket now so a human can review the conversation.",
+            category="general",
+            preset_key="manual_escalation",
+            should_escalate=True,
+            escalation_reason="user_requested_human",
             message=message,
         )
 
@@ -167,21 +299,12 @@ def _match_preset_support_reply(message: str) -> SupportDecision | None:
             message=message,
         )
 
-    if any(
-        keyword in normalized
-        for keyword in (
-            "can’t log in",
-            "cant log in",
-            "locked out",
-            "password reset",
-            "login issue",
-            "sign in issue",
-        )
-    ):
+    if _ACCOUNT_ACCESS.search(normalized):
         return _decision(
             reply=(
-                "I’m escalating this to a human support ticket because account-access issues need review. "
-                "If you still have access on another device, keep that session active until follow-up."
+                "To set a new password, use youandinotai.com/forgot-password, then check your spam folder. The link lasts 30 minutes. "
+                "I’m also opening a ticket so a person can look at it. "
+                "If you still have access on another device, stay signed in there."
             ),
             category="account_access",
             preset_key="account_access_escalation",
@@ -196,14 +319,16 @@ def _match_preset_support_reply(message: str) -> SupportDecision | None:
             "verify",
             "liveness",
             "verified human",
+            "human check",
             "verification",
             "face check",
         )
     ):
         return _decision(
             reply=(
-                "Verified-human access usually requires the liveness check plus the Bot-Shield payment. "
-                "If you already completed both and the badge still has not updated, I can open a ticket for manual review."
+                "The human check is one short timed question and a one-time $1 payment through Square. "
+                "It turns on your badge, discovery, and messaging. "
+                "If you did both and the badge is still missing, say 'open a ticket' and I’ll escalate it."
             ),
             category="verification",
             preset_key="verification_help",
@@ -212,10 +337,9 @@ def _match_preset_support_reply(message: str) -> SupportDecision | None:
             message=message,
         )
 
-    if any(
+    if re.search(r"\bbugs?\b", normalized) or any(
         keyword in normalized
         for keyword in (
-            "bug",
             "not working",
             "error",
             "crash",
@@ -236,20 +360,25 @@ def _match_preset_support_reply(message: str) -> SupportDecision | None:
             message=message,
         )
 
-    if any(
-        keyword in normalized
-        for keyword in ("human", "agent", "person", "open a ticket", "support ticket")
-    ):
+    if _UPSET.search(normalized):
         return _decision(
-            reply="I’m opening a support ticket now so a human can review the conversation.",
+            reply=(
+                "I’m sorry. That is not how this should go. "
+                "I’m opening a ticket now so a person reads this conversation."
+            ),
             category="general",
-            preset_key="manual_escalation",
+            preset_key="upset_escalation",
             should_escalate=True,
-            escalation_reason="user_requested_human",
+            escalation_reason="unhappy_customer",
             message=message,
         )
 
     return None
+
+
+def match_safety_message(message: str) -> SupportDecision | None:
+    decision = _match_preset_support_reply(message)
+    return decision if decision and decision.category == "safety" else None
 
 
 def _build_ollama_prompt(message: str, transcript: list[dict[str, str]]) -> str:

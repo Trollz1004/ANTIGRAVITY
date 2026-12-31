@@ -19,7 +19,7 @@ from app.safety_cases import add_support_message
 from app.schemas import SupportChatRequest, SupportChatResponse, SupportTicketResponse
 from app.support_service import (
     generate_support_decision,
-    is_safety_message,
+    match_safety_message,
     notify_support_ticket,
     user_can_view_operator_queue,
 )
@@ -198,13 +198,16 @@ async def create_support_ticket(
     db: AsyncSession = Depends(get_db),
 ) -> SupportTicketResponse:
     settings = get_settings()
-    category = "safety" if is_safety_message(payload.message) else "general"
+    danger = match_safety_message(payload.message)
+    category = "safety" if danger else "general"
     ticket = await _create_ticket(
         payload=payload,
         user=user,
-        decision_reply="A human support review has been queued.",
+        decision_reply=(
+            danger.reply if danger else "A human support review has been queued."
+        ),
         category=category,
-        escalation_reason="manual_ticket",
+        escalation_reason=(danger.escalation_reason if danger else "manual_ticket"),
         subject=f"{category.title()} support: {payload.message[:96].strip()}",
         db=db,
         settings=settings,
