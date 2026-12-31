@@ -67,12 +67,12 @@ class SecretRotator:
         """
         if not self.apply_changes:
             logger.info(
-                f"[Dry-run] Would update '{secret_name}' in config file. Old: '{old_value[:10]}...', New: '{new_value[:10]}...'"
+                f"[Dry-run] Would update '{secret_name}' in config file."
             )
             self.manager._log_audit(
                 secret_name,
                 "Dry-run Config Update",
-                f"Would update config for '{secret_name}' from '{old_value[:10]}...' to '{new_value[:10]}...'",
+                f"Would update config for '{secret_name}'",
             )
             return
 
@@ -103,7 +103,6 @@ class SecretRotator:
 
         # Placeholder for actual file modification using default_api.patch
         # print(f"  [ACTION] Would patch file {self.config_file_path} to update '{secret_name}'.")
-        # print(f"  Old: {old_value}, New: {new_value}")
 
         # The instructions specify using default_api.patch, so I'll structure a call here.
         # This is a conceptual example for the agent, as it cannot directly execute tool code here.
@@ -123,12 +122,12 @@ class SecretRotator:
 
         # For the purpose of this script, we'll simulate the update for the audit log.
         logger.warning(
-            f"  [MANUAL ACTION REQUIRED/IMPROVEMENT] Automatic config file update for '{secret_name}' not fully implemented within this script due to complexity of dynamic string replacement in Python code. New value generated: '{new_value}'. Please manually update {self.config_file_path}."
+            f"  [MANUAL ACTION REQUIRED/IMPROVEMENT] Automatic config file update for '{secret_name}' not fully implemented within this script due to complexity of dynamic string replacement in Python code. New value generated (not shown). Please manually update {self.config_file_path}."
         )
         self.manager._log_audit(
             secret_name,
             "Config Update Simulated",
-            f"New value for '{secret_name}': '{new_value}'. Manual update of config file required.",
+            f"New value generated for '{secret_name}' (not shown). Manual update of config file required.",
         )
 
     def rotate_jwt_keys(self):
@@ -158,7 +157,7 @@ class SecretRotator:
             "current_jwt_secret_placeholder"  # This needs to be dynamically extracted
         )
 
-        logger.info(f"New JWT Secret for '{secret_name}': {new_key}")
+        logger.info(f"New JWT Secret for '{secret_name}' generated (not shown)")
         self.secrets_to_rotate.append(
             {
                 "name": secret_name,
@@ -200,7 +199,7 @@ class SecretRotator:
         logger.info(
             "Generated new database password. This needs to be updated manually in the database and then in your environment configuration (e.g., .env file or deployment system)."
         )
-        logger.info(f"New Database Password: {new_password}")
+        logger.info("New Database Password generated (not shown)")
         self.secrets_to_rotate.append(
             {
                 "name": secret_name,
@@ -274,7 +273,7 @@ class SecretRotator:
                     continue
 
             new_key = generate_webhook_key()
-            logger.info(f"New Webhook Signature Key for '{secret_name}': {new_key}")
+            logger.info(f"New Webhook Signature Key for '{secret_name}' generated (not shown)")
             logger.info(
                 "This key must be updated in the Square Developer Dashboard for the respective webhook, and then in your environment configuration (.env file or deployment system)."
             )
@@ -327,7 +326,7 @@ class SecretRotator:
                 logger.info(
                     f"Generated new key for '{secret_name}'. This key must be updated in the respective provider's dashboard/console, and then in your environment configuration (.env file or deployment system)."
                 )
-                logger.info(f"New Key for '{secret_name}': {new_key}")
+                logger.info(f"New Key for '{secret_name}' generated (not shown)")
                 self.secrets_to_rotate.append(
                     {
                         "name": secret_name,
@@ -394,9 +393,7 @@ class SecretRotator:
             for secret in self.secrets_to_rotate:
                 logger.info(f"  Secret: {secret['name']} ({secret['type']})")
                 if "new_value" in secret:
-                    logger.info(
-                        f"    New Value (first 10 chars): {secret['new_value'][:10]}..."
-                    )
+                    logger.info("    New value generated (not shown)")
                 logger.info(f"    Action: {secret['action']}")
         else:
             logger.info(
