@@ -56,11 +56,9 @@ lane (affiliate program first). Features and checkout unchanged until he rules
 on them.
 
 **aidoesitall.website** (`domains/aidoesitall.website/README.md`, pointer
-only) has no app code in this repo. Its apex and `www` used to redirect to
-the retired `ai-solutions.store`; it did not answer when tested on 2026-12-31; `api.` routes to a Cloudflare
-Worker and `dashboard.` is named elsewhere in the repo as a customer-support
-surface. Its deeper purpose is explicitly unverified in the repo's own DNS
-planning doc. State: **redirect target retired / no dedicated app**.
+only) has no app code in this repo. The domain expired on 2026-11-11 and no
+longer resolves, so its apex, `www`, `api.` and `dashboard.` addresses are all
+down. Link nothing to it. State: **retired**.
 
 Not folded here: `Trollz1004/llc-crosslisting-os` and
 `Ai-Solutions-Store/llc_crosslisting_os`, both superseded by the

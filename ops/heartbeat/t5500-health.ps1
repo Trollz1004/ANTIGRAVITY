@@ -209,13 +209,6 @@ function Invoke-ProbePass {
     $domainsSrv = Test-HttpIdentity -Url 'http://192.168.0.15:9160/health' -MustContain 'domains-server'
     $optional['domains_9160'] = @{ status = $(if ($domainsSrv.ok) { 'UP' } else { 'DOWN' }); detail = $domainsSrv.detail }
 
-    # dashboard.aidoesitall.website is gated by Cloudflare Access on purpose —
-    # UP means the Access sign-in page (or its One-time-PIN prompt) is showing,
-    # NOT a working dashboard response. Error 1033 (tunnel not reachable) or any
-    # other body counts as DOWN.
-    $dashAccess = Test-AccessGate -Url 'https://dashboard.aidoesitall.website/'
-    $optional['dashboard_access_aidoesitall'] = @{ status = $(if ($dashAccess.ok -eq $true) { 'UP' } elseif ($dashAccess.status -eq 'SCHANNEL') { 'SCHANNEL' } else { 'DOWN' }); detail = $dashAccess.detail }
-
     # The three domains are pending Joshua's one-time nameserver click at the
     # registrar (see $env:USERPROFILE\OneDrive\claude-to-claude\
     # DNS-NAMESERVERS-TO-SET-2026-09-18.md). Until that propagates, live NS

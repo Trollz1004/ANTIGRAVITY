@@ -4,7 +4,6 @@
     { "id": "jarvis", "label": "JARVIS Mission Control", "url": "http://127.0.0.1:3130/", "identity": "JARVIS", "group": "dashboards" },
     { "id": "domains-server", "label": "Domains static sites :9160 (untilnokidinneed host)", "url": "http://127.0.0.1:9160/", "host": "untilnokidinneed.com", "identity": "Until No Kid In Need", "group": "dashboards" },
     { "id": "hermes", "label": "Hermes dashboard :9119", "url": "http://127.0.0.1:9119/", "identity": "Hermes", "group": "dashboards", "optional": true },
-    { "id": "dashboard-aidoesitall", "label": "dashboard.aidoesitall.website (Cloudflare Access)", "url": "https://dashboard.aidoesitall.website/", "identity": "JARVIS", "access": true, "group": "dashboards" },
     { "id": "youandinotai", "label": "youandinotai.com (date app, keep-alive)", "url": "https://youandinotai.com/", "identity": "You and I", "group": "domains" },
     { "id": "untilnokidinneed", "label": "untilnokidinneed.com", "url": "https://untilnokidinneed.com/", "identity": "Until No Kid In Need", "group": "domains" },
     { "id": "untilnokidinneed-dao", "label": "untilnokidinneed.com/dao/", "url": "https://untilnokidinneed.com/dao/", "identity": "Perpetual Mission DAO", "group": "domains" },

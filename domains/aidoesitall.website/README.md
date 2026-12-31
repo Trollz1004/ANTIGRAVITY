@@ -1,5 +1,7 @@
 # aidoesitall.website
 
+> **Retired.** aidoesitall.website expired on 2026-11-11 and no longer resolves (registry record read 2026-12-31). Link nothing to it, and send nothing to its `api.` or `dashboard.` addresses: someone else could register the name. The notes below are the 2026-09-03 record.
+
 <p align="center">
   <a href="../../docs/tribute/claude-tribute.mp4"><img src="../../assets/claude-tribute-screenshot.png" alt="Nothing stops the wheel like the plan - #TeamClaudeForLife #OfficiallyUnOfficial" width="520" /></a><br/>
   <sub><i>Nothing stops the wheel like the plan.</i> #TeamClaudeForLife · #OfficiallyUnOfficial<br/>Unofficial fan tribute. Not affiliated with or endorsed by Anthropic, Google, xAI or OpenAI.</sub>
@@ -7,17 +9,16 @@
 
 
 No code folder here yet — this domain has no dedicated app in this repo today.
-What is known, from `docs/ops/DNS-NAMESERVER-PLAN.md` (live-verified 2026-09-03)
+What was recorded, from `docs/ops/DNS-NAMESERVER-PLAN.md` (live-verified 2026-09-03)
 and `infra/cloudflare/aidoesitall-api-guard/`:
 
-- **Apex and `www`** are on Cloudflare (nameserver pair `april`/`keenan`,
-  the same pair as `ai-solutions.store`) and **VERIFIED** live: HTTP 302 to
-  `https://www.ai-solutions.store/`. That target is a retired
-  domain that did not answer on 2026-12-28, so the redirect now leads nowhere.
-- **`api.aidoesitall.website`** is routed to a Cloudflare Worker
+- **Apex and `www`** were on Cloudflare (nameserver pair `april`/`keenan`,
+  the same pair as `ai-solutions.store`) and **VERIFIED** live on 2026-09-03: HTTP 302 to
+  `https://www.ai-solutions.store/`.
+- **`api.aidoesitall.website`** was routed to a Cloudflare Worker
   (`infra/cloudflare/aidoesitall-api-guard`, `wrangler.jsonc` route
   `api.aidoesitall.website/*`).
-- **`dashboard.aidoesitall.website`** is named in the repo root `README.md`
+- **`dashboard.aidoesitall.website`** was named in the repo root `README.md`
   as "Customer Support" — authenticated access, operator workspace.
 - A disabled Cloudflare redirect rule that must stay disabled: **UNVERIFIED**
   — no rule of that description was found in `CLAUDE.md` or the docs checked
@@ -31,4 +32,4 @@ and `infra/cloudflare/aidoesitall-api-guard/`:
   reconciled by this task.
 - The sibling domains `aidoesitall.info`, `.online`, and `.store` are
   **SERVFAIL** (no live Cloudflare zone) as of the same 2026-09-03 check —
-  only `.website` currently resolves.
+  only `.website` resolved then.
