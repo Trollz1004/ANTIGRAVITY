@@ -4,11 +4,11 @@ import glob
 import json
 import logging
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 import aiofiles
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
-from sqlalchemy import delete, select
+from sqlalchemy import and_, delete, or_, select
 
 from app import booking_mail, safety_alerts, webhook_retry
 from app.auth import is_founder_or_admin
@@ -36,6 +36,7 @@ from app.safety_cases import must_keep_account
 
 logger = logging.getLogger(__name__)
 
+EXPORT_DAYS = 7  # how long a finished export can be downloaded
 EXPORTS_DIR = "exports"
 os.makedirs(EXPORTS_DIR, exist_ok=True)
 
@@ -101,6 +102,44 @@ def _record_removal(request_id, asked_at: datetime | None) -> None:
 def _remove_exports(user_id) -> None:
     for path in glob.glob(os.path.join(EXPORTS_DIR, f"export_{user_id}_*.json")):
         os.remove(path)
+
+
+def export_path(user_id, request_id) -> str:
+    return os.path.join(EXPORTS_DIR, f"export_{user_id}_{request_id}.json")
+
+
+async def _update_old_exports(db) -> None:
+    """Offer the copies made before downloads existed; end those past their day."""
+    now = datetime.now(timezone.utc)
+    logs = (
+        await db.scalars(
+            select(DataPrivacyLog).where(
+                DataPrivacyLog.action == "export_requested",
+                or_(
+                    DataPrivacyLog.status == "completed",
+                    and_(
+                        DataPrivacyLog.status.in_(("ready", "fetched")),
+                        DataPrivacyLog.scheduled_for <= now,
+                    ),
+                ),
+            )
+        )
+    ).all()
+    for log in logs:
+        path = export_path(log.user_id, log.id)
+        if log.status == "completed" and os.path.exists(path):
+            log.status = "ready"
+            log.scheduled_for = now + timedelta(days=EXPORT_DAYS)
+            continue
+        try:
+            if os.path.exists(path):
+                os.remove(path)
+        except OSError as exc:
+            # Tried again next hour.
+            logger.error("Old export not removed: %s", type(exc).__name__)
+            continue
+        log.status = "expired"
+    await db.commit()
 
 
 async def purge_deleted_accounts():
@@ -178,8 +217,13 @@ async def purge_deleted_accounts():
 
 
 async def process_data_exports():
-    """Generate JSON data exports for users who requested them."""
+    """Generate JSON data exports for users who requested them.
+
+    A finished export is "ready", with its last day in scheduled_for.
+    """
     async with SessionLocal() as db:
+        await _update_old_exports(db)
+
         query = select(DataPrivacyLog).where(
             DataPrivacyLog.action == "export_requested",
             DataPrivacyLog.status == "pending",
@@ -246,14 +290,16 @@ async def process_data_exports():
                 "exported_at": datetime.now(timezone.utc).isoformat(),
             }
 
-            filename = f"export_{user_id}_{log.id}.json"
-            filepath = os.path.join(EXPORTS_DIR, filename)
+            filepath = export_path(user_id, log.id)
 
             try:
                 async with aiofiles.open(filepath, mode="w") as f:
                     await f.write(json.dumps(export_data, indent=2))
-                log.status = "completed"
-                logger.info(f"Export completed: {filepath}")
+                log.status = "ready"
+                log.scheduled_for = datetime.now(timezone.utc) + timedelta(
+                    days=EXPORT_DAYS
+                )
+                logger.info("A data copy is ready.")
             except Exception as e:
                 logger.error(f"Failed to write export file: {e}")
                 log.status = "failed"

@@ -1,7 +1,7 @@
 """add safety cases table
 
 Revision ID: a7c4e1d2b9f0
-Revises: f1a2b3c4d5e6
+Revises: c8e9f0a1b2d3
 Create Date: 2026-12-29
 
 Startup also creates this table from the models, so an existing one is kept.
@@ -15,7 +15,7 @@ from sqlalchemy import inspect
 from alembic import op
 
 revision: str = "a7c4e1d2b9f0"
-down_revision: Union[str, Sequence[str], None] = "f1a2b3c4d5e6"
+down_revision: Union[str, Sequence[str], None] = "c8e9f0a1b2d3"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

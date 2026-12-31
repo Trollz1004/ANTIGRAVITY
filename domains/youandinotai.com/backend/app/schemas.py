@@ -478,6 +478,8 @@ class PrivacyMyDataResponse(BaseModel):
     match_count: int
     photos_count: int
     pending_requests: list[PrivacyRequestResponse]
+    # The newest export request in any state: pending, ready, fetched, expired, failed.
+    last_export: PrivacyRequestResponse | None = None
 
 
 class PrivacyActionResponse(BaseModel):

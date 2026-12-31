@@ -3,13 +3,15 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+import aiofiles
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import get_current_user, is_founder_or_admin
 from app.database import get_db
 from app.models import DataPrivacyLog, Match, Message, Profile, User
+from app.scheduler import export_path
 from app.schemas import (
     PrivacyActionResponse,
     PrivacyMyDataResponse,
@@ -19,8 +21,11 @@ from app.schemas import (
 
 router = APIRouter(prefix="/privacy")
 
+# Waiting to be carried out, or an export that is ready to download.
+OPEN_STATUSES = ("pending", "ready")
 
-async def _get_existing_pending_request(
+
+async def _get_existing_open_request(
     db: AsyncSession,
     user_id: uuid.UUID,
     action: str,
@@ -30,7 +35,7 @@ async def _get_existing_pending_request(
         .where(
             DataPrivacyLog.user_id == user_id,
             DataPrivacyLog.action == action,
-            DataPrivacyLog.status == "pending",
+            DataPrivacyLog.status.in_(OPEN_STATUSES),
         )
         .order_by(DataPrivacyLog.created_at.desc())
     )
@@ -95,11 +100,20 @@ async def get_my_data(
             select(DataPrivacyLog)
             .where(
                 DataPrivacyLog.user_id == user.id,
-                DataPrivacyLog.status == "pending",
+                DataPrivacyLog.status.in_(OPEN_STATUSES),
             )
             .order_by(DataPrivacyLog.created_at.desc())
         )
     ).all()
+    last_export = await db.scalar(
+        select(DataPrivacyLog)
+        .where(
+            DataPrivacyLog.user_id == user.id,
+            DataPrivacyLog.action == "export_requested",
+        )
+        .order_by(DataPrivacyLog.created_at.desc())
+        .limit(1)
+    )
 
     profile_summary = None
     photos_count = 0
@@ -128,6 +142,9 @@ async def get_my_data(
         pending_requests=[
             PrivacyRequestResponse.model_validate(log) for log in pending_logs
         ],
+        last_export=(
+            PrivacyRequestResponse.model_validate(last_export) if last_export else None
+        ),
     )
 
 
@@ -136,12 +153,53 @@ async def request_data_export(
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> PrivacyActionResponse:
-    existing = await _get_existing_pending_request(db, user.id, "export_requested")
+    existing = await _get_existing_open_request(db, user.id, "export_requested")
     if existing:
         return _action_response(existing)
 
     log = await _record_action(db, user.id, "export_requested", "pending")
     return _action_response(log)
+
+
+@router.get("/export/{request_id}")
+async def download_data_export(
+    request_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Response:
+    """Send the member their own finished export."""
+    # "fetched" still works while the file is there, so a dropped download can
+    # be tried again.
+    log = await db.scalar(
+        select(DataPrivacyLog).where(
+            DataPrivacyLog.id == request_id,
+            DataPrivacyLog.user_id == user.id,
+            DataPrivacyLog.action == "export_requested",
+            DataPrivacyLog.status.in_(("ready", "fetched")),
+        )
+    )
+    if not log:
+        raise HTTPException(status_code=404, detail="Export not found")
+
+    try:
+        async with aiofiles.open(export_path(user.id, log.id), mode="rb") as f:
+            content = await f.read()
+    except FileNotFoundError:
+        # Close the request, so the member can ask for a new copy.
+        log.status = "expired"
+        await db.commit()
+        raise HTTPException(status_code=404, detail="Export not found") from None
+
+    log.status = "fetched"
+    await db.commit()
+    return Response(
+        content=content,
+        media_type="application/json",
+        headers={
+            "Cache-Control": "private, no-store",
+            "Content-Disposition": 'attachment; filename="youandinotai-export.json"',
+        },
+    )
 
 
 @router.post("/delete", response_model=PrivacyActionResponse, status_code=202)
@@ -151,7 +209,7 @@ async def request_account_deletion(
 ) -> PrivacyActionResponse:
     if is_founder_or_admin(user):
         raise HTTPException(status_code=400, detail="An operator account stays")
-    existing = await _get_existing_pending_request(db, user.id, "delete_requested")
+    existing = await _get_existing_open_request(db, user.id, "delete_requested")
     if existing:
         return _action_response(existing)
 
