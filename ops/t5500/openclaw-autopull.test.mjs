@@ -2679,7 +2679,10 @@ function runReinstall(fx, { onLoad = '', onStart = '' } = {}) {
     'Set-Alias $v.NextPython FakePython',
     "if (-not $env:SystemRoot) { $env:SystemRoot = '/none'; Set-Alias (Join-Path $env:SystemRoot 'System32\\tar.exe') FakeTar }",
     '& $env:REINSTALL_SCRIPT -Apply -RepoPath $env:FX_CLONE',
-    'exit $LASTEXITCODE',
+    '$ended = $LASTEXITCODE',
+    "$free = Lock-BackendVenv $env:FX_CLONE 'venv-prepare.lock'",
+    "Write-Host ('LOCK FREE AFTERWARDS: ' + [bool]$free)",
+    'exit $ended',
   ].join('\n');
   const res = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script], {
     encoding: 'utf8',
@@ -2756,6 +2759,19 @@ test('reinstall-backend-packages.ps1 starts nothing and says so when the old set
     fs.rmSync(fx.root, { recursive: true, force: true });
   }
 });
+
+for (const [when, onLoad] of [['before the swap', "throw 'no'"], ['at its last line', '']]) {
+  test(`reinstall-backend-packages.ps1 can be run again in the same window after it ends ${when}`, () => {
+    const fx = createGitFixture(reinstallFiles);
+    try {
+      const run = runReinstall(fx, { onLoad });
+      assert.notEqual(run.status, 0, run.said);
+      assert.match(run.said, /LOCK FREE AFTERWARDS: True/, run.said);
+    } finally {
+      fs.rmSync(fx.root, { recursive: true, force: true });
+    }
+  });
+}
 
 test('backend-venv.ps1 stops only what was started from the live set since the given time', async () => {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'backend-venv-')));
