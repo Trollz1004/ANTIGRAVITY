@@ -90,6 +90,7 @@ async def _email_waiting_cases(db, cases, settings) -> str:
             continue
         last_day = due is not None and due < now + REMIND_BEFORE
         name = "backup_reminder_email" if last_day else "backup_email"
+        covered = len(case.actions)
         if name not in done_since:
             subject, lines = alert_lines(case, reminder=last_day)
             if not _smtp_is_configured(settings):
@@ -101,9 +102,15 @@ async def _email_waiting_cases(db, cases, settings) -> str:
             except Exception as exc:  # retried on a later pass
                 step = f" at {exc.mail_step}" if hasattr(exc, "mail_step") else ""
                 return f", email failed: {type(exc).__name__}{step}"
-            # The owner may have acted on the case while the email was going out.
+            # The owner or the member may have added to the case while the email was
+            # going out. What came later stays after it, so it gets its own email.
             await db.refresh(case, with_for_update=True)
-            case.actions = [*case.actions, {"action": name, "at": now.isoformat()}]
+            emailed_action = {"action": name, "at": now.isoformat()}
+            case.actions = [
+                *case.actions[:covered],
+                emailed_action,
+                *case.actions[covered:],
+            ]
             await db.commit()
         emailed += 1
     return f", {emailed} emailed instead" if emailed else ""

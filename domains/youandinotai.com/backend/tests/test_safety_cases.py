@@ -696,6 +696,32 @@ def test_a_later_message_gets_its_own_backup_email(client, factory, phone, email
     assert len(emails) == 2
 
 
+def test_a_message_written_during_the_email_gets_its_own(
+    client, factory, phone, monkeypatch
+):
+    member = make_user("writer@example.com")
+    seed(member, db_session_factory=factory)
+    write_to_support(factory, member, "first words")
+    change_case(factory, created_at=hours(-5))
+    phone.failure = "Telegram is not set up"
+    sent = []
+
+    def slow_email(message, _settings):
+        sent.append(message)
+        if len(sent) == 1:
+            write_to_support(factory, member, "second words")
+
+    monkeypatch.setattr(safety_alerts, "_deliver_email", slow_email)
+    run_alerts()
+    later = [
+        {**done, "at": hours(-2).isoformat()} for done in only_case(factory).actions
+    ]
+    change_case(factory, actions=later)
+    run_alerts()
+    run_alerts()
+    assert len(sent) == 2
+
+
 def test_a_message_written_during_the_alert_is_told_too(
     client, factory, phone, monkeypatch
 ):
