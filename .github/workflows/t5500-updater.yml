@@ -30,7 +30,7 @@ jobs:
 
       - name: Make the temp folder
         shell: cmd
-        run: mkdir C:\t
+        run: if not exist C:\t mkdir C:\t
 
       - name: Swap, rollback and crash tests
         shell: cmd
