@@ -170,6 +170,10 @@ try {
         ForEach-Object { Copy-Item -LiteralPath $_.FullName -Destination $newAssets }
     [IO.File]::WriteAllText((Join-Path $newDist 'build-commit.txt'), $Head)
 
+    # The live folder also holds server.ts, which the hourly pull changes. Never start one that was
+    # not tried out above.
+    if (-not (Test-FrontendUnchangedBetween $Repo $Head (Get-GitCommit $Repo))) { throw 'main moved during the build' }
+
     # 4. Swap.
     Clear-WorkFolder $PrevDist
     if ($NeedPackages) { Clear-WorkFolder $PrevPkgs }
@@ -193,11 +197,13 @@ try {
         $end = (Get-Date).AddSeconds(45)
         while (-not (Select-String -LiteralPath $newLog -SimpleMatch 'Ready, waiting for port' -Quiet -ErrorAction SilentlyContinue)) {
             if ($new.HasExited -or (Get-Date) -gt $end) { throw 'the new version did not get ready' }
+            # The old one ended by itself and the new one took the port without waiting.
+            if ((Get-Owner $Port) -notin 0, $oldOwner) { break }
             Start-Sleep -Milliseconds 200
         }
         $began = Get-Date
         $oldStopped = $true
-        Stop-Process -Id $oldOwner -Force
+        Stop-Process -Id $oldOwner -Force -ErrorAction SilentlyContinue
     }
     if (-not (Wait-Version $Port $asset 45 $oldOwner $new)) { throw 'the new version did not answer' }
     Say ('{0} is live, confirmed {1:n1}s after the switch' -f $Short, ((Get-Date) - $began).TotalSeconds)

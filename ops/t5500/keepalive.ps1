@@ -318,7 +318,7 @@ $FrontendTestFile = '(?i)(?:^|[\\/])__tests__[\\/]|\.test\.(?:[cm]?[jt]s|tsx)$'
 # two commits. Any doubt (unknown commit, git error) is false, which means: build.
 function Test-FrontendUnchangedBetween([string]$repoPath, [string]$from, [string]$to) {
     try {
-        $names = @(& git -C $repoPath diff --name-only --no-renames $from $to -- 'domains/youandinotai.com/frontend' 'content/blog' 'ops/fleet/fleet-map.json' 'package.json' 'package-lock.json' 2>$null)
+        $names = @(& git -C $repoPath diff --name-only --no-renames $from $to -- 'domains/youandinotai.com/frontend' 'content/blog' 'ops/fleet/fleet-map.json' 'ops/agents/env-required.cjs' 'ops/agents/node-light.cjs' 'package.json' 'package-lock.json' 2>$null)
         if ($LASTEXITCODE -ne 0) { return $false }
         return (@($names | Where-Object { $_ -and $_ -notmatch $FrontendTestFile }).Count -eq 0)
     } catch { return $false }
@@ -1056,6 +1056,9 @@ $Stages = @(
     @{ Key = 'frontend'; Name = 'Date-app frontend :3200'; Settle = 60
        Probe = {
            if (-not (Test-Http ('http://' + $T5500Ip + ':3200/') 10 'assets/index-' $null -AllowLoopbackFallback)) { return $false }
+           $script:FrontendKeptBuild = $false
+           # An update killed between its two folder moves leaves the old site answering without its files.
+           if (-not (Test-KeepalivePaused)) { Restore-FrontendLeftBehind $Repo }
            $stale = Get-FrontendStaleness $Repo
            if ($stale.NeedsRebuild) {
                # The site is up, only older than main. Build the new version to the side and leave
@@ -1081,13 +1084,21 @@ $Stages = @(
            if (-not $stale.NeedsRebuild) {
                Log ('  Date-app rebuild skipped: ' + $stale.Reason)
                $script:FrontendRebuildPending = $false
+           } elseif (-not $script:FrontendKeptBuild -and (Test-Path -LiteralPath (Join-Path $Repo 'domains\youandinotai.com\frontend\dist\index.html')) -and (Test-Path -LiteralPath (Join-Path $Repo 'domains\youandinotai.com\frontend\node_modules'))) {
+               # Down and old: bring the old version up first, the side build updates it once it answers.
+               # If it does not come up, the next heal builds in place.
+               Log ('  Date-app starting the build it has: ' + $stale.Reason)
+               $script:FrontendKeptBuild = $true
+               $script:FrontendRebuildPending = $false
+               $env:DATEAPP_KEEP_BUILD = '1'
            } else {
                $script:FrontendRebuildPending = $true
                Log ('  Date-app rebuild started: ' + $stale.Reason)
                $distIdx = Join-Path $Repo 'domains\youandinotai.com\frontend\dist\index.html'
                Remove-Item $distIdx -Force -ErrorAction SilentlyContinue
            }
-           Start-Process -FilePath cmd -ArgumentList @('/c', (Join-Path $Repo 'scripts\fables-house\tab-dateapp.cmd')) -WindowStyle Hidden
+           try { Start-Process -FilePath cmd -ArgumentList @('/c', (Join-Path $Repo 'scripts\fables-house\tab-dateapp.cmd')) -WindowStyle Hidden }
+           finally { Remove-Item Env:\DATEAPP_KEEP_BUILD -ErrorAction SilentlyContinue }
        } },
 
     @{ Key = 'api'; Name = 'Date-app API :8000'; Settle = 60; Needs = @('postgres', 'redis')

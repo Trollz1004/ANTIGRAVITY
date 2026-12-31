@@ -75,7 +75,10 @@ try {
     Put 'vendor\tsx\dist\cli.mjs' "import { spawn } from 'node:child_process'; spawn(process.execPath, ['server.mjs'], { stdio: 'inherit' }).on('exit', c => process.exit(c ?? 1));"
     Put 'build.mjs' @'
 import fs from 'node:fs';
+import { execSync } from 'node:child_process';
 const v = fs.readFileSync('version.txt', 'utf8').trim();
+// Main moves while this version is being built.
+if (process.env.TEST_MOVE_MAIN) execSync('git -c user.name=Test -c user.email=test@example.com commit -q -a -m moved', { cwd: process.env.TEST_MOVE_MAIN });
 const env = fs.existsSync('.env') ? fs.readFileSync('.env', 'utf8').trim() : 'none';
 fs.rmSync('dist', { recursive: true, force: true });
 fs.mkdirSync('dist/assets', { recursive: true });
@@ -147,6 +150,14 @@ server.listen(port, '0.0.0.0');
     Start-FrontendSideBuild $stale
     Check 'it is tried again after 7 hours' ($script:Starts -eq 1)
     Remove-Item function:Start-Process
+
+    Write-Host '-- 4b. Main moves during the build'
+    Save-Version 'three-b' '3'
+    Put 'version.txt' 'three-c'
+    $env:TEST_MOVE_MAIN = $Repo2
+    $r = Update-Site
+    $env:TEST_MOVE_MAIN = $null
+    Check 'an untried server file is not started' ($r.Code -eq 1 -and $r.Text -match 'main moved during the build' -and (Get-Page) -match 'index-two.js') (Get-Page)
 
     Write-Host '-- 5. The live package folder cannot be moved'
     Save-Version 'four' '3'
