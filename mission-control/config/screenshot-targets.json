@@ -9,7 +9,6 @@
     { "id": "untilnokidinneed", "label": "untilnokidinneed.com", "url": "https://untilnokidinneed.com/", "identity": "Until No Kid In Need", "group": "domains" },
     { "id": "untilnokidinneed-dao", "label": "untilnokidinneed.com/dao/", "url": "https://untilnokidinneed.com/dao/", "identity": "Perpetual Mission DAO", "group": "domains" },
     { "id": "dream-online-net", "label": "dream-online.net", "url": "https://dream-online.net/", "identity": "DREAM Online", "group": "domains" },
-    { "id": "ai-solutions-store", "label": "ai-solutions.store", "url": "https://ai-solutions.store/", "identity": "AI Solutions", "group": "domains" },
     { "id": "onlinerecycle-net", "label": "onlinerecycle.net", "url": "https://onlinerecycle.net/", "identity": "Recycle", "group": "domains" }
   ]
 }

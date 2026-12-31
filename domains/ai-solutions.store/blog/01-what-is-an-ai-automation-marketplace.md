@@ -14,13 +14,15 @@ author: Ai-Solutions.Store
 canonical: https://ai-solutions.store/blog/what-is-an-ai-automation-marketplace
 ---
 
+> **Retired.** ai-solutions.store was not renewed and no longer opens. This draft is kept as a record and should not be published.
+
 ## What "AI automation marketplace" actually means
 
 An AI automation marketplace is a storefront for prebuilt jobs, not a single piece of software. Instead of one app that does one thing, you're browsing a catalog: a listing drafter, a support-inbox sorter, a reseller catalog manager, an outreach scheduler. Each one is scoped to a specific, repeatable task that a small business already does by hand.
 
 That distinction matters because it changes what you're evaluating. You're not asking "is this a good app?" You're asking "does this automation do the one job I need done, and can I tell when it's working?"
 
-[Ai-Solutions.Store](https://ai-solutions.store) is built around that idea: a catalog of automations sized for small businesses, plus prebuilt automation stacks for specific kinds of companies, published in the open at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store) so you can see the actual code before you commit to it.
+Ai-Solutions.Store is built around that idea: a catalog of automations sized for small businesses, plus prebuilt automation stacks for specific kinds of companies, published in the open at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store) so you can see the actual code before you commit to it.
 
 ### It's not the same as hiring a freelancer
 
@@ -76,4 +78,4 @@ If you're a reseller, the [crosslisting operations dashboard](/blog/crosslisting
 
 ## Get started
 
-Browse the current catalog at [ai-solutions.store](https://ai-solutions.store), or look at how the automations are actually built at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store). Pick the one task costing you the most hours this week, and run the payback math above before you buy anything.
+Browse the current catalog at ai-solutions.store, or look at how the automations are actually built at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store). Pick the one task costing you the most hours this week, and run the payback math above before you buy anything.

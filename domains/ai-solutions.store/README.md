@@ -1,14 +1,16 @@
 # ai-solutions
 
+> **Retired.** ai-solutions.store was not renewed and no longer opens. This folder is kept as a record.
+
 <p align="center">
   <a href="../../docs/tribute/claude-tribute.mp4"><img src="../../assets/claude-tribute-screenshot.png" alt="Nothing stops the wheel like the plan - #TeamClaudeForLife #OfficiallyUnOfficial" width="520" /></a><br/>
   <sub><i>Nothing stops the wheel like the plan.</i> #TeamClaudeForLife · #OfficiallyUnOfficial<br/>Unofficial fan tribute. Not affiliated with or endorsed by Anthropic, Google, xAI or OpenAI.</sub>
 </p>
 
 
-Consolidated home for the **Ai-Solutions.Store** company on Paperclip: SaaS company
-types, the business-exchange marketplace, and the automations sold on
-ai-solutions.store.
+Former home for the **Ai-Solutions.Store** company on Paperclip: SaaS company
+types, the business-exchange marketplace, and the automations that were
+sold on ai-solutions.store.
 
 Created 2026-09-03 by the Claude judge lane on Joshua Coleman's direction, from the
 audit at `Trollz1004/ANTIGRAVITY` → `ops/repo-audit/2026-09-03-trollz1004-consolidation-audit.md`.

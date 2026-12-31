@@ -14,11 +14,13 @@ author: Ai-Solutions.Store
 canonical: https://ai-solutions.store/blog/crosslisting-operations-dashboard-for-resellers
 ---
 
+> **Retired.** ai-solutions.store was not renewed and no longer opens. This draft is kept as a record and should not be published.
+
 ## The problem resellers actually have
 
 If you sell the same inventory across more than one marketplace, you already know the real bottleneck isn't finding buyers — it's keeping your catalog, your stock counts, and your listings in sync across every place you sell. Sell an item on eBay and forget to pull it from your Google Merchant feed, and you've just promised a customer something you don't have.
 
-The crosslisting operations dashboard in the [Ai-Solutions.Store](https://ai-solutions.store) catalog is built around that specific problem. It isn't a general store builder — it's an internal operations tool for one canonical product catalog, one inventory ledger, and listing workflows that only go live under specific, checked conditions. The source is public at [github.com/Ai-Solutions-Store/ai-solutions](https://github.com/Ai-Solutions-Store/ai-solutions), under `crosslisting-os/`.
+The crosslisting operations dashboard in the Ai-Solutions.Store catalog is built around that specific problem. It isn't a general store builder — it's an internal operations tool for one canonical product catalog, one inventory ledger, and listing workflows that only go live under specific, checked conditions. The source is public at [github.com/Ai-Solutions-Store/ai-solutions](https://github.com/Ai-Solutions-Store/ai-solutions), under `crosslisting-os/`.
 
 ## The core idea: one catalog, one inventory ledger
 
@@ -60,4 +62,4 @@ This is built for a business that controls its own catalog and wants crosslistin
 
 ## Try it or read the code
 
-See the full feature breakdown and the guardrail documentation in the [crosslisting-os README](https://github.com/Ai-Solutions-Store/ai-solutions/tree/main/crosslisting-os) on GitHub, or browse the rest of the catalog at [ai-solutions.store](https://ai-solutions.store) to see how it fits alongside the store's other automations.
+See the full feature breakdown and the guardrail documentation in the [crosslisting-os README](https://github.com/Ai-Solutions-Store/ai-solutions/tree/main/crosslisting-os) on GitHub, or browse the rest of the catalog at ai-solutions.store to see how it fits alongside the store's other automations.

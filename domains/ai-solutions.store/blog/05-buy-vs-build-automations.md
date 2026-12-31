@@ -13,6 +13,8 @@ author: Ai-Solutions.Store
 canonical: https://ai-solutions.store/blog/buy-vs-build-automations
 ---
 
+> **Retired.** ai-solutions.store was not renewed and no longer opens. This draft is kept as a record and should not be published.
+
 ## The question is really about your task, not the tool
 
 "Should I buy this or build it myself?" sounds like a question about software. It's actually a question about the task underneath it: how repeatable is it, how much does it change from one instance to the next, and how much does it cost you if it fails once. Answer those three, and the buy-or-build decision mostly answers itself.
@@ -49,7 +51,7 @@ If the "same" task looks meaningfully different every time you do it, you're not
 
 ## A middle path: build on open code instead of from scratch
 
-There's a third option that often gets skipped: start from an existing, open implementation instead of buying a closed product or writing everything from zero. Because the automations behind [Ai-Solutions.Store](https://ai-solutions.store) are published in the open at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store), you can read exactly how a given automation handles its guardrails and edge cases, then either use it directly or adapt it for the parts of your workflow that genuinely are different. You get the head start of proven logic without being locked into a version that doesn't fit.
+There's a third option that often gets skipped: start from an existing, open implementation instead of buying a closed product or writing everything from zero. Because the automations behind Ai-Solutions.Store are published in the open at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store), you can read exactly how a given automation handles its guardrails and edge cases, then either use it directly or adapt it for the parts of your workflow that genuinely are different. You get the head start of proven logic without being locked into a version that doesn't fit.
 
 This is worth doing whenever your task is *close* to a repeatable pattern but not identical to it — close enough that starting from working code beats a blank file, different enough that a closed, unmodifiable product won't quite fit.
 
@@ -64,4 +66,4 @@ Ask these in order, and stop at the first one that gives you a clear answer:
 
 ## Where to start either path
 
-Browse the current catalog of ready-to-use automations at [ai-solutions.store](https://ai-solutions.store) if buying is the right call for your task. If building — or adapting — is the better fit, the same automations are published as open code at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store), so you're not starting from a blank file either way.
+Browse the current catalog of ready-to-use automations at ai-solutions.store if buying is the right call for your task. If building — or adapting — is the better fit, the same automations are published as open code at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store), so you're not starting from a blank file either way.

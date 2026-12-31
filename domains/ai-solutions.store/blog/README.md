@@ -1,6 +1,8 @@
 # Ai-Solutions.Store Blog
 
-SEO posts published to `ai-solutions.store/blog`. Each file is Markdown with YAML frontmatter (`title`, `slug`, `description`, `keywords`, `date`, `author`, `canonical`).
+> **Retired.** ai-solutions.store was not renewed and no longer opens. These drafts are kept as a record. Do not publish them.
+
+SEO posts written for `ai-solutions.store/blog`. Each file is Markdown with YAML frontmatter (`title`, `slug`, `description`, `keywords`, `date`, `author`, `canonical`).
 
 | File | Slug | Primary keyword | Words |
 |---|---|---|---|

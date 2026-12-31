@@ -72,7 +72,7 @@ failures the same day. Check what a page SAYS, never just that it answered.
 | Domain | Reality |
 |---|---|
 | `youandinotai.com` | **LIVE and correct** — real product page, Bot-Shield flow, founder pricing. On Cloudflare (`keenan.ns.cloudflare.com`). Auto-renews at **Namecheap** — the only domain currently earning. |
-| `ai-solutions.store` | On Cloudflare (`april.ns.cloudflare.com`), HTTPS works. |
+| `ai-solutions.store` | **RETIRED** (note added 2026-12-31). Not renewed, no longer opens. Link nothing to it. |
 | `onlinerecycle.net` | **BROKEN.** `https://` refuses the connection. `http://` returns **200** and serves an IONOS parking page saying "not yet connected to a website". The real storefront is `onlinerecycle.square.site`. |
 | `dream-online.net` / `.org` / `.info` / `.store` | On IONOS nameservers, **no HTTPS**. Note the HYPHEN — `dreamonline.net` without it is a GoDaddy for-sale page and is NOT Joshua's. |
 | `untilnokidinneed.*`, `aidoesitall.*` | IONOS, no HTTPS; several have no A record at all. |

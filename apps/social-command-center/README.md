@@ -16,7 +16,7 @@ polled nothing; this directive is to make it **real** — one instance per Paper
 | Company | Instance for | Feeds it should show |
 | --- | --- | --- |
 | ANT (`92223de0`) | youandinotai.com | social posts queue, approvals, Square payments (gross only), SEO blog |
-| AIS (`74bbc177`) | ai-solutions.store | marketplace listings, crosslisting ops, SEO blog |
+| AIS (`74bbc177`) | ai-solutions.store (retired) | marketplace listings, crosslisting ops, SEO blog |
 | DRE (`5782b1da`) | dream-online.net | dev-log, Open Collective backers, SEO blog |
 
 Tabs in the file: `kpis`, `feed`, `analytics`, `agents-tab`, `apimap`. Every number on it must come from a

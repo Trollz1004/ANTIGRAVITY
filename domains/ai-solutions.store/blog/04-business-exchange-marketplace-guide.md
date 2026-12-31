@@ -13,11 +13,13 @@ author: Ai-Solutions.Store
 canonical: https://ai-solutions.store/blog/business-exchange-marketplace-guide
 ---
 
+> **Retired.** ai-solutions.store was not renewed and no longer opens. This draft is kept as a record and should not be published.
+
 ## Why small online businesses are hard to sell the normal way
 
 A small online business doesn't fit neatly into a real estate listing or a business broker's usual playbook. Its value lives in things that don't show up on a property deed: a product catalog, a customer list, marketplace seller accounts, a domain with search history behind it, maybe an automation or two quietly doing the daily work. Selling it means transferring all of that correctly, not just handing over a set of keys.
 
-A business-exchange marketplace exists to give that kind of sale a structure — a place to list what the business actually is, a way to think about what it's worth, and a defined process for handing it to a new owner without breaking the parts that made it work in the first place. That's the piece of [Ai-Solutions.Store](https://ai-solutions.store) we're building alongside the automation catalog: a marketplace for exactly this kind of transaction.
+A business-exchange marketplace exists to give that kind of sale a structure — a place to list what the business actually is, a way to think about what it's worth, and a defined process for handing it to a new owner without breaking the parts that made it work in the first place. That's the piece of Ai-Solutions.Store we're building alongside the automation catalog: a marketplace for exactly this kind of transaction.
 
 ## What actually belongs in a listing
 
@@ -77,4 +79,4 @@ Structure, mainly: a consistent format for what a listing has to disclose, a pla
 
 ## Get in the loop
 
-The business-exchange marketplace is part of the direction at [ai-solutions.store](https://ai-solutions.store), alongside the automation catalog and the company-type stacks. Follow the build at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store), and if you're weighing whether to list a small online business, start by building the asset list above — it's the foundation every serious buyer will ask for regardless of where you list it.
+The business-exchange marketplace is part of the direction at ai-solutions.store, alongside the automation catalog and the company-type stacks. Follow the build at [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store), and if you're weighing whether to list a small online business, start by building the asset list above — it's the foundation every serious buyer will ask for regardless of where you list it.

@@ -15,7 +15,6 @@ log = logging.getLogger("social-engine")
 SITES = [
     {"name": "youandinotai.com", "url": "https://youandinotai.com", "critical": True},
     {"name": "onlinerecycle.org", "url": "https://onlinerecycle.org", "critical": False},
-    {"name": "ai-solutions.store", "url": "https://ai-solutions.store", "critical": False},
 ]
 
 DEFAULT_PAYMENT_LINKS = [

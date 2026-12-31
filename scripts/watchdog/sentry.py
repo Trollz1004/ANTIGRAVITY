@@ -70,7 +70,6 @@ DOCKER_CHECKS = [
 URL_CHECKS = {
     "apex_youandinotai": "https://youandinotai.com",
     "apex_onlinerecycle": "https://onlinerecycle.org",
-    "apex_ai_solutions": "https://ai-solutions.store",
     "apex_dashboard": "https://dashboard.aidoesitall.website",
 }
 

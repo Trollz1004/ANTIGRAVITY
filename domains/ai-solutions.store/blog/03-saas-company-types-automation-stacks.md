@@ -13,6 +13,8 @@ author: Ai-Solutions.Store
 canonical: https://ai-solutions.store/blog/saas-company-types-automation-stacks
 ---
 
+> **Retired.** ai-solutions.store was not renewed and no longer opens. This draft is kept as a record and should not be published.
+
 ## The problem with generic automation tools
 
 Most automation software is built for everyone, which in practice means it fits no one particularly well. A generic "AI marketing tool" doesn't know that a reseller's biggest time sink is relisting the same product across five marketplaces, or that a service business's biggest time sink is scheduling and follow-up, or that a content creator's biggest time sink is repurposing one piece of work into five formats. You end up configuring a general tool to approximate a specific job — and configuration time is exactly the time an automation was supposed to save you.
@@ -65,4 +67,4 @@ If your business doesn't fit the reseller stack, the honest answer today is that
 
 ## Follow the build
 
-Check the current catalog at [ai-solutions.store](https://ai-solutions.store) to see what's live, and watch [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store) for new company-type stacks as they ship.
+Check the current catalog at ai-solutions.store to see what's live, and watch [github.com/Ai-Solutions-Store](https://github.com/Ai-Solutions-Store) for new company-type stacks as they ship.

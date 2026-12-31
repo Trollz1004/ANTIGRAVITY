@@ -1,5 +1,7 @@
 # BRIEFING.md — UNIVERSAL AI ONBOARDING (READ THIS FIRST, EVERY TIME)
 
+> **Note, 2026-12-31:** ai-solutions.store is retired and no longer opens. Every mention of it below is history. Link nothing to it.
+
 > **Note, 2026-12-10:** the Sabretooth host (192.168.0.8) this page calls active is retired. The current node and port list is `ops/fleet/fleet-map.json`; the text below is kept as written, as a record.
 
 > **CURRENT (2026-08-25):** Paperclip `:3100` is **Mission Control**, by Joshua's
