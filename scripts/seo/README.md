@@ -1,13 +1,13 @@
 # scripts/seo — Fable-tier SEO syndication CLI
 
 Zero-dependency Node 24 ESM. No npm packages. See
-`docs/seo/FABLE-TIER-SEO.md` for the design and the 15-account matrix.
+`docs/seo/FABLE-TIER-SEO.md` for the design and the original 15-account matrix.
 
 ## post.mjs
 
 ```
-node scripts/seo/post.mjs --brand dre|ais|ant --platform devto|hashnode|wordpress|tumblr|blogger|ghost --file <md> [--dry-run]
-node scripts/seo/post.mjs --brand dre|ais|ant --platform <platform> --all-new [--dry-run]
+node scripts/seo/post.mjs --brand dre|rec|ant --platform devto|hashnode|wordpress|tumblr|blogger|ghost --file <md> [--dry-run]
+node scripts/seo/post.mjs --brand dre|rec|ant --platform <platform> --all-new [--dry-run]
 ```
 
 - `--file <md>` posts one specific draft.

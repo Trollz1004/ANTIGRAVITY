@@ -1398,7 +1398,7 @@ export async function executeLiveSocialPublish({ id, platform, domain, title, bo
   // 3. If platform is one of the 6 SEO syndication APIs (devto, hashnode, wordpress, tumblr, blogger, ghost), run scripts/seo/post.mjs
   const seoPlatforms = ['devto', 'hashnode', 'wordpress', 'tumblr', 'blogger', 'ghost'];
   if (seoPlatforms.includes(targetPlatform)) {
-    const brandCode = targetDomain.includes('dream') ? 'dre' : targetDomain.includes('recycle') ? 'ais' : 'ant';
+    const brandCode = targetDomain.includes('dream') ? 'dre' : targetDomain.includes('recycle') ? 'rec' : 'ant';
     const slug =
       targetTitle
         .toLowerCase()

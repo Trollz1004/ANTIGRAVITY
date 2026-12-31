@@ -3,7 +3,7 @@
 // Zero-dependency Node 24 ESM CLI. See docs/seo/FABLE-TIER-SEO.md for the design
 // and scripts/seo/README.md for usage/exit codes.
 //
-// node scripts/seo/post.mjs --brand dre|ais|ant --platform devto|hashnode|wordpress|tumblr|blogger|ghost --file <md> [--dry-run] [--all-new]
+// node scripts/seo/post.mjs --brand dre|rec|ant --platform devto|hashnode|wordpress|tumblr|blogger|ghost --file <md> [--dry-run] [--all-new]
 
 import { readFileSync, existsSync, appendFileSync, readdirSync } from 'node:fs';
 import { createHmac, randomBytes } from 'node:crypto';
@@ -40,11 +40,11 @@ const BRANDS = {
     baseUrl: 'https://dream-online.net',
     draftsDir: "D:\\CLAUDE's-N-Joshua's-Dream-Online-MMORPG\\docs\\blog",
   },
-  ais: {
-    key: 'AIS',
-    name: 'Ai-Solutions.Store',
-    baseUrl: 'https://ai-solutions.store',
-    draftsDir: 'C:\\Ai-Solutions.store\\blog',
+  rec: {
+    key: 'REC',
+    name: 'Online Recycle',
+    baseUrl: 'https://onlinerecycle.net',
+    draftsDir: 'C:\\ANTIGRAVITY\\domains\\onlinerecycle.net\\content\\blog',
   },
   ant: {
     key: 'ANT',
