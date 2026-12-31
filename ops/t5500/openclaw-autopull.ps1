@@ -30,7 +30,7 @@ Follows ops/runbook/T5500-NODE-RUNBOOK.md section 3:
 - With -Apply:
   1. Records the port owner's process id and start time before the pull.
   2. Runs git pull --ff-only.
-  3. Stops the process owning each mapped port (or restarts the mapped scheduled task). If Stop-Process is refused, records 'restart refused: access denied' and marks the service FAILED-TO-RESTART (not LIVE) without pausing for that alone.
+  3. Stops the process owning each mapped port (or restarts the mapped scheduled task). If Stop-Process is refused, records 'restart refused: access denied' and marks the service FAILED-TO-RESTART (not LIVE) without pausing for that alone. The date app API is started again at once; the keepalive brings back the rest.
   4. Waits until one shared deadline, seven minutes (420s, see the WaitTimeoutSeconds comment) after the stops, for every mapped service to answer on its 192.168.0.15 port, then 127.0.0.1 on the same port, recording which address answered and the port owner's process id and start time after. A restart counts only when the id changed and the new start time is after the pull.
   5. Checks the public address by content (youandinotai.com, api.youandinotai.com/health containing 'status', onlinerecycle.net/health containing the commit-specific field list or a build stamp).
   6. Takes one headless picture of each changed public page with ops/eyes/shoot-page.mjs into logs\autopull beside the JSON record.
@@ -959,6 +959,21 @@ foreach ($svc in $MappedServices) {
             $stopRes.BeforeOwner
         }
         $pids = @($stopRes.StoppedPids)
+        # Start the API again at once, with the same script the keepalive uses. The keepalive only
+        # reaches it at the end of its next pass, after the frontend rebuild: that left the API away
+        # for up to four and a half minutes per update (2026-12-29, 502 at 8:01 AM). The keepalive
+        # stays the fallback if this start fails.
+        $startedHere = $false
+        $apiStart = Join-Path $RepoPath 'scripts\fables-house\tab-dateapp-api.ps1'
+        if ($svc.service -eq 'date-app-api' -and $pids.Count -gt 0 -and -not $stopRes.StopRefused -and (Test-Path -LiteralPath $apiStart)) {
+            try {
+                Start-Process -FilePath powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $apiStart) -WindowStyle Hidden -ErrorAction Stop
+                $startedHere = $true
+                Write-Output 'Started the date app API again (tab-dateapp-api.ps1)'
+            } catch {
+                Write-Output ("Could not start the date app API here, the keepalive will: {0}" -f $_.Exception.Message)
+            }
+        }
         if ($stopRes.StopRefused) {
             Write-Output ("Service {0} on port {1} (runtimePort={2}, pid={3}): {4}" -f $svc.service, $svc.port, $svc.stopPort, $beforeOwner.ProcessId, $stopRes.RestartNote)
         } else {
@@ -989,6 +1004,7 @@ foreach ($svc in $MappedServices) {
             restartNote     = [string]$stopRes.RestartNote
             restartError    = [string]$stopRes.RestartNote
             stoppedPids     = $pids
+            startedHere     = $startedHere
             status          = 'PENDING'
         }
     } elseif ($svc.kind -eq 'content') {
