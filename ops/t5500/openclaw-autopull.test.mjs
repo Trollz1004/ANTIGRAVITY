@@ -462,6 +462,22 @@ test(
       fs.rmSync(fxFrontend.root, { recursive: true, force: true });
     }
 
+    // Case A2: Only tests and backend notes changed -> nothing restarts and nothing is rebuilt
+    const fxTests = createGitFixture();
+    try {
+      pushUpstreamCommit(fxTests.seedDir, {
+        'domains/youandinotai.com/backend/tests/test_more.py': 'def test_more():\n    pass\n',
+        'domains/youandinotai.com/backend/NOTES.md': 'notes\n',
+        'domains/youandinotai.com/frontend/src/__tests__/page.test.tsx': 'export {};\n',
+        'domains/youandinotai.com/frontend/server.bind.test.mjs': 'export {};\n',
+      });
+      const dryTests = await runAutopullAsync(fxTests.cloneDir);
+      assert.equal(dryTests.status, 0, `Tests-only dry-run failed: ${dryTests.stderr}\n${dryTests.stdout}`);
+      assert.doesNotMatch(dryTests.stdout, /stop-port:8000|keepalive rebuilds/i);
+    } finally {
+      fs.rmSync(fxTests.root, { recursive: true, force: true });
+    }
+
     // Case B: All mapped paths changed -> port 8000, port 9160 (deduped across 3 folders), ANTIGRAVITY Mission Control, ANTIGRAVITY T5500 Keepalive
     const fxAll = createGitFixture();
     try {

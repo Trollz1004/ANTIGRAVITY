@@ -174,3 +174,40 @@ test(
     }
   }
 );
+
+test(
+  'a new version waits for a busy port and takes over as soon as it is free',
+  { skip: !HAS_FRONTEND_DEPS },
+  async () => {
+    const port = await getFreePort();
+    const old = net.createServer();
+    await new Promise(r => old.listen(port, LOOPBACK, r));
+    const child = spawn(process.execPath, [TSX_CLI, 'server.ts'], {
+      cwd: HERE,
+      env: {
+        ...process.env,
+        NODE_ENV: 'production',
+        HOST: LOOPBACK,
+        PORT: String(port),
+        DATEAPP_WAIT_FOR_PORT: '1',
+      },
+      stdio: ['ignore', 'pipe', 'ignore'],
+      windowsHide: true,
+    });
+    try {
+      await new Promise((resolve, reject) => {
+        let out = '';
+        child.stdout.on('data', d => {
+          out += d;
+          if (out.includes('Ready, waiting for port')) resolve();
+        });
+        child.on('exit', code => reject(new Error(`exited ${code}: ${out}`)));
+      });
+      await new Promise(r => old.close(r));
+      await waitForHealth(port);
+    } finally {
+      child.kill();
+      if (old.listening) old.close();
+    }
+  }
+);
