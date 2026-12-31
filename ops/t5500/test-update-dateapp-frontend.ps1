@@ -86,7 +86,7 @@ const port = Number(process.env.PORT);
 const page = fs.readFileSync('dist/index.html', 'utf8') + ` guard=${release}`;
 check(port);
 const until = process.env.DATEAPP_WAIT_FOR_PORT === '1' ? Date.now() + 60000 : 0;
-const server = http.createServer((q, s) => s.end(page));
+const server = http.createServer((q, s) => { s.setHeader('content-type', 'text/html'); s.end(page); });
 let said = false;
 server.on('error', e => {
   if (e.code !== 'EADDRINUSE' || Date.now() >= until) throw e;

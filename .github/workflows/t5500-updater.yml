@@ -43,6 +43,15 @@ jobs:
         shell: cmd
         run: if not exist C:\t mkdir C:\t
 
+      # The scripts ask the T5500's own address first. Give the runner that address on its loopback
+      # adapter, so each question is answered at once instead of timing out.
+      - name: Answer on the T5500's address
+        if: startsWith(matrix.part, 'swap')
+        shell: powershell
+        run: |
+          . .\ops\fleet\Get-FleetEndpoint.ps1
+          New-NetIPAddress -InterfaceAlias 'Loopback Pseudo-Interface 1' -IPAddress (Get-FleetEndpoint -NodeId 't5500' -SelectField 'Ip') -PrefixLength 32 | Out-Null
+
       - name: Test
         shell: cmd
         run: ${{ matrix.run }}
