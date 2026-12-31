@@ -50,7 +50,8 @@ jobs:
         shell: powershell
         run: |
           . .\ops\fleet\Get-FleetEndpoint.ps1
-          New-NetIPAddress -InterfaceAlias 'Loopback Pseudo-Interface 1' -IPAddress (Get-FleetEndpoint -NodeId 't5500' -SelectField 'Ip') -PrefixLength 32 | Out-Null
+          New-NetIPAddress -InterfaceAlias 'Loopback Pseudo-Interface 1' -IPAddress (Get-FleetEndpoint -NodeId 't5500' -SelectField 'Ip') -PrefixLength 32 -PolicyStore ActiveStore | Out-Null
+          Start-Sleep 3
 
       - name: Test
         shell: cmd
