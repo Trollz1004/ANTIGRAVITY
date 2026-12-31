@@ -11,7 +11,6 @@ function Get-BackendVenvPaths([string]$RepoRoot) {
         Next       = Join-Path $dir '.venv-next'
         NextPython = Join-Path $dir '.venv-next\Scripts\python.exe'
         Previous   = Join-Path $dir '.venv-previous'
-        Lock       = Join-Path $RepoRoot 'logs\autopull\venv-switch.lock'
     }
 }
 
@@ -31,23 +30,40 @@ function Move-BackendVenv([string]$From, [string]$To) {
 # Held while sets are being moved, so the keepalive never "repairs" a swap that is still going on.
 # Returns the open file, or nothing when another program holds it. Windows lets go of it when the
 # holder ends, however it ends.
-function Lock-BackendVenv([string]$RepoRoot) {
-    $lock = (Get-BackendVenvPaths $RepoRoot).Lock
+# With another name it is a lock of its own: 'venv-prepare.lock' is held by whoever is making a set.
+function Lock-BackendVenv([string]$RepoRoot, [string]$Name = 'venv-switch.lock') {
+    $lock = Join-Path $RepoRoot "logs\autopull\$Name"
     try {
         [void][IO.Directory]::CreateDirectory((Split-Path $lock))
         return [IO.File]::Open($lock, [IO.FileMode]::OpenOrCreate, [IO.FileAccess]::ReadWrite, [IO.FileShare]::None)
     } catch { return $null }
 }
 
+# Takes the next set away so a new one can be made. Returns nothing when it worked, otherwise the
+# reason. An update that is halfway may still need that set.
+function Clear-BackendVenvNext([string]$RepoRoot) {
+    $next = (Get-BackendVenvPaths $RepoRoot).Next
+    $lock = Lock-BackendVenv $RepoRoot
+    if (-not $lock) { return 'another program is changing the packages' }
+    try {
+        if (Test-Path -LiteralPath (Join-Path $RepoRoot 'logs\autopull\pull-in-progress.state')) { return 'an update is halfway through' }
+        if (Test-Path -LiteralPath $next) { Remove-Item -LiteralPath $next -Recurse -Force -ErrorAction Stop }
+        return ''
+    } catch { return $_.Exception.Message } finally { $lock.Dispose() }
+}
+
 # Puts the next set in place. Returns nothing when it worked. Otherwise it returns the reason, with
-# the old set back where it was. The API must be stopped first.
-function Switch-BackendVenv([string]$RepoRoot) {
+# the old set back where it was. The API must be stopped first. $Wanted is the git id of the
+# requirements.txt the set has to be made for.
+function Switch-BackendVenv([string]$RepoRoot, [string]$Wanted = '') {
     $v = Get-BackendVenvPaths $RepoRoot
     if (-not (Test-Path -LiteralPath $v.NextPython)) { return 'the new packages are not there' }
     $lock = Lock-BackendVenv $RepoRoot
     if (-not $lock) { return 'another program is changing the packages' }
     $moved = $false
     try {
+        # Asked again now that nobody else can change it.
+        if ($Wanted -and (Get-BackendVenvPrepared $v.Next) -ne $Wanted) { return 'the new packages were made for another version' }
         if (Test-Path -LiteralPath $v.Previous) { Remove-Item -LiteralPath $v.Previous -Recurse -Force -ErrorAction Stop }
         Move-BackendVenv $v.Live $v.Previous
         $moved = $true

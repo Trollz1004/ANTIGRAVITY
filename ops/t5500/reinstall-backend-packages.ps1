@@ -93,6 +93,13 @@ function Invoke-Tool([string]$What, [string]$Exe, [string[]]$ToolArgs) {
     if ($LASTEXITCODE -ne 0) { throw "$What failed with exit code $LASTEXITCODE" }
 }
 
+# Held until this script ends, so two runs never make a set in the same folder.
+$making = Lock-BackendVenv $Repo 'venv-prepare.lock'
+if (-not $making) {
+    Write-Host 'FAILED before anything live was touched: another run is already making a set.'
+    exit 1
+}
+
 $logDir = Join-Path $Repo 'logs'
 $tryDir = Join-Path $logDir 'backend-try'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
@@ -114,7 +121,8 @@ try {
     if ($LASTEXITCODE -ne 0 -or -not $wanted) { throw 'could not read requirements.txt from git' }
 
     Write-Host "[3/5] Making the new set in $($Venv.Next) ..."
-    if (Test-Path -LiteralPath $Venv.Next) { Remove-Item -LiteralPath $Venv.Next -Recurse -Force }
+    $inTheWay = Clear-BackendVenvNext $Repo
+    if ($inTheWay) { throw $inTheWay }
     Invoke-Tool 'making the new set' $Venv.LivePython @('-m', 'venv', $Venv.Next)
     Invoke-Tool 'pip install' $Venv.NextPython @('-m', 'pip', 'install', '--no-input', '--disable-pip-version-check', '-r', (Join-Path $tryApp 'requirements.txt'))
     Invoke-Tool 'pip check' $Venv.NextPython @('-m', 'pip', 'check')
@@ -171,7 +179,7 @@ function Start-Api([datetime]$since) {
 Write-Host "[5/5] Swapping the sets and starting the API ..."
 $since = Get-Date
 Stop-Api
-$problem = Switch-BackendVenv $Repo
+$problem = Switch-BackendVenv $Repo $wanted.Trim()
 if ($problem) {
     $back = Start-Api $since
     Write-Host ("FAILED: the new set could not be put in place ($problem). The old set stays; API answering: $back")

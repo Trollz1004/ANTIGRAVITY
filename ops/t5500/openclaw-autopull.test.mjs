@@ -2519,3 +2519,127 @@ test('reinstall-backend-packages.ps1 stops when the packages in use cannot be li
     fs.rmSync(fx.root, { recursive: true, force: true });
   }
 });
+
+test('openclaw-autopull.ps1 brings in no new code while the live packages are still set aside', { concurrency: true }, async () => {
+  const fx = createSwapFixture();
+  try {
+    // A power cut between the two moves of a swap, and another program holding the lock now.
+    const dir = path.join(fx.cloneDir, 'backend');
+    fs.renameSync(path.join(dir, '.venv'), path.join(dir, '.venv-previous'));
+    const marker = path.join(stateDirOf(fx), 'pull-in-progress.state');
+    const held = path.join(stateDirOf(fx), 'venv-switch.lock');
+    fs.mkdirSync(held, { recursive: true });
+    fs.writeFileSync(marker, JSON.stringify({ oldCommit: fx.before, newCommit: fx.next, packages: 'x', added: [], changed: [] }));
+    const args = [...quietArgs, '-BackendPort', String(await getFreePort())];
+    const res = await runAutopullAsync(fx.cloneDir, args);
+    assert.match(res.stdout, /SKIP: the live backend packages are set aside/, `${res.stderr}\n${res.stdout}`);
+    assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), fx.before);
+    assert.equal(fs.existsSync(marker), true);
+    assert.match(fs.readFileSync(path.join(stateDirOf(fx), 'held.txt'), 'utf8'), /set aside/);
+    fs.rmdirSync(held);
+    const again = await runAutopullAsync(fx.cloneDir, args);
+    assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), fx.next, `${again.stderr}\n${again.stdout}`);
+    assert.equal(fx.packages('.venv'), 'new');
+    assert.equal(fx.packages('.venv-previous'), 'old');
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('openclaw-autopull.ps1 keeps a copy of what was staged in a file it puts back', { concurrency: true }, async () => {
+  const fx = createGitFixture();
+  try {
+    const before = git(fx.cloneDir, ['rev-parse', 'HEAD']);
+    const next = pushUpstreamCommit(fx.seedDir, { 'odysseus/note.txt': 'v2\n' });
+    const note = path.join(fx.cloneDir, 'odysseus', 'note.txt');
+    const original = fs.readFileSync(note);
+    fs.writeFileSync(note, 'only in the index\n');
+    git(fx.cloneDir, ['add', 'odysseus/note.txt']);
+    fs.writeFileSync(note, original);
+    fs.mkdirSync(stateDirOf(fx), { recursive: true });
+    fs.writeFileSync(path.join(stateDirOf(fx), 'pull-in-progress.state'), JSON.stringify({ oldCommit: before, newCommit: next, added: [], changed: ['odysseus/note.txt'] }));
+    const res = await runAutopullAsync(fx.cloneDir, quietArgs);
+    assert.equal(git(fx.cloneDir, ['rev-parse', 'HEAD']), next, `${res.stderr}\n${res.stdout}`);
+    const kept = path.join(stateDirOf(fx), fs.readdirSync(stateDirOf(fx)).find((f) => f.startsWith('interrupted-')));
+    const patches = fs.readdirSync(kept).filter((f) => f.endsWith('.patch'));
+    assert.equal(patches.length, 1);
+    assert.match(fs.readFileSync(path.join(kept, patches[0]), 'utf8'), /^\+only in the index/m);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('openclaw-autopull.ps1 still reports restarts that ran out of tries when the last try was cut off', { concurrency: true }, async () => {
+  const fx = createGitFixture();
+  try {
+    const held = path.join(stateDirOf(fx), 'held.txt');
+    fs.mkdirSync(stateDirOf(fx), { recursive: true });
+    fs.writeFileSync(path.join(stateDirOf(fx), 'pending-restart.state'), JSON.stringify({ services: ['date-app-api'], tries: 3 }));
+    await runAutopullAsync(fx.cloneDir, []);
+    assert.equal(fs.existsSync(held), false, 'a dry run writes nothing');
+    const res = await runAutopullAsync(fx.cloneDir, quietArgs);
+    assert.match(res.stdout, /already at HEAD/, `${res.stderr}\n${res.stdout}`);
+    assert.match(fs.readFileSync(held, 'utf8'), /after 3 tries: date-app-api/);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('backend-venv.ps1 swaps in only the set it was asked for, and leaves the next set alone during an update', () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'backend-venv-'));
+  try {
+    writeRepoFile(root, 'backend/.venv/Scripts/python.exe', 'old');
+    writeRepoFile(root, 'backend/.venv-next/Scripts/python.exe', 'new');
+    writeRepoFile(root, 'backend/.venv-next/prepared-for.txt', 'bbb\n');
+    writeRepoFile(root, 'logs/autopull/pull-in-progress.state', '{}');
+    const script = [
+      '. $env:VENV_SCRIPT',
+      '$next = (Get-BackendVenvPaths $env:VENV_ROOT).Next',
+      "'other set=' + (Switch-BackendVenv $env:VENV_ROOT 'aaa')",
+      "'clear in update=' + (Clear-BackendVenvNext $env:VENV_ROOT)",
+      "'next kept=' + (Test-Path -LiteralPath $next)",
+      "Remove-Item -LiteralPath (Join-Path $env:VENV_ROOT 'logs/autopull/pull-in-progress.state')",
+      '$lock = Lock-BackendVenv $env:VENV_ROOT',
+      "'clear while locked=' + (Clear-BackendVenvNext $env:VENV_ROOT)",
+      '$lock.Dispose()',
+      "'right set=[' + (Switch-BackendVenv $env:VENV_ROOT 'bbb') + ']'",
+      '[void][IO.Directory]::CreateDirectory($next)',
+      "'clear after=[' + (Clear-BackendVenvNext $env:VENV_ROOT) + ']'",
+      "'next after=' + (Test-Path -LiteralPath $next)",
+    ].join('\n');
+    const res = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script], {
+      encoding: 'utf8',
+      windowsHide: true,
+      env: { ...process.env, VENV_ROOT: root, VENV_SCRIPT: path.join(HERE, 'backend-venv.ps1') },
+    });
+    assert.deepEqual(res.stdout.trim().split(/\r?\n/), [
+      'other set=the new packages were made for another version',
+      'clear in update=an update is halfway through',
+      'next kept=True',
+      'clear while locked=another program is changing the packages',
+      'right set=[]',
+      'clear after=[]',
+      'next after=False',
+    ], res.stderr);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('reinstall-backend-packages.ps1 stops when another run is already making a set', () => {
+  const fx = createGitFixture({ 'domains/youandinotai.com/backend/requirements.txt': 'a==1\n' });
+  try {
+    writeRepoFile(fx.cloneDir, 'backend/.venv/Scripts/python.exe', 'x');
+    fs.mkdirSync(path.join(stateDirOf(fx), 'venv-prepare.lock'), { recursive: true });
+    const res = spawnSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(HERE, 'reinstall-backend-packages.ps1'), '-Apply', '-PrepareOnly', '-RepoPath', fx.cloneDir], {
+      encoding: 'utf8',
+      windowsHide: true,
+    });
+    const said = `${res.stdout}\n${res.stderr}`;
+    assert.match(said, /another run is already making a set/, said);
+    assert.doesNotMatch(said, /\[1\/5\]/);
+    assert.notEqual(res.status, 0);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});

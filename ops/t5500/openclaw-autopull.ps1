@@ -631,6 +631,11 @@ function Repair-AutopullUnfinishedPull($Marker) {
     $ours = @($added + $touched)
     for ($i = 0; $i -lt $ours.Count; $i += 50) {
         $some = @($ours[$i..([Math]::Min($i + 49, $ours.Count - 1))])
+        # What is staged can differ from the file on disk, so it is kept as a patch of its own.
+        $patch = Join-Path $keep "staged-$i.patch"
+        $saved = Invoke-Git (@('--literal-pathspecs', 'diff', '--cached', '--binary', '--no-ext-diff', '--no-textconv', "--output=$patch", 'HEAD', '--') + $some)
+        if ($saved.ExitCode -ne 0) { return ('could not keep what was staged: ' + $saved.Output) }
+        if ((Test-Path -LiteralPath $patch) -and (Get-Item -LiteralPath $patch).Length -eq 0) { Remove-Item -LiteralPath $patch -Force }
         $reset = Invoke-Git (@('--literal-pathspecs', 'reset', '-q', 'HEAD', '--') + $some)
         if ($reset.ExitCode -ne 0) { return ('git reset of the index failed: ' + $reset.Output) }
     }
@@ -666,7 +671,20 @@ function Test-AutopullPackagesAhead($Marker) {
     return ((Get-BackendVenvPrepared $venv.Live) -eq [string]$Marker.packages -and (Test-Path -LiteralPath $venv.Previous))
 }
 
-if ($Apply) { Restore-BackendVenvLeftBehind $RepoPath }
+if ($Apply) {
+    Restore-BackendVenvLeftBehind $RepoPath
+    $venv = Get-BackendVenvPaths $RepoPath
+    $asideNote = 'The live backend packages are set aside and could not be put back yet.'
+    if ((Test-Path -LiteralPath $venv.Previous) -and -not (Test-Path -LiteralPath $venv.Live)) {
+        # New code must not come in without packages, and the marker stays for the next pass.
+        Write-AutopullState $HeldFile $asideNote
+        $skipMsg = 'SKIP: the live backend packages are set aside and could not be put back yet, so nothing is updated.'
+        Write-AutopullSkip -Message $skipMsg
+        Write-Output $skipMsg
+        exit 0
+    }
+    if ((Test-Path -LiteralPath $HeldFile) -and [IO.File]::ReadAllText($HeldFile).Trim() -eq $asideNote) { Remove-Item -LiteralPath $HeldFile -Force -ErrorAction SilentlyContinue }
+}
 $unfinished = Read-AutopullState $PullMarker
 if ($unfinished -and $Apply) {
     $problem = Repair-AutopullUnfinishedPull $unfinished
@@ -733,6 +751,10 @@ if ($pending) {
 $RetryOnly = ($OldCommit -eq $NewCommit -and $PendingServices.Count -gt 0 -and $PendingTries -lt $MaxRestartTries)
 
 if ($OldCommit -eq $NewCommit -and -not $RetryOnly) {
+    if ($Apply -and $PendingServices.Count -gt 0) {
+        # Out of tries. Said here too, because the last try may have been cut off before its report.
+        Write-AutopullState $HeldFile ('Could not prove a restart after ' + $PendingTries + ' tries: ' + ($PendingServices -join ', ') + '.')
+    }
     $skipMsg = "SKIP: $RemoteRef is already at HEAD ($OldCommit) - nothing to do."
     Write-AutopullSkip -Message $skipMsg
     Write-Output $skipMsg
@@ -1171,7 +1193,7 @@ if ($SwapVenv) {
     # The API has to be stopped to change its packages, so this comes just before the new files.
     # If the change does not work the old packages are back in place and the update stays out.
     $apiStop = Stop-AutopullPortOwner -Port $BackendPort
-    $swapProblem = if ($apiStop.StopRefused) { 'the running API could not be stopped' } else { Switch-BackendVenv $RepoPath }
+    $swapProblem = if ($apiStop.StopRefused) { 'the running API could not be stopped' } else { Switch-BackendVenv $RepoPath $wantedPackages }
     if ($swapProblem) {
         Undo-AutopullNotes
         if (-not $apiStop.StopRefused) { Start-AutopullBackend }
