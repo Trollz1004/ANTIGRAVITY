@@ -128,12 +128,18 @@ $MaxRestartTries = 3
 $RequirementsPath = 'domains/youandinotai.com/backend/requirements.txt'
 . (Join-Path $PSScriptRoot 'backend-venv.ps1')
 
-function Write-AutopullState([string]$Path, $Value) {
-    New-Item -ItemType Directory -Force -Path (Split-Path $Path) | Out-Null
-    $text = if ($Value -is [string]) { $Value } else { $Value | ConvertTo-Json -Depth 4 }
-    # Written beside and moved in, so a power cut never leaves half a file.
-    [IO.File]::WriteAllText("$Path.tmp", $text + "`n", (New-Object Text.UTF8Encoding $false))
-    Move-Item -LiteralPath "$Path.tmp" -Destination $Path -Force
+# With -Required a note that cannot be written is an error for the caller. Without it the pass goes on.
+function Write-AutopullState([string]$Path, $Value, [switch]$Required) {
+    try {
+        New-Item -ItemType Directory -Force -Path (Split-Path $Path) -ErrorAction Stop | Out-Null
+        $text = if ($Value -is [string]) { $Value } else { $Value | ConvertTo-Json -Depth 4 }
+        # Written beside and moved in, so a power cut never leaves half a file.
+        [IO.File]::WriteAllText("$Path.tmp", $text + "`n", (New-Object Text.UTF8Encoding $false))
+        Move-Item -LiteralPath "$Path.tmp" -Destination $Path -Force -ErrorAction Stop
+    } catch {
+        if ($Required) { throw }
+        Write-Output ("Could not write {0}: {1}" -f $Path, $_.Exception.Message)
+    }
 }
 
 function Read-AutopullState([string]$Path) {
@@ -611,18 +617,33 @@ function Repair-AutopullUnfinishedPull($Marker) {
     $aside = {
         param([string]$rel, [bool]$move)
         $from = Join-Path $RepoPath $rel
-        if (-not (Test-Path -LiteralPath $from -PathType Leaf)) { return }
+        if (-not (Test-Path -LiteralPath $from -PathType Leaf)) { return '' }
         $to = Join-Path $keep $rel
-        New-Item -ItemType Directory -Force -Path (Split-Path $to) | Out-Null
-        if ($move) { Move-Item -LiteralPath $from -Destination $to -Force } else { Copy-Item -LiteralPath $from -Destination $to -Force }
+        try {
+            New-Item -ItemType Directory -Force -Path (Split-Path $to) -ErrorAction Stop | Out-Null
+            if ($move) { Move-Item -LiteralPath $from -Destination $to -Force -ErrorAction Stop } else { Copy-Item -LiteralPath $from -Destination $to -Force -ErrorAction Stop }
+            return ''
+        } catch { return ("could not copy ${rel} aside: " + $_.Exception.Message) }
     }
-    $reset = Invoke-Git @('-c', 'core.quotepath=false', 'reset', '-q', 'HEAD')
-    if ($reset.ExitCode -ne 0) { return ('git reset of the index failed: ' + $reset.Output) }
-    foreach ($rel in @($Marker.added)) { if ($rel) { & $aside $rel $true } }
+    $added = @($Marker.added | Where-Object { $_ })
     $touched = @($Marker.changed | Where-Object { $_ })
-    $differs = @((Invoke-Git @('-c', 'core.quotepath=false', 'diff', '--name-only', 'HEAD')).Output -split "`r?`n" | Where-Object { $_ -and $touched -contains $_ })
+    # Only this pull's own files, a few at a time so the command line stays short enough.
+    $ours = @($added + $touched)
+    for ($i = 0; $i -lt $ours.Count; $i += 50) {
+        $some = @($ours[$i..([Math]::Min($i + 49, $ours.Count - 1))])
+        $reset = Invoke-Git (@('--literal-pathspecs', 'reset', '-q', 'HEAD', '--') + $some)
+        if ($reset.ExitCode -ne 0) { return ('git reset of the index failed: ' + $reset.Output) }
+    }
+    foreach ($rel in $added) {
+        $problem = & $aside $rel $true
+        if ($problem) { return $problem }
+    }
+    $diff = Invoke-Git @('-c', 'core.quotepath=false', 'diff', '--name-only', 'HEAD')
+    if ($diff.ExitCode -ne 0) { return ('git diff failed: ' + $diff.Output) }
+    $differs = @($diff.Output -split "`r?`n" | Where-Object { $_ -and $touched -contains $_ })
     foreach ($rel in $differs) {
-        & $aside $rel $false
+        $problem = & $aside $rel $false
+        if ($problem) { return $problem }
         $back = Invoke-Git @('--literal-pathspecs', 'checkout', '-q', 'HEAD', '--', $rel)
         if ($back.ExitCode -ne 0) { return ("could not put back ${rel}: " + $back.Output) }
     }
@@ -1072,16 +1093,62 @@ if ($frontendChanged) {
 $PullTimeUtc = (Get-Date).ToUniversalTime()
 $PullIsoTime = $PullTimeUtc.ToString('o')
 
+function Start-AutopullBackend {
+    $apiStartScript = Join-Path $RepoPath 'scripts\fables-house\tab-dateapp-api.ps1'
+    if (Test-Path -LiteralPath $apiStartScript) {
+        Start-Process -FilePath powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $apiStartScript) -WindowStyle Hidden
+    }
+}
+
+# Takes back the notes of a pull that did not start.
+function Undo-AutopullNotes {
+    Remove-Item -LiteralPath $PullMarker -Force -ErrorAction SilentlyContinue
+    if ($pending) { Write-AutopullState $PendingFile $pending } else { Remove-Item -LiteralPath $PendingFile -Force -ErrorAction SilentlyContinue }
+}
+
+if ($SwapVenv) {
+    # Asked before anything is stopped: would git take this update as the files are now?
+    $null = Invoke-Git @('update-index', '-q', '--refresh')
+    $tryRes = Invoke-Git @('read-tree', '-m', '-u', '-n', 'HEAD', $NewCommit)
+    if ($tryRes.ExitCode -ne 0) {
+        Write-AutopullState $HeldFile ('The next update is held back: git would refuse it. ' + $tryRes.Output)
+        $skipMsg = 'SKIP: git would refuse this update, so the packages and the running API stay as they are: ' + $tryRes.Output
+        Write-AutopullSkip -Message $skipMsg
+        Write-Output $skipMsg
+        exit 0
+    }
+}
+
+# Everything below that has to be restarted is written down first and crossed off only when proven.
+# This comes before the API is stopped: without the notes a power cut could not be repaired.
+$RestartNames = @($MappedServices | Where-Object { $_.kind -eq 'port' -or $_.kind -eq 'task' } | ForEach-Object { [string]$_.service })
+$ThisTry = if ($RetryOnly) { $PendingTries + 1 } else { 1 }
+try {
+    if ($RestartNames.Count -gt 0) {
+        Write-AutopullState $PendingFile ([ordered]@{ services = $RestartNames; tries = $ThisTry }) -Required
+    }
+    if (-not $RetryOnly) {
+        $statusLines = @((Invoke-Git @('-c', 'core.quotepath=false', 'diff', '--no-renames', '--name-status', "$OldCommit..$NewCommit")).Output -split "`r?`n" | Where-Object { $_ })
+        $addedFiles = @($statusLines | Where-Object { $_ -match '^A\t' } | ForEach-Object { $_.Substring(2) } | Where-Object { -not (Test-Path -LiteralPath (Join-Path $RepoPath $_)) })
+        $otherFiles = @($statusLines | Where-Object { $_ -notmatch '^A\t' } | ForEach-Object { $_.Substring(2) })
+        Write-AutopullState $PullMarker ([ordered]@{ oldCommit = $OldCommit; newCommit = $NewCommit; added = $addedFiles; changed = $otherFiles }) -Required
+    }
+} catch {
+    $skipMsg = 'SKIP: could not write down what this update is about to do, so nothing was changed: ' + $_.Exception.Message
+    Undo-AutopullNotes
+    Write-AutopullSkip -Message $skipMsg
+    Write-Output $skipMsg
+    exit 0
+}
+
 if ($SwapVenv) {
     # The API has to be stopped to change its packages, so this comes just before the new files.
     # If the change does not work the old packages are back in place and the update stays out.
     $apiStop = Stop-AutopullPortOwner -Port $BackendPort
     $swapProblem = if ($apiStop.StopRefused) { 'the running API could not be stopped' } else { Switch-BackendVenv $RepoPath }
     if ($swapProblem) {
-        $apiStartScript = Join-Path $RepoPath 'scripts\fables-house\tab-dateapp-api.ps1'
-        if (-not $apiStop.StopRefused -and (Test-Path -LiteralPath $apiStartScript)) {
-            Start-Process -FilePath powershell.exe -ArgumentList ('-NoProfile -ExecutionPolicy Bypass -File "{0}"' -f $apiStartScript) -WindowStyle Hidden
-        }
+        Undo-AutopullNotes
+        if (-not $apiStop.StopRefused) { Start-AutopullBackend }
         Write-AutopullState $HeldFile "The next update is held back: $swapProblem."
         $skipMsg = "SKIP: the new backend packages could not be put in place ($swapProblem); the old ones stay."
         Write-AutopullSkip -Message $skipMsg
@@ -1091,19 +1158,7 @@ if ($SwapVenv) {
     Write-Output 'Put the new backend packages in place.'
 }
 
-# Everything below that has to be restarted is written down first and crossed off only when proven.
-$RestartNames = @($MappedServices | Where-Object { $_.kind -eq 'port' -or $_.kind -eq 'task' } | ForEach-Object { [string]$_.service })
-$ThisTry = if ($RetryOnly) { $PendingTries + 1 } else { 1 }
-if ($RestartNames.Count -gt 0) {
-    Write-AutopullState $PendingFile ([ordered]@{ services = $RestartNames; tries = $ThisTry })
-}
-
 if (-not $RetryOnly) {
-    $statusLines = @((Invoke-Git @('-c', 'core.quotepath=false', 'diff', '--no-renames', '--name-status', "$OldCommit..$NewCommit")).Output -split "`r?`n" | Where-Object { $_ })
-    $addedFiles = @($statusLines | Where-Object { $_ -match '^A\t' } | ForEach-Object { $_.Substring(2) } | Where-Object { -not (Test-Path -LiteralPath (Join-Path $RepoPath $_)) })
-    $otherFiles = @($statusLines | Where-Object { $_ -notmatch '^A\t' } | ForEach-Object { $_.Substring(2) })
-    Write-AutopullState $PullMarker ([ordered]@{ oldCommit = $OldCommit; newCommit = $NewCommit; added = $addedFiles; changed = $otherFiles })
-
     # Exactly the commit examined above. Anything merged since then is seen by the next pass.
     $pullRes = Invoke-Git @('merge', '--ff-only', '--quiet', $NewCommit)
     if ($pullRes.ExitCode -ne 0) {
@@ -1111,6 +1166,28 @@ if (-not $RetryOnly) {
         $failMsg = 'git merge --ff-only failed: ' + $pullRes.Output
         Write-AutopullSkip -Message $failMsg
         Write-Output ("ERROR: " + $failMsg)
+        if ($SwapVenv) {
+            # The API needs the old files and their own packages back before it can start again. If the
+            # files cannot be put back yet the marker stays and the next pass tries again.
+            $filesProblem = Repair-AutopullUnfinishedPull (Read-AutopullState $PullMarker)
+            if ($filesProblem) {
+                Write-Output "ERROR: the files could not be put back yet: $filesProblem"
+            } else {
+                Remove-Item -LiteralPath $PullMarker -Force -ErrorAction SilentlyContinue
+                Write-Output 'Put the earlier files back.'
+            }
+            # The keepalive may have started the API again in the meantime.
+            $apiStop = Stop-AutopullPortOwner -Port $BackendPort
+            $undoProblem = if ($apiStop.StopRefused) { 'the running API could not be stopped' } else { Undo-BackendVenvSwitch $RepoPath }
+            if ($undoProblem) {
+                Write-Output "ERROR: the earlier backend packages could not be put back: $undoProblem"
+                Write-AutopullState $HeldFile "The last update failed and the earlier backend packages could not be put back: $undoProblem."
+            } else {
+                Write-Output 'Put the earlier backend packages back.'
+                Write-AutopullState $HeldFile 'The last update failed. The earlier version and its packages are back.'
+            }
+            if (-not $apiStop.StopRefused) { Start-AutopullBackend }
+        }
         exit 1
     }
     Remove-Item -LiteralPath $PullMarker -Force

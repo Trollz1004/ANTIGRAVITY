@@ -30,6 +30,7 @@ $SideFe   = Join-Path $Side 'domains\youandinotai.com\frontend'
 $PrevDist = Join-Path $Work 'previous-dist'
 $PrevPkgs = Join-Path $Work 'previous-node_modules'
 $Swapping = Join-Path $Work 'swapping'
+$ServingFrom = Join-Path $Work 'serving-from.txt'
 $Stamp    = '.dateapp-lock.sha256'
 $Head     = Get-GitCommit $Repo
 if (-not $Head) { throw 'no commit to build from' }
@@ -164,8 +165,9 @@ try {
     # 1. The committed files only, so local edits never go live.
     Clear-WorkFolder $Side
     Get-ChildItem -LiteralPath $Work -Directory -Filter 'failed-*' | Sort-Object Name -Descending | Select-Object -Skip 1 | ForEach-Object { Clear-WorkFolder $_.FullName }
-    # The newest may still be running the site.
-    Get-ChildItem -LiteralPath $Work -Directory -Filter 'put-back-*' | Sort-Object Name -Descending | Select-Object -Skip 1 | ForEach-Object { Clear-WorkFolder $_.FullName }
+    # The newest may still be running the site, and the one in the note is what a restart would use.
+    $inUse = [string](Get-FrontendServeFrom $Repo)
+    Get-ChildItem -LiteralPath $Work -Directory -Filter 'put-back-*' | Sort-Object Name -Descending | Select-Object -Skip 1 | Where-Object { -not $inUse.StartsWith($_.FullName + '\', [StringComparison]::OrdinalIgnoreCase) } | ForEach-Object { Clear-WorkFolder $_.FullName }
     if ((New-Object IO.DriveInfo ([IO.Path]::GetPathRoot($Work))).AvailableFreeSpace -lt 3GB) { throw 'less than 3 GB free on the disk' }
     Export-Version $Head $Side
     Copy-Settings $SideFe
@@ -234,7 +236,7 @@ try {
     }
     if (-not (Wait-Version $Port $asset 45 $oldOwner $new)) { throw 'the new version did not answer' }
     Say ('{0} is live, confirmed {1:n1}s after the switch' -f $Short, ((Get-Date) - $began).TotalSeconds)
-    Remove-Item -LiteralPath (Join-Path $Work 'last-failed.txt') -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath (Join-Path $Work 'last-failed.txt'), $ServingFrom -ErrorAction SilentlyContinue
     Get-ChildItem -LiteralPath $Work -Filter 'site-*.log*' | Sort-Object LastWriteTime -Descending | Select-Object -Skip 10 | Remove-Item -ErrorAction SilentlyContinue
 } catch {
     $why = $_.Exception.Message
@@ -272,6 +274,12 @@ try {
                     $own = Get-Owner $Port
                     if ($own) { Stop-Process -Id $own -Force -ErrorAction SilentlyContinue; Start-Sleep -Milliseconds 300 }
                     $null = Start-Version $Live $Port (Join-Path $Work 'site-put-back-2.log')
+                    $from = $Live
+                }
+                # For the keepalive, in case the site has to be started again before the next update.
+                Remove-Item -LiteralPath $ServingFrom -ErrorAction SilentlyContinue
+                if ($from -ne $Live) {
+                    try { [IO.File]::WriteAllText($ServingFrom, ([IO.File]::ReadAllText((Join-Path $Live 'dist\build-commit.txt')).Trim() + "`r`n$from`r`n")) } catch { Say ('could not write down where the old version runs: ' + $_.Exception.Message) }
                 }
             }
             Say $(if (Wait-Version $Port 'assets/index-' 45) { 'the old version is back' } else { 'the old version did not answer, the keepalive takes over' })

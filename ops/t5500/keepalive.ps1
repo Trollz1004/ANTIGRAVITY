@@ -290,14 +290,19 @@ function Test-Origin([hashtable]$d) {
     return $false
 }
 
+function Test-NameResolves([string]$h) {
+    try { return (@([Net.Dns]::GetHostAddresses($h)).Count -gt 0) } catch { return $false }
+}
+
 # Public hosts whose nameservers are on Cloudflare, whose origin answers, yet whose public
-# page does NOT answer: that combination is the tunnel's fault, nothing else's.
+# page does NOT answer: that combination is the tunnel's fault, nothing else's. When this PC cannot
+# even look the name up, the page was never asked for, and that says nothing about the tunnel.
 function Get-PublicFailures {
     $bad = @()
     foreach ($d in $Domains) {
         if ((Get-NsState $d.Host) -eq 'other') { continue }
         if (-not (Test-Origin $d)) { continue }
-        $pm = if ($d.PublicMark) { $d.PublicMark } else { $d.Mark }; if (-not (Test-Http ('https://' + $d.Host) 20 $pm)) { $bad += $d.Host }
+        $pm = if ($d.PublicMark) { $d.PublicMark } else { $d.Mark }; if (-not (Test-Http ('https://' + $d.Host) 20 $pm) -and (Test-NameResolves $d.Host)) { $bad += $d.Host }
     }
     return $bad
 }
@@ -331,6 +336,22 @@ function Test-FrontendUnchangedBetween([string]$repoPath, [string]$from, [string
 function Get-FrontendWorkDir {
     if ($env:DATEAPP_FRONTEND_WORKDIR) { return $env:DATEAPP_FRONTEND_WORKDIR }
     return (Join-Path $env:LOCALAPPDATA 'Antigravity\dateapp-frontend')
+}
+
+# After a failed update the old pages run from a copy with their own server files, because the repo
+# already has the newer ones. Returns that copy while the live pages are still the ones it was made
+# for, or nothing. update-dateapp-frontend.ps1 writes the note: the commit, then the folder.
+function Get-FrontendServeFrom([string]$repoPath) {
+    try {
+        $note = Join-Path (Get-FrontendWorkDir) 'serving-from.txt'
+        $mark = Join-Path $repoPath 'domains\youandinotai.com\frontend\dist\build-commit.txt'
+        if (-not (Test-Path -LiteralPath $note) -or -not (Test-Path -LiteralPath $mark)) { return $null }
+        $lines = @([IO.File]::ReadAllLines($note))
+        if ($lines.Count -lt 2 -or $lines[0].Trim() -ne [IO.File]::ReadAllText($mark).Trim()) { return $null }
+        $dir = $lines[1].Trim()
+        if ($dir -and (Test-Path -LiteralPath (Join-Path $dir 'server.ts'))) { return $dir }
+    } catch {}
+    return $null
 }
 
 function Test-FrontendSideBuildRunning {
@@ -453,7 +474,11 @@ function Get-FrontendStaleness([string]$repoPath) {
     $inputs = Get-FrontendBuildInputs $repoPath
     $newest = $null
     $newestTime = [datetime]::MinValue
+    # A file dated in the future (the clock was wrong when it was written) says nothing about age,
+    # would make every new build look old, and must not hide a file that really is newer.
+    $latest = (Get-Date).ToUniversalTime().AddMinutes(5)
     foreach ($file in $inputs) {
+        if ($file.LastWriteTimeUtc -gt $latest) { continue }
         if ($file.LastWriteTimeUtc -gt $newestTime) {
             $newestTime = $file.LastWriteTimeUtc
             $newest = $file
@@ -506,9 +531,7 @@ function Get-FrontendStaleness([string]$repoPath) {
     }
 
     # 2. File-time check: fallback when build-commit is missing or untracked/local edits exist
-    # A file dated in the future (the clock was wrong when it was written) says nothing about age,
-    # and would make every new build look old.
-    if ($newest -and ($distTime -lt $newestTime) -and ($newestTime -le (Get-Date).ToUniversalTime().AddMinutes(5))) {
+    if ($newest -and ($distTime -lt $newestTime)) {
         $reason = if (-not $builtCommit) {
             "dist/index.html is older than $relNewest ($($newestTime.ToString('yyyy-MM-dd HH:mm:ss')) UTC, build commit not recorded)"
         } else {
@@ -1105,6 +1128,8 @@ $Stages = @(
                $script:FrontendKeptBuild = $true
                $script:FrontendRebuildPending = $false
                $env:DATEAPP_KEEP_BUILD = '1'
+               $from = Get-FrontendServeFrom $Repo
+               if ($from) { $env:DATEAPP_SERVE_FROM = $from; Log "  with the server files of that build, from $from" }
            } elseif (Test-Path -LiteralPath (Join-Path $Repo 'domains\youandinotai.com\frontend\dist\index.html')) {
                # The version it has did not come up. Keep it until a new one has passed its trial, and
                # go on trying both: without internet or disk space there would be no page at all.
@@ -1117,7 +1142,7 @@ $Stages = @(
                Log ('  Date-app rebuild started: ' + $stale.Reason)
            }
            try { Start-Process -FilePath cmd -ArgumentList @('/c', (Join-Path $Repo 'scripts\fables-house\tab-dateapp.cmd')) -WindowStyle Hidden }
-           finally { Remove-Item Env:\DATEAPP_KEEP_BUILD -ErrorAction SilentlyContinue }
+           finally { Remove-Item Env:\DATEAPP_KEEP_BUILD, Env:\DATEAPP_SERVE_FROM -ErrorAction SilentlyContinue }
        } },
 
     @{ Key = 'api'; Name = 'Date-app API :8000'; Settle = 60; Needs = @('postgres', 'redis')

@@ -101,6 +101,7 @@ $ref = if ($Commit) { $Commit } else { 'HEAD' }
 try {
     Write-Host "[1/5] Writing down the packages in use ..."
     & $Venv.LivePython -m pip freeze | Out-File -FilePath (Join-Path $logDir "backend-pip-freeze-$timestamp.txt") -Encoding utf8
+    if ($LASTEXITCODE -ne 0) { throw "pip freeze failed with exit code $LASTEXITCODE" }
 
     Write-Host "[2/5] Taking requirements.txt and the app from $ref ..."
     if (Test-Path -LiteralPath $tryDir) { Remove-Item -LiteralPath $tryDir -Recurse -Force }

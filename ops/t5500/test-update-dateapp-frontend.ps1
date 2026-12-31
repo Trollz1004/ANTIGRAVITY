@@ -70,6 +70,7 @@ try {
     [IO.File]::WriteAllText((Join-Path $Repo2 '.gitignore'), "node_modules`n/domains/youandinotai.com/frontend/dist`n.env`nlogs`n")
     Put 'package.json' '{"name":"stand-in","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"guard":"file:vendor/guard","tsx":"file:vendor/tsx"}}'
     Put '.npmrc' 'install-links=true'
+    Put 'server.ts' '// the stand-in tsx runs server.mjs'
     Put 'vendor\tsx\package.json' '{"name":"tsx","version":"1.0.0"}'
     # Like the real one, it runs the server in a child process.
     Put 'vendor\tsx\dist\cli.mjs' "import { spawn } from 'node:child_process'; spawn(process.execPath, ['server.mjs'], { stdio: 'inherit' }).on('exit', c => process.exit(c ?? 1));"
@@ -132,17 +133,22 @@ server.listen(port, '0.0.0.0');
     Write-Host '-- 3b. The new server file itself dies on the live port'
     # The hourly pull has already put that file in the repo, so the old pages need their own one back.
     $goodServer = [IO.File]::ReadAllText((Join-Path $Fe 'server.mjs'))
-    Put 'server.mjs' $goodServer.Replace('check(port);', "check(port); if (port === $LivePort) process.exit(4);")
+    # It dies once it has the port, so after the old one was stopped.
+    Put 'server.mjs' $goodServer.Replace("server.on('error'", "server.on('listening', () => { if (port === $LivePort) process.exit(4); });`nserver.on('error'")
     Save-Version 'bad-server'
     $r = Update-Site
     Check 'the old version is back with its own server file' ($r.Code -eq 1 -and $r.Text -match 'the old version is back' -and (Wait-Page 'index-two.js')) (Get-Page)
+    $servedFrom = [string](Get-FrontendServeFrom $Repo2)
+    Check 'it runs from a copy with the old server file, and that place is written down' ($servedFrom -and [IO.File]::ReadAllText((Join-Path $servedFrom 'server.mjs')) -notmatch 'process\.exit\(4\)') "from=$servedFrom"
     Check 'the live pages and packages are still in place' ((Test-Path (Join-Path $Fe 'dist\index.html')) -and (Test-Path (Join-Path $Fe 'node_modules\guard\index.js')))
     Put 'server.mjs' $goodServer
 
     Write-Host '-- 4. New packages die on the live port'
     Save-Version 'three' '2'
     # A folder where the failure note goes: writing it fails, as it would on a full disk.
-    New-Item -ItemType Directory -Force -Path (Join-Path $WorkDir 'last-failed.txt') | Out-Null
+    Remove-Item -LiteralPath (Join-Path $WorkDir 'last-failed.txt') -Force -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Path (Join-Path $WorkDir 'last-failed.txt') | Out-Null
+    Check 'the failure note has a folder in its way' (Test-Path -LiteralPath (Join-Path $WorkDir 'last-failed.txt') -PathType Container)
     $r = Update-Site
     Check 'old version is back even when the failure note cannot be written' ($r.Text -match 'the old version is back' -and (Wait-Page 'index-two.js') -and (Get-Page) -match 'guard=1') (Get-Page)
     Remove-Item -Recurse -Force (Join-Path $WorkDir 'last-failed.txt')
@@ -194,6 +200,7 @@ server.listen(port, '0.0.0.0');
     Write-Host '-- 7. The next good version still gets through'
     $r = Update-Site
     Check 'new packages and site are live' ($r.Code -eq 0 -and (Wait-Page 'index-four.js') -and (Get-Page) -match 'guard=3') (Get-Page)
+    Check 'the note about the put-back copy is gone' (-not (Test-Path -LiteralPath (Join-Path $WorkDir 'serving-from.txt')))
 } catch {
     $script:fail++
     Write-Host "  [FAIL] stopped early: $($_.Exception.Message) $($_.ScriptStackTrace)"

@@ -36,6 +36,9 @@ rem   Check it:    Get-Process cloudflared
 rem   Restart it:  let the House heal it, or rerun FABLES-HOUSE.cmd
 echo [dateapp] tunnel is owned by FABLE'S HOUSE (not this tab).
 
+rem After a failed update the old pages need their own server files. The keepalive says where they are.
+if defined DATEAPP_SERVE_FROM cd /d "%DATEAPP_SERVE_FROM%"
+
 echo [dateapp] serving production build on http://192.168.0.15:3200 (bind 0.0.0.0:3200)
 set "NODE_ENV=production"
 set "HOST=0.0.0.0"

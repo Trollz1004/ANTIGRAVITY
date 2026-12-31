@@ -194,6 +194,16 @@ try {
     Assert-Condition "Scenario 10: index.html newer triggers rebuild" ($s10.NeedsRebuild -eq $true -and $s10.Reason -match 'index\.html')
     (Get-Item $fIdx).LastWriteTimeUtc = $baseTime # reset
 
+    # Scenario 10b: a file dated in the future does not hide a real newer one
+    (Get-Item $fPkg).LastWriteTimeUtc = (Get-Date).ToUniversalTime().AddDays(30)
+    $s10a = Get-FrontendStaleness $tempRoot
+    Assert-Condition "Scenario 10a: a file dated in the future alone changes nothing" ($s10a.NeedsRebuild -eq $false)
+    (Get-Item $fIdx).LastWriteTimeUtc = $distTime.AddMinutes(5)
+    $s10b = Get-FrontendStaleness $tempRoot
+    Assert-Condition "Scenario 10b: a file dated in the future does not hide a newer one" ($s10b.NeedsRebuild -eq $true -and $s10b.Reason -match 'index\.html')
+    (Get-Item $fPkg).LastWriteTimeUtc = $baseTime
+    (Get-Item $fIdx).LastWriteTimeUtc = $baseTime # reset
+
     # Scenario 11: Record-FrontendBuildCommit writes commit file in real git repo
     $realHead = Get-GitCommit $Repo
     if ($realHead) {
@@ -333,6 +343,24 @@ try {
 }
 
 # -----------------------------------------------------------------------------
+# Section 3b: Only a tunnel that is really at fault is restarted
+# -----------------------------------------------------------------------------
+Write-Host "`n-- Section 3b: Public page does not answer --"
+$real3 = @{}
+foreach ($n in 'Get-NsState', 'Test-Origin', 'Test-Http', 'Test-NameResolves') { $f = Get-Item "function:$n" -ErrorAction SilentlyContinue; if ($f) { $real3[$n] = $f.ScriptBlock } }
+try {
+    function Get-NsState { return 'cloudflare' }
+    function Test-Origin { return $true }
+    function Test-Http { return $false }
+    function Test-NameResolves { return $false }
+    Assert-Condition "Scenario 12x: A name this PC cannot look up says nothing about the tunnel" (@(Get-PublicFailures).Count -eq 0)
+    function Test-NameResolves { return $true }
+    Assert-Condition "Scenario 12y: A name it can look up, with no page, does" (@(Get-PublicFailures).Count -eq $Domains.Count)
+} finally {
+    foreach ($n in $real3.Keys) { Set-Item "function:$n" $real3[$n] }
+}
+
+# -----------------------------------------------------------------------------
 # Section 4: A stale site that still answers is updated to the side, not taken down
 # -----------------------------------------------------------------------------
 Write-Host "`n-- Section 4: Stale but answering --"
@@ -366,6 +394,25 @@ try {
     $script:SideStarts = 0
     & $feStage.Heal
     Assert-Condition "Scenario 13i: If that did not help, the next heal builds beside it and keeps the pages it has" ($script:SideStarts -eq 1 -and (Test-Path (Join-Path $mockFe 'dist\index.html'))) "starts=$($script:SideStarts)"
+
+    # The pages it has belong with the server files of a put-back copy, not with the newer repo ones.
+    $copyFe = Join-Path $sideWork 'put-back-1\domains\youandinotai.com\frontend'
+    New-Item -ItemType Directory -Force -Path $copyFe | Out-Null
+    Set-Content -Path (Join-Path $copyFe 'server.ts') -Value 'x'
+    Set-Content -Path (Join-Path $mockFe 'dist\build-commit.txt') -Value 'abc1234'
+    [IO.File]::WriteAllText((Join-Path $sideWork 'serving-from.txt'), "abc1234`r`n$copyFe`r`n")
+    $script:From = @()
+    function Start-Process { $script:From += [string]$env:DATEAPP_SERVE_FROM }
+    $script:FrontendKeptBuild = $false
+    & $feStage.Heal
+    Assert-Condition "Scenario 13j: It starts from the copy its pages belong with" ($script:From[0] -eq $copyFe) "from=$($script:From -join ',')"
+    Assert-Condition "Scenario 13k: That setting does not stay behind" (-not $env:DATEAPP_SERVE_FROM)
+    Set-Content -Path (Join-Path $mockFe 'dist\build-commit.txt') -Value 'def5678'
+    $script:FrontendKeptBuild = $false
+    & $feStage.Heal
+    Assert-Condition "Scenario 13l: A copy made for other pages is not used" ($script:From.Count -eq 2 -and -not $script:From[1])
+    $tab = [IO.File]::ReadAllText((Join-Path $savedRepo4 'scripts\fables-house\tab-dateapp.cmd'))
+    Assert-Condition "Scenario 13m: The start script goes to that copy before it starts the server" ($tab -match '(?s)if defined DATEAPP_SERVE_FROM cd /d "%DATEAPP_SERVE_FROM%".*npx tsx server\.ts')
     Remove-Item function:Start-Process
     ${function:Test-Port} = $realPort
     $Repo = $savedRepo4
