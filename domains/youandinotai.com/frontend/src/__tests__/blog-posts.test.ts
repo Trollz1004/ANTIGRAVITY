@@ -63,10 +63,10 @@ function parseFrontMatter(raw: string): {
 
 // The closing lines (the sign-up link, who the site is for) are the same on many
 // posts on purpose. Everything else has to be written for its own post.
-const NAMES_THE_SITE = /youandinotai|bot-shield badge/i;
+const SIGN_UP_LINK = /\]\((https:\/\/youandinotai\.com)?\/register\)/;
 const isClosingLine = (block: string) =>
-  NAMES_THE_SITE.test(block) &&
-  (block.includes('](') ||
+  block.split(/\s+/).length <= 45 &&
+  (SIGN_UP_LINK.test(block) ||
     /^(youandinotai is for adults|members get the bot-shield badge|on youandinotai, members (carry|can earn) )/i.test(
       block
     ));
