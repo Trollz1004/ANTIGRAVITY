@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { NavLink } from 'react-router-dom';
 import {
   Calendar,
   MapPin,
@@ -107,6 +108,18 @@ export function Events() {
 
   return (
     <div className="app-page">
+      {/* Phone fallback for the Volunteer link: the top-bar chips leave no
+          room for a fifth chip at 360px, which pushes the profile icon off
+          screen, so the link lives here instead (desktop keeps it in the
+          side menu). */}
+      <div className="mb-4 md:hidden animate-fade-in">
+        <NavLink
+          to="/app/volunteer"
+          className="text-sm font-bold text-[#FFD21E] underline decoration-[#FFD21E] decoration-2 underline-offset-4"
+        >
+          Volunteer
+        </NavLink>
+      </div>
       <div className="flex items-center justify-between mb-6 animate-fade-in">
         <div>
           <div className="app-kicker mb-3">Plans</div>
