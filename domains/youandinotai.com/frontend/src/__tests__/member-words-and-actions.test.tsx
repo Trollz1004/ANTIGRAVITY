@@ -34,7 +34,13 @@ afterEach(() => {
 describe('pages describe what the product does', () => {
   it('Events says plans are seen by other members and promises no private tools', async () => {
     vi.spyOn(api, 'get').mockResolvedValue([]);
-    render(<Events />);
+    // MemoryRouter: the Events page now carries the phone fallback link to
+    // /app/volunteer, and react-router links need a router context.
+    render(
+      <MemoryRouter>
+        <Events />
+      </MemoryRouter>
+    );
     expect(await screen.findByText(/no events yet/i)).toBeTruthy();
     expect(screen.getAllByText(/other members can see/i).length).toBeTruthy();
     const text = document.body.textContent || '';
