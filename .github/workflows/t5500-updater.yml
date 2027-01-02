@@ -1,6 +1,6 @@
 name: t5500-updater
 
-# The T5500's site updater is Windows-only, so its tests run on Windows.
+# The T5500's site updater and nightly code backup are Windows-only, so their tests run on Windows.
 on:
   pull_request:
     branches:
@@ -8,6 +8,7 @@ on:
     paths:
       - 'ops/t5500/**'
       - 'ops/fleet/**'
+      - 'scripts/cold-tier/**'
       - 'domains/youandinotai.com/frontend/server.ts'
       - 'domains/youandinotai.com/frontend/server.socket.test.mjs'
       - 'domains/youandinotai.com/frontend/package*.json'
@@ -28,6 +29,8 @@ jobs:
             run: powershell -NoProfile -ExecutionPolicy Bypass -File ops\t5500\test-frontend-staleness.ps1
           - part: hourly updater
             run: node --test ops/t5500/openclaw-autopull.test.mjs
+          - part: nightly code backup
+            run: choco install rclone -y --no-progress && node --test scripts/cold-tier/run-cold-tier.test.mjs
           - part: real server hand-over
             run: cd domains\youandinotai.com\frontend && npm ci --no-audit --no-fund && node --test --test-name-pattern="waits for a busy port" server.socket.test.mjs
     name: t5500-updater (${{ matrix.part }})

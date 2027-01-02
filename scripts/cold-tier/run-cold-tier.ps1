@@ -7,18 +7,30 @@
       1. git bundle create the whole repo to ops/backups/cold-tier/bundles/repo-YYYY-MM-DD.bundle
       2. Tar+zstd any new day-folders under ops/hermes/out and content/yesterday-news
          (plus ops/packets/hermes-youtube-YYYYMMDD) to ops/backups/cold-tier/content/hermes-out-YYYY-MM-DD.tar.zst
-      3. rclone copy both staging folders to <Remote>:antigravity/bundles/ and <Remote>:antigravity/content/
+      3. Lock every archive with the recovery certificate, then send only the locked files:
+         to the signed-in OneDrive folder (newest 3 bundles), and with rclone copy
+         to <Remote>:antigravity/bundles/ and <Remote>:antigravity/content/
          with --bwlimit 8M --fast-list --tpslimit 10 --drive-chunk-size 128M
       4. Prune bundles older than 14 days, locally and on Drive
       5. Exclude .claude, .codex, .gemini caches and Ollama models entirely
 
-    Never points rclone at a live working tree; only staged archives under ops/backups/cold-tier/ are uploaded.
+    Never points rclone at a live working tree; only locked archives under ops/backups/cold-tier/locked/ are uploaded.
+
+    A bundle of the whole repo carries every old commit and every local-only ref, so it can hold files
+    that were never meant to leave. Single files cannot be left out of a bundle, so nothing leaves the PC
+    unlocked, and with no certificate nothing leaves at all. This PC can lock but not open: the key that
+    opens a copy is kept by Josh, somewhere else. To open one:
+      openssl cms -decrypt -binary -inform DER -inkey recovery.key -in FILE.locked -out FILE
 #>
 [CmdletBinding()]
 param(
     [string] $Remote = 'gdrive',
     [string] $RepoPath = 'C:\ANTIGRAVITY',
     [int]    $RetentionDays = 14,
+    [string] $OneDriveDir = (Join-Path $env:USERPROFILE 'OneDrive\code-backups'),
+    [string] $RecoveryCert = (Join-Path $env:USERPROFILE '.antigravity-vault\backups\dateapp-db\recovery.crt'),
+    [ValidateRange(1, 14)]
+    [int]    $KeepLocked = 3,
     [switch] $SkipRemote
 )
 
@@ -160,7 +172,82 @@ if ($SkipRemote) {
     exit 0
 }
 
-# --- Step 3: rclone copy both to antigravity/bundles/ and antigravity/content/ ---
+# --- Step 3: lock every archive; only locked files go to a cloud -------------
+if (-not (Test-Path $RecoveryCert)) {
+    throw "no recovery certificate at $RecoveryCert, so nothing was sent to any cloud"
+}
+$openssl = @(
+    (Join-Path $env:ProgramFiles 'Git\mingw64\bin\openssl.exe'),
+    (Join-Path $env:ProgramFiles 'Git\usr\bin\openssl.exe')
+) | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $openssl) { throw 'openssl.exe was not found in the Git folder, so nothing was sent to any cloud' }
+
+$lockedBundles = Join-Path $stageRoot 'locked\bundles'
+$lockedContent = Join-Path $stageRoot 'locked\content'
+foreach ($d in @($lockedBundles, $lockedContent)) {
+    if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
+}
+
+# A lock or copy that was cut off leaves a .tmp; the next run removes it, so it never piles up or uploads.
+function Remove-Unfinished([string]$Dir) {
+    Get-ChildItem -Path $Dir -File | Where-Object { $_.Name -match '^(repo|hermes-out)-\d{4}-\d\d-\d\d\..+\.locked\.tmp$' } | Remove-Item -Force
+}
+Remove-Unfinished $lockedBundles
+Remove-Unfinished $lockedContent
+
+function Protect-Archive([string]$Source, [string]$Target) {
+    $tmp = "$Target.tmp"
+    Invoke-Native 'lock' $openssl @('cms', '-encrypt', '-binary', '-stream', '-aes-256-gcm', '-outform', 'DER',
+        '-in', $Source, '-out', $tmp, '-recip', $RecoveryCert, '-keyopt', 'rsa_padding_mode:oaep')
+    if ($script:NativeExit -ne 0 -or -not (Test-Path $tmp) -or (Get-Item $tmp).Length -lt (Get-Item $Source).Length) {
+        throw "locking $(Split-Path $Source -Leaf) failed with exit code $($script:NativeExit)"
+    }
+    Move-Item -Path $tmp -Destination $Target -Force
+}
+
+$lockedBundle = Join-Path $lockedBundles "$(Split-Path $bundleFile -Leaf).locked"
+Protect-Archive $bundleFile $lockedBundle
+Write-Step "[step 3] locked $(Split-Path $lockedBundle -Leaf)"
+Get-ChildItem -Path $contentDir -Filter '*.tar.zst' -File | ForEach-Object {
+    $target = Join-Path $lockedContent "$($_.Name).locked"
+    if (-not (Test-Path $target)) {
+        Protect-Archive $_.FullName $target
+        Write-Step "[step 3] locked $($_.Name)"
+    }
+}
+
+function Remove-OldLocked([string]$Dir) {
+    # Only this job's own dated names are pruned, and never today's copy.
+    Get-ChildItem -Path $Dir -File |
+        Where-Object { $_.Name -match '^repo-\d{4}-\d\d-\d\d\.bundle\.locked$' -and $_.Name -ne (Split-Path $lockedBundle -Leaf) } |
+        Sort-Object Name -Descending | Select-Object -Skip ($KeepLocked - 1) | ForEach-Object {
+            Write-Step "[step 4] pruning locked bundle beyond newest ${KeepLocked}: $($_.FullName.Replace($env:USERPROFILE, '%USERPROFILE%'))"
+            Remove-Item $_.FullName -Force
+        }
+}
+Remove-OldLocked $lockedBundles
+
+# --- Step 3a: copy the locked bundle into OneDrive ---------------------------
+# Runs before Google Drive and does not stop it: one cloud failing must not cost the other its copy.
+# This proves the file is in the OneDrive folder, not that OneDrive has finished uploading it.
+$oneDriveFailed = $false
+try {
+    if (-not (Test-Path (Split-Path $OneDriveDir))) { throw 'no OneDrive folder on this PC' }
+    if (-not (Test-Path $OneDriveDir)) { New-Item -ItemType Directory -Path $OneDriveDir | Out-Null }
+    Remove-Unfinished $OneDriveDir
+    $odFile = Join-Path $OneDriveDir (Split-Path $lockedBundle -Leaf)
+    $odTmp  = "$odFile.tmp"
+    Copy-Item -Path $lockedBundle -Destination $odTmp -Force
+    if ((Get-FileHash $odTmp).Hash -ne (Get-FileHash $lockedBundle).Hash) { throw 'the copy does not match the locked bundle' }
+    Move-Item -Path $odTmp -Destination $odFile -Force
+    Write-Step "[step 3a] locked bundle copied to OneDrive: $(Split-Path $odFile -Leaf)"
+    Remove-OldLocked $OneDriveDir
+} catch {
+    $oneDriveFailed = $true
+    Write-Step "[step 3a] OneDrive copy FAILED: $($_.Exception.Message)"
+}
+
+# --- Step 3b: rclone copy the locked files to antigravity/bundles/ and antigravity/content/ ---
 $rcloneCommon = @(
     '--bwlimit', '8M',
     '--fast-list',
@@ -176,14 +263,14 @@ $rcloneCommon = @(
 )
 
 Write-Step "[step 3] rclone copy bundles -> ${Remote}:antigravity/bundles/"
-$bArgs = @('copy', $bundlesDir, "${Remote}:antigravity/bundles/") + $rcloneCommon
+$bArgs = @('copy', $lockedBundles, "${Remote}:antigravity/bundles/") + $rcloneCommon
 Invoke-Native 'rclone(bundles)' 'rclone' $bArgs
 if ($script:NativeExit -ne 0) {
     throw "rclone copy bundles failed with exit code $($script:NativeExit)"
 }
 
 Write-Step "[step 3] rclone copy content -> ${Remote}:antigravity/content/"
-$cArgs = @('copy', $contentDir, "${Remote}:antigravity/content/") + $rcloneCommon
+$cArgs = @('copy', $lockedContent, "${Remote}:antigravity/content/") + $rcloneCommon
 Invoke-Native 'rclone(content)' 'rclone' $cArgs
 if ($script:NativeExit -ne 0) {
     throw "rclone copy content failed with exit code $($script:NativeExit)"
@@ -194,7 +281,9 @@ Write-Step "[step 4] rclone delete remote bundles older than ${RetentionDays}d o
 $pArgs = @(
     'delete', "${Remote}:antigravity/bundles/",
     '--min-age', "${RetentionDays}d",
-    '--include', 'repo-*.bundle',
+    '--include', 'repo-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].bundle.locked',
+    # Unlocked copies sent before 2027 still age out, as they always did.
+    '--include', 'repo-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].bundle',
     '--fast-list',
     '--tpslimit', '10',
     '-v'
@@ -204,5 +293,6 @@ if ($script:NativeExit -ne 0) {
     throw "rclone remote prune failed with exit code $($script:NativeExit)"
 }
 
+if ($oneDriveFailed) { throw 'Google Drive has the backup, but the OneDrive copy failed' }
 Write-Step "=== cold-tier backup complete (exit 0) ==="
 exit 0
