@@ -159,7 +159,7 @@ for (const area of AREAS) {
     assert.equal(findTagBlocks(raw, 'style').length, 0, `${area.file} must not have inline <style>`);
   });
 
-  test(`${area.file}: 200 to 300 words drawn only from existing facts, one button to /?service=pickup#book, and no invented prices, certificates, distances or drive times`, () => {
+  test(`${area.file}: 200 to 300 words drawn only from existing facts, one booking button, and no invented prices, certificates, distances or drive times`, () => {
     const fullPath = path.join(SITE, area.file);
     assert.ok(fs.existsSync(fullPath), `missing area page ${area.file}`);
     const raw = fs.readFileSync(fullPath, 'utf8');
@@ -197,11 +197,16 @@ for (const area of AREAS) {
     // 4. data wiping
     assert.match(mainText, /wipe|erasure|destruction/i, `${area.file} must mention data wiping or destruction`);
 
-    // One button to /?service=pickup#book
+    // One booking button (Sorrento books a drop-off, the counties ask for a pickup) plus the office page link
     const mainLinks = findOpenTags(mainInner, 'a');
     const buttons = mainLinks.filter((a) => (a.class ?? '').split(/\s+/).includes('btn'));
-    assert.equal(buttons.length, 1, `${area.file} must have exactly one button in <main>`);
-    assert.equal(buttons[0].href, '/?service=pickup#book', `${area.file} button must link to /?service=pickup#book`);
+    const service = area.file.includes('/sorrento/') ? 'dropoff' : 'pickup';
+    assert.deepEqual(
+      buttons.map((b) => b.href),
+      [`/?service=${service}#book`, '/offices/'],
+      `${area.file} must have one booking button and the office link`,
+    );
+    assert.match(mainText, /5 or more items|5 or more electronics/i, `${area.file} must state the pickup minimum`);
 
     // No invented prices, certificates, distances, drive times, or false Google Calendar claims
     assert.doesNotMatch(

@@ -152,7 +152,7 @@
         <div class="hero-first-screen">
           <h1>Florida Electronics Recycling &amp; Free Pickup</h1>
           <p class="hero-subline">
-            Drop off in Sorrento or get free pickup. We want PCs, phones, gaming, and audio gear most. Other e-waste is
+            Drop off in Sorrento, or ask for a free pickup of 5 or more items. We want PCs, phones, gaming, and audio gear most. Other e-waste is
             welcome too.
           </p>
           <div class="cta-row hero-cta-row">
@@ -231,10 +231,10 @@
                   </svg>
                   <span>Live appointment scheduler</span>
                 </div>
-                <h2 style="margin-bottom: 6px">Schedule Your Drop-Off or Free Pickup</h2>
+                <h2 style="margin-bottom: 6px">Book a Drop-Off or Ask for a Pickup</h2>
                 <p style="margin-bottom: 0; font-size: 1.25rem">
-                  Pick a convenient date and time window below. Your appointment is logged immediately with a booking
-                  reference ID and a downloadable .ICS calendar&nbsp;file.
+                  Pick a date and time below. Drop-offs are booked right away. A pickup is a request, and we text or call to
+                  confirm&nbsp;it.
                 </p>
               </div>
               <div class="service-tabs" role="tablist" aria-label="Service type">
@@ -398,6 +398,15 @@
                   />
                 </div>
 
+                <p
+                  id="pickup-note"
+                  class="full-width"
+                  style="display: none; grid-column: 1 / -1; margin: 0; padding: 14px 16px; border: 2px solid var(--accent); border-radius: 12px; font-size: 1.15rem"
+                >
+                  Pickup is for 5 or more items, when the load is worth the trip. We text or call to confirm. Fewer items?
+                  Drop-off in Sorrento is free. <strong>We don't pick up old tube TVs or tube monitors.</strong>
+                </p>
+
                 <div class="form-field" id="pickup-address-field" style="display: none">
                   <label for="bf-address">Pickup Street Address *</label>
                   <input
@@ -493,7 +502,7 @@
                   style="color: var(--accent); font-size: 1rem; font-weight: 600; text-decoration: underline; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px"
                 >Or text us instead</a>
                 <span style="font-size: 1rem; color: var(--muted)">
-                  Free intake service · Instant booking ID &amp; .ICS calendar download
+                  Free service · You get a booking number right away
                 </span>
               </div>
             </form>
@@ -518,7 +527,7 @@
                   >
                     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
                   </svg>
-                  <span>Text us to confirm</span>
+                  <span id="confirm-sms-label">Text us to confirm</span>
                 </a>
                 <a id="confirm-gcal-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
                   <svg
@@ -733,7 +742,7 @@
               </div>
               <h2>Pick a Window on Our Calendar</h2>
               <p>
-                Select a 30-minute Sorrento drop-off slot or a 2-hour Central Florida pickup window directly on our
+                Select a 30-minute Sorrento drop-off slot or ask for a 2-hour Central Florida pickup window directly on our
                 scheduler above.
               </p>
             </div>
@@ -1035,8 +1044,8 @@
               <div class="faq-question" itemprop="name">Where can I recycle electronics for free in Central Florida?</div>
               <div class="faq-answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
                 <p itemprop="text">
-                  OnlineRecycle.net offers free electronics drop-off in Sorrento and free pickup throughout Central
-                  Florida, including Lake County, Orange County, and Seminole&nbsp;County.
+                  OnlineRecycle.net offers free electronics drop-off in Sorrento and free pickup by request in Lake, Orange, and
+                  Seminole Counties. Pickup is for 5 or more items, and we confirm each&nbsp;one.
                 </p>
               </div>
             </div>
@@ -1056,7 +1065,7 @@
               <div class="faq-question" itemprop="name">Do you take game consoles, games, DVDs and stereos?</div>
               <div class="faq-answer" itemscope itemprop="acceptedAnswer" itemtype="https://schema.org/Answer">
                 <p itemprop="text">
-                  Yes. We accept game consoles, handhelds, video games, movie discs, DVDs, Blu-rays, CDs, and home and car stereo equipment. You can bring them for drop-off in Sorrento or book a scheduled pickup through our calendar.
+                  Yes. We accept game consoles, handhelds, video games, movie discs, DVDs, Blu-rays, CDs, and home and car stereo equipment. You can bring them for drop-off in Sorrento or ask for a pickup on our calendar. Pickup is for 5 or more items, and not old tube TVs or tube monitors.
                 </p>
               </div>
             </div>
@@ -1354,7 +1363,7 @@
               "itemOffered": {
                 "@type": "Service",
                 "name": "Free Electronics Pickup",
-                "description": "Schedule a free pickup of old electronics across Lake, Orange, and Seminole Counties in Central Florida."
+                "description": "Ask for a free pickup of old electronics in Lake, Orange, and Seminole Counties. 5 or more items, and we confirm each one."
               }
             }
           ]
@@ -2395,6 +2404,7 @@
         const tabDropoff = document.getElementById('tab-dropoff');
         const tabPickup = document.getElementById('tab-pickup');
         const slotHeading = document.getElementById('slot-heading-text');
+        const pickupNote = document.getElementById('pickup-note');
         const addressField = document.getElementById('pickup-address-field');
         const cityField = document.getElementById('pickup-city-field');
         const selectedDateDisplay = document.getElementById('selected-date-display');
@@ -2585,7 +2595,7 @@
             const countDescriptions = {
               '1-5 items':
                 serviceType === 'pickup'
-                  ? 'Household pickup or small batch.'
+                  ? 'The smallest load we pick up.'
                   : 'Household drop-off or small batch.',
               '6-15 items': 'Home office or garage cleanout.',
               '16-50 items': 'Small business or IT cleanout.',
@@ -2772,6 +2782,10 @@
           updateSelectionSummary();
         }
 
+        function submitLabel() {
+          return serviceType === 'pickup' ? 'Send Pickup Request' : 'Confirm Appointment';
+        }
+
         function setServiceType(nextType) {
           serviceType = nextType === 'pickup' ? 'pickup' : 'dropoff';
           serviceInput.value = serviceType;
@@ -2784,6 +2798,11 @@
               ? '2. Select a 2-Hour Central Florida Pickup Window'
               : '2. Select a 30-Minute Sorrento Drop-Off Window';
           addressField.style.display = serviceType === 'pickup' ? 'flex' : 'none';
+          if (pickupNote) pickupNote.style.display = serviceType === 'pickup' ? 'block' : 'none';
+          const sendLabel = document.getElementById('bf-submit-btn-label');
+          if (sendLabel) sendLabel.textContent = submitLabel();
+          const smallest = countSelect && countSelect.options && countSelect.options[0];
+          if (smallest) smallest.textContent = serviceType === 'pickup' ? '5 items' : '1–5 items';
           cityField.style.display = serviceType === 'pickup' ? 'flex' : 'none';
           const addressInput = document.getElementById('bf-address');
           const cityInput = document.getElementById('bf-city');
@@ -3009,9 +3028,21 @@
             return;
           }
 
+          if (
+            payload.serviceType === 'pickup' &&
+            /\bcrts?\b|\btube([- ]type)?[- ](tvs?|televisions?|monitors?)\b/i.test(payload.deviceList)
+          ) {
+            errBox.textContent =
+              "We don't pick up old tube TVs or tube monitors. Please take them off your list, or call or text (321) 396-2008.";
+            errBox.style.display = 'block';
+            return;
+          }
+          // A pickup needs 5 or more items, so its smallest choice means exactly 5.
+          if (payload.serviceType === 'pickup' && payload.deviceCount === '1-5 items') payload.deviceCount = '5 items';
+
           submitting = true;
           submitBtn.disabled = true;
-          if (submitBtnLabel) submitBtnLabel.textContent = 'Scheduling...';
+          if (submitBtnLabel) submitBtnLabel.textContent = 'Sending...';
 
           fetch('/api/book', {
             method: 'POST',
@@ -3042,7 +3073,7 @@
               submitting = false;
               submitBtn.disabled = false;
               if (submitBtnLabel) {
-                submitBtnLabel.textContent = 'Confirm Appointment';
+                submitBtnLabel.textContent = submitLabel();
               }
               if (!res || !res.ok) {
                 errBox.textContent =
@@ -3057,8 +3088,9 @@
               const b = res.booking;
               bookedSlots.push({ date: b.date, slotCode: b.slotCode, serviceType: b.serviceType });
               renderSlots();
+              const isPickup = b.serviceType === 'pickup';
               confirmTitle.textContent =
-                (b.serviceType === 'pickup' ? 'Pickup' : 'Drop-Off') + ' Reserved — Ref #' + b.bookingId;
+                (isPickup ? 'Pickup request sent' : 'Drop-Off Reserved') + ' — Ref #' + b.bookingId;
               confirmSummary.textContent =
                 b.fullName +
                 ' · ' +
@@ -3067,7 +3099,13 @@
                 b.slotLabel +
                 ') · ' +
                 b.deviceCount +
-                '. Tap "Text us to confirm" or call/text (321) 396-2008 so we know to expect you. You can also add it to your calendar below.';
+                (isPickup
+                  ? '. Your pickup is not set until we confirm it. We will text or call you. Questions? Call or text (321) 396-2008.'
+                  : '. Tap "Text us to confirm" or call/text (321) 396-2008 so we know to expect you. You can also add it to your calendar below.');
+              const smsLabel = document.getElementById('confirm-sms-label');
+              if (smsLabel) smsLabel.textContent = isPickup ? 'Text us about it' : 'Text us to confirm';
+              confirmGcalBtn.style.display = isPickup ? 'none' : '';
+              confirmIcsBtn.style.display = isPickup ? 'none' : '';
               confirmGcalBtn.href = res.googleCalendarUrl;
               confirmIcsBtn.href = res.icsUrl;
               confirmSmsBtn.href = res.smsUrl;
@@ -3079,7 +3117,7 @@
               submitting = false;
               submitBtn.disabled = false;
               if (submitBtnLabel) {
-                submitBtnLabel.textContent = 'Confirm Appointment';
+                submitBtnLabel.textContent = submitLabel();
               }
               errBox.textContent = 'Network error — please call or text (321) 396-2008 to confirm your slot.';
               errBox.style.display = 'block';

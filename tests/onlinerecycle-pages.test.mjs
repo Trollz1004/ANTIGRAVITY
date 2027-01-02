@@ -21,13 +21,15 @@ const PAGES = ['about.html', 'terms.html', 'privacy.html'];
 // sorted href list, taken from the pages as they were on origin/main before the restyle
 // (updated 2026-11-20 after removing false 'Google Calendar' claims in about.html and privacy.html).
 // The restyle must not change the legal text or the About wording.
+// about.html and terms.html text re-pinned 2027-01-02: Josh ruled that pickups happen only when
+// the load is worth the trip and never for tube TVs. Links and the privacy page are untouched.
 const ORIGINAL = {
   'about.html': {
-    text: 'f442318d74b31273cc5231797d1d082e4a219968e50054ec80fa6d84b6edafd5',
+    text: '14a4cb5187520a0bff49d7bcf1679640e9b3b3ef02e5ecb56efcbd64592479cb',
     hrefs: 'a45a65eb40382ef970766d591a047877b92a2231b054c18291b87785de4c0553',
   },
   'terms.html': {
-    text: 'ffc3de1f9b8edcaf719b46de31e83c3600cc230dcc124b98d8ebc1d2705c087f',
+    text: '32bc1ea15dd379cc604dcaec22e9dc0947929c5f61b688295f5e9604a6eefaa0',
     hrefs: '7fad2ce7104360ec31361adf5e8cbffa6b28641f0c04f58a8a062a7763ebd834',
   },
   'privacy.html': {

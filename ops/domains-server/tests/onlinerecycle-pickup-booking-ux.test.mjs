@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
@@ -131,10 +132,16 @@ function mountBooking(html) {
     addEventListener() {},
   };
 
-  const fetchMock = async () => ({
+  const posted = [];
+  const fetchMock = async (url, init) => ({
     ok: true,
     status: 200,
     async json() {
+      if (url === '/api/book') {
+        const booking = { ...JSON.parse(init.body), bookingId: 'OR-TEST' };
+        posted.push(booking);
+        return { ok: true, booking, googleCalendarUrl: '#g', icsUrl: '#i', smsUrl: '#s' };
+      }
       return { ok: true, timezone: 'America/New_York', bookedSlots: [] };
     },
   });
@@ -168,7 +175,7 @@ function mountBooking(html) {
   });
 
   vm.runInContext(scriptSource, context, { filename: 'index.html#od1-booking' });
-  return { getEl, selectButtons };
+  return { getEl, selectButtons, posted };
 }
 
 test('Step 2: home hero has both Sorrento Drop-Off and Central FL Pickup buttons and pickup button activates pickup mode', () => {
@@ -331,5 +338,79 @@ test('Eyes gate honesty: every data:image/svg+xml <img> in index.html decodes to
     );
     assert.match(svgXml, /<svg\b[^>]*\bwidth=['"]\d+['"]/i, 'SVG data URI must declare explicit width');
     assert.match(svgXml, /<svg\b[^>]*\bheight=['"]\d+['"]/i, 'SVG data URI must declare explicit height');
+  }
+});
+
+async function submitForm(type, deviceList) {
+  const mounted = mountBooking(readIndex());
+  const { getEl } = mounted;
+  getEl(type === 'pickup' ? 'tab-pickup' : 'tab-dropoff').click();
+  getEl('bf-name').value = 'Test Person';
+  getEl('bf-phone').value = '407-555-0100';
+  getEl('bf-address').value = '1 Test St';
+  getEl('bf-city').value = 'Sorrento, FL 32776';
+  getEl('bf-devices').value = deviceList;
+  getEl('booking-form').dispatchEvent('submit');
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  return mounted;
+}
+
+test('a pickup is a request we confirm, never a reserved appointment', async () => {
+  const { getEl, posted } = await submitForm('pickup', '4 laptops');
+  assert.equal(posted.length, 1);
+  assert.equal(posted[0].deviceCount, '5 items', 'the smallest pickup is 5 items');
+  assert.equal(getEl('bf-submit-btn-label').textContent, 'Send Pickup Request');
+  assert.equal(getEl('pickup-note').style.display, 'block');
+  assert.match(getEl('confirm-title').textContent, /^Pickup request sent/);
+  assert.match(getEl('confirm-summary').textContent, /not set until we confirm/);
+  assert.equal(getEl('confirm-gcal-btn').style.display, 'none');
+  assert.equal(getEl('confirm-ics-btn').style.display, 'none');
+});
+
+test('a drop-off still books right away', async () => {
+  const { getEl, posted } = await submitForm('dropoff', 'an old CRT monitor');
+  assert.equal(posted.length, 1);
+  assert.equal(getEl('bf-submit-btn-label').textContent, 'Confirm Appointment');
+  assert.equal(getEl('pickup-note').style.display, 'none');
+  assert.match(getEl('confirm-title').textContent, /^Drop-Off Reserved/);
+  assert.equal(getEl('confirm-gcal-btn').style.display, '');
+});
+
+test('tube TVs and tube monitors are not taken for pickup', async () => {
+  for (const item of ['2 CRTs', 'old tube TV', 'tube-type television', 'a tube monitor']) {
+    const { getEl, posted } = await submitForm('pickup', item);
+    assert.equal(posted.length, 0, item);
+    assert.match(getEl('booking-error').textContent, /tube TVs or tube monitors/);
+  }
+  for (const item of ['43 inch flat TV', 'YouTube camera and monitor', 'tube amplifier']) {
+    assert.equal((await submitForm('pickup', item)).posted.length, 1, item);
+  }
+});
+
+test('every blog post is served with the pickup rule, and drop-off comes first', async () => {
+  const { server } = await import('../server.mjs');
+  await new Promise((resolve) => server.listen(0, resolve));
+  try {
+    const { port } = server.address();
+    const get = (urlPath) =>
+      new Promise((resolve, reject) => {
+        http
+          .get({ port, path: urlPath, headers: { Host: 'onlinerecycle.net' } }, (res) => {
+            let body = '';
+            res.on('data', (chunk) => (body += chunk));
+            res.on('end', () => resolve(body));
+          })
+          .on('error', reject);
+      });
+    const posts = fs.readdirSync(path.join(SITE, 'blog')).filter((f) => f.endsWith('.html') && f !== 'index.html');
+    assert.ok(posts.length > 200);
+    for (const post of posts) {
+      assert.match(fs.readFileSync(path.join(SITE, 'blog', post), 'utf8'), /<p class="hero-subline">/, post);
+    }
+    const body = await get(`/blog/${posts[0]}`);
+    assert.equal(body.split('Pickup is for 5 or more items').length - 1, 1);
+    assert.equal((await get('/about.html')).includes('Drop-off in Sorrento is free for any size load'), false);
+  } finally {
+    server.close();
   }
 });
