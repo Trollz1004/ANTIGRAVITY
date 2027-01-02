@@ -752,7 +752,7 @@
               <ul class="spec-list">
                 <li><strong>Sorrento Drop-Off:</strong> Nine daily 30-minute intake windows between 8:00 AM and 5:30 PM.</li>
                 <li><strong>Central FL Route Pickup:</strong> Five daily 2-hour windows across Lake, Orange, and Seminole Counties.</li>
-                <li><strong>Instant Booking Record:</strong> Generates a booking reference ID and downloadable .ICS calendar file on submit.</li>
+                <li><strong>Instant Booking Record:</strong> Gives you a booking number on submit. Drop-offs also get a calendar file.</li>
               </ul>
             </div>
             <div class="card-flip-bar">
@@ -1121,7 +1121,7 @@
                 <div class="telemetry-meter-bar">
                   <div class="telemetry-meter-fill" data-meter-fill="1"></div>
                 </div>
-                <p class="telemetry-meter-caption">Lake, Orange, and Seminole Counties on scheduled pickup routes.</p>
+                <p class="telemetry-meter-caption">Lake, Orange, and Seminole Counties, pickup by request.</p>
               </div>
 
               <div class="telemetry-meter-card">
@@ -1311,7 +1311,7 @@
         "@type": "RecyclingCenter",
         "@id": "https://onlinerecycle.net/#recycling-center",
         "name": "OnlineRecycle.net (Trash Or Treasure Online Recycler LLC)",
-        "description": "Free electronics drop-off in Sorrento, FL and scheduled route pickup across Lake, Orange, and Seminole Counties.",
+        "description": "Free electronics drop-off in Sorrento, FL and free pickup by request in Lake, Orange, and Seminole Counties.",
         "url": "https://onlinerecycle.net/",
         "telephone": "+1-321-396-2008",
         "address": {
@@ -3030,7 +3030,9 @@
 
           if (
             payload.serviceType === 'pickup' &&
-            /\bcrts?\b|\btube([- ]type)?[- ](tvs?|televisions?|monitors?)\b/i.test(payload.deviceList)
+            /\bcrts?\b|\btube([- ]type)?[- ]((computer|pc|color|colour)[- ])?(tvs?|televisions?|monitors?)\b/i.test(
+              payload.deviceList.replace(/\b(no|not|without)\s+(any\s+)?(old\s+)?(crts?|tube[- ])/gi, '')
+            )
           ) {
             errBox.textContent =
               "We don't pick up old tube TVs or tube monitors. Please take them off your list, or call or text (321) 396-2008.";

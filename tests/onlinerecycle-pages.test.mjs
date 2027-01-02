@@ -29,7 +29,7 @@ const ORIGINAL = {
     hrefs: 'a45a65eb40382ef970766d591a047877b92a2231b054c18291b87785de4c0553',
   },
   'terms.html': {
-    text: '32bc1ea15dd379cc604dcaec22e9dc0947929c5f61b688295f5e9604a6eefaa0',
+    text: '3e4c6a674cb49651d06a07ff55a85096b994c76a1cb85762f1c3ecf9b374887c',
     hrefs: '7fad2ce7104360ec31361adf5e8cbffa6b28641f0c04f58a8a062a7763ebd834',
   },
   'privacy.html': {

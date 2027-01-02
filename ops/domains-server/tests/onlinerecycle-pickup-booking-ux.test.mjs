@@ -377,12 +377,12 @@ test('a drop-off still books right away', async () => {
 });
 
 test('tube TVs and tube monitors are not taken for pickup', async () => {
-  for (const item of ['2 CRTs', 'old tube TV', 'tube-type television', 'a tube monitor']) {
+  for (const item of ['2 CRTs', 'old tube TV', 'tube-type television', 'a tube monitor', '5 tube computer monitors']) {
     const { getEl, posted } = await submitForm('pickup', item);
     assert.equal(posted.length, 0, item);
     assert.match(getEl('booking-error').textContent, /tube TVs or tube monitors/);
   }
-  for (const item of ['43 inch flat TV', 'YouTube camera and monitor', 'tube amplifier']) {
+  for (const item of ['43 inch flat TV', 'YouTube camera and monitor', 'tube amplifier', '5 LCD monitors, no CRTs', '6 PCs, no tube TVs']) {
     assert.equal((await submitForm('pickup', item)).posted.length, 1, item);
   }
 });
