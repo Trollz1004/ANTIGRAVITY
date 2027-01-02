@@ -204,6 +204,12 @@ test('both clouds get locked files only, and the key opens them to the same bund
       assert.equal(opened.status, 0);
       assert.ok(fs.readFileSync(out).equals(original));
     }
+    const dayFile = 'hermes-out-2000-01-01.tar.zst';
+    const dayOut = path.join(fx.root, 'opened-day');
+    const dayLocked = path.join(fx.cloud, 'antigravity', 'content', `${dayFile}.locked`);
+    const openedDay = spawnSync(OPENSSL, ['cms', '-decrypt', '-binary', '-inform', 'DER', '-inkey', fx.key, '-in', dayLocked, '-out', dayOut], { windowsHide: true });
+    assert.equal(openedDay.status, 0);
+    assert.ok(fs.readFileSync(dayOut).equals(fs.readFileSync(path.join(fx.repo, 'ops', 'backups', 'cold-tier', 'content', dayFile))));
   } finally {
     fs.rmSync(fx.root, { recursive: true, force: true });
   }
@@ -258,10 +264,8 @@ test('on Google Drive, bundles past 14 days go, locked or not, and everything el
     }
     const res = runRunner(fx, ['-Remote', 'fake']);
     assert.equal(res.status, 0, res.stdout + res.stderr);
-    const left = filesIn(dir);
-    assert.equal(left.length, 2, left.join());
-    assert.equal(left[0], 'keep.txt');
-    assert.match(left[1], /\.locked$/);
+    const [today] = filesIn(path.join(fx.repo, 'ops', 'backups', 'cold-tier', 'locked', 'bundles'));
+    assert.deepEqual(filesIn(dir), ['keep.txt', today]);
   } finally {
     fs.rmSync(fx.root, { recursive: true, force: true });
   }
