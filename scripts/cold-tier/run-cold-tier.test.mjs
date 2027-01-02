@@ -258,14 +258,14 @@ test('on Google Drive, bundles past 14 days go, locked or not, and everything el
     const dir = path.join(fx.cloud, 'antigravity', 'bundles');
     fs.mkdirSync(dir, { recursive: true });
     const old = new Date(Date.now() - 20 * 86400000);
-    for (const f of ['repo-2000-01-01.bundle', 'repo-2000-01-02.bundle.locked', 'keep.txt']) {
+    for (const f of ['repo-2000-01-01.bundle', 'repo-2000-01-02.bundle.locked', 'keep.txt', 'repo-mine.bundle.locked']) {
       fs.writeFileSync(path.join(dir, f), 'old');
       fs.utimesSync(path.join(dir, f), old, old);
     }
     const res = runRunner(fx, ['-Remote', 'fake']);
     assert.equal(res.status, 0, res.stdout + res.stderr);
     const [today] = filesIn(path.join(fx.repo, 'ops', 'backups', 'cold-tier', 'locked', 'bundles'));
-    assert.deepEqual(filesIn(dir), ['keep.txt', today]);
+    assert.deepEqual(filesIn(dir), ['keep.txt', 'repo-mine.bundle.locked', today].sort());
   } finally {
     fs.rmSync(fx.root, { recursive: true, force: true });
   }

@@ -281,9 +281,9 @@ Write-Step "[step 4] rclone delete remote bundles older than ${RetentionDays}d o
 $pArgs = @(
     'delete', "${Remote}:antigravity/bundles/",
     '--min-age', "${RetentionDays}d",
-    '--include', 'repo-*.bundle.locked',
+    '--include', 'repo-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].bundle.locked',
     # Unlocked copies sent before 2027 still age out, as they always did.
-    '--include', 'repo-*.bundle',
+    '--include', 'repo-[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].bundle',
     '--fast-list',
     '--tpslimit', '10',
     '-v'
