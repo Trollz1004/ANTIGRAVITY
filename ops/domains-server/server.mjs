@@ -377,6 +377,18 @@ function icsText(value) {
     .replace(/\r\n|\r|\n/g, '\\n');
 }
 
+// Every recycling post says how pickup works, old posts and new ones alike,
+// so the rule is changed here once instead of in hundreds of files.
+const PICKUP_RULE =
+  "Drop-off in Sorrento is free for any size load. Pickup is for 5 or more items when the load is worth the trip, and we confirm each one. We don't pick up old tube TVs or tube monitors.";
+
+function addPickupRule(html) {
+  return html.replace(
+    /<p class="hero-subline">[\s\S]*?<\/p>/,
+    (intro) => `${intro}\n            <p class="hero-subline"><strong>${PICKUP_RULE}</strong></p>`,
+  );
+}
+
 function buildIcsContent(booking) {
   const { startCompact, endCompact } = toGoogleCalDateRange(booking.date, booking.slotCode);
   const stamp = new Date()
@@ -416,7 +428,7 @@ function buildIcsContent(booking) {
     `SUMMARY:${icsText(summary)}`,
     `LOCATION:${icsText(location)}`,
     `DESCRIPTION:${icsText(desc)}`,
-    'STATUS:CONFIRMED',
+    booking.serviceType === 'pickup' ? 'STATUS:TENTATIVE' : 'STATUS:CONFIRMED',
     'END:VEVENT',
     'END:VCALENDAR',
     '',
@@ -1084,7 +1096,7 @@ const server = http.createServer(async (req, res) => {
 
       const googleCalendarUrl = buildGoogleCalendarUrl(booking);
       const icsUrl = `/api/calendar.ics?id=${encodeURIComponent(bookingId)}`;
-      const smsBody = `OnlineRecycle.net ${serviceType.toUpperCase()} Booking ${bookingId}: ${fullName}, ${date} (${slotLabel}). Items (${deviceCount}): ${deviceList}${
+      const smsBody = `OnlineRecycle.net ${serviceType === 'pickup' ? 'PICKUP Request' : 'DROPOFF Booking'} ${bookingId}: ${fullName}, ${date} (${slotLabel}). Items (${deviceCount}): ${deviceList}${
         serviceType === 'pickup' ? ` | Address: ${address}, ${city} ${zip}` : ''
       }`;
       const smsUrl = `sms:+13213962008?body=${encodeURIComponent(smsBody)}`;
@@ -1176,7 +1188,8 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     res.writeHead(200, { 'Content-Type': contentTypeFor(filePath) });
-    res.end(data);
+    const isRecyclePost = isBookingHost && /^\/blog\/[a-z0-9-]/i.test(urlPath) && filePath.toLowerCase().endsWith('.html');
+    res.end(isRecyclePost ? addPickupRule(data.toString('utf8')) : data);
     if (isBookingHost && urlPath === '/' && req.method === 'GET') {
       recordPageView(STATS_DIR, new Date(), req.headers['user-agent']);
     }
