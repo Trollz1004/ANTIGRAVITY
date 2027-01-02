@@ -9,6 +9,7 @@
          (plus ops/packets/hermes-youtube-YYYYMMDD) to ops/backups/cold-tier/content/hermes-out-YYYY-MM-DD.tar.zst
       3. rclone copy both staging folders to <Remote>:antigravity/bundles/ and <Remote>:antigravity/content/
          with --bwlimit 8M --fast-list --tpslimit 10 --drive-chunk-size 128M
+      3a. Copy today's bundle into the signed-in OneDrive folder, which uploads it (newest 3 kept there)
       4. Prune bundles older than 14 days, locally and on Drive
       5. Exclude .claude, .codex, .gemini caches and Ollama models entirely
 
@@ -19,6 +20,9 @@ param(
     [string] $Remote = 'gdrive',
     [string] $RepoPath = 'C:\ANTIGRAVITY',
     [int]    $RetentionDays = 14,
+    [string] $OneDriveDir = (Join-Path $env:USERPROFILE 'OneDrive\code-backups'),
+    [ValidateRange(1, 14)]
+    [int]    $OneDriveKeep = 3,
     [switch] $SkipRemote
 )
 
@@ -160,6 +164,33 @@ if ($SkipRemote) {
     exit 0
 }
 
+# --- Step 3a: copy today's bundle into OneDrive, newest $OneDriveKeep kept ----------------
+# Runs before Google Drive and does not stop it: one cloud failing must not cost the other its copy.
+# This proves the file is in the OneDrive folder, not that OneDrive has finished uploading it.
+$oneDriveFailed = $false
+try {
+    if (-not (Test-Path (Split-Path $OneDriveDir))) { throw "no OneDrive folder at $(Split-Path $OneDriveDir)" }
+    if (-not (Test-Path $OneDriveDir)) { New-Item -ItemType Directory -Path $OneDriveDir | Out-Null }
+    # A copy that failed or was cut off leaves a .tmp; the next run removes it, so they never pile up.
+    Get-ChildItem -Path $OneDriveDir -File | Where-Object { $_.Name -match '^repo-\d{4}-\d\d-\d\d\.bundle\.tmp$' } | Remove-Item -Force
+    $odFile = Join-Path $OneDriveDir (Split-Path $bundleFile -Leaf)
+    $odTmp  = "$odFile.tmp"
+    Copy-Item -Path $bundleFile -Destination $odTmp -Force
+    if ((Get-FileHash $odTmp).Hash -ne (Get-FileHash $bundleFile).Hash) { throw 'the copy does not match the bundle' }
+    Move-Item -Path $odTmp -Destination $odFile -Force
+    Write-Step "[step 3a] bundle copied to OneDrive: $(Split-Path $odFile -Leaf)"
+    # Only this job's own dated names are pruned, and never the copy just checked.
+    Get-ChildItem -Path $OneDriveDir -File |
+        Where-Object { $_.Name -match '^repo-\d{4}-\d\d-\d\d\.bundle$' -and $_.Name -ne (Split-Path $odFile -Leaf) } |
+        Sort-Object Name -Descending | Select-Object -Skip ($OneDriveKeep - 1) | ForEach-Object {
+            Write-Step "[step 3a] pruning OneDrive bundle beyond newest ${OneDriveKeep}: $($_.Name)"
+            Remove-Item $_.FullName -Force
+        }
+} catch {
+    $oneDriveFailed = $true
+    Write-Step "[step 3a] OneDrive copy FAILED: $($_.Exception.Message)"
+}
+
 # --- Step 3: rclone copy both to antigravity/bundles/ and antigravity/content/ ---
 $rcloneCommon = @(
     '--bwlimit', '8M',
@@ -204,5 +235,6 @@ if ($script:NativeExit -ne 0) {
     throw "rclone remote prune failed with exit code $($script:NativeExit)"
 }
 
+if ($oneDriveFailed) { throw 'Google Drive has the backup, but the OneDrive copy failed' }
 Write-Step "=== cold-tier backup complete (exit 0) ==="
 exit 0

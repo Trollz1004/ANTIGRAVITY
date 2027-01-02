@@ -27,13 +27,16 @@ function fixtureRepo() {
   // An empty rclone config, so the test never reads the real one.
   const rcloneConfig = path.join(root, 'rclone.conf');
   fs.writeFileSync(rcloneConfig, '');
-  return { root, repo, rcloneConfig };
+  // A made-up OneDrive folder, so the test never writes into the real one.
+  const oneDriveDir = path.join(root, 'OneDrive', 'code-backups');
+  fs.mkdirSync(path.dirname(oneDriveDir));
+  return { root, repo, rcloneConfig, oneDriveDir };
 }
 
 function runRunner(fx, args) {
   return spawnSync(
     'powershell.exe',
-    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', RUNNER, '-RepoPath', fx.repo, ...args],
+    ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', RUNNER, '-RepoPath', fx.repo, '-OneDriveDir', fx.oneDriveDir, ...args],
     { encoding: 'utf8', timeout: 120000, windowsHide: true, env: { ...process.env, RCLONE_CONFIG: fx.rcloneConfig } },
   );
 }
@@ -134,6 +137,55 @@ test('an rclone failure is logged with rclone\'s own words and a FAILED line, in
     assert.match(log, /\[step 3\] rclone copy bundles -> nosuchremote:antigravity\/bundles\//);
     assert.match(log, /rclone\(bundles\): .+/, 'rclone\'s stderr lines are in the log');
     assert.match(log, /FAILED: rclone copy bundles failed with exit code [1-9]/);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('today\'s bundle reaches OneDrive even when Google Drive fails, and only the newest 3 stay there', { skip: !rcloneFound }, () => {
+  const fx = fixtureRepo();
+  try {
+    fs.mkdirSync(fx.oneDriveDir);
+    for (const d of ['01', '02', '03']) fs.writeFileSync(path.join(fx.oneDriveDir, `repo-2000-01-${d}.bundle`), 'old');
+    fs.writeFileSync(path.join(fx.oneDriveDir, 'keep.txt'), 'not a bundle');
+    fs.writeFileSync(path.join(fx.oneDriveDir, 'repo-mine.bundle'), 'not made by this job');
+    fs.writeFileSync(path.join(fx.oneDriveDir, 'repo-2000-01-04.bundle.tmp'), 'half a copy');
+    const res = runRunner(fx, ['-Remote', 'nosuchremote']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    const bundles = path.join(fx.repo, 'ops', 'backups', 'cold-tier', 'bundles');
+    const [today] = fs.readdirSync(bundles);
+    assert.deepEqual(
+      fs.readdirSync(fx.oneDriveDir).sort(),
+      ['keep.txt', 'repo-2000-01-02.bundle', 'repo-2000-01-03.bundle', 'repo-mine.bundle', today].sort(),
+    );
+    assert.ok(fs.readFileSync(path.join(bundles, today)).equals(fs.readFileSync(path.join(fx.oneDriveDir, today))));
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('bundles with later dates never push out the copy just made', { skip: !rcloneFound }, () => {
+  const fx = fixtureRepo();
+  try {
+    fs.mkdirSync(fx.oneDriveDir);
+    for (const d of ['01', '02', '03']) fs.writeFileSync(path.join(fx.oneDriveDir, `repo-2999-01-${d}.bundle`), 'later');
+    runRunner(fx, ['-Remote', 'nosuchremote']);
+    const [today] = fs.readdirSync(path.join(fx.repo, 'ops', 'backups', 'cold-tier', 'bundles'));
+    assert.deepEqual(fs.readdirSync(fx.oneDriveDir).sort(), [today, 'repo-2999-01-02.bundle', 'repo-2999-01-03.bundle']);
+  } finally {
+    fs.rmSync(fx.root, { recursive: true, force: true });
+  }
+});
+
+test('a missing OneDrive folder is logged and Google Drive is still tried', { skip: !rcloneFound }, () => {
+  const fx = fixtureRepo();
+  try {
+    fs.rmdirSync(path.dirname(fx.oneDriveDir));
+    const res = runRunner(fx, ['-Remote', 'nosuchremote']);
+    assert.equal(res.status, 1, res.stdout + res.stderr);
+    const log = lastLog(fx);
+    assert.match(log, /\[step 3a\] OneDrive copy FAILED: no OneDrive folder/);
+    assert.match(log, /\[step 3\] rclone copy bundles/);
   } finally {
     fs.rmSync(fx.root, { recursive: true, force: true });
   }
